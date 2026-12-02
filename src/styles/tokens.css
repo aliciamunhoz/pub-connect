@@ -86,6 +86,8 @@
   --radius-xl: 16px;
   --radius-full: 999px;
 
+  --gradient-placeholder: linear-gradient(135deg, #f6e3ea 0%, #e9ddf3 100%);
+
   --shadow-card: 0 2px 8px rgba(18, 23, 38, 0.06);
   --shadow-toast: 0 4px 16px rgba(0, 0, 0, 0.18);
   --shadow-modal: 0 16px 40px rgba(18, 23, 38, 0.2);

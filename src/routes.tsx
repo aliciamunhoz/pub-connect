@@ -10,6 +10,7 @@ import NotFoundPage from './pages/NotFoundPage'
 import StyleGuide from './pages/StyleGuide'
 import LoginPage from './pages/auth/LoginPage'
 import RecoverPasswordPage from './pages/auth/RecoverPasswordPage'
+import StudentAgendaPage from './pages/estudante/AgendaPage'
 import StudentHomePage from './pages/estudante/HomePage'
 import { PUBLIC_ROUTES, ROLE_ROUTES } from './routeTable'
 import type { Role } from './types'
@@ -18,6 +19,7 @@ const roles = Object.keys(ROLE_ROUTES) as Role[]
 
 const PAGES: Partial<Record<`${Role}:${string}`, ReactElement>> = {
   'estudante:': <StudentHomePage />,
+  'estudante:agenda': <StudentAgendaPage />,
 }
 
 function StyleGuidePage() {

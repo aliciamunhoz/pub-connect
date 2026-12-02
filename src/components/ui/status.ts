@@ -12,6 +12,10 @@ export const REGISTRATION_STATUS: Record<RegistrationStatus, StatusStyle> = {
   cancelada: { label: 'Cancelado', tone: 'danger' },
 }
 
+export function registrationLabel(status: RegistrationStatus): string {
+  return status === 'pendente' ? 'A aguardar validação' : REGISTRATION_STATUS[status].label
+}
+
 export const EVENT_STATUS: Record<EventStatus, StatusStyle> = {
   publicado: { label: 'Publicado', tone: 'success' },
   concluido: { label: 'Concluído', tone: 'success' },

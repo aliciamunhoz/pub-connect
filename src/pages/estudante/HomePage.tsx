@@ -5,7 +5,7 @@ import Badge from '../../components/ui/Badge'
 import Button from '../../components/ui/Button'
 import Card from '../../components/ui/Card'
 import Chip from '../../components/ui/Chip'
-import { REGISTRATION_STATUS } from '../../components/ui/status'
+import { REGISTRATION_STATUS, registrationLabel } from '../../components/ui/status'
 import { useSession } from '../../context/useSession'
 import { useToast } from '../../context/useToast'
 import { aderirGrupo, inscrever, marcarNotificacaoLida } from '../../data/estudante'
@@ -13,13 +13,9 @@ import { proximosEventos, sugestoesPara, ultimasNotificacoes } from '../../data/
 import { useDb } from '../../data/useDb'
 import { useDocumentTitle } from '../../hooks/useDocumentTitle'
 import { linkTargetPath } from '../../routeTable'
-import type { AppNotification, RegistrationStatus } from '../../types'
+import type { AppNotification } from '../../types'
 import { formatDate, formatRelative, formatShortDate, formatTime, joinMeta } from '../../utils/format'
 import './HomePage.css'
-
-const HOME_STATUS_LABELS: Partial<Record<RegistrationStatus, string>> = {
-  pendente: 'A aguardar validação',
-}
 
 function HomePage() {
   useDocumentTitle('Página inicial')
@@ -108,7 +104,7 @@ function HomePage() {
                   </div>
                   {registration ? (
                     <Badge tone={REGISTRATION_STATUS[registration.status].tone}>
-                      {HOME_STATUS_LABELS[registration.status] ?? REGISTRATION_STATUS[registration.status].label}
+                      {registrationLabel(registration.status)}
                     </Badge>
                   ) : (
                     <Button

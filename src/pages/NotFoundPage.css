@@ -18,7 +18,7 @@
   width: 240px;
   height: 160px;
   border-radius: var(--radius-xl);
-  background: linear-gradient(135deg, #f6e3ea 0%, #e9ddf3 100%);
+  background: var(--gradient-placeholder);
   color: var(--color-primary);
 }
 

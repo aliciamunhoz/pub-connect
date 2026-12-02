@@ -1,0 +1,41 @@
+import { Image } from 'lucide-react'
+import type { ReactNode } from 'react'
+import { Link } from 'react-router-dom'
+import Card from '../ui/Card'
+import Chip from '../ui/Chip'
+import { EVENT_TYPE_TONE } from '../ui/status'
+import { capacityLabel } from '../../data/agenda'
+import type { AcademicEvent } from '../../types'
+import { formatDate, formatTime, joinMeta } from '../../utils/format'
+import './EventCard.css'
+
+export type EventCardProps = {
+  event: AcademicEvent
+  href: string
+  action?: ReactNode
+}
+
+function EventCard({ event, href, action }: EventCardProps) {
+  return (
+    <Card as="article" className="event-card">
+      <div className="event-card__image" aria-hidden="true">
+        <Image size={28} strokeWidth={2} />
+        <span>Imagem do evento</span>
+      </div>
+      <Chip tone={EVENT_TYPE_TONE[event.type]} className="event-card__type">
+        {event.typeLabel}
+      </Chip>
+      <h2 className="event-card__title">
+        <Link to={href}>{event.title}</Link>
+      </h2>
+      <p className="event-card__meta">{joinMeta(formatDate(event.date), formatTime(event.date))}</p>
+      <p className="event-card__meta">{event.location ?? 'Local a definir'}</p>
+      <div className="event-card__footer">
+        <span className="event-card__capacity">{capacityLabel(event)}</span>
+        {action}
+      </div>
+    </Card>
+  )
+}
+
+export default EventCard
