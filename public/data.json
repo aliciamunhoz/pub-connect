@@ -382,7 +382,8 @@
           "time": "17:00",
           "title": "Encerramento e certificados"
         }
-      ]
+      ],
+      "locationId": "auditorio-principal"
     },
     {
       "id": "palestra-empreendedorismo-tech",
@@ -419,7 +420,8 @@
           "time": "19:45",
           "title": "Networking"
         }
-      ]
+      ],
+      "locationId": null
     },
     {
       "id": "jornadas-cientificas-engenharia",
@@ -439,7 +441,8 @@
       "price": "Gratuito",
       "certificate": true,
       "description": "Encontro académico dedicado à apresentação de trabalhos, investigação e partilha de conhecimento na área da engenharia.",
-      "program": []
+      "program": [],
+      "locationId": "edificio-a"
     },
     {
       "id": "torneio-futsal-inter-cursos",
@@ -459,7 +462,8 @@
       "price": "Gratuito",
       "certificate": true,
       "description": "Competição desportiva entre cursos da universidade, promovendo o convívio, o espírito de equipa e a participação estudantil.",
-      "program": []
+      "program": [],
+      "locationId": "pavilhao-desportivo"
     },
     {
       "id": "noite-cultural-internacional",
@@ -479,7 +483,8 @@
       "price": "Gratuito",
       "certificate": true,
       "description": "Evento de celebração da diversidade cultural da comunidade académica, com atividades e momentos de partilha entre estudantes.",
-      "program": []
+      "program": [],
+      "locationId": "cantina-central"
     },
     {
       "id": "feira-emprego-upb-2027",
@@ -499,7 +504,8 @@
       "price": "Gratuito",
       "certificate": true,
       "description": "Feira de oportunidades para aproximar estudantes e entidades empregadoras, com contacto profissional e divulgação de oportunidades.",
-      "program": []
+      "program": [],
+      "locationId": null
     },
     {
       "id": "hackathon-upb-2027",
@@ -519,7 +525,8 @@
       "price": "Gratuito",
       "certificate": true,
       "description": "",
-      "program": []
+      "program": [],
+      "locationId": "edificio-b"
     },
     {
       "id": "semana-acolhimento-2026",
@@ -539,7 +546,8 @@
       "price": "Gratuito",
       "certificate": true,
       "description": "",
-      "program": []
+      "program": [],
+      "locationId": null
     },
     {
       "id": "rececao-caloiro",
@@ -559,7 +567,8 @@
       "price": "Gratuito",
       "certificate": false,
       "description": "",
-      "program": []
+      "program": [],
+      "locationId": null
     },
     {
       "id": "workshop-git-github",
@@ -579,7 +588,8 @@
       "price": "Gratuito",
       "certificate": true,
       "description": "",
-      "program": []
+      "program": [],
+      "locationId": null
     },
     {
       "id": "workshop-excel-avancado",
@@ -599,7 +609,8 @@
       "price": "Gratuito",
       "certificate": true,
       "description": "",
-      "program": []
+      "program": [],
+      "locationId": null
     },
     {
       "id": "visita-empresa-x",
@@ -619,7 +630,8 @@
       "price": "Gratuito",
       "certificate": false,
       "description": "",
-      "program": []
+      "program": [],
+      "locationId": null
     },
     {
       "id": "palestra-carreiras-dados",
@@ -639,7 +651,8 @@
       "price": "Gratuito",
       "certificate": true,
       "description": "",
-      "program": []
+      "program": [],
+      "locationId": null
     },
     {
       "id": "torneio-xadrez",
@@ -659,7 +672,8 @@
       "price": "Gratuito",
       "certificate": false,
       "description": "",
-      "program": []
+      "program": [],
+      "locationId": "cantina-central"
     },
     {
       "id": "feira-voluntariado",
@@ -679,7 +693,8 @@
       "price": "Gratuito",
       "certificate": false,
       "description": "",
-      "program": []
+      "program": [],
+      "locationId": null
     },
     {
       "id": "noite-fados-academicos",
@@ -699,7 +714,8 @@
       "price": "Gratuito",
       "certificate": false,
       "description": "",
-      "program": []
+      "program": [],
+      "locationId": "cantina-central"
     },
     {
       "id": "jornadas-design",
@@ -719,7 +735,8 @@
       "price": "Gratuito",
       "certificate": true,
       "description": "",
-      "program": []
+      "program": [],
+      "locationId": "edificio-a"
     },
     {
       "id": "workshop-primeiros-socorros",
@@ -739,7 +756,8 @@
       "price": "Gratuito",
       "certificate": true,
       "description": "",
-      "program": []
+      "program": [],
+      "locationId": null
     },
     {
       "id": "dia-aberto-upb",
@@ -759,7 +777,8 @@
       "price": "Gratuito",
       "certificate": false,
       "description": "",
-      "program": []
+      "program": [],
+      "locationId": null
     }
   ],
   "registrations": [
@@ -1288,6 +1307,421 @@
       "savedBy": [
         "u-estudante"
       ]
+    }
+  ],
+  "locations": [
+    {
+      "id": "edificio-a",
+      "name": "Edifício A · Salas de aula",
+      "category": "salas",
+      "categoryLabel": "Salas de aula",
+      "building": "Edifício A",
+      "hours": null,
+      "info": null,
+      "x": 18.3,
+      "y": 15.2,
+      "area": {
+        "x": 5.2,
+        "y": 6.1,
+        "width": 26.2,
+        "height": 18.2
+      }
+    },
+    {
+      "id": "edificio-b",
+      "name": "Edifício B · Laboratórios",
+      "category": "edificios",
+      "categoryLabel": "Edifícios",
+      "building": "Edifício B",
+      "hours": null,
+      "info": null,
+      "x": 48.4,
+      "y": 14.4,
+      "area": {
+        "x": 36.6,
+        "y": 6.1,
+        "width": 23.6,
+        "height": 16.7
+      }
+    },
+    {
+      "id": "biblioteca-central",
+      "name": "Biblioteca Central",
+      "category": "bibliotecas",
+      "categoryLabel": "Bibliotecas",
+      "building": "Edifício C · Piso 0 e 1",
+      "hours": "08:30 – 23:00",
+      "info": [
+        "Época de exames: aberta 24 h",
+        "220 lugares de estudo · Wi-Fi eduroam"
+      ],
+      "x": 79.8,
+      "y": 17.4,
+      "area": {
+        "x": 65.4,
+        "y": 6.1,
+        "width": 28.8,
+        "height": 22.7
+      }
+    },
+    {
+      "id": "cantina-central",
+      "name": "Cantina Central",
+      "category": "cantinas",
+      "categoryLabel": "Cantinas",
+      "building": null,
+      "hours": "11:30 – 14:30",
+      "info": null,
+      "x": 17.0,
+      "y": 39.4,
+      "area": {
+        "x": 5.2,
+        "y": 30.3,
+        "width": 23.6,
+        "height": 18.2
+      }
+    },
+    {
+      "id": "servicos-academicos",
+      "name": "Serviços Académicos",
+      "category": "servicos",
+      "categoryLabel": "Serviços académicos",
+      "building": "Secretaria · Edifício D",
+      "hours": null,
+      "info": null,
+      "x": 48.4,
+      "y": 39.4,
+      "area": {
+        "x": 34.0,
+        "y": 28.8,
+        "width": 28.8,
+        "height": 21.2
+      }
+    },
+    {
+      "id": "espaco-estudo-24h",
+      "name": "Espaço de Estudo 24 h",
+      "category": "estudo",
+      "categoryLabel": "Espaços de estudo",
+      "building": "Edifício E",
+      "hours": "24 h",
+      "info": null,
+      "x": 81.2,
+      "y": 43.2,
+      "area": {
+        "x": 68.1,
+        "y": 34.8,
+        "width": 26.2,
+        "height": 16.7
+      }
+    },
+    {
+      "id": "pavilhao-desportivo",
+      "name": "Pavilhão Desportivo",
+      "category": "edificios",
+      "categoryLabel": "Edifícios",
+      "building": null,
+      "hours": null,
+      "info": null,
+      "x": 22.3,
+      "y": 65.9,
+      "area": {
+        "x": 5.2,
+        "y": 54.5,
+        "width": 34.0,
+        "height": 22.7
+      }
+    },
+    {
+      "id": "auditorio-principal",
+      "name": "Auditório Principal",
+      "category": "edificios",
+      "categoryLabel": "Edifícios",
+      "building": "Edifício A",
+      "hours": null,
+      "info": null,
+      "x": 56.3,
+      "y": 65.9,
+      "area": {
+        "x": 44.5,
+        "y": 56.1,
+        "width": 23.6,
+        "height": 19.7
+      }
+    },
+    {
+      "id": "residencias",
+      "name": "Residências",
+      "category": "edificios",
+      "categoryLabel": "Edifícios",
+      "building": null,
+      "hours": null,
+      "info": [
+        "A 5 min a pé da tua localização"
+      ],
+      "x": 83.8,
+      "y": 67.4,
+      "area": {
+        "x": 73.3,
+        "y": 57.6,
+        "width": 20.9,
+        "height": 19.7
+      }
+    }
+  ],
+  "campusMap": {
+    "width": 764,
+    "height": 660,
+    "youAreHere": {
+      "x": 48.3,
+      "y": 86.2
+    }
+  },
+  "notifications": [
+    {
+      "id": "n-est-1",
+      "userId": "u-estudante",
+      "title": "Lembrete: Workshop de IA amanhã às 14:00",
+      "category": "evento",
+      "categoryLabel": "Alerta de evento",
+      "createdAt": "2026-12-02T10:00",
+      "read": false,
+      "link": {
+        "type": "event",
+        "id": "workshop-inteligencia-artificial"
+      }
+    },
+    {
+      "id": "n-est-2",
+      "userId": "u-estudante",
+      "title": "Inscrições para a Feira de Emprego terminam em 3 dias",
+      "category": "lembrete",
+      "categoryLabel": "Lembrete de inscrição",
+      "createdAt": "2026-12-02T07:00",
+      "read": false,
+      "link": {
+        "type": "event",
+        "id": "feira-emprego-upb-2027"
+      }
+    },
+    {
+      "id": "n-est-3",
+      "userId": "u-estudante",
+      "title": "Recomendado para ti: Palestra Empreendedorismo Tech",
+      "category": "recomendacao",
+      "categoryLabel": "Recomendação",
+      "createdAt": "2026-12-01T12:00",
+      "read": false,
+      "link": {
+        "type": "event",
+        "id": "palestra-empreendedorismo-tech"
+      }
+    },
+    {
+      "id": "n-est-4",
+      "userId": "u-estudante",
+      "title": "Nova oportunidade: Estágio na Empresa X",
+      "category": "oportunidade",
+      "categoryLabel": "Oportunidade",
+      "createdAt": "2026-11-30T12:00",
+      "read": true,
+      "link": {
+        "type": "opportunity",
+        "id": "estagio-desenvolvimento-software"
+      }
+    },
+    {
+      "id": "n-est-5",
+      "userId": "u-estudante",
+      "title": "Biblioteca com horário alargado em época de exames",
+      "category": "aviso",
+      "categoryLabel": "Aviso geral",
+      "createdAt": "2026-11-29T12:00",
+      "read": true,
+      "link": {
+        "type": "location",
+        "id": "biblioteca-central"
+      }
+    },
+    {
+      "id": "n-org-1",
+      "userId": "u-organizador",
+      "title": "8 novas inscrições no Workshop de IA",
+      "category": "inscricoes",
+      "categoryLabel": "Inscrições",
+      "createdAt": "2026-12-02T11:00",
+      "read": false,
+      "link": {
+        "type": "event",
+        "id": "workshop-inteligencia-artificial"
+      }
+    },
+    {
+      "id": "n-org-2",
+      "userId": "u-organizador",
+      "title": "Evento \"Jornadas Científicas\" em revisão pela administração",
+      "category": "aprovacoes",
+      "categoryLabel": "Aprovações",
+      "createdAt": "2026-12-02T08:00",
+      "read": false,
+      "link": {
+        "type": "event",
+        "id": "jornadas-cientificas-engenharia"
+      }
+    },
+    {
+      "id": "n-org-3",
+      "userId": "u-organizador",
+      "title": "Lembrete: validar inscrições até sexta",
+      "category": "lembretes",
+      "categoryLabel": "Lembrete",
+      "createdAt": "2026-12-01T12:00",
+      "read": false,
+      "link": {
+        "type": "event",
+        "id": "workshop-inteligencia-artificial"
+      }
+    },
+    {
+      "id": "n-org-4",
+      "userId": "u-organizador",
+      "title": "Workshop de IA atingiu 80% da capacidade",
+      "category": "evento",
+      "categoryLabel": "Alerta de evento",
+      "createdAt": "2026-11-30T12:00",
+      "read": true,
+      "link": {
+        "type": "event",
+        "id": "workshop-inteligencia-artificial"
+      }
+    },
+    {
+      "id": "n-org-5",
+      "userId": "u-organizador",
+      "title": "Pedido de criação de grupo aprovado",
+      "category": "aprovacoes",
+      "categoryLabel": "Aprovações",
+      "createdAt": "2026-11-27T12:00",
+      "read": true,
+      "link": {
+        "type": "group",
+        "id": "nucleo-estudantes-informatica"
+      }
+    },
+    {
+      "id": "n-adm-1",
+      "userId": "u-admin",
+      "title": "Workshop de IA a 80% da capacidade",
+      "category": "alerta",
+      "categoryLabel": "Alerta do sistema",
+      "createdAt": "2026-12-02T09:00",
+      "read": false,
+      "link": {
+        "type": "event",
+        "id": "workshop-inteligencia-artificial"
+      }
+    },
+    {
+      "id": "n-adm-2",
+      "userId": "u-admin",
+      "title": "12 novos estudantes internacionais esta semana",
+      "category": "sugestao",
+      "categoryLabel": "Sugestão",
+      "createdAt": "2026-12-01T09:00",
+      "read": false,
+      "link": null
+    },
+    {
+      "id": "n-adm-3",
+      "userId": "u-admin",
+      "title": "Interesse em \"Empreendedorismo\" subiu 34%",
+      "category": "sugestao",
+      "categoryLabel": "Sugestão",
+      "createdAt": "2026-11-30T09:00",
+      "read": false,
+      "link": null
+    }
+  ],
+  "broadcasts": [
+    {
+      "id": "b-1",
+      "title": "Lembrete: Workshop de IA amanhã",
+      "type": "evento",
+      "typeLabel": "Alerta de evento",
+      "audience": "Inscritos no evento",
+      "recipients": 120,
+      "channel": "app-email",
+      "channelLabel": "App + email",
+      "sendAt": "2027-03-14T10:00",
+      "status": "enviada",
+      "link": {
+        "type": "event",
+        "id": "workshop-inteligencia-artificial"
+      }
+    },
+    {
+      "id": "b-2",
+      "title": "Feira de Emprego: inscrições a terminar",
+      "type": "lembrete",
+      "typeLabel": "Lembrete de inscrição",
+      "audience": "Todos os estudantes",
+      "recipients": 4310,
+      "channel": "app",
+      "channelLabel": "App",
+      "sendAt": "2027-03-13T18:00",
+      "status": "enviada",
+      "link": {
+        "type": "event",
+        "id": "feira-emprego-upb-2027"
+      }
+    },
+    {
+      "id": "b-3",
+      "title": "Recomendação: Palestra Empreendedorismo",
+      "type": "recomendacao",
+      "typeLabel": "Recomendação",
+      "audience": "Interesse: Empreendedorismo",
+      "recipients": 860,
+      "channel": "app",
+      "channelLabel": "App",
+      "sendAt": "2027-03-13T09:00",
+      "status": "automatica",
+      "link": {
+        "type": "event",
+        "id": "palestra-empreendedorismo-tech"
+      }
+    },
+    {
+      "id": "b-4",
+      "title": "Biblioteca com horário alargado",
+      "type": "aviso",
+      "typeLabel": "Aviso geral",
+      "audience": "Todos",
+      "recipients": 4812,
+      "channel": "app-email",
+      "channelLabel": "App + email",
+      "sendAt": "2027-03-11T12:00",
+      "status": "enviada",
+      "link": {
+        "type": "location",
+        "id": "biblioteca-central"
+      }
+    },
+    {
+      "id": "b-5",
+      "title": "Prazo das bolsas de mérito",
+      "type": "lembrete",
+      "typeLabel": "Lembrete de inscrição",
+      "audience": "2.º e 3.º anos",
+      "recipients": 2100,
+      "channel": "app-email",
+      "channelLabel": "App + email",
+      "sendAt": "2027-03-15T09:00",
+      "status": "agendada",
+      "link": {
+        "type": "opportunity",
+        "id": "bolsa-merito-2026-27"
+      }
     }
   ]
 }
