@@ -56,6 +56,17 @@
   gap: var(--space-1-5);
 }
 
+.sg-topbar-frame {
+  overflow-x: auto;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+}
+
+.sg-topbar-frame .topbar {
+  position: static;
+  width: 1192px;
+}
+
 .sg-sidebars {
   display: flex;
   gap: var(--space-3);

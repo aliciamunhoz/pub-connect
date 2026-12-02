@@ -1,0 +1,117 @@
+import { Bell, Search } from 'lucide-react'
+import { useState } from 'react'
+import type { Language, Role } from '../../types'
+import { ROLE_LABELS } from '../ui/status'
+import './Topbar.css'
+
+export type TopbarUser = {
+  name: string
+  initials: string
+  role: Role
+}
+
+export type TopbarProps = {
+  user: TopbarUser
+  unreadCount?: number
+  language?: Language
+  onLanguageChange?: (language: Language) => void
+  onSearch?: (query: string) => void
+  onNotificationsClick?: () => void
+  searchPlaceholder?: string
+  className?: string
+}
+
+const languages: { value: Language; label: string; name: string }[] = [
+  { value: 'pt', label: 'PT', name: 'Português' },
+  { value: 'en', label: 'EN', name: 'English' },
+]
+
+function Topbar({
+  user,
+  unreadCount = 0,
+  language = 'pt',
+  onLanguageChange,
+  onSearch,
+  onNotificationsClick,
+  searchPlaceholder = 'Pesquisar eventos, grupos, locais…',
+  className,
+}: TopbarProps) {
+  const [query, setQuery] = useState('')
+  const classes = ['topbar', className].filter(Boolean).join(' ')
+  const countLabel = unreadCount > 99 ? '99+' : String(unreadCount)
+
+  return (
+    <header className={classes}>
+      <form
+        className="topbar__search"
+        role="search"
+        onSubmit={(event) => {
+          event.preventDefault()
+          onSearch?.(query.trim())
+        }}
+      >
+        <Search className="topbar__search-icon" size={18} strokeWidth={2} aria-hidden="true" />
+        <input
+          type="search"
+          className="topbar__search-input"
+          placeholder={searchPlaceholder}
+          aria-label="Pesquisa global"
+          value={query}
+          onChange={(event) => setQuery(event.target.value)}
+        />
+      </form>
+
+      <div className="topbar__actions">
+        <div className="topbar__languages" role="group" aria-label="Idioma">
+          {languages.map((item, index) => (
+            <span key={item.value} className="topbar__language-item">
+              {index > 0 && (
+                <span className="topbar__language-divider" aria-hidden="true">
+                  |
+                </span>
+              )}
+              <button
+                type="button"
+                className="topbar__language"
+                lang={item.value}
+                aria-label={item.name}
+                aria-pressed={language === item.value}
+                onClick={() => onLanguageChange?.(item.value)}
+              >
+                {item.label}
+              </button>
+            </span>
+          ))}
+        </div>
+
+        <div className="topbar__notifications">
+          <button
+            type="button"
+            className="topbar__bell"
+            aria-label={unreadCount > 0 ? `Notificações, ${unreadCount} por ler` : 'Notificações'}
+            onClick={onNotificationsClick}
+          >
+            <Bell size={20} strokeWidth={2} aria-hidden="true" />
+          </button>
+          {unreadCount > 0 && (
+            <span className="topbar__count" aria-hidden="true">
+              {countLabel}
+            </span>
+          )}
+        </div>
+
+        <div className="topbar__user">
+          <span className="topbar__avatar" aria-hidden="true">
+            {user.initials}
+          </span>
+          <span className="topbar__identity">
+            <span className="topbar__name">{user.name}</span>
+            <span className="topbar__role">{ROLE_LABELS[user.role]}</span>
+          </span>
+        </div>
+      </div>
+    </header>
+  )
+}
+
+export default Topbar

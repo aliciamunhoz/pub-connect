@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { MemoryRouter } from 'react-router-dom'
 import Sidebar from '../components/layout/Sidebar'
+import Topbar from '../components/layout/Topbar'
 import { ROLE_HOME } from '../components/layout/nav'
 import Badge from '../components/ui/Badge'
 import type { BadgeTone } from '../components/ui/Badge'
@@ -23,7 +24,7 @@ import Toggle from '../components/ui/Toggle'
 import { useToast } from '../context/useToast'
 import { REGISTRATION_STATUS, ROLE_LABELS, USER_STATUS } from '../components/ui/status'
 import { loadDb } from '../data/store'
-import type { Role, User } from '../types'
+import type { AppNotification, Language, Role, User } from '../types'
 import './StyleGuide.css'
 
 type Swatch = { token: string; hex: string }
@@ -222,6 +223,50 @@ function UsersTableDemo() {
         )}
       />
     </Tabs>
+  )
+}
+
+function TopbarDemo() {
+  const toast = useToast()
+  const [user, setUser] = useState<User | null>(null)
+  const [notifications, setNotifications] = useState<AppNotification[]>([])
+  const [language, setLanguage] = useState<Language>('pt')
+
+  useEffect(() => {
+    let active = true
+    loadDb().then((db) => {
+      if (!active) return
+      const student = db.users.find((item) => item.id === 'u-estudante') ?? null
+      setUser(student)
+      setNotifications(db.notifications.filter((item) => item.userId === 'u-estudante'))
+      if (student?.language) setLanguage(student.language)
+    })
+    return () => {
+      active = false
+    }
+  }, [])
+
+  if (!user) return <p className="sg-spec">A carregar utilizador…</p>
+
+  const unread = notifications.filter((item) => !item.read).length
+
+  return (
+    <div className="sg-topbar-frame">
+      <Topbar
+        user={user}
+        unreadCount={unread}
+        language={language}
+        onLanguageChange={(value) => {
+          setLanguage(value)
+          toast.info(value === 'pt' ? 'Idioma: Português' : 'Language: English')
+        }}
+        onSearch={(query) => toast.info(query ? `Pesquisar: “${query}”` : 'Escreve algo para pesquisar')}
+        onNotificationsClick={() => {
+          setNotifications(notifications.map((item) => ({ ...item, read: true })))
+          toast.success('Notificações marcadas como lidas')
+        }}
+      />
+    </div>
   )
 }
 
@@ -468,6 +513,11 @@ function StyleGuide() {
       <section className="sg-section">
         <h3>Tabela e separadores · Utilizadores</h3>
         <UsersTableDemo />
+      </section>
+
+      <section className="sg-section">
+        <h3>Topbar</h3>
+        <TopbarDemo />
       </section>
 
       <section className="sg-section">
