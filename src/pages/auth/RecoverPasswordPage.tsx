@@ -4,6 +4,7 @@ import { useNavigate } from 'react-router-dom'
 import Button from '../../components/ui/Button'
 import Input from '../../components/ui/Input'
 import { useToast } from '../../context/useToast'
+import { PUBLIC_ROUTES } from '../../routeTable'
 import AuthLayout from './AuthLayout'
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
@@ -62,7 +63,7 @@ function RecoverPasswordPage() {
 
         <div className="auth__actions">
           <Button type="submit">Enviar link de recuperação</Button>
-          <Button variant="secondary" onClick={() => navigate('/entrar')}>
+          <Button variant="secondary" onClick={() => navigate(PUBLIC_ROUTES.login)}>
             Voltar ao login
           </Button>
         </div>

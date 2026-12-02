@@ -8,6 +8,7 @@ import Input from '../../components/ui/Input'
 import { ROLE_LABELS } from '../../components/ui/status'
 import { useSession } from '../../context/useSession'
 import { useToast } from '../../context/useToast'
+import { PUBLIC_ROUTES } from '../../routeTable'
 import type { Role } from '../../types'
 import AuthLayout from './AuthLayout'
 
@@ -117,7 +118,7 @@ function LoginPage() {
             checked={remember}
             onChange={(event) => setRemember(event.target.checked)}
           />
-          <Link to="/recuperar-palavra-passe" className="auth__link">
+          <Link to={PUBLIC_ROUTES.recoverPassword} className="auth__link">
             Esqueci-me da palavra-passe
           </Link>
         </div>

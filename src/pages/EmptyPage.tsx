@@ -1,17 +1,20 @@
-import { useLocation } from 'react-router-dom'
-import { NAV } from '../components/layout/nav'
+import { useDocumentTitle } from '../hooks/useDocumentTitle'
 import './EmptyPage.css'
 
-const allItems = Object.values(NAV).flat()
+export type EmptyPageProps = {
+  title: string
+  screen?: string
+}
 
-function EmptyPage() {
-  const { pathname } = useLocation()
-  const current = allItems.find((item) => item.path === pathname.replace(/\/$/, ''))
+function EmptyPage({ title, screen }: EmptyPageProps) {
+  useDocumentTitle(title)
 
   return (
     <>
-      <h1>{current?.label ?? 'Página não encontrada'}</h1>
-      <p className="empty-page__text">Esta página ainda está vazia.</p>
+      <h1>{title}</h1>
+      <p className="empty-page__text">
+        Esta página ainda está vazia.{screen && <span className="empty-page__screen"> · {screen}</span>}
+      </p>
     </>
   )
 }

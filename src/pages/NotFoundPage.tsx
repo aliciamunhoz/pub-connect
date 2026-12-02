@@ -1,0 +1,54 @@
+import { useNavigate } from 'react-router-dom'
+import { ROLE_HOME } from '../components/layout/nav'
+import Button from '../components/ui/Button'
+import { useSession } from '../context/useSession'
+import { useDocumentTitle } from '../hooks/useDocumentTitle'
+import { PUBLIC_ROUTES } from '../routeTable'
+import './NotFoundPage.css'
+
+function NotFoundPage({ standalone = false }: { standalone?: boolean }) {
+  const navigate = useNavigate()
+  const { user } = useSession()
+  useDocumentTitle('Página não encontrada')
+
+  const home = user ? ROLE_HOME[user.role] : PUBLIC_ROUTES.login
+  const canGoBack = window.history.state?.idx > 0
+
+  const content = (
+    <section className="not-found" aria-labelledby="not-found-title">
+      <div className="not-found__art" aria-hidden="true">
+        <svg
+          width="56"
+          height="56"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="1.6"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        >
+          <path d="M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0" />
+          <path d="M10 8.25a2.1 2.1 0 1 1 2.8 1.98c-.5.2-.8.62-.8 1.12V12" />
+          <path d="M12 14.75h.01" />
+        </svg>
+      </div>
+      <p className="not-found__code">404</p>
+      <h1 id="not-found-title" className="not-found__title">
+        Página não encontrada
+      </h1>
+      <p className="not-found__text">
+        A página que procuras não existe ou foi movida. Verifica o endereço ou volta à página inicial.
+      </p>
+      <div className="not-found__actions">
+        <Button variant="secondary" onClick={() => (canGoBack ? navigate(-1) : navigate(home, { replace: true }))}>
+          Voltar atrás
+        </Button>
+        <Button onClick={() => navigate(home)}>{user ? 'Ir para a página inicial' : 'Ir para o login'}</Button>
+      </div>
+    </section>
+  )
+
+  return standalone ? <main className="not-found-page">{content}</main> : content
+}
+
+export default NotFoundPage

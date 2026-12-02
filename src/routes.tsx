@@ -1,0 +1,82 @@
+import { useEffect, useState } from 'react'
+import { Navigate, Route, Routes, useLocation } from 'react-router-dom'
+import RoleLayout from './components/layout/RoleLayout'
+import { ROLE_HOME } from './components/layout/nav'
+import { useSession } from './context/useSession'
+import { loadDb } from './data/store'
+import EmptyPage from './pages/EmptyPage'
+import NotFoundPage from './pages/NotFoundPage'
+import StyleGuide from './pages/StyleGuide'
+import LoginPage from './pages/auth/LoginPage'
+import RecoverPasswordPage from './pages/auth/RecoverPasswordPage'
+import { PUBLIC_ROUTES, ROLE_ROUTES } from './routeTable'
+import type { Role } from './types'
+
+const roles = Object.keys(ROLE_ROUTES) as Role[]
+
+function StyleGuidePage() {
+  const [eventCount, setEventCount] = useState<number | null>(null)
+  const [error, setError] = useState<string | null>(null)
+
+  useEffect(() => {
+    let active = true
+    loadDb()
+      .then((db) => {
+        if (active) setEventCount(db.events.length)
+      })
+      .catch((err: unknown) => {
+        if (active) setError(err instanceof Error ? err.message : String(err))
+      })
+    return () => {
+      active = false
+    }
+  }, [])
+
+  return (
+    <>
+      <p className="db-status" data-testid="event-count">
+        {error ?? (eventCount === null ? 'A carregar dados…' : `${eventCount} eventos carregados`)}
+      </p>
+      <StyleGuide />
+    </>
+  )
+}
+
+function UnknownRoute() {
+  const { user, status } = useSession()
+  if (status === 'loading') return <p className="db-status">A carregar sessão…</p>
+  if (!user) return <NotFoundPage standalone />
+  return (
+    <RoleLayout role={user.role}>
+      <NotFoundPage />
+    </RoleLayout>
+  )
+}
+
+function AppRoutes() {
+  const { pathname } = useLocation()
+  if (pathname.replace(/\/$/, '') === PUBLIC_ROUTES.styleGuide) return <StyleGuidePage />
+
+  return (
+    <Routes>
+      <Route path="/" element={<Navigate to={PUBLIC_ROUTES.login} replace />} />
+      <Route path={PUBLIC_ROUTES.login} element={<LoginPage />} />
+      <Route path={PUBLIC_ROUTES.recoverPassword} element={<RecoverPasswordPage />} />
+      {roles.map((role) => (
+        <Route key={role} path={ROLE_HOME[role]} element={<RoleLayout role={role} />}>
+          {ROLE_ROUTES[role].map(({ path, title, screen }) =>
+            path ? (
+              <Route key={path} path={path} element={<EmptyPage title={title} screen={screen} />} />
+            ) : (
+              <Route key="index" index element={<EmptyPage title={title} screen={screen} />} />
+            ),
+          )}
+          <Route path="*" element={<NotFoundPage />} />
+        </Route>
+      ))}
+      <Route path="*" element={<UnknownRoute />} />
+    </Routes>
+  )
+}
+
+export default AppRoutes
