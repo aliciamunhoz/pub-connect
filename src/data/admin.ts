@@ -1,0 +1,214 @@
+import type {
+  AcademicEvent,
+  AppData,
+  Broadcast,
+  BroadcastChannel,
+  BroadcastType,
+  CampusLocation,
+  LinkTarget,
+  LocationCategory,
+  MapArea,
+  Opportunity,
+  OpportunityDetails,
+  OpportunityType,
+  User,
+} from '../types'
+import { loadDb, saveDb } from './store'
+import {
+  BROADCAST_TYPE_LABELS,
+  LOCATION_CATEGORY_LABELS,
+  OPPORTUNITY_TYPE_LABELS,
+  now,
+  pushNotification,
+  requireRole,
+  requireText,
+  slugify,
+  uniqueId,
+} from './utils'
+
+export async function aprovarEvento(userId: string, eventId: string): Promise<AcademicEvent> {
+  const db = await loadDb()
+  requireRole(db, userId, ['admin'])
+  const event = db.events.find((e) => e.id === eventId)
+  if (!event) throw new Error('Evento não encontrado.')
+  if (event.status !== 'pendente') throw new Error('Este evento não está a aguardar aprovação.')
+
+  event.status = 'publicado'
+  if (event.createdBy) {
+    pushNotification(db, event.createdBy, `Evento "${event.title}" aprovado e publicado`, 'aprovacoes', 'Aprovações', { type: 'event', id: event.id })
+  }
+
+  saveDb(db)
+  return event
+}
+
+export type NovaOportunidade = {
+  title: string
+  type: OpportunityType
+  entity: string
+  deadline: string
+  summary?: string
+  details?: OpportunityDetails
+  requirements?: string[]
+  howToApply?: string[]
+  tags?: string[]
+  rascunho?: boolean
+}
+
+export async function publicarOportunidade(userId: string, input: NovaOportunidade): Promise<Opportunity> {
+  const db = await loadDb()
+  requireRole(db, userId, ['admin'])
+  const title = requireText(input.title, 'Título')
+  const entity = requireText(input.entity, 'Entidade')
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(input.deadline)) throw new Error('O prazo tem de estar no formato AAAA-MM-DD.')
+  if (!input.rascunho && input.deadline < now().slice(0, 10)) throw new Error('O prazo não pode ser anterior a hoje.')
+
+  const opportunity: Opportunity = {
+    id: uniqueId(slugify(title).startsWith(input.type) ? title : `${input.type}-${title}`, db.opportunities),
+    title,
+    type: input.type,
+    typeLabel: OPPORTUNITY_TYPE_LABELS[input.type],
+    entity,
+    deadline: input.deadline,
+    status: input.rascunho ? 'rascunho' : 'ativa',
+    interested: 0,
+    tags: input.tags ?? [],
+    summary: input.summary?.trim() ?? '',
+    details: input.details ?? {},
+    requirements: input.requirements ?? [],
+    howToApply: input.howToApply ?? [],
+    savedBy: [],
+  }
+
+  db.opportunities.push(opportunity)
+  saveDb(db)
+  return opportunity
+}
+
+export type Audiencia =
+  | { kind: 'todos' }
+  | { kind: 'estudantes' }
+  | { kind: 'inscritos'; eventId: string }
+  | { kind: 'interesse'; interest: string }
+
+export type NovaNotificacao = {
+  title: string
+  type: BroadcastType
+  audience: Audiencia
+  channel: BroadcastChannel
+  sendAt?: string
+  link?: LinkTarget | null
+}
+
+function resolveAudience(db: AppData, sender: User, audience: Audiencia): { users: User[]; label: string } {
+  if (sender.role === 'organizador') {
+    if (audience.kind !== 'inscritos') throw new Error('Só podes enviar notificações aos inscritos dos teus eventos.')
+    const event = db.events.find((e) => e.id === audience.eventId)
+    if (!event || event.createdBy !== sender.id) throw new Error('Só podes enviar notificações aos inscritos dos teus eventos.')
+  }
+
+  switch (audience.kind) {
+    case 'todos':
+      return { users: db.users.filter((u) => u.status === 'ativo'), label: 'Todos' }
+    case 'estudantes':
+      return { users: db.users.filter((u) => u.role === 'estudante' && u.status === 'ativo'), label: 'Todos os estudantes' }
+    case 'inscritos': {
+      if (!db.events.some((e) => e.id === audience.eventId)) throw new Error('Evento não encontrado.')
+      const ids = new Set(
+        db.registrations
+          .filter((r) => r.eventId === audience.eventId && (r.status === 'confirmada' || r.status === 'pendente'))
+          .map((r) => r.userId),
+      )
+      return { users: db.users.filter((u) => ids.has(u.id)), label: 'Inscritos no evento' }
+    }
+    case 'interesse':
+      return {
+        users: db.users.filter((u) => u.status === 'ativo' && u.interests?.includes(audience.interest)),
+        label: `Interesse: ${audience.interest}`,
+      }
+  }
+}
+
+export async function enviarNotificacao(userId: string, input: NovaNotificacao): Promise<Broadcast> {
+  const db = await loadDb()
+  const sender = requireRole(db, userId, ['admin', 'organizador'])
+  const title = requireText(input.title, 'Título')
+  const { users, label } = resolveAudience(db, sender, input.audience)
+  if (users.length === 0) throw new Error('Não há destinatários para esta notificação.')
+
+  const sendAt = input.sendAt ?? now()
+  const scheduled = sendAt > now()
+  const typeLabel = BROADCAST_TYPE_LABELS[input.type]
+
+  const broadcast: Broadcast = {
+    id: `b-${Date.now().toString(36)}`,
+    title,
+    type: input.type,
+    typeLabel,
+    audience: label,
+    recipients: users.length,
+    channel: input.channel,
+    channelLabel: input.channel === 'app-email' ? 'App + email' : 'App',
+    sendAt,
+    status: scheduled ? 'agendada' : 'enviada',
+    link: input.link ?? null,
+  }
+
+  db.broadcasts.push(broadcast)
+  if (!scheduled) {
+    for (const user of users) {
+      pushNotification(db, user.id, title, input.type, typeLabel, broadcast.link)
+    }
+  }
+
+  saveDb(db)
+  return broadcast
+}
+
+export type NovoLocal = {
+  name: string
+  category: LocationCategory
+  x: number
+  y: number
+  building?: string
+  hours?: string
+  info?: string[]
+  area?: MapArea
+}
+
+function inRange(value: number) {
+  return Number.isFinite(value) && value >= 0 && value <= 100
+}
+
+export async function adicionarLocal(userId: string, input: NovoLocal): Promise<CampusLocation> {
+  const db = await loadDb()
+  requireRole(db, userId, ['admin'])
+  const name = requireText(input.name, 'Nome')
+  if (!inRange(input.x) || !inRange(input.y)) throw new Error('As coordenadas x e y têm de estar entre 0 e 100.')
+  if (db.locations.some((l) => l.name.toLowerCase() === name.toLowerCase())) throw new Error('Já existe um local com este nome.')
+
+  const size = 10
+  const area: MapArea = input.area ?? {
+    x: Math.min(Math.max(input.x - size / 2, 0), 100 - size),
+    y: Math.min(Math.max(input.y - size / 2, 0), 100 - size),
+    width: size,
+    height: size,
+  }
+
+  const location: CampusLocation = {
+    id: uniqueId(name, db.locations),
+    name,
+    category: input.category,
+    categoryLabel: LOCATION_CATEGORY_LABELS[input.category],
+    building: input.building?.trim() || null,
+    hours: input.hours?.trim() || null,
+    info: input.info?.length ? input.info : null,
+    x: input.x,
+    y: input.y,
+    area,
+  }
+
+  db.locations.push(location)
+  saveDb(db)
+  return location
+}

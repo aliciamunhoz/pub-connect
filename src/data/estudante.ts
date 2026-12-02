@@ -1,22 +1,11 @@
 import type { AppData, AppNotification, Group, Registration, RegistrationStatus } from '../types'
 import { loadDb, saveDb } from './store'
+import { findUser, now } from './utils'
 
 const ACTIVE_STATUSES: RegistrationStatus[] = ['pendente', 'confirmada', 'lista-espera']
 
-function now(): string {
-  const d = new Date()
-  const pad = (n: number) => String(n).padStart(2, '0')
-  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`
-}
-
 function registrationId(eventId: string, userId: string): string {
   return `r-${eventId}-${userId.replace(/^u-/, '')}`
-}
-
-function findUser(db: AppData, userId: string) {
-  const user = db.users.find((u) => u.id === userId)
-  if (!user) throw new Error('Utilizador não encontrado.')
-  return user
 }
 
 function findActiveRegistration(db: AppData, userId: string, eventId: string) {

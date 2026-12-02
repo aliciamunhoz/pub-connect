@@ -1,0 +1,95 @@
+import type { AcademicEvent, AppData, CapacityUnit, EventType, ProgramItem, Registration } from '../types'
+import { loadDb, saveDb } from './store'
+import { EVENT_TYPE_LABELS, now, pushNotification, requireRole, requireText, uniqueId } from './utils'
+
+export type NovoEvento = {
+  title: string
+  type: EventType
+  date: string
+  location: string
+  locationId?: string | null
+  capacity: number
+  capacityUnit?: CapacityUnit
+  description?: string
+  program?: ProgramItem[]
+  organizer?: string
+  price?: string
+  certificate?: boolean
+  rascunho?: boolean
+}
+
+export async function criarEvento(userId: string, input: NovoEvento): Promise<AcademicEvent> {
+  const db = await loadDb()
+  const user = requireRole(db, userId, ['organizador', 'admin'])
+  const title = requireText(input.title, 'Título')
+  const location = requireText(input.location, 'Local')
+  if (Number.isNaN(Date.parse(input.date))) throw new Error('A data do evento não é válida.')
+  if (!input.rascunho && input.date < now()) throw new Error('A data não pode ser anterior a hoje.')
+  if (!Number.isInteger(input.capacity) || input.capacity <= 0) throw new Error('As vagas têm de ser um número positivo.')
+  if (input.locationId && !db.locations.some((l) => l.id === input.locationId)) throw new Error('Local do mapa não encontrado.')
+
+  const status = input.rascunho ? 'rascunho' : user.role === 'admin' ? 'publicado' : 'pendente'
+
+  const event: AcademicEvent = {
+    id: uniqueId(title, db.events),
+    title,
+    type: input.type,
+    typeLabel: EVENT_TYPE_LABELS[input.type],
+    date: input.date,
+    location,
+    locationId: input.locationId ?? null,
+    organizer: input.organizer?.trim() || ('entity' in user ? user.entity : user.name),
+    createdBy: user.id,
+    status,
+    capacity: input.capacity,
+    registered: 0,
+    capacityUnit: input.capacityUnit ?? 'vagas',
+    pendingValidation: 0,
+    waitlist: 0,
+    price: input.price ?? 'Gratuito',
+    certificate: input.certificate ?? true,
+    description: input.description?.trim() ?? '',
+    program: input.program ?? [],
+  }
+
+  db.events.push(event)
+  saveDb(db)
+  return event
+}
+
+function findManagedRegistration(db: AppData, userId: string, registrationId: string) {
+  const user = requireRole(db, userId, ['organizador', 'admin'])
+  const registration = db.registrations.find((r) => r.id === registrationId)
+  if (!registration) throw new Error('Inscrição não encontrada.')
+  const event = db.events.find((e) => e.id === registration.eventId)
+  if (!event) throw new Error('Evento não encontrado.')
+  if (user.role !== 'admin' && event.createdBy !== user.id) throw new Error('Só podes gerir inscrições dos teus eventos.')
+  if (registration.status !== 'pendente') throw new Error('Esta inscrição já não está a aguardar validação.')
+  return { registration, event }
+}
+
+export async function validarInscricao(userId: string, registrationId: string): Promise<Registration> {
+  const db = await loadDb()
+  const { registration, event } = findManagedRegistration(db, userId, registrationId)
+
+  registration.status = 'confirmada'
+  event.pendingValidation = Math.max(0, event.pendingValidation - 1)
+  pushNotification(db, registration.userId, `Inscrição confirmada: ${event.title}`, 'inscricoes', 'Inscrições', { type: 'event', id: event.id })
+
+  saveDb(db)
+  return registration
+}
+
+export async function recusarInscricao(userId: string, registrationId: string, motivo?: string): Promise<Registration> {
+  const db = await loadDb()
+  const { registration, event } = findManagedRegistration(db, userId, registrationId)
+
+  registration.status = 'recusada'
+  event.pendingValidation = Math.max(0, event.pendingValidation - 1)
+  event.registered = Math.max(0, (event.registered ?? 0) - 1)
+  const detail = motivo?.trim() ? ` — ${motivo.trim()}` : ''
+  pushNotification(db, registration.userId, `Inscrição recusada: ${event.title}${detail}`, 'inscricoes', 'Inscrições', { type: 'event', id: event.id })
+
+  saveDb(db)
+  return registration
+}
