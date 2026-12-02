@@ -1,0 +1,31 @@
+.kpi-card {
+  gap: var(--space-0-5);
+  min-width: 0;
+}
+
+.kpi-card__label {
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-medium);
+  line-height: 16px;
+  color: var(--color-text-muted);
+}
+
+.kpi-card__value {
+  font-family: var(--font-heading);
+  font-size: var(--font-size-4xl);
+  font-weight: var(--font-weight-bold);
+  line-height: 42px;
+  color: var(--color-text);
+}
+
+.kpi-card__note {
+  font-size: var(--font-size-xs);
+  line-height: 15px;
+  color: var(--color-text-muted);
+}
+
+.kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: var(--space-2);
+}

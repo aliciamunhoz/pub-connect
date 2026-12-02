@@ -3,8 +3,10 @@ import Badge from '../components/ui/Badge'
 import type { BadgeTone } from '../components/ui/Badge'
 import Button from '../components/ui/Button'
 import type { ButtonSize, ButtonVariant } from '../components/ui/Button'
+import Card from '../components/ui/Card'
 import Chip from '../components/ui/Chip'
 import type { ChipTone } from '../components/ui/Chip'
+import KpiCard from '../components/ui/KpiCard'
 import { REGISTRATION_STATUS } from '../components/ui/status'
 import './StyleGuide.css'
 
@@ -87,6 +89,13 @@ const typeChips: { label: string; tone: ChipTone }[] = [
   { label: 'Grupo de estudo', tone: 'accent' },
   { label: 'Desportiva', tone: 'success' },
   { label: 'Cultural', tone: 'warning' },
+]
+
+const kpiSamples = [
+  { label: 'Utilizadores ativos', value: '4.812', note: '+126 este mês' },
+  { label: 'Eventos este mês', value: '23', note: '5 a aguardar aprovação' },
+  { label: 'Inscrições pendentes', value: '37', note: 'em 8 eventos' },
+  { label: 'Oportunidades ativas', value: '14', note: '3 terminam esta semana' },
 ]
 
 const filterOptions = ['Todos', 'Workshops', 'Palestras', 'Jornadas científicas', 'Culturais', 'Desportivas']
@@ -198,6 +207,15 @@ function StyleGuide() {
       </section>
 
       <section className="sg-section">
+        <h3>Cards</h3>
+        <div className="kpi-grid">
+          {kpiSamples.map((k) => (
+            <KpiCard key={k.label} label={k.label} value={k.value} note={k.note} />
+          ))}
+        </div>
+      </section>
+
+      <section className="sg-section">
         <h3>Botões</h3>
         <div className="sg-card sg-button-grid">
           <span />
@@ -229,7 +247,7 @@ function StyleGuide() {
 
       <section className="sg-section">
         <h3>Card de referência</h3>
-        <div className="sg-card sg-reference-card" data-card>
+        <Card className="sg-reference-card" data-card>
           <h3>Os teus próximos eventos</h3>
           <div className="sg-event">
             <div>
@@ -238,7 +256,7 @@ function StyleGuide() {
             </div>
             <Badge tone="success">Inscrito</Badge>
           </div>
-        </div>
+        </Card>
       </section>
 
       <section className="sg-section">
