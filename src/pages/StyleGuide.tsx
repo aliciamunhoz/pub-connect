@@ -4,12 +4,15 @@ import type { BadgeTone } from '../components/ui/Badge'
 import Button from '../components/ui/Button'
 import type { ButtonSize, ButtonVariant } from '../components/ui/Button'
 import Card from '../components/ui/Card'
+import Checkbox from '../components/ui/Checkbox'
 import Chip from '../components/ui/Chip'
 import type { ChipTone } from '../components/ui/Chip'
 import Input from '../components/ui/Input'
 import KpiCard from '../components/ui/KpiCard'
+import Radio from '../components/ui/Radio'
 import Select from '../components/ui/Select'
 import Textarea from '../components/ui/Textarea'
+import Toggle from '../components/ui/Toggle'
 import { REGISTRATION_STATUS } from '../components/ui/status'
 import './StyleGuide.css'
 
@@ -109,6 +112,12 @@ const roleOptions = [
 
 const yearOptions = ['1', '2', '3', '4', '5'].map((year) => ({ value: year, label: `${year}.º ano` }))
 
+const notificationToggles = ['Novas inscrições', 'Decisões da administração', 'Lembretes de validação']
+
+const checklistItems = ['Título e tipo', 'Data válida', 'Local disponível']
+
+const exportFormats = ['Excel (.xlsx)', 'CSV', 'PDF']
+
 const filterOptions = ['Todos', 'Workshops', 'Palestras', 'Jornadas científicas', 'Culturais', 'Desportivas']
 
 const buttonSamples: { variant: ButtonVariant; label: string; spec: string }[] = [
@@ -131,6 +140,9 @@ const shadows = ['card', 'toast', 'modal']
 function StyleGuide() {
   const [filter, setFilter] = useState('Todos')
   const [email, setEmail] = useState('rita.alves@gmail.com')
+  const [toggles, setToggles] = useState<Record<string, boolean>>({ 'Novas inscrições': true, 'Decisões da administração': false, 'Lembretes de validação': true })
+  const [checks, setChecks] = useState<Record<string, boolean>>({ 'Título e tipo': true, 'Data válida': false, 'Local disponível': true })
+  const [format, setFormat] = useState('Excel (.xlsx)')
   const emailError = email.trim().toLowerCase().endsWith('@upb.pt') ? undefined : 'Erro: use um email @upb.pt'
 
   return (
@@ -251,6 +263,50 @@ function StyleGuide() {
           />
           <Input label="Número de estudante" placeholder="Ex.: 20231234" />
           <Input label="Departamento" defaultValue="Serviços Académicos" disabled />
+        </Card>
+      </section>
+
+      <section className="sg-section">
+        <h3>Toggle, Checkbox e Radio</h3>
+        <Card className="sg-choice-grid">
+          <div className="sg-stack">
+            <span className="sg-spec">Toggle</span>
+            {notificationToggles.map((name) => (
+              <Toggle
+                key={name}
+                label={name}
+                checked={toggles[name]}
+                onChange={(e) => setToggles({ ...toggles, [name]: e.target.checked })}
+              />
+            ))}
+            <Toggle label="Desativado" disabled />
+          </div>
+          <div className="sg-stack">
+            <span className="sg-spec">Checkbox</span>
+            {checklistItems.map((name) => (
+              <Checkbox
+                key={name}
+                label={name}
+                checked={checks[name]}
+                onChange={(e) => setChecks({ ...checks, [name]: e.target.checked })}
+              />
+            ))}
+            <Checkbox label="Desativado" disabled defaultChecked />
+          </div>
+          <div className="sg-stack" role="radiogroup" aria-label="Formato de exportação">
+            <span className="sg-spec">Radio</span>
+            {exportFormats.map((name) => (
+              <Radio
+                key={name}
+                name="formato"
+                label={name}
+                value={name}
+                checked={format === name}
+                onChange={() => setFormat(name)}
+              />
+            ))}
+            <Radio name="formato-off" label="Desativado" disabled />
+          </div>
         </Card>
       </section>
 

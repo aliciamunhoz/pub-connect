@@ -44,6 +44,18 @@
   align-items: start;
 }
 
+.sg-choice-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: var(--space-3);
+  align-items: start;
+}
+
+.sg-choice-grid .sg-stack {
+  align-items: flex-start;
+  gap: var(--space-1-5);
+}
+
 .sg-form-wide {
   grid-column: 1 / -1;
 }
