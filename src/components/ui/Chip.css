@@ -1,0 +1,69 @@
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-0-5);
+  margin: 0;
+  padding: 6px var(--space-1-5);
+  border: 0;
+  border-radius: var(--radius-full);
+  font-family: var(--font-body);
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-medium);
+  line-height: 15px;
+  white-space: nowrap;
+}
+
+.chip--neutral {
+  background: var(--color-surface-muted);
+  color: var(--color-text-secondary);
+}
+
+.chip--active {
+  background: var(--color-primary);
+  color: var(--color-on-primary);
+}
+
+.chip--primary {
+  background: var(--color-primary-soft);
+  color: var(--color-primary);
+}
+
+.chip--info {
+  background: var(--color-info-soft);
+  color: var(--color-info);
+}
+
+.chip--accent {
+  background: var(--color-accent-soft);
+  color: var(--color-accent);
+}
+
+.chip--success {
+  background: var(--color-success-soft);
+  color: var(--color-success);
+}
+
+.chip--warning {
+  background: var(--color-warning-soft);
+  color: var(--color-warning);
+}
+
+.chip--interactive {
+  cursor: pointer;
+  transition:
+    background-color 0.15s ease,
+    color 0.15s ease;
+}
+
+.chip--interactive.chip--neutral:hover {
+  background: var(--color-border);
+}
+
+.chip--interactive.chip--active:hover {
+  background: var(--color-primary-dark);
+}
+
+.chip--interactive:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+}

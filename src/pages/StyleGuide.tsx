@@ -1,5 +1,11 @@
+import { useState } from 'react'
+import Badge from '../components/ui/Badge'
+import type { BadgeTone } from '../components/ui/Badge'
 import Button from '../components/ui/Button'
 import type { ButtonSize, ButtonVariant } from '../components/ui/Button'
+import Chip from '../components/ui/Chip'
+import type { ChipTone } from '../components/ui/Chip'
+import { REGISTRATION_STATUS } from '../components/ui/status'
 import './StyleGuide.css'
 
 type Swatch = { token: string; hex: string }
@@ -62,20 +68,28 @@ const typeSamples = [
   { el: 'p', cls: 'sg-text-link', text: 'Ver agenda', spec: 'Inter Medium 12 · #7A1535', figma: 'Inter|500|12|#7A1535' },
 ] as const
 
-const statusBadges = [
-  { label: 'Inscrito', tone: 'success', figma: 'Inter|600|11|#16A34A|#E8F6EE' },
-  { label: 'A aguardar validação', tone: 'warning', figma: 'Inter|600|11|#B45309|#FEF4E4' },
+const badgeSamples: { label: string; tone: BadgeTone; figma: string }[] = [
+  { label: 'Publicado', tone: 'success', figma: 'Inter|600|11|#16A34A|#E8F6EE' },
+  { label: 'Rascunho', tone: 'warning', figma: 'Inter|600|11|#B45309|#FEF4E4' },
+  { label: 'Inativo', tone: 'danger', figma: 'Inter|600|11|#DC2626|#FDECEC' },
   { label: 'Nova', tone: 'accent', figma: 'Inter|600|11|#6A1B9A|#F3E8FA' },
-  { label: 'Sem certificado', tone: 'danger', figma: 'Inter|600|11|#DC2626|#FDECEC' },
+  { label: 'Check-in feito', tone: 'info', figma: 'Inter|600|11|#2563EB|#EAF1FE' },
 ]
 
-const categoryChips = [
-  { label: 'Perfil: Estudante', tone: 'primary', figma: 'Inter|500|12|#7A1535|#F8E8EE' },
-  { label: 'Grupo de estudo', tone: 'accent', figma: 'Inter|500|12|#6A1B9A|#F3E8FA' },
-  { label: 'Workshop', tone: 'info', figma: 'Inter|500|12|#2563EB|#EAF1FE' },
-  { label: 'Desportiva', tone: 'success', figma: 'Inter|500|12|#16A34A|#E8F6EE' },
-  { label: 'Cultural', tone: 'warning', figma: 'Inter|500|12|#B45309|#FEF4E4' },
+const registrationSamples = (['confirmada', 'pendente', 'cancelada'] as const).map((status) => ({
+  status,
+  ...REGISTRATION_STATUS[status],
+}))
+
+const typeChips: { label: string; tone: ChipTone }[] = [
+  { label: 'Perfil: Estudante', tone: 'primary' },
+  { label: 'Workshop', tone: 'info' },
+  { label: 'Grupo de estudo', tone: 'accent' },
+  { label: 'Desportiva', tone: 'success' },
+  { label: 'Cultural', tone: 'warning' },
 ]
+
+const filterOptions = ['Todos', 'Workshops', 'Palestras', 'Jornadas científicas', 'Culturais', 'Desportivas']
 
 const buttonSamples: { variant: ButtonVariant; label: string; spec: string }[] = [
   { variant: 'primary', label: 'Inscrever-me no evento', spec: 'Primário' },
@@ -95,6 +109,8 @@ const spaces = ['0-5', '1', '1-5', '2', '2-5', '3', '4', '5', '6', '8', '10', '1
 const shadows = ['card', 'toast', 'modal']
 
 function StyleGuide() {
+  const [filter, setFilter] = useState('Todos')
+
   return (
     <main className="sg">
       <header className="sg-header">
@@ -138,20 +154,46 @@ function StyleGuide() {
       </section>
 
       <section className="sg-section">
-        <h3>Badges e chips</h3>
-        <div className="sg-card sg-row-wrap">
-          {statusBadges.map((b) => (
-            <span key={b.label} className={`sg-badge sg-tone-${b.tone}`} data-figma={b.figma}>
-              {b.label}
-            </span>
-          ))}
+        <h3>Badges</h3>
+        <div className="sg-card sg-stack">
+          <div className="sg-row-wrap">
+            <span className="sg-spec sg-row-label">Cores</span>
+            {badgeSamples.map((b) => (
+              <Badge key={b.label} tone={b.tone} data-figma={b.figma}>
+                {b.label}
+              </Badge>
+            ))}
+          </div>
+          <div className="sg-row-wrap">
+            <span className="sg-spec sg-row-label">Inscrições</span>
+            {registrationSamples.map((r) => (
+              <Badge key={r.status} tone={r.tone} data-status={r.status}>
+                {r.label}
+              </Badge>
+            ))}
+          </div>
         </div>
-        <div className="sg-card sg-row-wrap">
-          {categoryChips.map((c) => (
-            <span key={c.label} className={`sg-chip sg-tone-${c.tone}`} data-figma={c.figma}>
-              {c.label}
-            </span>
-          ))}
+      </section>
+
+      <section className="sg-section">
+        <h3>Chips</h3>
+        <div className="sg-card sg-stack">
+          <div className="sg-row-wrap">
+            <span className="sg-spec sg-row-label">Filtros</span>
+            {filterOptions.map((option) => (
+              <Chip key={option} active={filter === option} onClick={() => setFilter(option)}>
+                {option}
+              </Chip>
+            ))}
+          </div>
+          <div className="sg-row-wrap">
+            <span className="sg-spec sg-row-label">Por tipo</span>
+            {typeChips.map((c) => (
+              <Chip key={c.label} tone={c.tone}>
+                {c.label}
+              </Chip>
+            ))}
+          </div>
         </div>
       </section>
 
@@ -194,7 +236,7 @@ function StyleGuide() {
               <p className="sg-text-item">Workshop de Inteligência Artificial</p>
               <p className="sg-text-meta">15/03/2027 · 14:00 · Auditório Principal</p>
             </div>
-            <span className="sg-badge sg-tone-success">Inscrito</span>
+            <Badge tone="success">Inscrito</Badge>
           </div>
         </div>
       </section>
