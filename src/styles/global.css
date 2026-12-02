@@ -75,6 +75,13 @@ button {
   cursor: pointer;
 }
 
+.db-status {
+  padding: var(--space-1-5) var(--space-4);
+  background: var(--color-primary-soft);
+  color: var(--color-primary);
+  font-weight: var(--font-weight-semibold);
+}
+
 img,
 svg {
   display: block;
