@@ -9,6 +9,7 @@ import Chip from '../components/ui/Chip'
 import type { ChipTone } from '../components/ui/Chip'
 import Input from '../components/ui/Input'
 import KpiCard from '../components/ui/KpiCard'
+import Modal from '../components/ui/Modal'
 import Radio from '../components/ui/Radio'
 import Select from '../components/ui/Select'
 import Textarea from '../components/ui/Textarea'
@@ -143,6 +144,8 @@ function StyleGuide() {
   const [toggles, setToggles] = useState<Record<string, boolean>>({ 'Novas inscrições': true, 'Decisões da administração': false, 'Lembretes de validação': true })
   const [checks, setChecks] = useState<Record<string, boolean>>({ 'Título e tipo': true, 'Data válida': false, 'Local disponível': true })
   const [format, setFormat] = useState('Excel (.xlsx)')
+  const [modalOpen, setModalOpen] = useState(false)
+  const [modalResult, setModalResult] = useState('Nenhuma ação ainda')
   const emailError = email.trim().toLowerCase().endsWith('@upb.pt') ? undefined : 'Erro: use um email @upb.pt'
 
   return (
@@ -308,6 +311,56 @@ function StyleGuide() {
             <Radio name="formato-off" label="Desativado" disabled />
           </div>
         </Card>
+      </section>
+
+      <section className="sg-section">
+        <h3>Modal</h3>
+        <Card className="sg-row-wrap">
+          <Button onClick={() => setModalOpen(true)}>Abrir modal de teste</Button>
+          <span className="sg-spec" data-modal-result>
+            {modalResult}
+          </span>
+        </Card>
+        <Modal
+          open={modalOpen}
+          onClose={() => {
+            setModalOpen(false)
+            setModalResult('Fechado sem alterações')
+          }}
+          icon="!"
+          title="Cancelar evento?"
+          description="O evento “Workshop de Inteligência Artificial” (15/03/2027 · 14:00) passa a cancelado e deixa de aceitar inscrições. Esta ação não pode ser desfeita."
+          actions={
+            <>
+              <Button
+                variant="secondary"
+                onClick={() => {
+                  setModalOpen(false)
+                  setModalResult('Evento mantido')
+                }}
+              >
+                Manter evento
+              </Button>
+              <Button
+                onClick={() => {
+                  setModalOpen(false)
+                  setModalResult('Evento cancelado')
+                }}
+              >
+                Sim, cancelar evento
+              </Button>
+            </>
+          }
+        >
+          <Textarea
+            label="Motivo do cancelamento"
+            required
+            rows={3}
+            defaultValue="Indisponibilidade do orador convidado. O workshop será reagendado e a nova data será comunicada."
+          />
+          <Checkbox label="Notificar inscritos (120) por email e na app" defaultChecked />
+          <Checkbox label="Incluir motivo na notificação" defaultChecked />
+        </Modal>
       </section>
 
       <section className="sg-section">
