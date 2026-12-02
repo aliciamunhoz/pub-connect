@@ -1,0 +1,204 @@
+import './StyleGuide.css'
+
+type Swatch = { token: string; hex: string }
+
+const colorGroups: { title: string; swatches: Swatch[] }[] = [
+  {
+    title: 'Principais',
+    swatches: [
+      { token: '--color-primary', hex: '#7A1535' },
+      { token: '--color-primary-dark', hex: '#5A0F27' },
+      { token: '--color-primary-soft', hex: '#F8E8EE' },
+      { token: '--color-primary-subtle', hex: '#FCF7F9' },
+      { token: '--color-primary-muted', hex: '#7A1535 · 80%' },
+      { token: '--color-primary-border', hex: '#7A1535 · 45%' },
+    ],
+  },
+  {
+    title: 'Semânticas',
+    swatches: [
+      { token: '--color-success', hex: '#16A34A' },
+      { token: '--color-success-soft', hex: '#E8F6EE' },
+      { token: '--color-warning', hex: '#B45309' },
+      { token: '--color-warning-soft', hex: '#FEF4E4' },
+      { token: '--color-danger', hex: '#DC2626' },
+      { token: '--color-danger-soft', hex: '#FDECEC' },
+      { token: '--color-info', hex: '#2563EB' },
+      { token: '--color-info-soft', hex: '#EAF1FE' },
+      { token: '--color-accent', hex: '#6A1B9A' },
+      { token: '--color-accent-soft', hex: '#F3E8FA' },
+    ],
+  },
+  {
+    title: 'Neutras',
+    swatches: [
+      { token: '--color-white', hex: '#FFFFFF' },
+      { token: '--color-gray-50', hex: '#F8F9FC' },
+      { token: '--color-gray-100', hex: '#F3F4F6' },
+      { token: '--color-gray-150', hex: '#EDF1F5' },
+      { token: '--color-gray-200', hex: '#E5E7EB' },
+      { token: '--color-gray-300', hex: '#D1D5DB' },
+      { token: '--color-gray-400', hex: '#9CA3AF' },
+      { token: '--color-gray-500', hex: '#6B7280' },
+      { token: '--color-gray-700', hex: '#374151' },
+      { token: '--color-gray-900', hex: '#111827' },
+      { token: '--color-overlay', hex: '#111827 · 55%' },
+    ],
+  },
+]
+
+const typeSamples = [
+  { el: 'h1', text: 'Olá, João', spec: 'Poppins Bold 28 · #111827', figma: 'Poppins|700|28|#111827' },
+  { el: 'h2', text: 'Inscrição confirmada!', spec: 'Poppins Bold 22 · #111827', figma: 'Poppins|700|22|#111827' },
+  { el: 'h3', text: 'Os teus próximos eventos', spec: 'Poppins SemiBold 16 · #111827', figma: 'Poppins|600|16|#111827' },
+  { el: 'h4', text: 'Palestra: Empreendedorismo Tech', spec: 'Poppins SemiBold 15 · #111827', figma: 'Poppins|600|15|#111827' },
+  { el: 'p', cls: 'sg-text-subtitle', text: 'Engenharia Informática · 2.º ano', spec: 'Inter Regular 14 · #6B7280', figma: 'Inter|400|14|#6B7280' },
+  { el: 'p', cls: 'sg-text-item', text: 'Workshop de Inteligência Artificial', spec: 'Inter SemiBold 14 · #111827', figma: 'Inter|600|14|#111827' },
+  { el: 'p', cls: 'sg-text-nav', text: 'Agenda Académica', spec: 'Inter Regular 14 · #374151', figma: 'Inter|400|14|#374151' },
+  { el: 'p', cls: 'sg-text-meta', text: '15/03/2027 · 14:00 · Auditório Principal', spec: 'Inter Regular 12 · #6B7280', figma: 'Inter|400|12|#6B7280' },
+  { el: 'p', cls: 'sg-text-hint', text: 'Com base em: Tecnologia, Empreendedorismo', spec: 'Inter Medium 12 · #6B7280', figma: 'Inter|500|12|#6B7280' },
+  { el: 'p', cls: 'sg-text-link', text: 'Ver agenda', spec: 'Inter Medium 12 · #7A1535', figma: 'Inter|500|12|#7A1535' },
+] as const
+
+const statusBadges = [
+  { label: 'Inscrito', tone: 'success', figma: 'Inter|600|11|#16A34A|#E8F6EE' },
+  { label: 'A aguardar validação', tone: 'warning', figma: 'Inter|600|11|#B45309|#FEF4E4' },
+  { label: 'Nova', tone: 'accent', figma: 'Inter|600|11|#6A1B9A|#F3E8FA' },
+  { label: 'Sem certificado', tone: 'danger', figma: 'Inter|600|11|#DC2626|#FDECEC' },
+]
+
+const categoryChips = [
+  { label: 'Perfil: Estudante', tone: 'primary', figma: 'Inter|500|12|#7A1535|#F8E8EE' },
+  { label: 'Grupo de estudo', tone: 'accent', figma: 'Inter|500|12|#6A1B9A|#F3E8FA' },
+  { label: 'Workshop', tone: 'info', figma: 'Inter|500|12|#2563EB|#EAF1FE' },
+  { label: 'Desportiva', tone: 'success', figma: 'Inter|500|12|#16A34A|#E8F6EE' },
+  { label: 'Cultural', tone: 'warning', figma: 'Inter|500|12|#B45309|#FEF4E4' },
+]
+
+const radii = ['xs', 'sm', 'md', 'input', 'lg', 'xl', 'full']
+const spaces = ['0-5', '1', '1-5', '2', '2-5', '3', '4', '5', '6', '8', '10', '12']
+const shadows = ['card', 'toast', 'modal']
+
+function StyleGuide() {
+  return (
+    <main className="sg">
+      <header className="sg-header">
+        <h1>Guia de estilo</h1>
+        <p className="sg-text-subtitle">Página temporária para comparar os tokens com o Figma (EST-01 · Página inicial)</p>
+      </header>
+
+      <section className="sg-section">
+        <h3>Tipografia</h3>
+        <div className="sg-card sg-type-list">
+          {typeSamples.map((s) => {
+            const Tag = s.el
+            return (
+              <div className="sg-type-row" key={s.text}>
+                <Tag className={'cls' in s ? s.cls : undefined} data-figma={s.figma}>
+                  {s.text}
+                </Tag>
+                <span className="sg-spec">{s.spec}</span>
+              </div>
+            )
+          })}
+        </div>
+      </section>
+
+      <section className="sg-section">
+        <h3>Cores</h3>
+        {colorGroups.map((group) => (
+          <div key={group.title} className="sg-color-group">
+            <h4>{group.title}</h4>
+            <div className="sg-swatches">
+              {group.swatches.map((s) => (
+                <div className="sg-swatch" key={s.token}>
+                  <div className="sg-swatch-color" style={{ background: `var(${s.token})` }} data-token={s.token} />
+                  <code>{s.token}</code>
+                  <span className="sg-spec">{s.hex}</span>
+                </div>
+              ))}
+            </div>
+          </div>
+        ))}
+      </section>
+
+      <section className="sg-section">
+        <h3>Badges e chips</h3>
+        <div className="sg-card sg-row-wrap">
+          {statusBadges.map((b) => (
+            <span key={b.label} className={`sg-badge sg-tone-${b.tone}`} data-figma={b.figma}>
+              {b.label}
+            </span>
+          ))}
+        </div>
+        <div className="sg-card sg-row-wrap">
+          {categoryChips.map((c) => (
+            <span key={c.label} className={`sg-chip sg-tone-${c.tone}`} data-figma={c.figma}>
+              {c.label}
+            </span>
+          ))}
+        </div>
+      </section>
+
+      <section className="sg-section">
+        <h3>Botões e navegação</h3>
+        <div className="sg-card sg-row-wrap">
+          <span className="sg-nav sg-nav-active">Página inicial</span>
+          <span className="sg-nav">Agenda Académica</span>
+          <button type="button" className="sg-btn-outline">Inscrever-me</button>
+        </div>
+      </section>
+
+      <section className="sg-section">
+        <h3>Card de referência</h3>
+        <div className="sg-card sg-reference-card" data-card>
+          <h3>Os teus próximos eventos</h3>
+          <div className="sg-event">
+            <div>
+              <p className="sg-text-item">Workshop de Inteligência Artificial</p>
+              <p className="sg-text-meta">15/03/2027 · 14:00 · Auditório Principal</p>
+            </div>
+            <span className="sg-badge sg-tone-success">Inscrito</span>
+          </div>
+        </div>
+      </section>
+
+      <section className="sg-section">
+        <h3>Raios</h3>
+        <div className="sg-row-wrap">
+          {radii.map((r) => (
+            <div key={r} className="sg-token-demo">
+              <div className="sg-radius-box" style={{ borderRadius: `var(--radius-${r})` }} />
+              <code>--radius-{r}</code>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      <section className="sg-section">
+        <h3>Espaços (grelha de 8)</h3>
+        <div className="sg-card sg-space-list">
+          {spaces.map((s) => (
+            <div key={s} className="sg-space-row">
+              <code>--space-{s}</code>
+              <div className="sg-space-bar" style={{ width: `var(--space-${s})` }} />
+            </div>
+          ))}
+        </div>
+      </section>
+
+      <section className="sg-section">
+        <h3>Sombras</h3>
+        <div className="sg-row-wrap">
+          {shadows.map((s) => (
+            <div key={s} className="sg-shadow-box" style={{ boxShadow: `var(--shadow-${s})` }}>
+              <code>--shadow-{s}</code>
+            </div>
+          ))}
+        </div>
+      </section>
+    </main>
+  )
+}
+
+export default StyleGuide

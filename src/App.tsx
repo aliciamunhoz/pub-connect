@@ -1,5 +1,7 @@
+import StyleGuide from './pages/StyleGuide'
+
 function App() {
-  return <h1>UPB Connect</h1>
+  return <StyleGuide />
 }
 
 export default App
