@@ -1,0 +1,4 @@
+.empty-page__text {
+  font-size: var(--font-size-md);
+  color: var(--color-text-muted);
+}

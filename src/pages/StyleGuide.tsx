@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { MemoryRouter } from 'react-router-dom'
+import { Route, Routes } from 'react-router-dom'
 import Sidebar from '../components/layout/Sidebar'
 import Topbar from '../components/layout/Topbar'
 import { ROLE_HOME } from '../components/layout/nav'
@@ -524,11 +524,11 @@ function StyleGuide() {
         <h3>Sidebar</h3>
         <div className="sg-sidebars">
           {sidebarRoles.map((role) => (
-            <MemoryRouter key={role} initialEntries={[ROLE_HOME[role]]}>
-              <div className="sg-sidebar-frame" data-role={role}>
-                <Sidebar role={role} onLogout={() => toast.info('Sessão terminada')} />
-              </div>
-            </MemoryRouter>
+            <div key={role} className="sg-sidebar-frame" data-role={role}>
+              <Routes location={ROLE_HOME[role]}>
+                <Route path="*" element={<Sidebar role={role} onLogout={() => toast.info('Sessão terminada')} />} />
+              </Routes>
+            </div>
           ))}
         </div>
       </section>
