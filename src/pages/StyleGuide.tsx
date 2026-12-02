@@ -1,3 +1,5 @@
+import Button from '../components/ui/Button'
+import type { ButtonSize, ButtonVariant } from '../components/ui/Button'
 import './StyleGuide.css'
 
 type Swatch = { token: string; hex: string }
@@ -75,6 +77,19 @@ const categoryChips = [
   { label: 'Cultural', tone: 'warning', figma: 'Inter|500|12|#B45309|#FEF4E4' },
 ]
 
+const buttonSamples: { variant: ButtonVariant; label: string; spec: string }[] = [
+  { variant: 'primary', label: 'Inscrever-me no evento', spec: 'Primário' },
+  { variant: 'secondary', label: 'Adicionar ao calendário', spec: 'Secundário' },
+  { variant: 'link', label: 'Ver agenda', spec: 'Link' },
+  { variant: 'danger', label: 'Cancelar evento', spec: 'Perigo' },
+]
+
+const buttonRows: { title: string; size: ButtonSize; disabled: boolean }[] = [
+  { title: 'Normal · 14px · 10/16', size: 'md', disabled: false },
+  { title: 'Pequeno · 12px · 6/10', size: 'sm', disabled: false },
+  { title: 'Desativado · 50%', size: 'md', disabled: true },
+]
+
 const radii = ['xs', 'sm', 'md', 'input', 'lg', 'xl', 'full']
 const spaces = ['0-5', '1', '1-5', '2', '2-5', '3', '4', '5', '6', '8', '10', '12']
 const shadows = ['card', 'toast', 'modal']
@@ -141,11 +156,32 @@ function StyleGuide() {
       </section>
 
       <section className="sg-section">
-        <h3>Botões e navegação</h3>
+        <h3>Botões</h3>
+        <div className="sg-card sg-button-grid">
+          <span />
+          {buttonSamples.map((b) => (
+            <span key={b.variant} className="sg-spec">{b.spec}</span>
+          ))}
+          {buttonRows.map((row) => (
+            <div key={row.title} className="sg-button-row">
+              <span className="sg-spec">{row.title}</span>
+              {buttonSamples.map((b) => (
+                <div key={b.variant}>
+                  <Button variant={b.variant} size={row.size} disabled={row.disabled} data-variant={b.variant} data-size={row.size}>
+                    {b.label}
+                  </Button>
+                </div>
+              ))}
+            </div>
+          ))}
+        </div>
+      </section>
+
+      <section className="sg-section">
+        <h3>Navegação</h3>
         <div className="sg-card sg-row-wrap">
           <span className="sg-nav sg-nav-active">Página inicial</span>
           <span className="sg-nav">Agenda Académica</span>
-          <button type="button" className="sg-btn-outline">Inscrever-me</button>
         </div>
       </section>
 
