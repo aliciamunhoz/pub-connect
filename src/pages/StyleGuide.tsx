@@ -6,7 +6,10 @@ import type { ButtonSize, ButtonVariant } from '../components/ui/Button'
 import Card from '../components/ui/Card'
 import Chip from '../components/ui/Chip'
 import type { ChipTone } from '../components/ui/Chip'
+import Input from '../components/ui/Input'
 import KpiCard from '../components/ui/KpiCard'
+import Select from '../components/ui/Select'
+import Textarea from '../components/ui/Textarea'
 import { REGISTRATION_STATUS } from '../components/ui/status'
 import './StyleGuide.css'
 
@@ -98,6 +101,14 @@ const kpiSamples = [
   { label: 'Oportunidades ativas', value: '14', note: '3 terminam esta semana' },
 ]
 
+const roleOptions = [
+  { value: 'estudante', label: 'Estudante' },
+  { value: 'organizador', label: 'Organizador' },
+  { value: 'admin', label: 'Administrador' },
+]
+
+const yearOptions = ['1', '2', '3', '4', '5'].map((year) => ({ value: year, label: `${year}.º ano` }))
+
 const filterOptions = ['Todos', 'Workshops', 'Palestras', 'Jornadas científicas', 'Culturais', 'Desportivas']
 
 const buttonSamples: { variant: ButtonVariant; label: string; spec: string }[] = [
@@ -119,6 +130,8 @@ const shadows = ['card', 'toast', 'modal']
 
 function StyleGuide() {
   const [filter, setFilter] = useState('Todos')
+  const [email, setEmail] = useState('rita.alves@gmail.com')
+  const emailError = email.trim().toLowerCase().endsWith('@upb.pt') ? undefined : 'Erro: use um email @upb.pt'
 
   return (
     <main className="sg">
@@ -213,6 +226,32 @@ function StyleGuide() {
             <KpiCard key={k.label} label={k.label} value={k.value} note={k.note} />
           ))}
         </div>
+      </section>
+
+      <section className="sg-section">
+        <h3>Campos de formulário</h3>
+        <Card className="sg-form-grid">
+          <Input label="Nome completo" required defaultValue="Rita Alves" />
+          <Input
+            label="Email institucional"
+            type="email"
+            required
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            error={emailError}
+            data-error-sample
+          />
+          <Select label="Papel" required options={roleOptions} defaultValue="organizador" />
+          <Select label="Ano" options={yearOptions} placeholder="Selecionar ano" defaultValue="" hint="Só para estudantes" />
+          <Textarea
+            label="Descrição"
+            required
+            className="sg-form-wide"
+            defaultValue="Estágio curricular de 6 meses na área de desenvolvimento web."
+          />
+          <Input label="Número de estudante" placeholder="Ex.: 20231234" />
+          <Input label="Departamento" defaultValue="Serviços Académicos" disabled />
+        </Card>
       </section>
 
       <section className="sg-section">
