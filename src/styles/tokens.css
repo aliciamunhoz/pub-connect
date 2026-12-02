@@ -1,0 +1,45 @@
+:root {
+  --color-primary: #7a1535;
+  --color-primary-dark: #5a0f27;
+  --color-primary-soft: #f8e8ee;
+  --color-primary-subtle: #fcf7f9;
+  --color-primary-muted: rgba(122, 21, 53, 0.8);
+  --color-primary-border: rgba(122, 21, 53, 0.45);
+  --color-on-primary: #ffffff;
+
+  --color-success: #16a34a;
+  --color-success-soft: #e8f6ee;
+  --color-warning: #b45309;
+  --color-warning-soft: #fef4e4;
+  --color-danger: #dc2626;
+  --color-danger-soft: #fdecec;
+  --color-info: #2563eb;
+  --color-info-soft: #eaf1fe;
+  --color-accent: #6a1b9a;
+  --color-accent-soft: #f3e8fa;
+
+  --color-white: #ffffff;
+  --color-gray-50: #f8f9fc;
+  --color-gray-100: #f3f4f6;
+  --color-gray-150: #edf1f5;
+  --color-gray-200: #e5e7eb;
+  --color-gray-300: #d1d5db;
+  --color-gray-400: #9ca3af;
+  --color-gray-500: #6b7280;
+  --color-gray-700: #374151;
+  --color-gray-900: #111827;
+
+  --color-bg: var(--color-gray-50);
+  --color-surface: var(--color-white);
+  --color-surface-muted: var(--color-gray-100);
+  --color-map: var(--color-gray-150);
+  --color-border: var(--color-gray-200);
+  --color-border-strong: var(--color-gray-300);
+  --color-divider: var(--color-gray-100);
+  --color-text: var(--color-gray-900);
+  --color-text-secondary: var(--color-gray-700);
+  --color-text-muted: var(--color-gray-500);
+  --color-text-disabled: var(--color-gray-400);
+  --color-icon: var(--color-gray-500);
+  --color-overlay: rgba(17, 24, 39, 0.55);
+}
