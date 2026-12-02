@@ -112,3 +112,13 @@ export async function marcarNotificacaoLida(userId: string, notificationId: stri
   }
   return notification
 }
+
+export async function atualizarInteresses(userId: string, interests: string[]): Promise<string[]> {
+  const db = await loadDb()
+  const user = findUser(db, userId)
+  if (user.role !== 'estudante') throw new Error('Só os estudantes têm interesses.')
+  const unique = [...new Set(interests.map((item) => item.trim()).filter(Boolean))]
+  user.interests = unique
+  saveDb(db)
+  return unique
+}

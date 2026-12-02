@@ -1,9 +1,9 @@
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import type { ReactNode } from 'react'
 import { Navigate, useLocation, useNavigate } from 'react-router-dom'
 import { useSession } from '../../context/useSession'
 import { useToast } from '../../context/useToast'
-import { loadDb } from '../../data/store'
+import { useDb } from '../../data/useDb'
 import { PUBLIC_ROUTES } from '../../routeTable'
 import type { Language, Role } from '../../types'
 import AppShell from './AppShell'
@@ -14,23 +14,11 @@ function RoleLayout({ role, children }: { role: Role; children?: ReactNode }) {
   const location = useLocation()
   const toast = useToast()
   const { user, status, logout } = useSession()
-  const [unreadCount, setUnreadCount] = useState(0)
-  const [language, setLanguage] = useState<Language>('pt')
+  const { db } = useDb()
+  const [language, setLanguage] = useState<Language | null>(null)
   const userId = user?.id
-
-  useEffect(() => {
-    if (!userId) return
-    let active = true
-    loadDb().then((db) => {
-      if (!active) return
-      setUnreadCount(db.notifications.filter((item) => item.userId === userId && !item.read).length)
-      const current = db.users.find((item) => item.id === userId)
-      if (current?.language) setLanguage(current.language)
-    })
-    return () => {
-      active = false
-    }
-  }, [userId])
+  const unreadCount = db?.notifications.filter((item) => item.userId === userId && !item.read).length ?? 0
+  const storedLanguage = db?.users.find((item) => item.id === userId)?.language ?? 'pt'
 
   if (status === 'loading') return <p className="db-status">A carregar sessão…</p>
   if (!user) return <Navigate to={PUBLIC_ROUTES.login} replace state={{ from: location.pathname }} />
@@ -41,7 +29,7 @@ function RoleLayout({ role, children }: { role: Role; children?: ReactNode }) {
       role={role}
       user={user}
       unreadCount={unreadCount}
-      language={language}
+      language={language ?? storedLanguage}
       onLanguageChange={setLanguage}
       onSearch={(query) => toast.info(query ? `Pesquisar: “${query}”` : 'Escreve algo para pesquisar')}
       onNotificationsClick={() => navigate(`${ROLE_HOME[role]}/notificacoes`)}

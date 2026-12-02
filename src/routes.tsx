@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import type { ReactElement } from 'react'
 import { Navigate, Route, Routes, useLocation } from 'react-router-dom'
 import RoleLayout from './components/layout/RoleLayout'
 import { ROLE_HOME } from './components/layout/nav'
@@ -9,10 +10,15 @@ import NotFoundPage from './pages/NotFoundPage'
 import StyleGuide from './pages/StyleGuide'
 import LoginPage from './pages/auth/LoginPage'
 import RecoverPasswordPage from './pages/auth/RecoverPasswordPage'
+import StudentHomePage from './pages/estudante/HomePage'
 import { PUBLIC_ROUTES, ROLE_ROUTES } from './routeTable'
 import type { Role } from './types'
 
 const roles = Object.keys(ROLE_ROUTES) as Role[]
+
+const PAGES: Partial<Record<`${Role}:${string}`, ReactElement>> = {
+  'estudante:': <StudentHomePage />,
+}
 
 function StyleGuidePage() {
   const [eventCount, setEventCount] = useState<number | null>(null)
@@ -64,13 +70,14 @@ function AppRoutes() {
       <Route path={PUBLIC_ROUTES.recoverPassword} element={<RecoverPasswordPage />} />
       {roles.map((role) => (
         <Route key={role} path={ROLE_HOME[role]} element={<RoleLayout role={role} />}>
-          {ROLE_ROUTES[role].map(({ path, title, screen }) =>
-            path ? (
-              <Route key={path} path={path} element={<EmptyPage title={title} screen={screen} />} />
+          {ROLE_ROUTES[role].map(({ path, title, screen }) => {
+            const element = PAGES[`${role}:${path}`] ?? <EmptyPage title={title} screen={screen} />
+            return path ? (
+              <Route key={path} path={path} element={element} />
             ) : (
-              <Route key="index" index element={<EmptyPage title={title} screen={screen} />} />
-            ),
-          )}
+              <Route key="index" index element={element} />
+            )
+          })}
           <Route path="*" element={<NotFoundPage />} />
         </Route>
       ))}

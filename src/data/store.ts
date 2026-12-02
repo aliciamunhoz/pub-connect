@@ -1,8 +1,12 @@
 import type { AppData } from '../types'
 
-export const DB_KEY = 'upb-connect:db'
+export const DB_KEY = 'upb-connect:db:v2'
+
+const LEGACY_KEYS = ['upb-connect:db']
 
 const SEED_URL = '/data.json'
+
+const DB_CHANGE_EVENT = 'upb-connect:db-change'
 
 let pendingSeed: Promise<AppData> | null = null
 
@@ -15,6 +19,7 @@ async function fetchSeed(): Promise<AppData> {
 }
 
 function readStored(): AppData | null {
+  LEGACY_KEYS.forEach((key) => localStorage.removeItem(key))
   const raw = localStorage.getItem(DB_KEY)
   if (!raw) return null
   try {
@@ -43,6 +48,19 @@ export async function loadDb(): Promise<AppData> {
 
 export function saveDb(db: AppData): void {
   localStorage.setItem(DB_KEY, JSON.stringify(db))
+  window.dispatchEvent(new Event(DB_CHANGE_EVENT))
+}
+
+export function subscribeDb(listener: () => void): () => void {
+  const handleStorage = (event: StorageEvent) => {
+    if (event.key === DB_KEY || event.key === null) listener()
+  }
+  window.addEventListener(DB_CHANGE_EVENT, listener)
+  window.addEventListener('storage', handleStorage)
+  return () => {
+    window.removeEventListener(DB_CHANGE_EVENT, listener)
+    window.removeEventListener('storage', handleStorage)
+  }
 }
 
 export async function resetDb(): Promise<AppData> {

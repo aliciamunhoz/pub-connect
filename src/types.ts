@@ -49,6 +49,7 @@ export type AcademicEvent = {
   title: string
   type: EventType
   typeLabel: string
+  interests?: string[]
   date: string
   location: string | null
   locationId: string | null
@@ -113,6 +114,7 @@ export type Group = {
   initials: string
   type: GroupType
   typeLabel: string
+  interests?: string[]
   description: string
   about?: string
   tags?: string[]

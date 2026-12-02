@@ -1,4 +1,4 @@
-import type { Role } from './types'
+import type { LinkTarget, Role } from './types'
 
 export type PageRoute = {
   path: string
@@ -72,4 +72,21 @@ export const ROLE_ROUTES: Record<Role, PageRoute[]> = {
     { path: 'notificacoes/nova', title: 'Nova notificação', screen: 'ADM-10' },
     { path: 'perfil', title: 'Editar o meu perfil', screen: 'ADM-16' },
   ],
+}
+
+const LINK_SEGMENTS: Record<LinkTarget['type'], (role: Role, id: string) => string> = {
+  event: (role, id) => (role === 'admin' ? `eventos/${id}` : `agenda/${id}`),
+  group: (role, id) => (role === 'admin' ? `grupos/${id}/editar` : `grupos/${id}`),
+  opportunity: (role, id) => (role === 'admin' ? `oportunidades/${id}/editar` : `oportunidades/${id}`),
+  location: (_role, id) => `mapa?local=${id}`,
+}
+
+const ROLE_BASE: Record<Role, string> = {
+  estudante: '/estudante',
+  organizador: '/organizador',
+  admin: '/admin',
+}
+
+export function linkTargetPath(role: Role, link: LinkTarget): string {
+  return `${ROLE_BASE[role]}/${LINK_SEGMENTS[link.type](role, encodeURIComponent(link.id))}`
 }

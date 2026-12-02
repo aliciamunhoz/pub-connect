@@ -348,6 +348,12 @@
       "title": "Workshop de Inteligência Artificial",
       "type": "workshop",
       "typeLabel": "Workshop",
+      "interests": [
+        "Tecnologia",
+        "Programação",
+        "Workshops",
+        "Investigação"
+      ],
       "date": "2027-03-15T14:00",
       "location": "Auditório Principal",
       "organizer": "Núcleo Est. Informática",
@@ -390,6 +396,10 @@
       "title": "Palestra: Empreendedorismo Tech",
       "type": "palestra",
       "typeLabel": "Palestra",
+      "interests": [
+        "Empreendedorismo",
+        "Tecnologia"
+      ],
       "date": "2027-03-18T18:00",
       "location": "Auditório B",
       "organizer": "Gab. Empreendedorismo",
@@ -428,6 +438,10 @@
       "title": "Jornadas Científicas de Engenharia",
       "type": "jornada",
       "typeLabel": "Jornada científica",
+      "interests": [
+        "Investigação",
+        "Tecnologia"
+      ],
       "date": "2027-03-22T09:30",
       "location": "Edifício A · Sala A2.1",
       "organizer": "Escola de Tecnologia",
@@ -449,6 +463,9 @@
       "title": "Torneio de Futsal Inter-cursos",
       "type": "desportiva",
       "typeLabel": "Desportiva",
+      "interests": [
+        "Desporto"
+      ],
       "date": "2027-03-27T16:00",
       "location": "Pavilhão Desportivo",
       "organizer": "Associação Académica",
@@ -470,6 +487,10 @@
       "title": "Noite Cultural Internacional",
       "type": "cultural",
       "typeLabel": "Cultural",
+      "interests": [
+        "Cultura",
+        "Internacional"
+      ],
       "date": "2027-04-02T20:00",
       "location": "Cantina Central",
       "organizer": "ESN UPB",
@@ -491,6 +512,10 @@
       "title": "Feira de Emprego UPB 2027",
       "type": "feira-emprego",
       "typeLabel": "Feira de emprego",
+      "interests": [
+        "Empreendedorismo",
+        "Eventos"
+      ],
       "date": "2027-04-05T10:00",
       "location": "Pavilhão Multiusos",
       "organizer": "Gab. Saídas Profissionais",
@@ -512,6 +537,10 @@
       "title": "Hackathon UPB 2027",
       "type": "workshop",
       "typeLabel": "Workshop",
+      "interests": [
+        "Tecnologia",
+        "Programação"
+      ],
       "date": "2027-05-10T09:00",
       "location": "Edifício B",
       "organizer": "Núcleo Est. Informática",
@@ -533,6 +562,10 @@
       "title": "Semana de Acolhimento 2026",
       "type": "cultural",
       "typeLabel": "Cultural",
+      "interests": [
+        "Eventos",
+        "Cultura"
+      ],
       "date": "2026-09-12T10:00",
       "location": "Campus",
       "organizer": "Serviços Académicos",
@@ -554,6 +587,10 @@
       "title": "Receção ao Caloiro",
       "type": "cultural",
       "typeLabel": "Cultural",
+      "interests": [
+        "Eventos",
+        "Cultura"
+      ],
       "date": "2026-09-15T10:00",
       "location": "Pavilhão Multiusos",
       "organizer": "Núcleo Est. Informática",
@@ -575,6 +612,11 @@
       "title": "Workshop de Git e GitHub",
       "type": "workshop",
       "typeLabel": "Workshop",
+      "interests": [
+        "Tecnologia",
+        "Programação",
+        "Workshops"
+      ],
       "date": "2026-09-28T14:00",
       "location": null,
       "organizer": "Núcleo Est. Informática",
@@ -596,6 +638,10 @@
       "title": "Workshop de Excel Avançado",
       "type": "workshop",
       "typeLabel": "Workshop",
+      "interests": [
+        "Workshops",
+        "Tecnologia"
+      ],
       "date": "2026-09-29T14:00",
       "location": "Laboratório 2",
       "organizer": "Núcleo Est. Informática",
@@ -617,6 +663,9 @@
       "title": "Visita à Empresa X",
       "type": "feira-emprego",
       "typeLabel": "Feira de emprego",
+      "interests": [
+        "Empreendedorismo"
+      ],
       "date": "2026-10-05T10:00",
       "location": "Empresa X",
       "organizer": "Gab. Saídas Profissionais",
@@ -638,6 +687,10 @@
       "title": "Palestra: Carreiras em Dados",
       "type": "palestra",
       "typeLabel": "Palestra",
+      "interests": [
+        "Tecnologia",
+        "Investigação"
+      ],
       "date": "2026-10-07T18:00",
       "location": "Auditório B",
       "organizer": "Núcleo Est. Informática",
@@ -659,6 +712,9 @@
       "title": "Torneio de Xadrez",
       "type": "desportiva",
       "typeLabel": "Desportiva",
+      "interests": [
+        "Desporto"
+      ],
       "date": "2026-10-14T15:00",
       "location": "Cantina Central",
       "organizer": "Núcleo Est. Informática",
@@ -680,6 +736,9 @@
       "title": "Feira do Voluntariado",
       "type": "cultural",
       "typeLabel": "Cultural",
+      "interests": [
+        "Voluntariado"
+      ],
       "date": "2026-10-21T10:00",
       "location": "Pavilhão Multiusos",
       "organizer": "Núcleo Est. Informática",
@@ -701,6 +760,9 @@
       "title": "Noite de Fados Académicos",
       "type": "cultural",
       "typeLabel": "Cultural",
+      "interests": [
+        "Cultura"
+      ],
       "date": "2026-11-04T21:00",
       "location": "Cantina Central",
       "organizer": "Núcleo Est. Informática",
@@ -722,6 +784,10 @@
       "title": "Jornadas de Design",
       "type": "jornada",
       "typeLabel": "Jornada científica",
+      "interests": [
+        "Comunicação",
+        "Cultura"
+      ],
       "date": "2026-11-18T09:30",
       "location": "Edifício A · Sala A1.2",
       "organizer": "Núcleo Est. Informática",
@@ -743,6 +809,10 @@
       "title": "Workshop de Primeiros Socorros",
       "type": "workshop",
       "typeLabel": "Workshop",
+      "interests": [
+        "Workshops",
+        "Voluntariado"
+      ],
       "date": "2026-12-09T14:00",
       "location": "Edifício C",
       "organizer": "Núcleo Est. Informática",
@@ -764,6 +834,10 @@
       "title": "Dia Aberto UPB",
       "type": "cultural",
       "typeLabel": "Cultural",
+      "interests": [
+        "Ensino superior",
+        "Eventos"
+      ],
       "date": "2027-01-20T10:00",
       "location": "Campus",
       "organizer": "Núcleo Est. Informática",
@@ -991,6 +1065,10 @@
       "initials": "GP",
       "type": "grupo-estudo",
       "typeLabel": "Grupo de estudo",
+      "interests": [
+        "Tecnologia",
+        "Programação"
+      ],
       "description": "Sessões semanais de HTML, CSS, JavaScript e React.",
       "membersCount": 35,
       "access": "livre",
@@ -1027,6 +1105,10 @@
       "initials": "NE",
       "type": "nucleo",
       "typeLabel": "Núcleo de estudantes",
+      "interests": [
+        "Tecnologia",
+        "Eventos"
+      ],
       "description": "Representa os estudantes de Engenharia Informática.",
       "membersCount": 128,
       "access": "pedido",
@@ -1066,6 +1148,11 @@
       "initials": "AA",
       "type": "associacao",
       "typeLabel": "Associação académica",
+      "interests": [
+        "Cultura",
+        "Desporto",
+        "Eventos"
+      ],
       "description": "Atividades culturais, desportivas e recreativas.",
       "membersCount": 1240,
       "access": "pedido",
@@ -1085,6 +1172,10 @@
       "initials": "CR",
       "type": "clube",
       "typeLabel": "Clube temático",
+      "interests": [
+        "Tecnologia",
+        "Investigação"
+      ],
       "description": "Projetos com Arduino e competições nacionais.",
       "membersCount": 22,
       "access": "pedido",
@@ -1102,6 +1193,9 @@
       "initials": "GE",
       "type": "grupo-estudo",
       "typeLabel": "Grupo de estudo",
+      "interests": [
+        "Ensino superior"
+      ],
       "description": "Resolução de exercícios antes dos testes.",
       "about": "Grupo aberto a estudantes de Cálculo I. Encontramo-nos todas as semanas para resolver exercícios das fichas e preparar os testes em conjunto.",
       "tags": [
@@ -1147,6 +1241,11 @@
       "initials": "EU",
       "type": "associacao",
       "typeLabel": "Associação académica",
+      "interests": [
+        "Internacional",
+        "Cultura",
+        "Voluntariado"
+      ],
       "description": "Apoio e integração de estudantes internacionais.",
       "membersCount": 310,
       "access": "livre",
@@ -1168,6 +1267,10 @@
       "initials": "CF",
       "type": "clube",
       "typeLabel": "Clube temático",
+      "interests": [
+        "Cultura",
+        "Comunicação"
+      ],
       "description": "",
       "membersCount": 0,
       "access": "pedido",
@@ -1186,6 +1289,10 @@
       "initials": "GF",
       "type": "grupo-estudo",
       "typeLabel": "Grupo de estudo",
+      "interests": [
+        "Ensino superior",
+        "Investigação"
+      ],
       "description": "",
       "membersCount": 0,
       "access": "livre",

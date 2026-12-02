@@ -1,0 +1,238 @@
+.home {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.home__header {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.home__title {
+  margin: 0;
+  font-family: var(--font-heading);
+  font-size: var(--font-size-4xl);
+  font-weight: var(--font-weight-bold);
+  line-height: 42px;
+  color: var(--color-text);
+}
+
+.home__subtitle {
+  margin: 0;
+  font-size: var(--font-size-md);
+  line-height: 17px;
+  color: var(--color-text-muted);
+}
+
+.home__columns {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+  gap: var(--space-2);
+}
+
+.home__card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  min-height: 27px;
+}
+
+.home__card-head--suggestions {
+  min-height: 24px;
+}
+
+.home__card-title {
+  margin: 0;
+  font-family: var(--font-heading);
+  font-size: var(--font-size-xl);
+  font-weight: var(--font-weight-semibold);
+  line-height: 24px;
+  color: var(--color-text);
+}
+
+.home__link {
+  padding: 6px 0;
+  border-radius: var(--radius-sm);
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-medium);
+  line-height: 15px;
+  color: var(--color-primary);
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.home__link:hover {
+  text-decoration: underline;
+}
+
+.home__based-on {
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-medium);
+  line-height: 15px;
+  color: var(--color-text-muted);
+  text-align: right;
+}
+
+.home__list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1-5);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.home__item {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1-5);
+  padding: 10px 0;
+  border-bottom: 1px solid var(--color-divider);
+}
+
+.home__item-icon {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border-radius: var(--radius-input);
+  background: var(--color-primary-soft);
+  color: var(--color-primary);
+}
+
+.home__dot {
+  flex-shrink: 0;
+  width: 10px;
+  height: 10px;
+  border-radius: var(--radius-full);
+  background: var(--color-border-strong);
+}
+
+.home__dot--unread {
+  background: var(--color-primary);
+}
+
+.home__item-text {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  min-width: 0;
+}
+
+.home__item-title {
+  max-width: 100%;
+  overflow: hidden;
+  font-size: var(--font-size-md);
+  font-weight: var(--font-weight-semibold);
+  line-height: 17px;
+  color: var(--color-text);
+  text-decoration: none;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.home__item-title--button {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  font-family: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.home__item-title:hover {
+  color: var(--color-primary);
+}
+
+.home__item-title:focus-visible,
+.home__link:focus-visible,
+.home__suggestion-title a:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+}
+
+.home__item-meta {
+  font-size: var(--font-size-xs);
+  line-height: 15px;
+  color: var(--color-text-muted);
+}
+
+.home__item .badge,
+.home__item .btn {
+  flex-shrink: 0;
+}
+
+.home__suggestions {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.home__suggestion {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-1);
+  padding: var(--space-2-5);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-bg);
+}
+
+.home__suggestion-title {
+  margin: 0;
+  font-family: var(--font-heading);
+  font-size: var(--font-size-lg);
+  font-weight: var(--font-weight-semibold);
+  line-height: 23px;
+}
+
+.home__suggestion-title a {
+  border-radius: var(--radius-xs);
+  color: var(--color-text);
+  text-decoration: none;
+}
+
+.home__suggestion-title a:hover {
+  color: var(--color-primary);
+}
+
+.home__suggestion-meta {
+  margin: 0;
+  font-size: var(--font-size-sm);
+  line-height: 16px;
+  color: var(--color-text-muted);
+}
+
+.home__empty {
+  margin: 0;
+  font-size: var(--font-size-md);
+  line-height: 20px;
+  color: var(--color-text-muted);
+}
+
+.home__empty a {
+  color: var(--color-primary);
+}
+
+@media (max-width: 1024px) {
+  .home__columns {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .home__suggestions {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
