@@ -86,6 +86,21 @@
   height: 100%;
 }
 
+.sg-session-form {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-1-5);
+  max-width: 520px;
+}
+
+.sg-session-form .field {
+  flex: 1;
+}
+
+.sg-session-form .btn {
+  margin-top: 22px;
+}
+
 .sg-form-wide {
   grid-column: 1 / -1;
 }

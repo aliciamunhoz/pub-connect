@@ -1,39 +1,37 @@
 import { useEffect, useState } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { Navigate, useNavigate } from 'react-router-dom'
+import { useSession } from '../../context/useSession'
 import { useToast } from '../../context/useToast'
 import { loadDb } from '../../data/store'
-import type { Language, Role, User } from '../../types'
+import type { Language, Role } from '../../types'
 import AppShell from './AppShell'
 import { ROLE_HOME } from './nav'
-
-const DEMO_USER: Record<Role, string> = {
-  estudante: 'u-estudante',
-  organizador: 'u-organizador',
-  admin: 'u-admin',
-}
 
 function RoleLayout({ role }: { role: Role }) {
   const navigate = useNavigate()
   const toast = useToast()
-  const [user, setUser] = useState<User | null>(null)
+  const { user, status, logout } = useSession()
   const [unreadCount, setUnreadCount] = useState(0)
   const [language, setLanguage] = useState<Language>('pt')
+  const userId = user?.id
 
   useEffect(() => {
+    if (!userId) return
     let active = true
     loadDb().then((db) => {
       if (!active) return
-      const current = db.users.find((item) => item.id === DEMO_USER[role]) ?? null
-      setUser(current)
-      setUnreadCount(db.notifications.filter((item) => item.userId === DEMO_USER[role] && !item.read).length)
+      setUnreadCount(db.notifications.filter((item) => item.userId === userId && !item.read).length)
+      const current = db.users.find((item) => item.id === userId)
       if (current?.language) setLanguage(current.language)
     })
     return () => {
       active = false
     }
-  }, [role])
+  }, [userId])
 
-  if (!user) return <p className="db-status">A carregar…</p>
+  if (status === 'loading') return <p className="db-status">A carregar sessão…</p>
+  if (!user) return <Navigate to="/" replace />
+  if (user.role !== role) return <Navigate to={ROLE_HOME[user.role]} replace />
 
   return (
     <AppShell
@@ -44,7 +42,11 @@ function RoleLayout({ role }: { role: Role }) {
       onLanguageChange={setLanguage}
       onSearch={(query) => toast.info(query ? `Pesquisar: “${query}”` : 'Escreve algo para pesquisar')}
       onNotificationsClick={() => navigate(`${ROLE_HOME[role]}/notificacoes`)}
-      onLogout={() => navigate('/')}
+      onLogout={() => {
+        logout()
+        toast.info('Sessão terminada')
+        navigate('/', { replace: true })
+      }}
     />
   )
 }

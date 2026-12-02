@@ -1,0 +1,103 @@
+import { useCallback, useEffect, useMemo, useState } from 'react'
+import type { ReactNode } from 'react'
+import { ROLE_LABELS } from '../components/ui/status'
+import { loadDb } from '../data/store'
+import type { Role, User } from '../types'
+import { SESSION_KEY, SessionContext } from './sessionContext'
+import type { SessionApi, SessionStatus } from './sessionContext'
+
+type StoredSession = { userId: string; startedAt: string }
+
+function readStoredUserId(): string | null {
+  try {
+    const raw = localStorage.getItem(SESSION_KEY)
+    if (!raw) return null
+    const parsed: Partial<StoredSession> = JSON.parse(raw)
+    return typeof parsed.userId === 'string' ? parsed.userId : null
+  } catch {
+    return null
+  }
+}
+
+function writeStoredSession(userId: string) {
+  const session: StoredSession = { userId, startedAt: new Date().toISOString() }
+  try {
+    localStorage.setItem(SESSION_KEY, JSON.stringify(session))
+  } catch {
+    return
+  }
+}
+
+function clearStoredSession() {
+  try {
+    localStorage.removeItem(SESSION_KEY)
+  } catch {
+    return
+  }
+}
+
+function SessionProvider({ children }: { children: ReactNode }) {
+  const [user, setUser] = useState<User | null>(null)
+  const [status, setStatus] = useState<SessionStatus>('loading')
+
+  useEffect(() => {
+    let active = true
+
+    const restore = async () => {
+      const userId = readStoredUserId()
+      let restored: User | null = null
+      if (userId) {
+        try {
+          const db = await loadDb()
+          restored = db.users.find((item) => item.id === userId && item.status === 'ativo') ?? null
+        } catch {
+          restored = null
+        }
+        if (!restored) clearStoredSession()
+      }
+      if (!active) return
+      setUser(restored)
+      setStatus(restored ? 'authenticated' : 'anonymous')
+    }
+
+    const handleStorage = (event: StorageEvent) => {
+      if (event.key === SESSION_KEY) restore()
+    }
+
+    restore()
+    window.addEventListener('storage', handleStorage)
+    return () => {
+      active = false
+      window.removeEventListener('storage', handleStorage)
+    }
+  }, [])
+
+  const login = useCallback(async (email: string, role?: Role) => {
+    const normalized = email.trim().toLowerCase()
+    if (!normalized) throw new Error('Indica o teu email institucional.')
+    const db = await loadDb()
+    const found = db.users.find((item) => item.email.toLowerCase() === normalized)
+    if (!found) throw new Error('Não existe nenhuma conta com este email.')
+    if (found.status !== 'ativo') throw new Error('Esta conta não está ativa. Contacta os Serviços Académicos.')
+    if (role && found.role !== role) throw new Error(`Esta conta não tem o perfil ${ROLE_LABELS[role]}.`)
+    writeStoredSession(found.id)
+    setUser(found)
+    setStatus('authenticated')
+    return found
+  }, [])
+
+  const logout = useCallback(() => {
+    clearStoredSession()
+    setUser(null)
+    setStatus('anonymous')
+  }, [])
+
+  const api = useMemo<SessionApi>(
+    () => ({ user, role: user?.role ?? null, status, login, logout }),
+    [user, status, login, logout],
+  )
+
+  return <SessionContext.Provider value={api}>{children}</SessionContext.Provider>
+}
+
+export default SessionProvider

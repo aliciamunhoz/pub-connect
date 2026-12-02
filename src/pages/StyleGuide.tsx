@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { Route, Routes } from 'react-router-dom'
+import { Link, Route, Routes, useNavigate } from 'react-router-dom'
 import Sidebar from '../components/layout/Sidebar'
 import Topbar from '../components/layout/Topbar'
 import { ROLE_HOME } from '../components/layout/nav'
@@ -21,6 +21,7 @@ import Tabs from '../components/ui/Tabs'
 import Select from '../components/ui/Select'
 import Textarea from '../components/ui/Textarea'
 import Toggle from '../components/ui/Toggle'
+import { useSession } from '../context/useSession'
 import { useToast } from '../context/useToast'
 import { REGISTRATION_STATUS, ROLE_LABELS, USER_STATUS } from '../components/ui/status'
 import { loadDb } from '../data/store'
@@ -270,6 +271,92 @@ function TopbarDemo() {
   )
 }
 
+const demoAccounts: { label: string; email: string }[] = [
+  { label: 'João · Estudante', email: 'joao.martins@upb.pt' },
+  { label: 'Marta · Organizadora', email: 'marta.lopes@upb.pt' },
+  { label: 'Ana · Administradora', email: 'ana.ribeiro@upb.pt' },
+]
+
+function SessionDemo() {
+  const navigate = useNavigate()
+  const toast = useToast()
+  const { user, status, login, logout } = useSession()
+  const [email, setEmail] = useState('')
+  const [error, setError] = useState<string | undefined>()
+  const [busy, setBusy] = useState(false)
+
+  const enter = async (value: string) => {
+    setBusy(true)
+    setError(undefined)
+    try {
+      const account = await login(value)
+      toast.success(`Sessão iniciada como ${account.name}`)
+      navigate(ROLE_HOME[account.role])
+    } catch (err) {
+      setError(err instanceof Error ? err.message : String(err))
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  return (
+    <Card className="sg-stack" data-session-status={status}>
+      <p className="sg-text-item">
+        {status === 'loading'
+          ? 'A verificar sessão…'
+          : user
+            ? `Sessão ativa: ${user.name} (${ROLE_LABELS[user.role]})`
+            : 'Sem sessão iniciada'}
+      </p>
+      {user ? (
+        <div className="sg-row-wrap">
+          <Link className="btn btn--primary btn--md" to={ROLE_HOME[user.role]}>
+            Abrir a minha área
+          </Link>
+          <Button
+            variant="secondary"
+            onClick={() => {
+              logout()
+              toast.info('Sessão terminada')
+            }}
+          >
+            Sair
+          </Button>
+        </div>
+      ) : (
+        <>
+          <div className="sg-row-wrap">
+            {demoAccounts.map((account) => (
+              <Button key={account.email} variant="secondary" disabled={busy} onClick={() => enter(account.email)}>
+                Entrar como {account.label}
+              </Button>
+            ))}
+          </div>
+          <form
+            className="sg-session-form"
+            onSubmit={(event) => {
+              event.preventDefault()
+              enter(email)
+            }}
+          >
+            <Input
+              label="Ou entra com outro email"
+              type="email"
+              placeholder="nome.apelido@upb.pt"
+              value={email}
+              onChange={(event) => setEmail(event.target.value)}
+              error={error}
+            />
+            <Button type="submit" disabled={busy}>
+              Entrar
+            </Button>
+          </form>
+        </>
+      )}
+    </Card>
+  )
+}
+
 const sidebarRoles: Role[] = ['estudante', 'organizador', 'admin']
 
 function StyleGuide() {
@@ -289,6 +376,11 @@ function StyleGuide() {
         <h1>Guia de estilo</h1>
         <p className="sg-text-subtitle">Página temporária para comparar os tokens com o Figma (EST-01 · Página inicial)</p>
       </header>
+
+      <section className="sg-section">
+        <h3>Sessão</h3>
+        <SessionDemo />
+      </section>
 
       <section className="sg-section">
         <h3>Tipografia</h3>
