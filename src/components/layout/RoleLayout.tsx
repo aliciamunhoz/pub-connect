@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { Navigate, useNavigate } from 'react-router-dom'
+import { Navigate, useLocation, useNavigate } from 'react-router-dom'
 import { useSession } from '../../context/useSession'
 import { useToast } from '../../context/useToast'
 import { loadDb } from '../../data/store'
@@ -9,6 +9,7 @@ import { ROLE_HOME } from './nav'
 
 function RoleLayout({ role }: { role: Role }) {
   const navigate = useNavigate()
+  const location = useLocation()
   const toast = useToast()
   const { user, status, logout } = useSession()
   const [unreadCount, setUnreadCount] = useState(0)
@@ -30,7 +31,7 @@ function RoleLayout({ role }: { role: Role }) {
   }, [userId])
 
   if (status === 'loading') return <p className="db-status">A carregar sessão…</p>
-  if (!user) return <Navigate to="/" replace />
+  if (!user) return <Navigate to="/entrar" replace state={{ from: location.pathname }} />
   if (user.role !== role) return <Navigate to={ROLE_HOME[user.role]} replace />
 
   return (
@@ -45,7 +46,7 @@ function RoleLayout({ role }: { role: Role }) {
       onLogout={() => {
         logout()
         toast.info('Sessão terminada')
-        navigate('/', { replace: true })
+        navigate('/entrar', { replace: true })
       }}
     />
   )

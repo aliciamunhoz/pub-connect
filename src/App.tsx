@@ -1,9 +1,11 @@
 import { useEffect, useState } from 'react'
-import { BrowserRouter, Route, Routes } from 'react-router-dom'
+import { BrowserRouter, Navigate, Route, Routes, useLocation } from 'react-router-dom'
 import RoleLayout from './components/layout/RoleLayout'
 import { ROLE_HOME } from './components/layout/nav'
 import { loadDb } from './data/store'
 import EmptyPage from './pages/EmptyPage'
+import LoginPage from './pages/auth/LoginPage'
+import RecoverPasswordPage from './pages/auth/RecoverPasswordPage'
 import StyleGuide from './pages/StyleGuide'
 import type { Role } from './types'
 
@@ -37,18 +39,30 @@ function StyleGuidePage() {
   )
 }
 
+function AppRoutes() {
+  const { pathname } = useLocation()
+  if (pathname.replace(/\/$/, '') === '/guia') return <StyleGuidePage />
+
+  return (
+    <Routes>
+      <Route path="/" element={<Navigate to="/entrar" replace />} />
+      <Route path="/entrar" element={<LoginPage />} />
+      <Route path="/recuperar-palavra-passe" element={<RecoverPasswordPage />} />
+      {roles.map((role) => (
+        <Route key={role} path={ROLE_HOME[role]} element={<RoleLayout role={role} />}>
+          <Route index element={<EmptyPage />} />
+          <Route path="*" element={<EmptyPage />} />
+        </Route>
+      ))}
+      <Route path="*" element={<Navigate to="/entrar" replace />} />
+    </Routes>
+  )
+}
+
 function App() {
   return (
     <BrowserRouter>
-      <Routes>
-        <Route path="/" element={<StyleGuidePage />} />
-        {roles.map((role) => (
-          <Route key={role} path={ROLE_HOME[role]} element={<RoleLayout role={role} />}>
-            <Route index element={<EmptyPage />} />
-            <Route path="*" element={<EmptyPage />} />
-          </Route>
-        ))}
-      </Routes>
+      <AppRoutes />
     </BrowserRouter>
   )
 }
