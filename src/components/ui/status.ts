@@ -1,4 +1,4 @@
-import type { EventStatus, EventType, RegistrationStatus } from '../../types'
+import type { EventStatus, EventType, RegistrationStatus, Role, UserStatus } from '../../types'
 import type { BadgeTone } from './Badge'
 import type { ChipTone } from './Chip'
 
@@ -27,4 +27,16 @@ export const EVENT_TYPE_TONE: Record<EventType, ChipTone> = {
   'feira-emprego': 'info',
   cultural: 'warning',
   desportiva: 'success',
+}
+
+export const USER_STATUS: Record<UserStatus, StatusStyle> = {
+  ativo: { label: 'Ativo', tone: 'success' },
+  inativo: { label: 'Inativo', tone: 'danger' },
+  'pedido-pendente': { label: 'Pendente', tone: 'warning' },
+}
+
+export const ROLE_LABELS: Record<Role, string> = {
+  estudante: 'Estudante',
+  organizador: 'Organizador',
+  admin: 'Administrador',
 }

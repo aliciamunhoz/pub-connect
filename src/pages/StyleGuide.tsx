@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import Badge from '../components/ui/Badge'
 import type { BadgeTone } from '../components/ui/Badge'
 import Button from '../components/ui/Button'
@@ -11,11 +11,16 @@ import Input from '../components/ui/Input'
 import KpiCard from '../components/ui/KpiCard'
 import Modal from '../components/ui/Modal'
 import Radio from '../components/ui/Radio'
+import Table from '../components/ui/Table'
+import type { TableColumn } from '../components/ui/Table'
+import Tabs from '../components/ui/Tabs'
 import Select from '../components/ui/Select'
 import Textarea from '../components/ui/Textarea'
 import Toggle from '../components/ui/Toggle'
 import { useToast } from '../context/useToast'
-import { REGISTRATION_STATUS } from '../components/ui/status'
+import { REGISTRATION_STATUS, ROLE_LABELS, USER_STATUS } from '../components/ui/status'
+import { loadDb } from '../data/store'
+import type { Role, User } from '../types'
 import './StyleGuide.css'
 
 type Swatch = { token: string; hex: string }
@@ -138,6 +143,84 @@ const buttonRows: { title: string; size: ButtonSize; disabled: boolean }[] = [
 const radii = ['xs', 'sm', 'md', 'input', 'lg', 'xl', 'full']
 const spaces = ['0-5', '1', '1-5', '2', '2-5', '3', '4', '5', '6', '8', '10', '12']
 const shadows = ['card', 'toast', 'modal']
+
+const userColumns: TableColumn<User>[] = [
+  { key: 'name', header: 'Nome', render: (user) => user.name, width: 170, emphasis: true },
+  { key: 'email', header: 'Email', render: (user) => user.email, width: 200 },
+  { key: 'role', header: 'Papel', render: (user) => ROLE_LABELS[user.role], width: 170 },
+  {
+    key: 'course',
+    header: 'Curso / Serviço',
+    render: (user) =>
+      user.role === 'estudante' ? `${user.course.replace(/^Engenharia /, 'Eng. ')} · ${user.year}.º ano` : user.entity,
+    width: 186,
+  },
+  {
+    key: 'status',
+    header: 'Estado',
+    render: (user) => <Badge tone={USER_STATUS[user.status].tone}>{USER_STATUS[user.status].label}</Badge>,
+    width: 150,
+  },
+]
+
+const roleTabs: { value: 'todos' | Role; label: string }[] = [
+  { value: 'todos', label: 'Todos' },
+  { value: 'estudante', label: 'Estudantes' },
+  { value: 'organizador', label: 'Organizadores' },
+  { value: 'admin', label: 'Administradores' },
+]
+
+function UsersTableDemo() {
+  const toast = useToast()
+  const [users, setUsers] = useState<User[] | null>(null)
+  const [roleTab, setRoleTab] = useState('todos')
+
+  useEffect(() => {
+    let active = true
+    loadDb().then((db) => {
+      if (active) setUsers(db.users)
+    })
+    return () => {
+      active = false
+    }
+  }, [])
+
+  if (!users) return <p className="sg-spec">A carregar utilizadores…</p>
+
+  const visible = roleTab === 'todos' ? users : users.filter((user) => user.role === roleTab)
+  const tabItems = roleTabs.map((tab) => ({
+    ...tab,
+    count: tab.value === 'todos' ? users.length : users.filter((user) => user.role === tab.value).length,
+  }))
+
+  const toggleStatus = (target: User) => {
+    const status = target.status === 'inativo' ? 'ativo' : 'inativo'
+    setUsers(users.map((user) => (user.id === target.id ? { ...user, status } : user)))
+    toast.info(`${target.name} ${status === 'ativo' ? 'reativado' : 'desativado'}`)
+  }
+
+  return (
+    <Tabs label="Filtrar utilizadores por papel" items={tabItems} value={roleTab} onChange={setRoleTab}>
+      <Table
+        caption="Utilizadores da plataforma"
+        columns={userColumns}
+        rows={visible}
+        getRowKey={(user) => user.id}
+        emptyMessage="Não há utilizadores neste separador."
+        actions={(user) => (
+          <>
+            <Button variant="link" size="sm" onClick={() => toast.info(`Editar ${user.name}`)}>
+              Editar
+            </Button>
+            <Button variant="link" size="sm" onClick={() => toggleStatus(user)}>
+              {user.status === 'inativo' ? 'Reativar' : 'Desativar'}
+            </Button>
+          </>
+        )}
+      />
+    </Tabs>
+  )
+}
 
 function StyleGuide() {
   const toast = useToast()
@@ -375,6 +458,11 @@ function StyleGuide() {
           </Button>
           <span className="sg-spec">Desaparece sozinho após 3 segundos</span>
         </Card>
+      </section>
+
+      <section className="sg-section">
+        <h3>Tabela e separadores · Utilizadores</h3>
+        <UsersTableDemo />
       </section>
 
       <section className="sg-section">
