@@ -1,0 +1,125 @@
+import type { AppData, AppNotification, Group, Registration, RegistrationStatus } from '../types'
+import { loadDb, saveDb } from './store'
+
+const ACTIVE_STATUSES: RegistrationStatus[] = ['pendente', 'confirmada', 'lista-espera']
+
+function now(): string {
+  const d = new Date()
+  const pad = (n: number) => String(n).padStart(2, '0')
+  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`
+}
+
+function registrationId(eventId: string, userId: string): string {
+  return `r-${eventId}-${userId.replace(/^u-/, '')}`
+}
+
+function findUser(db: AppData, userId: string) {
+  const user = db.users.find((u) => u.id === userId)
+  if (!user) throw new Error('Utilizador não encontrado.')
+  return user
+}
+
+function findActiveRegistration(db: AppData, userId: string, eventId: string) {
+  return db.registrations.find(
+    (r) => r.userId === userId && r.eventId === eventId && ACTIVE_STATUSES.includes(r.status),
+  )
+}
+
+export async function inscrever(userId: string, eventId: string): Promise<Registration> {
+  const db = await loadDb()
+  findUser(db, userId)
+  const event = db.events.find((e) => e.id === eventId)
+  if (!event) throw new Error('Evento não encontrado.')
+  if (event.status !== 'publicado') throw new Error('Este evento não está aberto a inscrições.')
+  if (findActiveRegistration(db, userId, eventId)) throw new Error('Já estás inscrito neste evento.')
+
+  const isFull = event.capacity !== null && (event.registered ?? 0) >= event.capacity
+  const status: RegistrationStatus = isFull ? 'lista-espera' : 'confirmada'
+
+  if (isFull) {
+    event.waitlist += 1
+  } else {
+    event.registered = (event.registered ?? 0) + 1
+  }
+
+  const id = registrationId(eventId, userId)
+  const registration: Registration = {
+    id,
+    eventId,
+    userId,
+    status,
+    registeredAt: now(),
+    attendance: null,
+  }
+
+  const previous = db.registrations.findIndex((r) => r.id === id)
+  if (previous >= 0) {
+    db.registrations[previous] = registration
+  } else {
+    db.registrations.push(registration)
+  }
+
+  saveDb(db)
+  return registration
+}
+
+export async function cancelarInscricao(userId: string, eventId: string): Promise<Registration> {
+  const db = await loadDb()
+  const registration = findActiveRegistration(db, userId, eventId)
+  if (!registration) throw new Error('Não tens uma inscrição ativa neste evento.')
+  const event = db.events.find((e) => e.id === eventId)
+
+  if (event) {
+    if (registration.status === 'lista-espera') {
+      event.waitlist = Math.max(0, event.waitlist - 1)
+    } else {
+      event.registered = Math.max(0, (event.registered ?? 0) - 1)
+      if (registration.status === 'pendente') {
+        event.pendingValidation = Math.max(0, event.pendingValidation - 1)
+      }
+    }
+  }
+
+  registration.status = 'cancelada'
+  saveDb(db)
+  return registration
+}
+
+export type AdesaoResultado = {
+  group: Group
+  result: 'membro' | 'pedido'
+}
+
+export async function aderirGrupo(userId: string, groupId: string): Promise<AdesaoResultado> {
+  const db = await loadDb()
+  findUser(db, userId)
+  const group = db.groups.find((g) => g.id === groupId)
+  if (!group) throw new Error('Grupo não encontrado.')
+  if (group.status !== 'ativo') throw new Error('Este grupo não está disponível.')
+  if (group.memberIds.includes(userId)) throw new Error('Já és membro deste grupo.')
+
+  if (group.access === 'livre') {
+    group.memberIds.push(userId)
+    group.membersCount += 1
+    saveDb(db)
+    return { group, result: 'membro' }
+  }
+
+  const pending = group.joinRequests.find((j) => j.userId === userId && j.status === 'pendente')
+  if (pending) throw new Error('Já tens um pedido de adesão pendente neste grupo.')
+  group.joinRequests = group.joinRequests.filter((j) => j.userId !== userId)
+  group.joinRequests.push({ userId, requestedAt: now(), status: 'pendente' })
+  saveDb(db)
+  return { group, result: 'pedido' }
+}
+
+export async function marcarNotificacaoLida(userId: string, notificationId: string): Promise<AppNotification> {
+  const db = await loadDb()
+  const notification = db.notifications.find((n) => n.id === notificationId)
+  if (!notification || notification.userId !== userId) throw new Error('Notificação não encontrada.')
+  if (!notification.read) {
+    notification.read = true
+    saveDb(db)
+  }
+  return notification
+}
