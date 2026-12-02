@@ -14,6 +14,7 @@ import Radio from '../components/ui/Radio'
 import Select from '../components/ui/Select'
 import Textarea from '../components/ui/Textarea'
 import Toggle from '../components/ui/Toggle'
+import { useToast } from '../context/useToast'
 import { REGISTRATION_STATUS } from '../components/ui/status'
 import './StyleGuide.css'
 
@@ -139,6 +140,7 @@ const spaces = ['0-5', '1', '1-5', '2', '2-5', '3', '4', '5', '6', '8', '10', '1
 const shadows = ['card', 'toast', 'modal']
 
 function StyleGuide() {
+  const toast = useToast()
   const [filter, setFilter] = useState('Todos')
   const [email, setEmail] = useState('rita.alves@gmail.com')
   const [toggles, setToggles] = useState<Record<string, boolean>>({ 'Novas inscrições': true, 'Decisões da administração': false, 'Lembretes de validação': true })
@@ -345,6 +347,7 @@ function StyleGuide() {
                 onClick={() => {
                   setModalOpen(false)
                   setModalResult('Evento cancelado')
+                  toast.success('Evento cancelado e inscritos notificados')
                 }}
               >
                 Sim, cancelar evento
@@ -361,6 +364,17 @@ function StyleGuide() {
           <Checkbox label="Notificar inscritos (120) por email e na app" defaultChecked />
           <Checkbox label="Incluir motivo na notificação" defaultChecked />
         </Modal>
+      </section>
+
+      <section className="sg-section">
+        <h3>Toast</h3>
+        <Card className="sg-row-wrap">
+          <Button onClick={() => toast.success('Inscrição confirmada no Workshop de IA')}>Mostrar sucesso</Button>
+          <Button variant="secondary" onClick={() => toast.info('Evento adicionado ao teu calendário')}>
+            Mostrar info
+          </Button>
+          <span className="sg-spec">Desaparece sozinho após 3 segundos</span>
+        </Card>
       </section>
 
       <section className="sg-section">
