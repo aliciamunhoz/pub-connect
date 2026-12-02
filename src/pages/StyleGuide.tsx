@@ -1,4 +1,7 @@
 import { useEffect, useState } from 'react'
+import { MemoryRouter } from 'react-router-dom'
+import Sidebar from '../components/layout/Sidebar'
+import { ROLE_HOME } from '../components/layout/nav'
 import Badge from '../components/ui/Badge'
 import type { BadgeTone } from '../components/ui/Badge'
 import Button from '../components/ui/Button'
@@ -221,6 +224,8 @@ function UsersTableDemo() {
     </Tabs>
   )
 }
+
+const sidebarRoles: Role[] = ['estudante', 'organizador', 'admin']
 
 function StyleGuide() {
   const toast = useToast()
@@ -463,6 +468,19 @@ function StyleGuide() {
       <section className="sg-section">
         <h3>Tabela e separadores · Utilizadores</h3>
         <UsersTableDemo />
+      </section>
+
+      <section className="sg-section">
+        <h3>Sidebar</h3>
+        <div className="sg-sidebars">
+          {sidebarRoles.map((role) => (
+            <MemoryRouter key={role} initialEntries={[ROLE_HOME[role]]}>
+              <div className="sg-sidebar-frame" data-role={role}>
+                <Sidebar role={role} onLogout={() => toast.info('Sessão terminada')} />
+              </div>
+            </MemoryRouter>
+          ))}
+        </div>
       </section>
 
       <section className="sg-section">
