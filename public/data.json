@@ -11,7 +11,14 @@
       "year": 2,
       "international": false,
       "language": "pt",
-      "interests": ["Tecnologia", "Empreendedorismo", "Desporto", "Cultura", "Voluntariado", "Investigação"],
+      "interests": [
+        "Tecnologia",
+        "Empreendedorismo",
+        "Desporto",
+        "Cultura",
+        "Voluntariado",
+        "Investigação"
+      ],
       "status": "ativo"
     },
     {
@@ -27,7 +34,13 @@
       "contact": "nei@upb.pt",
       "linkedin": "linkedin.com/in/martalopes",
       "language": "pt",
-      "interests": ["Eventos", "Programação", "Empreendedorismo", "Workshops", "Voluntariado"],
+      "interests": [
+        "Eventos",
+        "Programação",
+        "Empreendedorismo",
+        "Workshops",
+        "Voluntariado"
+      ],
       "status": "ativo"
     },
     {
@@ -43,7 +56,289 @@
       "contact": "Ext. 2145",
       "linkedin": "linkedin.com/in/anaribeiro",
       "language": "pt",
-      "interests": ["Eventos", "Ensino superior", "Comunicação", "Internacional", "Voluntariado"],
+      "interests": [
+        "Eventos",
+        "Ensino superior",
+        "Comunicação",
+        "Internacional",
+        "Voluntariado"
+      ],
+      "status": "ativo"
+    },
+    {
+      "id": "u-lucas-ferreira",
+      "role": "estudante",
+      "roleLabel": "Estudante",
+      "name": "Lucas Ferreira",
+      "initials": "LF",
+      "email": "lucas.ferreira@upb.pt",
+      "course": "Gestão",
+      "year": 1,
+      "international": true,
+      "status": "ativo"
+    },
+    {
+      "id": "u-sofia-pereira",
+      "role": "estudante",
+      "roleLabel": "Estudante",
+      "name": "Sofia Pereira",
+      "initials": "SP",
+      "email": "sofia.pereira@upb.pt",
+      "course": "Engenharia Informática",
+      "year": 3,
+      "international": false,
+      "status": "ativo"
+    },
+    {
+      "id": "u-miguel-rocha",
+      "role": "estudante",
+      "roleLabel": "Estudante",
+      "name": "Miguel Rocha",
+      "initials": "MR",
+      "email": "miguel.rocha@upb.pt",
+      "course": "Design",
+      "year": 2,
+      "international": false,
+      "status": "ativo"
+    },
+    {
+      "id": "u-ines-carvalho",
+      "role": "estudante",
+      "roleLabel": "Estudante",
+      "name": "Inês Carvalho",
+      "initials": "IC",
+      "email": "ines.carvalho@upb.pt",
+      "course": "Engenharia Civil",
+      "year": 1,
+      "international": false,
+      "status": "ativo"
+    },
+    {
+      "id": "u-tiago-santos",
+      "role": "estudante",
+      "roleLabel": "Estudante",
+      "name": "Tiago Santos",
+      "initials": "TS",
+      "email": "tiago.santos@upb.pt",
+      "course": "Engenharia Civil",
+      "year": 1,
+      "international": false,
+      "status": "inativo"
+    },
+    {
+      "id": "u-rita-alves",
+      "role": "estudante",
+      "roleLabel": "Estudante",
+      "name": "Rita Alves",
+      "initials": "RA",
+      "email": "rita.alves@upb.pt",
+      "course": "Design",
+      "year": 3,
+      "international": false,
+      "status": "pedido-pendente"
+    },
+    {
+      "id": "u-ana-costa",
+      "role": "estudante",
+      "roleLabel": "Estudante",
+      "name": "Ana Costa",
+      "initials": "AC",
+      "email": "ana.costa@upb.pt",
+      "course": "Engenharia Informática",
+      "year": 2,
+      "international": false,
+      "status": "ativo"
+    },
+    {
+      "id": "u-pedro-santos",
+      "role": "estudante",
+      "roleLabel": "Estudante",
+      "name": "Pedro Santos",
+      "initials": "PS",
+      "email": "pedro.santos@upb.pt",
+      "course": "Gestão",
+      "year": 1,
+      "international": false,
+      "status": "ativo"
+    },
+    {
+      "id": "u-marta-gomes",
+      "role": "estudante",
+      "roleLabel": "Estudante",
+      "name": "Marta Gomes",
+      "initials": "MG",
+      "email": "marta.gomes@upb.pt",
+      "course": "Design",
+      "year": 2,
+      "international": false,
+      "status": "ativo"
+    },
+    {
+      "id": "u-rui-almeida",
+      "role": "estudante",
+      "roleLabel": "Estudante",
+      "name": "Rui Almeida",
+      "initials": "RA",
+      "email": "rui.almeida@upb.pt",
+      "course": "Engenharia Civil",
+      "year": 3,
+      "international": false,
+      "status": "ativo"
+    },
+    {
+      "id": "u-carla-dias",
+      "role": "estudante",
+      "roleLabel": "Estudante",
+      "name": "Carla Dias",
+      "initials": "CD",
+      "email": "carla.dias@upb.pt",
+      "course": "Engenharia Informática",
+      "year": 1,
+      "international": false,
+      "status": "ativo"
+    },
+    {
+      "id": "u-bruno-lima",
+      "role": "estudante",
+      "roleLabel": "Estudante",
+      "name": "Bruno Lima",
+      "initials": "BL",
+      "email": "bruno.lima@upb.pt",
+      "course": "Engenharia Informática",
+      "year": 1,
+      "international": false,
+      "status": "ativo"
+    },
+    {
+      "id": "u-diana-matos",
+      "role": "estudante",
+      "roleLabel": "Estudante",
+      "name": "Diana Matos",
+      "initials": "DM",
+      "email": "diana.matos@upb.pt",
+      "course": "Design",
+      "year": 3,
+      "international": false,
+      "status": "ativo"
+    },
+    {
+      "id": "u-tiago-faria",
+      "role": "estudante",
+      "roleLabel": "Estudante",
+      "name": "Tiago Faria",
+      "initials": "TF",
+      "email": "tiago.faria@upb.pt",
+      "course": "Gestão",
+      "year": 2,
+      "international": false,
+      "status": "ativo"
+    },
+    {
+      "id": "u-helena-ramos",
+      "role": "estudante",
+      "roleLabel": "Estudante",
+      "name": "Helena Ramos",
+      "initials": "HR",
+      "email": "helena.ramos@upb.pt",
+      "course": "Engenharia Civil",
+      "year": 1,
+      "international": false,
+      "status": "ativo"
+    },
+    {
+      "id": "u-goncalo-pinto",
+      "role": "estudante",
+      "roleLabel": "Estudante",
+      "name": "Gonçalo Pinto",
+      "initials": "GP",
+      "email": "goncalo.pinto@upb.pt",
+      "course": "Engenharia Informática",
+      "year": 3,
+      "international": false,
+      "status": "ativo"
+    },
+    {
+      "id": "u-daniel-pires",
+      "role": "estudante",
+      "roleLabel": "Estudante",
+      "name": "Daniel Pires",
+      "initials": "DP",
+      "email": "daniel.pires@upb.pt",
+      "course": "Engenharia Civil",
+      "year": 1,
+      "international": false,
+      "status": "ativo"
+    },
+    {
+      "id": "u-beatriz-rocha",
+      "role": "estudante",
+      "roleLabel": "Estudante",
+      "name": "Beatriz Rocha",
+      "initials": "BR",
+      "email": "beatriz.rocha@upb.pt",
+      "course": "Design",
+      "year": 2,
+      "international": false,
+      "status": "ativo"
+    },
+    {
+      "id": "u-miguel-sousa",
+      "role": "estudante",
+      "roleLabel": "Estudante",
+      "name": "Miguel Sousa",
+      "initials": "MS",
+      "email": "miguel.sousa@upb.pt",
+      "course": "Engenharia Informática",
+      "year": 3,
+      "international": false,
+      "status": "ativo"
+    },
+    {
+      "id": "u-carolina-dias",
+      "role": "estudante",
+      "roleLabel": "Estudante",
+      "name": "Carolina Dias",
+      "initials": "CD",
+      "email": "carolina.dias@upb.pt",
+      "course": "Gestão",
+      "year": 2,
+      "international": false,
+      "status": "ativo"
+    },
+    {
+      "id": "u-tiago-costa",
+      "role": "estudante",
+      "roleLabel": "Estudante",
+      "name": "Tiago Costa",
+      "initials": "TC",
+      "email": "tiago.costa@upb.pt",
+      "course": "Engenharia Informática",
+      "year": 2,
+      "international": false,
+      "status": "ativo"
+    },
+    {
+      "id": "u-mariana-sousa",
+      "role": "estudante",
+      "roleLabel": "Estudante",
+      "name": "Mariana Sousa",
+      "initials": "MS",
+      "email": "mariana.sousa@upb.pt",
+      "course": "Engenharia Informática",
+      "year": 1,
+      "international": false,
+      "status": "ativo"
+    },
+    {
+      "id": "u-luis-pereira",
+      "role": "estudante",
+      "roleLabel": "Estudante",
+      "name": "Luís Pereira",
+      "initials": "LP",
+      "email": "luis.pereira@upb.pt",
+      "course": "Engenharia Informática",
+      "year": 3,
+      "international": false,
       "status": "ativo"
     }
   ],
@@ -67,11 +362,26 @@
       "certificate": true,
       "description": "Workshop prático de introdução à Inteligência Artificial: conceitos de machine learning, criação de um primeiro modelo em Python e discussão sobre ética na IA. Aberto a estudantes de todos os cursos — não é necessária experiência prévia.",
       "program": [
-        { "time": "14:00", "title": "Boas-vindas e introdução" },
-        { "time": "14:30", "title": "Hands-on: o primeiro modelo" },
-        { "time": "16:00", "title": "Pausa" },
-        { "time": "16:15", "title": "IA e ética — debate" },
-        { "time": "17:00", "title": "Encerramento e certificados" }
+        {
+          "time": "14:00",
+          "title": "Boas-vindas e introdução"
+        },
+        {
+          "time": "14:30",
+          "title": "Hands-on: o primeiro modelo"
+        },
+        {
+          "time": "16:00",
+          "title": "Pausa"
+        },
+        {
+          "time": "16:15",
+          "title": "IA e ética — debate"
+        },
+        {
+          "time": "17:00",
+          "title": "Encerramento e certificados"
+        }
       ]
     },
     {
@@ -93,10 +403,22 @@
       "certificate": true,
       "description": "Conversa com fundadores de startups tecnológicas sobre como transformar uma ideia num negócio: validação, financiamento e primeiros clientes. Aberta a estudantes de todos os cursos.",
       "program": [
-        { "time": "18:00", "title": "Abertura" },
-        { "time": "18:15", "title": "Painel com fundadores" },
-        { "time": "19:15", "title": "Perguntas do público" },
-        { "time": "19:45", "title": "Networking" }
+        {
+          "time": "18:00",
+          "title": "Abertura"
+        },
+        {
+          "time": "18:15",
+          "title": "Painel com fundadores"
+        },
+        {
+          "time": "19:15",
+          "title": "Perguntas do público"
+        },
+        {
+          "time": "19:45",
+          "title": "Networking"
+        }
       ]
     },
     {
@@ -438,6 +760,534 @@
       "certificate": false,
       "description": "",
       "program": []
+    }
+  ],
+  "registrations": [
+    {
+      "id": "r-workshop-inteligencia-artificial-estudante",
+      "eventId": "workshop-inteligencia-artificial",
+      "userId": "u-estudante",
+      "status": "confirmada",
+      "registeredAt": "2026-10-14T10:12",
+      "attendance": null
+    },
+    {
+      "id": "r-palestra-empreendedorismo-tech-estudante",
+      "eventId": "palestra-empreendedorismo-tech",
+      "userId": "u-estudante",
+      "status": "confirmada",
+      "registeredAt": "2026-10-20T19:05",
+      "attendance": null
+    },
+    {
+      "id": "r-torneio-futsal-inter-cursos-estudante",
+      "eventId": "torneio-futsal-inter-cursos",
+      "userId": "u-estudante",
+      "status": "pendente",
+      "registeredAt": "2026-10-22T12:40",
+      "attendance": null
+    },
+    {
+      "id": "r-semana-acolhimento-2026-estudante",
+      "eventId": "semana-acolhimento-2026",
+      "userId": "u-estudante",
+      "status": "confirmada",
+      "registeredAt": "2026-09-05T10:00",
+      "attendance": "presente",
+      "certificate": {
+        "code": "UPB-2026-0912-0388",
+        "status": "valido"
+      }
+    },
+    {
+      "id": "r-workshop-git-github-estudante",
+      "eventId": "workshop-git-github",
+      "userId": "u-estudante",
+      "status": "confirmada",
+      "registeredAt": "2026-09-20T15:30",
+      "attendance": "presente",
+      "certificate": {
+        "code": "UPB-2026-0928-0412",
+        "status": "valido",
+        "durationHours": 3
+      }
+    },
+    {
+      "id": "r-visita-empresa-x-estudante",
+      "eventId": "visita-empresa-x",
+      "userId": "u-estudante",
+      "status": "confirmada",
+      "registeredAt": "2026-09-30T09:00",
+      "attendance": "ausente"
+    },
+    {
+      "id": "r-workshop-inteligencia-artificial-lucas-ferreira",
+      "eventId": "workshop-inteligencia-artificial",
+      "userId": "u-lucas-ferreira",
+      "status": "pendente",
+      "registeredAt": "2026-10-14T09:47",
+      "attendance": null
+    },
+    {
+      "id": "r-workshop-inteligencia-artificial-sofia-pereira",
+      "eventId": "workshop-inteligencia-artificial",
+      "userId": "u-sofia-pereira",
+      "status": "pendente",
+      "registeredAt": "2026-10-13T22:05",
+      "attendance": null
+    },
+    {
+      "id": "r-workshop-inteligencia-artificial-miguel-rocha",
+      "eventId": "workshop-inteligencia-artificial",
+      "userId": "u-miguel-rocha",
+      "status": "pendente",
+      "registeredAt": "2026-10-13T18:30",
+      "attendance": null
+    },
+    {
+      "id": "r-workshop-inteligencia-artificial-ines-carvalho",
+      "eventId": "workshop-inteligencia-artificial",
+      "userId": "u-ines-carvalho",
+      "status": "pendente",
+      "registeredAt": "2026-10-13T15:02",
+      "attendance": null
+    },
+    {
+      "id": "r-workshop-inteligencia-artificial-daniel-pires",
+      "eventId": "workshop-inteligencia-artificial",
+      "userId": "u-daniel-pires",
+      "status": "pendente",
+      "registeredAt": "2026-10-13T11:20",
+      "attendance": null
+    },
+    {
+      "id": "r-workshop-inteligencia-artificial-beatriz-rocha",
+      "eventId": "workshop-inteligencia-artificial",
+      "userId": "u-beatriz-rocha",
+      "status": "pendente",
+      "registeredAt": "2026-10-13T10:45",
+      "attendance": null
+    },
+    {
+      "id": "r-workshop-inteligencia-artificial-miguel-sousa",
+      "eventId": "workshop-inteligencia-artificial",
+      "userId": "u-miguel-sousa",
+      "status": "pendente",
+      "registeredAt": "2026-10-13T09:30",
+      "attendance": null
+    },
+    {
+      "id": "r-workshop-inteligencia-artificial-carolina-dias",
+      "eventId": "workshop-inteligencia-artificial",
+      "userId": "u-carolina-dias",
+      "status": "pendente",
+      "registeredAt": "2026-10-13T08:15",
+      "attendance": null
+    },
+    {
+      "id": "r-workshop-inteligencia-artificial-ana-costa",
+      "eventId": "workshop-inteligencia-artificial",
+      "userId": "u-ana-costa",
+      "status": "confirmada",
+      "registeredAt": "2026-10-12T11:20",
+      "attendance": null
+    },
+    {
+      "id": "r-workshop-inteligencia-artificial-pedro-santos",
+      "eventId": "workshop-inteligencia-artificial",
+      "userId": "u-pedro-santos",
+      "status": "confirmada",
+      "registeredAt": "2026-10-12T09:15",
+      "attendance": null
+    },
+    {
+      "id": "r-workshop-inteligencia-artificial-marta-gomes",
+      "eventId": "workshop-inteligencia-artificial",
+      "userId": "u-marta-gomes",
+      "status": "confirmada",
+      "registeredAt": "2026-10-11T20:40",
+      "attendance": null
+    },
+    {
+      "id": "r-workshop-inteligencia-artificial-rui-almeida",
+      "eventId": "workshop-inteligencia-artificial",
+      "userId": "u-rui-almeida",
+      "status": "confirmada",
+      "registeredAt": "2026-10-11T17:05",
+      "attendance": null
+    },
+    {
+      "id": "r-workshop-inteligencia-artificial-carla-dias",
+      "eventId": "workshop-inteligencia-artificial",
+      "userId": "u-carla-dias",
+      "status": "confirmada",
+      "registeredAt": "2026-10-10T14:30",
+      "attendance": null
+    },
+    {
+      "id": "r-workshop-inteligencia-artificial-bruno-lima",
+      "eventId": "workshop-inteligencia-artificial",
+      "userId": "u-bruno-lima",
+      "status": "lista-espera",
+      "registeredAt": "2026-10-15T08:50",
+      "attendance": null
+    },
+    {
+      "id": "r-workshop-inteligencia-artificial-diana-matos",
+      "eventId": "workshop-inteligencia-artificial",
+      "userId": "u-diana-matos",
+      "status": "lista-espera",
+      "registeredAt": "2026-10-15T10:12",
+      "attendance": null
+    },
+    {
+      "id": "r-workshop-inteligencia-artificial-tiago-faria",
+      "eventId": "workshop-inteligencia-artificial",
+      "userId": "u-tiago-faria",
+      "status": "lista-espera",
+      "registeredAt": "2026-10-15T13:47",
+      "attendance": null
+    },
+    {
+      "id": "r-workshop-inteligencia-artificial-helena-ramos",
+      "eventId": "workshop-inteligencia-artificial",
+      "userId": "u-helena-ramos",
+      "status": "lista-espera",
+      "registeredAt": "2026-10-16T09:05",
+      "attendance": null
+    },
+    {
+      "id": "r-workshop-inteligencia-artificial-goncalo-pinto",
+      "eventId": "workshop-inteligencia-artificial",
+      "userId": "u-goncalo-pinto",
+      "status": "lista-espera",
+      "registeredAt": "2026-10-16T11:30",
+      "attendance": null
+    }
+  ],
+  "groups": [
+    {
+      "id": "grupo-programacao-web",
+      "name": "Grupo de Programação Web",
+      "initials": "GP",
+      "type": "grupo-estudo",
+      "typeLabel": "Grupo de estudo",
+      "description": "Sessões semanais de HTML, CSS, JavaScript e React.",
+      "membersCount": 35,
+      "access": "livre",
+      "accessLabel": "Acesso livre para estudantes UPB",
+      "managerId": null,
+      "memberIds": [
+        "u-estudante"
+      ],
+      "joinRequests": [],
+      "sessions": [
+        {
+          "id": "s-react-componentes",
+          "title": "Introdução a React e Componentes",
+          "date": "2026-11-22T16:00",
+          "location": "Lab. Informática 1",
+          "capacity": 35,
+          "registered": 23
+        },
+        {
+          "id": "s-tailwind",
+          "title": "Workshop Prático de Tailwind CSS",
+          "date": "2026-11-29T16:00",
+          "location": "Lab. Informática 1",
+          "capacity": 35,
+          "registered": 31
+        }
+      ],
+      "eventIds": [],
+      "status": "ativo"
+    },
+    {
+      "id": "nucleo-estudantes-informatica",
+      "name": "Núcleo de Estudantes de Informática",
+      "initials": "NE",
+      "type": "nucleo",
+      "typeLabel": "Núcleo de estudantes",
+      "description": "Representa os estudantes de Engenharia Informática.",
+      "membersCount": 128,
+      "access": "pedido",
+      "accessLabel": "Adesão sujeita a aprovação",
+      "managerId": "u-organizador",
+      "memberIds": [
+        "u-organizador"
+      ],
+      "joinRequests": [
+        {
+          "userId": "u-tiago-costa",
+          "requestedAt": "2026-12-02T08:00",
+          "status": "pendente"
+        },
+        {
+          "userId": "u-mariana-sousa",
+          "requestedAt": "2026-12-02T05:00",
+          "status": "pendente"
+        },
+        {
+          "userId": "u-luis-pereira",
+          "requestedAt": "2026-12-01T16:00",
+          "status": "pendente"
+        }
+      ],
+      "sessions": [],
+      "eventIds": [
+        "workshop-inteligencia-artificial",
+        "workshop-git-github",
+        "hackathon-upb-2027"
+      ],
+      "status": "ativo"
+    },
+    {
+      "id": "associacao-academica-upb",
+      "name": "Associação Académica UPB",
+      "initials": "AA",
+      "type": "associacao",
+      "typeLabel": "Associação académica",
+      "description": "Atividades culturais, desportivas e recreativas.",
+      "membersCount": 1240,
+      "access": "pedido",
+      "accessLabel": "Adesão sujeita a aprovação",
+      "managerId": null,
+      "memberIds": [],
+      "joinRequests": [],
+      "sessions": [],
+      "eventIds": [
+        "torneio-futsal-inter-cursos"
+      ],
+      "status": "ativo"
+    },
+    {
+      "id": "clube-robotica",
+      "name": "Clube de Robótica",
+      "initials": "CR",
+      "type": "clube",
+      "typeLabel": "Clube temático",
+      "description": "Projetos com Arduino e competições nacionais.",
+      "membersCount": 22,
+      "access": "pedido",
+      "accessLabel": "Adesão sujeita a aprovação",
+      "managerId": null,
+      "memberIds": [],
+      "joinRequests": [],
+      "sessions": [],
+      "eventIds": [],
+      "status": "ativo"
+    },
+    {
+      "id": "grupo-estudo-calculo-i",
+      "name": "Grupo de Estudo de Cálculo I",
+      "initials": "GE",
+      "type": "grupo-estudo",
+      "typeLabel": "Grupo de estudo",
+      "description": "Resolução de exercícios antes dos testes.",
+      "about": "Grupo aberto a estudantes de Cálculo I. Encontramo-nos todas as semanas para resolver exercícios das fichas e preparar os testes em conjunto.",
+      "tags": [
+        "Matemática",
+        "1.º ano",
+        "Presencial"
+      ],
+      "membersCount": 18,
+      "access": "livre",
+      "accessLabel": "Acesso livre para estudantes UPB",
+      "managerId": "u-sofia-pereira",
+      "memberIds": [
+        "u-sofia-pereira",
+        "u-miguel-rocha",
+        "u-ines-carvalho",
+        "u-tiago-santos"
+      ],
+      "joinRequests": [],
+      "sessions": [
+        {
+          "id": "s-integrais",
+          "title": "Sessão de exercícios: integrais",
+          "date": "2026-10-22T18:00",
+          "location": "Biblioteca Central, sala de grupo 3",
+          "capacity": null,
+          "registered": null
+        },
+        {
+          "id": "s-primeiro-teste",
+          "title": "Preparação para o 1.º teste",
+          "date": "2026-11-03T17:00",
+          "location": "Edifício A, sala A1.4",
+          "capacity": null,
+          "registered": null
+        }
+      ],
+      "eventIds": [],
+      "status": "ativo"
+    },
+    {
+      "id": "esn-upb",
+      "name": "ESN UPB",
+      "initials": "EU",
+      "type": "associacao",
+      "typeLabel": "Associação académica",
+      "description": "Apoio e integração de estudantes internacionais.",
+      "membersCount": 310,
+      "access": "livre",
+      "accessLabel": "Acesso livre para estudantes UPB",
+      "managerId": null,
+      "memberIds": [
+        "u-lucas-ferreira"
+      ],
+      "joinRequests": [],
+      "sessions": [],
+      "eventIds": [
+        "noite-cultural-internacional"
+      ],
+      "status": "ativo"
+    },
+    {
+      "id": "clube-fotografia",
+      "name": "Clube de Fotografia",
+      "initials": "CF",
+      "type": "clube",
+      "typeLabel": "Clube temático",
+      "description": "",
+      "membersCount": 0,
+      "access": "pedido",
+      "accessLabel": "Adesão sujeita a aprovação",
+      "managerId": "u-rita-alves",
+      "memberIds": [],
+      "joinRequests": [],
+      "sessions": [],
+      "eventIds": [],
+      "status": "pendente",
+      "requestedBy": "u-rita-alves"
+    },
+    {
+      "id": "grupo-estudo-fisica",
+      "name": "Grupo de Estudo de Física",
+      "initials": "GF",
+      "type": "grupo-estudo",
+      "typeLabel": "Grupo de estudo",
+      "description": "",
+      "membersCount": 0,
+      "access": "livre",
+      "accessLabel": "Acesso livre para estudantes UPB",
+      "managerId": "u-lucas-ferreira",
+      "memberIds": [],
+      "joinRequests": [],
+      "sessions": [],
+      "eventIds": [],
+      "status": "pendente",
+      "requestedBy": "u-lucas-ferreira"
+    }
+  ],
+  "opportunities": [
+    {
+      "id": "estagio-desenvolvimento-software",
+      "title": "Desenvolvimento de Software",
+      "type": "estagio",
+      "typeLabel": "Estágio",
+      "entity": "Empresa X",
+      "deadline": "2027-03-30",
+      "status": "ativa",
+      "interested": 86,
+      "tags": [
+        "Tecnologia",
+        "Empreendedorismo"
+      ],
+      "summary": "Estágio curricular de 6 meses numa equipa ágil. Vais participar no desenvolvimento de APIs REST com Java/Spring Boot e de interfaces em React, com mentoria semanal e possibilidade de contratação no final.",
+      "details": {
+        "kind": "Estágio curricular",
+        "duration": "6 meses",
+        "location": "Bragança · híbrido",
+        "start": "Setembro 2027"
+      },
+      "requirements": [
+        "Estudante de Engenharia Informática (2.º ano ou superior)",
+        "Conhecimentos de Java ou JavaScript",
+        "Git e trabalho em equipa",
+        "Português ou inglês fluente"
+      ],
+      "howToApply": [
+        "Clica em \"Candidatar-me\" — abre o portal da Empresa X",
+        "Anexa o CV e a carta de motivação",
+        "Recebes uma notificação quando houver resposta"
+      ],
+      "savedBy": []
+    },
+    {
+      "id": "voluntariado-apoio-logistico",
+      "title": "Apoio logístico em campanha",
+      "type": "voluntariado",
+      "typeLabel": "Voluntariado",
+      "entity": "Banco Alimentar",
+      "deadline": "2027-03-10",
+      "status": "ativa",
+      "interested": 24,
+      "tags": [
+        "Voluntariado"
+      ],
+      "summary": "",
+      "details": {},
+      "requirements": [],
+      "howToApply": [],
+      "savedBy": []
+    },
+    {
+      "id": "bolsa-merito-2026-27",
+      "title": "Bolsa de Mérito 2026/27",
+      "type": "bolsa",
+      "typeLabel": "Bolsa",
+      "entity": "UPB",
+      "deadline": "2027-03-15",
+      "status": "ativa",
+      "interested": 140,
+      "tags": [],
+      "summary": "",
+      "details": {},
+      "requirements": [],
+      "howToApply": [],
+      "savedBy": [
+        "u-estudante"
+      ]
+    },
+    {
+      "id": "investigacao-assistente-ia",
+      "title": "Assistente de investigação em IA",
+      "type": "investigacao",
+      "typeLabel": "Projeto de investigação",
+      "entity": "Lab. Sistemas Inteligentes",
+      "deadline": "2027-04-01",
+      "status": "ativa",
+      "interested": 12,
+      "tags": [
+        "Tecnologia",
+        "Investigação"
+      ],
+      "summary": "",
+      "details": {},
+      "requirements": [],
+      "howToApply": [],
+      "savedBy": []
+    },
+    {
+      "id": "mobilidade-semestre-valencia",
+      "title": "Semestre em Valência (ES)",
+      "type": "mobilidade",
+      "typeLabel": "Mobilidade",
+      "entity": "Erasmus+",
+      "deadline": "2027-03-20",
+      "status": "ativa",
+      "interested": 55,
+      "tags": [
+        "Internacional"
+      ],
+      "summary": "",
+      "details": {},
+      "requirements": [],
+      "howToApply": [],
+      "savedBy": [
+        "u-estudante"
+      ]
     }
   ]
 }
