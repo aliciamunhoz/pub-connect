@@ -19,23 +19,32 @@ import {
   CAMPOS_RASCUNHO,
   EVENT_TYPE_OPTIONS,
   checklistEvento,
+  formularioDoEvento,
   formularioVazio,
   hojeLocal,
   validarEvento,
 } from '../../data/formularioEvento'
 import type { CampoEvento, ErrosEvento, EventoForm } from '../../data/formularioEvento'
-import { criarEvento } from '../../data/organizador'
+import { atualizarRascunho, criarEvento, rascunhoDe } from '../../data/organizador'
 import { useDb } from '../../data/useDb'
 import { EVENT_TYPE_LABELS } from '../../data/utils'
 import { useDocumentTitle } from '../../hooks/useDocumentTitle'
-import type { AppData, EventCover } from '../../types'
+import type { AcademicEvent, AppData, EventCover, User } from '../../types'
 import { formatBytes, formatDate, joinMeta } from '../../utils/format'
 import '../../components/events/EventCard.css'
+import NotFoundPage from '../NotFoundPage'
 import './CreateEventPage.css'
 
 type Touched = Partial<Record<CampoEvento, boolean>>
 
-type CoverState = { value: EventCover; source: CoverSource }
+type CoverState = { value: EventCover; source: CoverSource | null }
+
+type EventFormProps = {
+  db: AppData
+  user: User
+  draft: AcademicEvent | null
+  initialLocation: string
+}
 
 type DialogState = { mode: 'novo'; files?: File[] } | { mode: 'editar' } | null
 
@@ -71,23 +80,16 @@ function EventPreview({ db, form, cover }: { db: AppData; form: EventoForm; cove
   )
 }
 
-function CreateEventPage() {
-  useDocumentTitle('Criar evento')
+function EventForm({ db, user, draft, initialLocation }: EventFormProps) {
   const navigate = useNavigate()
   const toast = useToast()
-  const [params] = useSearchParams()
-  const { user } = useSession()
-  const { db, error } = useDb()
-  const [form, setForm] = useState<EventoForm>(() => formularioVazio(params.get('local') ?? ''))
+  const [form, setForm] = useState<EventoForm>(() => (draft ? formularioDoEvento(draft) : formularioVazio(initialLocation)))
   const [touched, setTouched] = useState<Touched>({})
   const [submitted, setSubmitted] = useState<'rascunho' | 'submeter' | null>(null)
   const [busy, setBusy] = useState(false)
-  const [cover, setCover] = useState<CoverState | null>(null)
+  const [cover, setCover] = useState<CoverState | null>(() => (draft?.cover ? { value: draft.cover, source: null } : null))
   const [dialog, setDialog] = useState<DialogState>(null)
   const [dropping, setDropping] = useState(false)
-
-  if (error) return <p className="create-event__muted">Não foi possível carregar os dados: {error}</p>
-  if (!db || !user) return <p className="create-event__muted">A carregar…</p>
 
   const errors = validarEvento(db, form)
   const visibleFields = submitted === 'submeter' ? CAMPOS_EVENTO : submitted === 'rascunho' ? CAMPOS_RASCUNHO : []
@@ -147,7 +149,7 @@ function CreateEventPage() {
     const capacity = form.capacity.trim() ? Number(form.capacity) : null
     setBusy(true)
     try {
-      await criarEvento(user.id, {
+      const input = {
         title: form.title,
         type: form.type,
         date: `${form.date}T${form.start || '09:00'}`,
@@ -161,9 +163,14 @@ function CreateEventPage() {
         reminder24h: form.reminder24h,
         cover: cover?.value ?? null,
         rascunho: mode === 'rascunho',
-      })
-      toast.success(mode === 'submeter' ? 'Evento submetido para aprovação' : 'Rascunho guardado')
-      navigate(mode === 'submeter' ? '/organizador/eventos' : '/organizador/eventos?separador=rascunhos')
+      }
+      const saved = draft ? await atualizarRascunho(user.id, draft.id, input) : await criarEvento(user.id, input)
+      if (mode === 'submeter') {
+        navigate('/organizador/eventos', { state: { submetido: saved.id } })
+      } else {
+        toast.success('Rascunho guardado')
+        navigate('/organizador/eventos?separador=rascunhos')
+      }
     } catch (err) {
       toast.info(err instanceof Error ? err.message : 'Não foi possível guardar o evento.')
     } finally {
@@ -183,13 +190,15 @@ function CreateEventPage() {
           <li>
             <Link to="/organizador/eventos">Os meus eventos</Link>
           </li>
-          <li aria-current="page">Criar evento</li>
+          <li aria-current="page">{draft ? 'Continuar rascunho' : 'Criar evento'}</li>
         </ol>
       </nav>
 
       <header className="create-event__header">
-        <h1 className="create-event__title">Criar evento</h1>
-        <p className="create-event__muted">Os campos com * são obrigatórios</p>
+        <h1 className="create-event__title">{draft ? 'Continuar rascunho' : 'Criar evento'}</h1>
+        <p className="create-event__muted">
+          {draft ? `${draft.title} · os campos com * são obrigatórios` : 'Os campos com * são obrigatórios'}
+        </p>
       </header>
 
       <div className="create-event__layout">
@@ -310,9 +319,11 @@ function CreateEventPage() {
                     )}
                   </span>
                   <div className="create-event__cover-actions">
-                    <button type="button" className="create-event__link" onClick={() => setDialog({ mode: 'editar' })}>
-                      Editar recorte
-                    </button>
+                    {cover.source && (
+                      <button type="button" className="create-event__link" onClick={() => setDialog({ mode: 'editar' })}>
+                        Editar recorte
+                      </button>
+                    )}
                     <button type="button" className="create-event__link" onClick={() => setDialog({ mode: 'novo' })}>
                       Substituir
                     </button>
@@ -398,13 +409,37 @@ function CreateEventPage() {
 
       {dialog && (
         <CoverUploadDialog
-          initial={dialog.mode === 'editar' ? cover?.source : null}
+          initial={dialog.mode === 'editar' ? (cover?.source ?? null) : null}
           initialFiles={dialog.mode === 'novo' ? dialog.files : undefined}
           onClose={() => setDialog(null)}
           onConfirm={applyCover}
         />
       )}
     </div>
+  )
+}
+
+function CreateEventPage() {
+  const [params] = useSearchParams()
+  const { user: sessionUser } = useSession()
+  const { db, error } = useDb()
+  const draftId = params.get('rascunho')
+  const user = db && sessionUser ? (db.users.find((item) => item.id === sessionUser.id) ?? sessionUser) : null
+  const draft = db && user && draftId ? rascunhoDe(db, user, draftId) : null
+  useDocumentTitle(draft ? 'Continuar rascunho' : 'Criar evento')
+
+  if (error) return <p className="create-event__muted">Não foi possível carregar os dados: {error}</p>
+  if (!db || !user) return <p className="create-event__muted">A carregar…</p>
+  if (draftId && !draft) return <NotFoundPage />
+
+  return (
+    <EventForm
+      key={draft?.id ?? 'novo'}
+      db={db}
+      user={user}
+      draft={draft}
+      initialLocation={params.get('local') ?? ''}
+    />
   )
 }
 

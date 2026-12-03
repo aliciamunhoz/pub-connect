@@ -28,9 +28,7 @@ export function isOwnEvent(user: User, event: AcademicEvent): boolean {
   return user.role === 'organizador' && event.organizer === user.entity
 }
 
-export async function criarEvento(userId: string, input: NovoEvento): Promise<AcademicEvent> {
-  const db = await loadDb()
-  const user = requireRole(db, userId, ['organizador', 'admin'])
+function validarNovoEvento(db: AppData, input: NovoEvento) {
   const title = requireText(input.title, 'Título')
   const location = input.rascunho ? input.location?.trim() || null : requireText(input.location, 'Local')
   if (Number.isNaN(Date.parse(input.date))) throw new Error('A data do evento não é válida.')
@@ -40,36 +38,79 @@ export async function criarEvento(userId: string, input: NovoEvento): Promise<Ac
     throw new Error('As vagas têm de ser um número positivo.')
   }
   if (input.locationId && !db.locations.some((l) => l.id === input.locationId)) throw new Error('Local do mapa não encontrado.')
+  return { title, location }
+}
 
-  const status = input.rascunho ? 'rascunho' : user.role === 'admin' ? 'publicado' : 'pendente'
-
-  const event: AcademicEvent = {
-    id: uniqueId(title, db.events),
+function camposDoEvento(input: NovoEvento, title: string, location: string | null) {
+  return {
     title,
     type: input.type,
     typeLabel: EVENT_TYPE_LABELS[input.type],
     date: input.date,
     location,
     locationId: input.locationId ?? null,
-    organizer: input.organizer?.trim() || ('entity' in user ? user.entity : user.name),
-    createdBy: user.id,
-    status,
     capacity: input.capacity,
-    registered: 0,
     capacityUnit: input.capacityUnit ?? 'vagas',
-    pendingValidation: 0,
-    waitlist: 0,
     price: input.price ?? 'Gratuito',
     certificate: input.certificate ?? true,
     description: input.description?.trim() ?? '',
     program: input.program ?? [],
     endTime: input.endTime,
-    ...(input.cover ? { cover: input.cover } : {}),
+    cover: input.cover ?? undefined,
     requiresValidation: input.requiresValidation ?? true,
     reminder24h: input.reminder24h ?? false,
+  } satisfies Partial<AcademicEvent>
+}
+
+function avisarSubmissao(db: AppData, user: User, event: AcademicEvent) {
+  if (event.status !== 'pendente') return
+  const link = { type: 'event' as const, id: event.id }
+  for (const admin of db.users.filter((item) => item.role === 'admin')) {
+    pushNotification(db, admin.id, `Novo evento para aprovação: "${event.title}"`, 'aprovacoes', 'Aprovações', link)
+  }
+  pushNotification(db, user.id, `Evento "${event.title}" em revisão pela administração`, 'aprovacoes', 'Aprovações', link)
+}
+
+export async function criarEvento(userId: string, input: NovoEvento): Promise<AcademicEvent> {
+  const db = await loadDb()
+  const user = requireRole(db, userId, ['organizador', 'admin'])
+  const { title, location } = validarNovoEvento(db, input)
+  const status = input.rascunho ? 'rascunho' : user.role === 'admin' ? 'publicado' : 'pendente'
+
+  const event: AcademicEvent = {
+    ...camposDoEvento(input, title, location),
+    id: uniqueId(title, db.events),
+    organizer: input.organizer?.trim() || ('entity' in user ? user.entity : user.name),
+    createdBy: user.id,
+    status,
+    registered: 0,
+    pendingValidation: 0,
+    waitlist: 0,
   }
 
   db.events.push(event)
+  avisarSubmissao(db, user, event)
+  saveDb(db)
+  return event
+}
+
+export function rascunhoDe(db: AppData, user: User, eventId: string): AcademicEvent | null {
+  const event = db.events.find((item) => item.id === eventId)
+  return event && event.status === 'rascunho' && isOwnEvent(user, event) ? event : null
+}
+
+export async function atualizarRascunho(userId: string, eventId: string, input: NovoEvento): Promise<AcademicEvent> {
+  const db = await loadDb()
+  const user = requireRole(db, userId, ['organizador', 'admin'])
+  const event = rascunhoDe(db, user, eventId)
+  if (!event) throw new Error('Este rascunho já não existe ou não te pertence.')
+  const { title, location } = validarNovoEvento(db, input)
+
+  Object.assign(event, camposDoEvento(input, title, location))
+  if (!event.cover) delete event.cover
+  event.status = input.rascunho ? 'rascunho' : user.role === 'admin' ? 'publicado' : 'pendente'
+
+  avisarSubmissao(db, user, event)
   saveDb(db)
   return event
 }

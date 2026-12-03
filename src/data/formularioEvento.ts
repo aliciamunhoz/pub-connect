@@ -120,3 +120,19 @@ export function checklistEvento(errors: ErrosEvento, hasCover: boolean) {
     { id: 'capa', label: 'Imagem de capa', done: hasCover },
   ]
 }
+
+export function formularioDoEvento(event: AcademicEvent): EventoForm {
+  return {
+    title: event.title,
+    type: event.type,
+    capacity: event.capacity === null ? '' : String(event.capacity),
+    date: event.date.slice(0, 10),
+    start: event.date.slice(11, 16),
+    end: event.endTime ?? '',
+    locationId: event.locationId ?? '',
+    description: event.description,
+    requiresValidation: event.requiresValidation ?? true,
+    certificate: event.certificate,
+    reminder24h: event.reminder24h ?? true,
+  }
+}

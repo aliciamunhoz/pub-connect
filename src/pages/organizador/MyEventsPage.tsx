@@ -1,5 +1,6 @@
-import { Link, useSearchParams } from 'react-router-dom'
+import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom'
 import Badge from '../../components/ui/Badge'
+import Modal from '../../components/ui/Modal'
 import Table from '../../components/ui/Table'
 import type { TableColumn } from '../../components/ui/Table'
 import Tabs from '../../components/ui/Tabs'
@@ -87,7 +88,7 @@ function renderActions(event: AcademicEvent, tab: SeparadorEventos) {
   if (tab === 'rascunhos') {
     return (
       <Link
-        to={organizerManagePath(event.id, 'editar')}
+        to={`/organizador/eventos/novo?rascunho=${encodeURIComponent(event.id)}`}
         className="btn btn--link btn--sm"
         aria-label={`Continuar ${event.title}`}
       >
@@ -122,6 +123,9 @@ function MyEventsPage() {
   const { user: sessionUser } = useSession()
   const { db, error } = useDb()
   const [params, setParams] = useSearchParams()
+  const location = useLocation()
+  const navigate = useNavigate()
+  const submittedId = (location.state as { submetido?: string } | null)?.submetido
 
   if (error) return <p className="my-events__empty">Não foi possível carregar os eventos: {error}</p>
   if (!db || !sessionUser) return <p className="my-events__empty">A carregar…</p>
@@ -130,6 +134,9 @@ function MyEventsPage() {
   const groups = meusEventosPorSeparador(db, user)
   const tabParam = params.get('separador')
   const tab: SeparadorEventos = isSeparadorEventos(tabParam) ? tabParam : 'ativos'
+
+  const submittedEvent = submittedId ? db.events.find((event) => event.id === submittedId) : undefined
+  const closeSubmitted = () => navigate({ pathname: location.pathname, search: location.search }, { replace: true, state: null })
 
   const changeTab = (value: string) => {
     const next = new URLSearchParams(params)
@@ -165,6 +172,31 @@ function MyEventsPage() {
           emptyMessage={EMPTY[tab]}
         />
       </Tabs>
+
+      <Modal
+        open={!!submittedEvent}
+        onClose={closeSubmitted}
+        icon="OK"
+        title="Evento submetido!"
+        description={
+          submittedEvent &&
+          (submittedEvent.status === 'publicado'
+            ? `O ${submittedEvent.title} foi publicado na agenda.`
+            : `O ${submittedEvent.title} foi enviado para aprovação da administração. Vais receber uma notificação quando for publicado na agenda.`)
+        }
+        actions={
+          submittedEvent && (
+            <>
+              <Link to={organizerEventPath(submittedEvent.id)} className="btn btn--secondary btn--md">
+                Ver evento
+              </Link>
+              <button type="button" className="btn btn--primary btn--md" onClick={closeSubmitted}>
+                Voltar aos meus eventos
+              </button>
+            </>
+          )
+        }
+      />
     </div>
   )
 }
