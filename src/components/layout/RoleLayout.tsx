@@ -1,8 +1,8 @@
-import { useState } from 'react'
 import type { ReactNode } from 'react'
 import { Navigate, useLocation, useNavigate } from 'react-router-dom'
 import { useSession } from '../../context/useSession'
 import { useToast } from '../../context/useToast'
+import { atualizarIdioma } from '../../data/estudante'
 import { useDb } from '../../data/useDb'
 import { PUBLIC_ROUTES } from '../../routeTable'
 import type { Language, Role } from '../../types'
@@ -15,10 +15,10 @@ function RoleLayout({ role, children }: { role: Role; children?: ReactNode }) {
   const toast = useToast()
   const { user, status, logout } = useSession()
   const { db } = useDb()
-  const [language, setLanguage] = useState<Language | null>(null)
   const userId = user?.id
   const unreadCount = db?.notifications.filter((item) => item.userId === userId && !item.read).length ?? 0
-  const storedLanguage = db?.users.find((item) => item.id === userId)?.language ?? 'pt'
+  const liveUser = db?.users.find((item) => item.id === userId)
+  const language: Language = liveUser?.language ?? 'pt'
 
   if (status === 'loading') return <p className="db-status">A carregar sessão…</p>
   if (!user) return <Navigate to={PUBLIC_ROUTES.login} replace state={{ from: location.pathname }} />
@@ -27,10 +27,12 @@ function RoleLayout({ role, children }: { role: Role; children?: ReactNode }) {
   return (
     <AppShell
       role={role}
-      user={user}
+      user={liveUser ?? user}
       unreadCount={unreadCount}
-      language={language ?? storedLanguage}
-      onLanguageChange={setLanguage}
+      language={language}
+      onLanguageChange={(next) => {
+        atualizarIdioma(user.id, next).catch(() => toast.info('Não foi possível mudar o idioma.'))
+      }}
       onSearch={(query) => toast.info(query ? `Pesquisar: “${query}”` : 'Escreve algo para pesquisar')}
       onNotificationsClick={() => navigate(`${ROLE_HOME[role]}/notificacoes`)}
       onLogout={() => {

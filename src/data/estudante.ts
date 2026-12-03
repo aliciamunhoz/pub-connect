@@ -3,13 +3,14 @@ import type {
   AppNotification,
   Group,
   GroupSession,
+  Language,
   NotificationPrefs,
   Opportunity,
   Registration,
   RegistrationStatus,
 } from '../types'
 import { loadDb, saveDb } from './store'
-import { findUser, now, pushNotification } from './utils'
+import { findUser, now, pushNotification, requireText } from './utils'
 
 const ACTIVE_STATUSES: RegistrationStatus[] = ['pendente', 'confirmada', 'lista-espera']
 
@@ -221,4 +222,46 @@ export async function candidatar(userId: string, opportunityId: string): Promise
   )
   saveDb(db)
   return opportunity
+}
+
+export type PerfilEstudante = {
+  name: string
+  course: string
+  year: number
+  interests: string[]
+  international: boolean
+}
+
+function initialsOf(name: string): string {
+  const parts = name.split(/\s+/).filter(Boolean)
+  const first = parts[0]?.[0] ?? ''
+  const last = parts.length > 1 ? parts[parts.length - 1][0] : (parts[0]?.[1] ?? '')
+  return `${first}${last}`.toUpperCase()
+}
+
+export async function atualizarPerfil(userId: string, perfil: PerfilEstudante): Promise<PerfilEstudante> {
+  const db = await loadDb()
+  const user = findUser(db, userId)
+  if (user.role !== 'estudante') throw new Error('Só os estudantes podem editar este perfil.')
+  const name = requireText(perfil.name, 'Nome')
+  const course = requireText(perfil.course, 'Curso')
+  if (!Number.isInteger(perfil.year) || perfil.year < 1 || perfil.year > 5) throw new Error('Escolhe um ano entre o 1.º e o 5.º.')
+  user.name = name
+  user.initials = initialsOf(name)
+  user.course = course
+  user.year = perfil.year
+  user.interests = [...new Set(perfil.interests.map((item) => item.trim()).filter(Boolean))]
+  user.international = perfil.international
+  saveDb(db)
+  return { name, course, year: user.year, interests: user.interests, international: user.international }
+}
+
+export async function atualizarIdioma(userId: string, language: Language): Promise<Language> {
+  const db = await loadDb()
+  const user = findUser(db, userId)
+  if (user.language !== language) {
+    user.language = language
+    saveDb(db)
+  }
+  return language
 }
