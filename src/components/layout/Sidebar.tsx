@@ -1,4 +1,4 @@
-import { Link, NavLink } from 'react-router-dom'
+import { Link, NavLink, useLocation } from 'react-router-dom'
 import type { Role } from '../../types'
 import Chip from '../ui/Chip'
 import { NAV, PROFILE_LABELS, ROLE_HOME } from './nav'
@@ -12,6 +12,9 @@ export type SidebarProps = {
 
 function Sidebar({ role, onLogout, className }: SidebarProps) {
   const classes = ['sidebar', className].filter(Boolean).join(' ')
+  const { pathname } = useLocation()
+  const matchesAlso = (paths?: string[]) =>
+    paths?.some((path) => pathname === path || pathname.startsWith(`${path}/`)) ?? false
 
   return (
     <aside className={classes}>
@@ -27,12 +30,14 @@ function Sidebar({ role, onLogout, className }: SidebarProps) {
       </Chip>
 
       <nav className="sidebar__nav" aria-label="Navegação principal">
-        {NAV[role].map(({ label, path, icon: Icon }) => (
+        {NAV[role].map(({ label, path, icon: Icon, also }) => (
           <NavLink
             key={path}
             to={path}
             end={path === ROLE_HOME[role]}
-            className={({ isActive }) => ['sidebar__item', isActive ? 'sidebar__item--active' : null].filter(Boolean).join(' ')}
+            className={({ isActive }) =>
+              ['sidebar__item', isActive || matchesAlso(also) ? 'sidebar__item--active' : null].filter(Boolean).join(' ')
+            }
           >
             <Icon className="sidebar__icon" size={20} strokeWidth={2} aria-hidden="true" />
             <span>{label}</span>

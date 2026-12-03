@@ -12,7 +12,7 @@ import { aderirGrupo, inscrever, marcarNotificacaoLida } from '../../data/estuda
 import { proximosEventos, sugestoesPara, ultimasNotificacoes } from '../../data/paginaInicial'
 import { useDb } from '../../data/useDb'
 import { useDocumentTitle } from '../../hooks/useDocumentTitle'
-import { linkTargetPath } from '../../routeTable'
+import { linkTargetPath, studentEventPath } from '../../routeTable'
 import type { AppNotification } from '../../types'
 import { formatDate, formatRelative, formatShortDate, formatTime, joinMeta } from '../../utils/format'
 import './HomePage.css'
@@ -95,7 +95,7 @@ function HomePage() {
                     <Calendar size={22} strokeWidth={1.75} />
                   </span>
                   <div className="home__item-text">
-                    <Link to={`/estudante/agenda/${event.id}`} className="home__item-title">
+                    <Link to={studentEventPath(event.id)} className="home__item-title">
                       {event.title}
                     </Link>
                     <span className="home__item-meta">
@@ -185,7 +185,7 @@ function HomePage() {
               <li className="home__suggestion">
                 <Chip tone="primary">Evento · {suggestions.event.typeLabel}</Chip>
                 <h3 className="home__suggestion-title">
-                  <Link to={`/estudante/agenda/${suggestions.event.id}`}>{suggestions.event.title}</Link>
+                  <Link to={studentEventPath(suggestions.event.id)}>{suggestions.event.title}</Link>
                 </h3>
                 <p className="home__suggestion-meta">
                   {joinMeta(formatShortDate(suggestions.event.date), suggestions.event.location ?? 'Local a definir')}

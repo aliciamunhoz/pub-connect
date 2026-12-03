@@ -17,6 +17,7 @@ export type NavItem = {
   label: string
   path: string
   icon: LucideIcon
+  also?: string[]
 }
 
 export const ROLE_HOME: Record<Role, string> = {
@@ -34,7 +35,7 @@ export const PROFILE_LABELS: Record<Role, string> = {
 export const NAV: Record<Role, NavItem[]> = {
   estudante: [
     { label: 'Página inicial', path: '/estudante', icon: House },
-    { label: 'Agenda Académica', path: '/estudante/agenda', icon: Calendar },
+    { label: 'Agenda Académica', path: '/estudante/agenda', icon: Calendar, also: ['/estudante/eventos'] },
     { label: 'As Minhas Participações', path: '/estudante/participacoes', icon: ClipboardCheck },
     { label: 'Grupos e Comunidades', path: '/estudante/grupos', icon: Users },
     { label: 'Oportunidades', path: '/estudante/oportunidades', icon: Briefcase },

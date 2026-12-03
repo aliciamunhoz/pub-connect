@@ -16,7 +16,7 @@ export const ROLE_ROUTES: Record<Role, PageRoute[]> = {
   estudante: [
     { path: '', title: 'Página inicial', screen: 'EST-01' },
     { path: 'agenda', title: 'Agenda Académica', screen: 'EST-02' },
-    { path: 'agenda/:eventId', title: 'Detalhe do evento', screen: 'EST-03' },
+    { path: 'eventos/:eventId', title: 'Detalhe do evento', screen: 'EST-03' },
     { path: 'participacoes', title: 'As Minhas Participações', screen: 'EST-05' },
     { path: 'participacoes/:registrationId/certificado', title: 'Certificado de participação', screen: 'EST-06' },
     { path: 'grupos', title: 'Grupos e Comunidades', screen: 'EST-07' },
@@ -75,7 +75,7 @@ export const ROLE_ROUTES: Record<Role, PageRoute[]> = {
 }
 
 const LINK_SEGMENTS: Record<LinkTarget['type'], (role: Role, id: string) => string> = {
-  event: (role, id) => (role === 'admin' ? `eventos/${id}` : `agenda/${id}`),
+  event: (role, id) => (role === 'organizador' ? `agenda/${id}` : `eventos/${id}`),
   group: (role, id) => (role === 'admin' ? `grupos/${id}/editar` : `grupos/${id}`),
   opportunity: (role, id) => (role === 'admin' ? `oportunidades/${id}/editar` : `oportunidades/${id}`),
   location: (_role, id) => `mapa?local=${id}`,
@@ -89,4 +89,8 @@ const ROLE_BASE: Record<Role, string> = {
 
 export function linkTargetPath(role: Role, link: LinkTarget): string {
   return `${ROLE_BASE[role]}/${LINK_SEGMENTS[link.type](role, encodeURIComponent(link.id))}`
+}
+
+export function studentEventPath(eventId: string): string {
+  return `${ROLE_BASE.estudante}/eventos/${encodeURIComponent(eventId)}`
 }

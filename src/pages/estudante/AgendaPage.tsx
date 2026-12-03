@@ -13,6 +13,7 @@ import type { EventFilter } from '../../data/agenda'
 import { inscrever } from '../../data/estudante'
 import { useDb } from '../../data/useDb'
 import { useDocumentTitle } from '../../hooks/useDocumentTitle'
+import { studentEventPath } from '../../routeTable'
 import type { RegistrationStatus } from '../../types'
 import './AgendaPage.css'
 
@@ -116,7 +117,7 @@ function AgendaPage() {
               <li key={event.id}>
                 <EventCard
                   event={event}
-                  href={`/estudante/agenda/${event.id}`}
+                  href={studentEventPath(event.id)}
                   action={
                     registration ? (
                       <Badge tone={REGISTRATION_STATUS[registration.status].tone}>

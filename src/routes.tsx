@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import type { ReactElement } from 'react'
-import { Navigate, Route, Routes, useLocation } from 'react-router-dom'
+import { Navigate, Route, Routes, useLocation, useParams } from 'react-router-dom'
 import RoleLayout from './components/layout/RoleLayout'
 import { ROLE_HOME } from './components/layout/nav'
 import { useSession } from './context/useSession'
@@ -11,8 +11,9 @@ import StyleGuide from './pages/StyleGuide'
 import LoginPage from './pages/auth/LoginPage'
 import RecoverPasswordPage from './pages/auth/RecoverPasswordPage'
 import StudentAgendaPage from './pages/estudante/AgendaPage'
+import StudentEventPage from './pages/estudante/EventDetailPage'
 import StudentHomePage from './pages/estudante/HomePage'
-import { PUBLIC_ROUTES, ROLE_ROUTES } from './routeTable'
+import { PUBLIC_ROUTES, ROLE_ROUTES, studentEventPath } from './routeTable'
 import type { Role } from './types'
 
 const roles = Object.keys(ROLE_ROUTES) as Role[]
@@ -20,6 +21,7 @@ const roles = Object.keys(ROLE_ROUTES) as Role[]
 const PAGES: Partial<Record<`${Role}:${string}`, ReactElement>> = {
   'estudante:': <StudentHomePage />,
   'estudante:agenda': <StudentAgendaPage />,
+  'estudante:eventos/:eventId': <StudentEventPage />,
 }
 
 function StyleGuidePage() {
@@ -48,6 +50,11 @@ function StyleGuidePage() {
       <StyleGuide />
     </>
   )
+}
+
+function LegacyStudentEventRedirect() {
+  const { eventId = '' } = useParams()
+  return <Navigate to={studentEventPath(eventId)} replace />
 }
 
 function UnknownRoute() {
@@ -80,6 +87,7 @@ function AppRoutes() {
               <Route key="index" index element={element} />
             )
           })}
+          {role === 'estudante' && <Route path="agenda/:eventId" element={<LegacyStudentEventRedirect />} />}
           <Route path="*" element={<NotFoundPage />} />
         </Route>
       ))}

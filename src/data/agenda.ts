@@ -50,3 +50,15 @@ export function capacityLabel(event: AcademicEvent): string {
 export function isFull(event: AcademicEvent): boolean {
   return event.capacity !== null && (event.registered ?? 0) >= event.capacity
 }
+
+const STUDENT_VISIBLE: AcademicEvent['status'][] = ['publicado', 'concluido', 'cancelado']
+
+export function eventoParaEstudante(db: AppData, eventId: string): AcademicEvent | null {
+  const event = db.events.find((item) => item.id === eventId)
+  return event && STUDENT_VISIBLE.includes(event.status) ? event : null
+}
+
+export function occupancy(event: AcademicEvent): number {
+  if (!event.capacity) return 0
+  return Math.min(100, Math.round(((event.registered ?? 0) / event.capacity) * 100))
+}
