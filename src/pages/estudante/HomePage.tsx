@@ -1,6 +1,8 @@
 import { useState } from 'react'
 import { Calendar } from 'lucide-react'
 import { Link, useNavigate } from 'react-router-dom'
+import RegistrationDialog from '../../components/events/RegistrationDialog'
+import { useEventRegistration } from '../../components/events/useEventRegistration'
 import Badge from '../../components/ui/Badge'
 import Button from '../../components/ui/Button'
 import Card from '../../components/ui/Card'
@@ -8,7 +10,7 @@ import Chip from '../../components/ui/Chip'
 import { REGISTRATION_STATUS, registrationLabel } from '../../components/ui/status'
 import { useSession } from '../../context/useSession'
 import { useToast } from '../../context/useToast'
-import { aderirGrupo, inscrever, marcarNotificacaoLida } from '../../data/estudante'
+import { aderirGrupo, marcarNotificacaoLida } from '../../data/estudante'
 import { proximosEventos, sugestoesPara, ultimasNotificacoes } from '../../data/paginaInicial'
 import { useDb } from '../../data/useDb'
 import { useDocumentTitle } from '../../hooks/useDocumentTitle'
@@ -24,6 +26,7 @@ function HomePage() {
   const { user: sessionUser } = useSession()
   const { db, error } = useDb()
   const [busy, setBusy] = useState<string | null>(null)
+  const registrationFlow = useEventRegistration(sessionUser?.id)
 
   if (error) return <p className="home__empty">Não foi possível carregar os dados: {error}</p>
   if (!db || !sessionUser) return <p className="home__empty">A carregar…</p>
@@ -48,14 +51,6 @@ function HomePage() {
       setBusy(null)
     }
   }
-
-  const register = (eventId: string, title: string) =>
-    run(`event:${eventId}`, async () => {
-      const registration = await inscrever(userId, eventId)
-      return registration.status === 'lista-espera'
-        ? `Ficaste em lista de espera para ${title}`
-        : `Inscrição confirmada em ${title}`
-    })
 
   const join = (groupId: string) =>
     run(`group:${groupId}`, async () => {
@@ -110,9 +105,9 @@ function HomePage() {
                     <Button
                       variant="secondary"
                       size="sm"
-                      disabled={busy === `event:${event.id}`}
+                      disabled={registrationFlow.busyId === event.id}
                       aria-label={`Inscrever-me em ${event.title}`}
-                      onClick={() => register(event.id, event.title)}
+                      onClick={() => registrationFlow.register(event)}
                     >
                       Inscrever-me
                     </Button>
@@ -193,9 +188,9 @@ function HomePage() {
                 <Button
                   variant="secondary"
                   size="sm"
-                  disabled={busy === `event:${suggestions.event.id}`}
+                  disabled={registrationFlow.busyId === suggestions.event.id}
                   aria-label={`Inscrever-me em ${suggestions.event.title}`}
-                  onClick={() => suggestions.event && register(suggestions.event.id, suggestions.event.title)}
+                  onClick={() => suggestions.event && registrationFlow.register(suggestions.event)}
                 >
                   Inscrever-me
                 </Button>
@@ -245,6 +240,8 @@ function HomePage() {
           </ul>
         )}
       </Card>
+
+      <RegistrationDialog result={registrationFlow.result} onClose={registrationFlow.close} />
     </div>
   )
 }

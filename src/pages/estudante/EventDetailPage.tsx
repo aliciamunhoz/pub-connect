@@ -1,6 +1,7 @@
-import { useState } from 'react'
 import { Image } from 'lucide-react'
 import { Link, useParams } from 'react-router-dom'
+import RegistrationDialog from '../../components/events/RegistrationDialog'
+import { useEventRegistration } from '../../components/events/useEventRegistration'
 import Badge from '../../components/ui/Badge'
 import Button from '../../components/ui/Button'
 import Card from '../../components/ui/Card'
@@ -9,7 +10,6 @@ import { EVENT_TYPE_TONE, REGISTRATION_STATUS, registrationLabel } from '../../c
 import { useSession } from '../../context/useSession'
 import { useToast } from '../../context/useToast'
 import { eventoParaEstudante, isFull, occupancy } from '../../data/agenda'
-import { inscrever } from '../../data/estudante'
 import { useDb } from '../../data/useDb'
 import { useDocumentTitle } from '../../hooks/useDocumentTitle'
 import type { RegistrationStatus } from '../../types'
@@ -25,7 +25,7 @@ function EventDetailPage() {
   const toast = useToast()
   const { user } = useSession()
   const { db, error } = useDb()
-  const [busy, setBusy] = useState(false)
+  const registrationFlow = useEventRegistration(user?.id)
   const event = db ? eventoParaEstudante(db, eventId) : null
   useDocumentTitle(event?.title ?? (db ? 'Página não encontrada' : 'Detalhe do evento'))
 
@@ -42,23 +42,9 @@ function EventDetailPage() {
   const full = isFull(event)
   const isOpen = event.status === 'publicado'
 
-  const register = async () => {
-    setBusy(true)
-    try {
-      const result = await inscrever(user.id, event.id)
-      toast.success(
-        result.status === 'lista-espera' ? `Ficaste em lista de espera para ${event.title}` : 'Inscrição confirmada!',
-      )
-    } catch (err) {
-      toast.info(err instanceof Error ? err.message : 'Não foi possível concluir a inscrição.')
-    } finally {
-      setBusy(false)
-    }
-  }
-
   const addToCalendar = () => {
     downloadIcs(event)
-    toast.info('Evento adicionado ao calendário')
+    toast.success('Evento adicionado ao teu calendário')
   }
 
   return (
@@ -170,7 +156,9 @@ function EventDetailPage() {
             {event.status === 'cancelado' && <p className="event-detail__notice">Este evento foi cancelado.</p>}
 
             {isOpen && !registration && (
-              <Button className="event-detail__button" disabled={busy} onClick={register}>
+              <Button className="event-detail__button" disabled={registrationFlow.busyId === event.id}
+                onClick={() => registrationFlow.register(event)}
+              >
                 {full ? 'Entrar na lista de espera' : 'Inscrever-me no evento'}
               </Button>
             )}
@@ -195,6 +183,8 @@ function EventDetailPage() {
           </Card>
         </aside>
       </div>
+
+      <RegistrationDialog result={registrationFlow.result} onClose={registrationFlow.close} />
     </div>
   )
 }

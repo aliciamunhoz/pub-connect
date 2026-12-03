@@ -1,16 +1,15 @@
-import { useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import EventCard from '../../components/events/EventCard'
+import RegistrationDialog from '../../components/events/RegistrationDialog'
+import { useEventRegistration } from '../../components/events/useEventRegistration'
 import Badge from '../../components/ui/Badge'
 import Button from '../../components/ui/Button'
 import Chip from '../../components/ui/Chip'
 import SearchField from '../../components/ui/SearchField'
 import { REGISTRATION_STATUS, registrationLabel } from '../../components/ui/status'
 import { useSession } from '../../context/useSession'
-import { useToast } from '../../context/useToast'
 import { EVENT_FILTERS, eventosDaAgenda, filtrarEventos, isEventFilter, isFull } from '../../data/agenda'
 import type { EventFilter } from '../../data/agenda'
-import { inscrever } from '../../data/estudante'
 import { useDb } from '../../data/useDb'
 import { useDocumentTitle } from '../../hooks/useDocumentTitle'
 import { studentEventPath } from '../../routeTable'
@@ -21,11 +20,10 @@ const ACTIVE_STATUSES: RegistrationStatus[] = ['pendente', 'confirmada', 'lista-
 
 function AgendaPage() {
   useDocumentTitle('Agenda Académica')
-  const toast = useToast()
   const { user } = useSession()
   const { db, error } = useDb()
   const [params, setParams] = useSearchParams()
-  const [busy, setBusy] = useState<string | null>(null)
+  const registration = useEventRegistration(user?.id)
 
   const typeParam = params.get('tipo')
   const type: EventFilter = isEventFilter(typeParam) ? typeParam : 'todos'
@@ -52,22 +50,6 @@ function AgendaPage() {
       .map((item) => [item.eventId, item]),
   )
   const activeFilter = EVENT_FILTERS.find((item) => item.value === type)
-
-  const register = async (eventId: string, title: string) => {
-    setBusy(eventId)
-    try {
-      const registration = await inscrever(user.id, eventId)
-      toast.success(
-        registration.status === 'lista-espera'
-          ? `Ficaste em lista de espera para ${title}`
-          : `Inscrição confirmada em ${title}`,
-      )
-    } catch (err) {
-      toast.info(err instanceof Error ? err.message : 'Não foi possível concluir a inscrição.')
-    } finally {
-      setBusy(null)
-    }
-  }
 
   return (
     <div className="agenda">
@@ -111,7 +93,7 @@ function AgendaPage() {
       ) : (
         <ul className="agenda__grid">
           {events.map((event) => {
-            const registration = registrations.get(event.id)
+            const current = registrations.get(event.id)
             const full = isFull(event)
             return (
               <li key={event.id}>
@@ -119,17 +101,17 @@ function AgendaPage() {
                   event={event}
                   href={studentEventPath(event.id)}
                   action={
-                    registration ? (
-                      <Badge tone={REGISTRATION_STATUS[registration.status].tone}>
-                        {registrationLabel(registration.status)}
+                    current ? (
+                      <Badge tone={REGISTRATION_STATUS[current.status].tone}>
+                        {registrationLabel(current.status)}
                       </Badge>
                     ) : (
                       <Button
                         variant={full ? 'secondary' : 'primary'}
                         size="sm"
-                        disabled={busy === event.id}
+                        disabled={registration.busyId === event.id}
                         aria-label={`${full ? 'Entrar na lista de espera de' : 'Inscrever-me em'} ${event.title}`}
-                        onClick={() => register(event.id, event.title)}
+                        onClick={() => registration.register(event)}
                       >
                         {full ? 'Lista de espera' : 'Inscrever-me'}
                       </Button>
@@ -141,6 +123,8 @@ function AgendaPage() {
           })}
         </ul>
       )}
+
+      <RegistrationDialog result={registration.result} onClose={registration.close} />
     </div>
   )
 }
