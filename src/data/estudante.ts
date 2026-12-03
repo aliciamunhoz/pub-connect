@@ -1,6 +1,6 @@
-import type { AppData, AppNotification, Group, GroupSession, Registration, RegistrationStatus } from '../types'
+import type { AppData, AppNotification, Group, GroupSession, Opportunity, Registration, RegistrationStatus } from '../types'
 import { loadDb, saveDb } from './store'
-import { findUser, now } from './utils'
+import { findUser, now, pushNotification } from './utils'
 
 const ACTIVE_STATUSES: RegistrationStatus[] = ['pendente', 'confirmada', 'lista-espera']
 
@@ -152,4 +152,40 @@ export async function participarSessao(userId: string, groupId: string, sessionI
   if (session.registered !== null) session.registered += 1
   saveDb(db)
   return session
+}
+
+function findOpenOpportunity(db: AppData, opportunityId: string): Opportunity {
+  const opportunity = db.opportunities.find((o) => o.id === opportunityId)
+  if (!opportunity || opportunity.status !== 'ativa') throw new Error('Esta oportunidade já não está disponível.')
+  return opportunity
+}
+
+export async function alternarGuardada(userId: string, opportunityId: string): Promise<boolean> {
+  const db = await loadDb()
+  findUser(db, userId)
+  const opportunity = findOpenOpportunity(db, opportunityId)
+  const saved = opportunity.savedBy.includes(userId)
+  opportunity.savedBy = saved ? opportunity.savedBy.filter((id) => id !== userId) : [...opportunity.savedBy, userId]
+  saveDb(db)
+  return !saved
+}
+
+export async function candidatar(userId: string, opportunityId: string): Promise<Opportunity> {
+  const db = await loadDb()
+  findUser(db, userId)
+  const opportunity = findOpenOpportunity(db, opportunityId)
+  const applied = opportunity.appliedBy ?? []
+  if (applied.includes(userId)) throw new Error('Já te candidataste a esta oportunidade.')
+  if (opportunity.deadline < now().slice(0, 10)) throw new Error('O prazo de candidatura já terminou.')
+  opportunity.appliedBy = [...applied, userId]
+  pushNotification(
+    db,
+    userId,
+    `Candidatura enviada: ${opportunity.title} (${opportunity.entity})`,
+    'oportunidade',
+    'Oportunidade',
+    { type: 'opportunity', id: opportunity.id },
+  )
+  saveDb(db)
+  return opportunity
 }

@@ -158,6 +158,7 @@ export type Opportunity = {
   requirements: string[]
   howToApply: string[]
   savedBy: string[]
+  appliedBy?: string[]
 }
 
 export type LocationCategory = 'edificios' | 'salas' | 'bibliotecas' | 'cantinas' | 'servicos' | 'estudo'

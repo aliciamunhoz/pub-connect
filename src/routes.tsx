@@ -17,6 +17,8 @@ import StudentEventPage from './pages/estudante/EventDetailPage'
 import StudentGroupDetailPage from './pages/estudante/GroupDetailPage'
 import StudentGroupsPage from './pages/estudante/GroupsPage'
 import StudentHomePage from './pages/estudante/HomePage'
+import StudentOpportunitiesPage from './pages/estudante/OpportunitiesPage'
+import StudentOpportunityPage from './pages/estudante/OpportunityDetailPage'
 import StudentParticipationsPage from './pages/estudante/ParticipationsPage'
 import { PUBLIC_ROUTES, ROLE_ROUTES, studentEventPath } from './routeTable'
 import type { Role } from './types'
@@ -32,6 +34,8 @@ const PAGES: Partial<Record<`${Role}:${string}`, ReactElement>> = {
   'estudante:grupos': <StudentGroupsPage />,
   'estudante:grupos/:groupId': <StudentGroupDetailPage />,
   'estudante:mapa': <StudentCampusMapPage />,
+  'estudante:oportunidades': <StudentOpportunitiesPage />,
+  'estudante:oportunidades/:opportunityId': <StudentOpportunityPage />,
 }
 
 function StyleGuidePage() {
