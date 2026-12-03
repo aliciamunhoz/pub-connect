@@ -62,3 +62,8 @@ export function occupancy(event: AcademicEvent): number {
   if (!event.capacity) return 0
   return Math.min(100, Math.round(((event.registered ?? 0) / event.capacity) * 100))
 }
+
+export function eventLocationName(db: AppData, event: AcademicEvent): string {
+  const location = db.locations.find((item) => item.id === event.locationId)
+  return event.location ?? location?.name ?? 'Local a definir'
+}

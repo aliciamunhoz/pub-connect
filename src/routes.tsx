@@ -10,6 +10,9 @@ import NotFoundPage from './pages/NotFoundPage'
 import StyleGuide from './pages/StyleGuide'
 import LoginPage from './pages/auth/LoginPage'
 import RecoverPasswordPage from './pages/auth/RecoverPasswordPage'
+import OrganizerAgendaPage from './pages/organizador/AgendaPage'
+import OrganizerEventPage from './pages/organizador/EventDetailPage'
+import OrganizerHomePage from './pages/organizador/HomePage'
 import StudentAgendaPage from './pages/estudante/AgendaPage'
 import StudentCampusMapPage from './pages/estudante/CampusMapPage'
 import StudentCertificatePage from './pages/estudante/CertificatePage'
@@ -40,6 +43,9 @@ const PAGES: Partial<Record<`${Role}:${string}`, ReactElement>> = {
   'estudante:oportunidades/:opportunityId': <StudentOpportunityPage />,
   'estudante:notificacoes': <StudentNotificationsPage />,
   'estudante:perfil': <StudentProfilePage />,
+  'organizador:': <OrganizerHomePage />,
+  'organizador:agenda': <OrganizerAgendaPage />,
+  'organizador:agenda/:eventId': <OrganizerEventPage />,
 }
 
 function StyleGuidePage() {

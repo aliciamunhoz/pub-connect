@@ -102,3 +102,7 @@ export function studentGroupPath(groupId: string): string {
 export function studentOpportunityPath(opportunityId: string): string {
   return `${ROLE_BASE.estudante}/oportunidades/${encodeURIComponent(opportunityId)}`
 }
+
+export function organizerEventPath(eventId: string): string {
+  return `${ROLE_BASE.organizador}/agenda/${encodeURIComponent(eventId)}`
+}

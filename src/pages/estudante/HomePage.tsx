@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { Calendar } from 'lucide-react'
 import { Link, useNavigate } from 'react-router-dom'
 import RegistrationDialog from '../../components/events/RegistrationDialog'
+import LatestNotificationsCard from '../../components/home/LatestNotificationsCard'
 import { useEventRegistration } from '../../components/events/useEventRegistration'
 import Badge from '../../components/ui/Badge'
 import Button from '../../components/ui/Button'
@@ -10,14 +11,13 @@ import Chip from '../../components/ui/Chip'
 import { REGISTRATION_STATUS, registrationLabel } from '../../components/ui/status'
 import { useSession } from '../../context/useSession'
 import { useToast } from '../../context/useToast'
-import { aderirGrupo, marcarNotificacaoLida } from '../../data/estudante'
-import { proximosEventos, sugestoesPara, ultimasNotificacoes } from '../../data/paginaInicial'
+import { aderirGrupo } from '../../data/estudante'
+import { proximosEventos, sugestoesPara } from '../../data/paginaInicial'
 import { useDb } from '../../data/useDb'
 import { useDocumentTitle } from '../../hooks/useDocumentTitle'
-import { linkTargetPath, studentEventPath } from '../../routeTable'
-import type { AppNotification } from '../../types'
-import { formatDate, formatRelative, formatShortDate, formatTime, joinMeta } from '../../utils/format'
-import './HomePage.css'
+import { studentEventPath } from '../../routeTable'
+import { formatDate, formatShortDate, formatTime, joinMeta } from '../../utils/format'
+import '../../components/home/Home.css'
 
 function HomePage() {
   useDocumentTitle('Página inicial')
@@ -36,7 +36,6 @@ function HomePage() {
   const firstName = user.name.split(' ')[0]
   const subtitle = user.role === 'estudante' ? joinMeta(user.course, `${user.year}.º ano`) : user.roleLabel
   const upcoming = proximosEventos(db, userId)
-  const notifications = ultimasNotificacoes(db, userId)
   const suggestions = sugestoesPara(db, userId)
   const hasInterests = (user.interests?.length ?? 0) > 0
   const hasSuggestions = !!(suggestions.event || suggestions.group || suggestions.opportunity)
@@ -57,11 +56,6 @@ function HomePage() {
       const { group, result } = await aderirGrupo(userId, groupId)
       return result === 'membro' ? `Aderiste ao grupo ${group.name}` : `Pedido de adesão enviado a ${group.name}`
     })
-
-  const openNotification = (notification: AppNotification) => {
-    if (!notification.read) marcarNotificacaoLida(userId, notification.id).catch(() => undefined)
-    navigate(notification.link ? linkTargetPath(user.role, notification.link) : '/estudante/notificacoes')
-  }
 
   return (
     <div className="home">
@@ -118,43 +112,7 @@ function HomePage() {
           )}
         </Card>
 
-        <Card as="section" className="home__card" aria-labelledby="home-notificacoes">
-          <div className="home__card-head">
-            <h2 id="home-notificacoes" className="home__card-title">
-              Últimas notificações
-            </h2>
-            <Link to="/estudante/notificacoes" className="home__link">
-              Ver todas
-            </Link>
-          </div>
-          {notifications.length === 0 ? (
-            <p className="home__empty">Não tens notificações.</p>
-          ) : (
-            <ul className="home__list">
-              {notifications.map((notification) => (
-                <li key={notification.id} className="home__item home__item--notification">
-                  <span
-                    className={['home__dot', notification.read ? null : 'home__dot--unread'].filter(Boolean).join(' ')}
-                    aria-hidden="true"
-                  />
-                  <div className="home__item-text">
-                    <button
-                      type="button"
-                      className="home__item-title home__item-title--button"
-                      onClick={() => openNotification(notification)}
-                    >
-                      {notification.title}
-                    </button>
-                    <span className="home__item-meta">
-                      {joinMeta(notification.categoryLabel, formatRelative(notification.createdAt))}
-                    </span>
-                  </div>
-                  {!notification.read && <Badge tone="accent">Nova</Badge>}
-                </li>
-              ))}
-            </ul>
-          )}
-        </Card>
+        <LatestNotificationsCard db={db} user={user} />
       </div>
 
       <Card as="section" aria-labelledby="home-sugestoes">

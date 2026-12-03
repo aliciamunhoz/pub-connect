@@ -6,8 +6,23 @@
 
 .agenda__header {
   display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+
+.agenda__heading {
+  display: flex;
   flex-direction: column;
   gap: 6px;
+}
+
+.agenda__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1-5);
 }
 
 .agenda__title {

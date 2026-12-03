@@ -1,4 +1,4 @@
-import type { AcademicEvent, AppData, CapacityUnit, EventType, ProgramItem, Registration } from '../types'
+import type { AcademicEvent, AppData, CapacityUnit, EventType, ProgramItem, Registration, User } from '../types'
 import { loadDb, saveDb } from './store'
 import { EVENT_TYPE_LABELS, now, pushNotification, requireRole, requireText, uniqueId } from './utils'
 
@@ -16,6 +16,12 @@ export type NovoEvento = {
   price?: string
   certificate?: boolean
   rascunho?: boolean
+}
+
+export function isOwnEvent(user: User, event: AcademicEvent): boolean {
+  if (user.role === 'admin') return true
+  if (event.createdBy === user.id) return true
+  return user.role === 'organizador' && event.organizer === user.entity
 }
 
 export async function criarEvento(userId: string, input: NovoEvento): Promise<AcademicEvent> {
@@ -63,7 +69,7 @@ function findManagedRegistration(db: AppData, userId: string, registrationId: st
   if (!registration) throw new Error('Inscrição não encontrada.')
   const event = db.events.find((e) => e.id === registration.eventId)
   if (!event) throw new Error('Evento não encontrado.')
-  if (user.role !== 'admin' && event.createdBy !== user.id) throw new Error('Só podes gerir inscrições dos teus eventos.')
+  if (!isOwnEvent(user, event)) throw new Error('Só podes gerir inscrições dos teus eventos.')
   if (registration.status !== 'pendente') throw new Error('Esta inscrição já não está a aguardar validação.')
   return { registration, event }
 }
@@ -92,4 +98,21 @@ export async function recusarInscricao(userId: string, registrationId: string, m
 
   saveDb(db)
   return registration
+}
+
+export async function enviarLembrete(userId: string, eventId: string): Promise<number> {
+  const db = await loadDb()
+  const user = requireRole(db, userId, ['organizador', 'admin'])
+  const event = db.events.find((e) => e.id === eventId)
+  if (!event) throw new Error('Evento não encontrado.')
+  if (!isOwnEvent(user, event)) throw new Error('Só podes enviar lembretes dos teus eventos.')
+  if (event.status !== 'publicado') throw new Error('Só podes enviar lembretes de eventos publicados.')
+  const recipients = [
+    ...new Set(db.registrations.filter((r) => r.eventId === event.id && r.status === 'confirmada').map((r) => r.userId)),
+  ]
+  recipients.forEach((recipient) =>
+    pushNotification(db, recipient, `Lembrete: ${event.title}`, 'lembrete', 'Lembrete', { type: 'event', id: event.id }),
+  )
+  if (recipients.length > 0) saveDb(db)
+  return recipients.length
 }
