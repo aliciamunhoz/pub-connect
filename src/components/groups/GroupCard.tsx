@@ -1,0 +1,36 @@
+import type { ReactNode } from 'react'
+import { Link } from 'react-router-dom'
+import Card from '../ui/Card'
+import Chip from '../ui/Chip'
+import { membersLabel } from '../../data/grupos'
+import type { Group } from '../../types'
+import './GroupCard.css'
+
+export type GroupCardProps = {
+  group: Group
+  href: string
+  action?: ReactNode
+}
+
+function GroupCard({ group, href, action }: GroupCardProps) {
+  return (
+    <Card as="article" className="group-card">
+      <div className="group-card__head">
+        <span className="group-card__avatar" aria-hidden="true">
+          {group.initials}
+        </span>
+        <Chip tone="accent">{group.typeLabel}</Chip>
+      </div>
+      <h2 className="group-card__title">
+        <Link to={href}>{group.name}</Link>
+      </h2>
+      {group.description && <p className="group-card__description">{group.description}</p>}
+      <div className="group-card__footer">
+        <span className="group-card__members">{membersLabel(group.membersCount)}</span>
+        {action}
+      </div>
+    </Card>
+  )
+}
+
+export default GroupCard

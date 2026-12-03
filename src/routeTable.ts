@@ -94,3 +94,7 @@ export function linkTargetPath(role: Role, link: LinkTarget): string {
 export function studentEventPath(eventId: string): string {
   return `${ROLE_BASE.estudante}/eventos/${encodeURIComponent(eventId)}`
 }
+
+export function studentGroupPath(groupId: string): string {
+  return `${ROLE_BASE.estudante}/grupos/${encodeURIComponent(groupId)}`
+}

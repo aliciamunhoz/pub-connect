@@ -13,6 +13,7 @@ import RecoverPasswordPage from './pages/auth/RecoverPasswordPage'
 import StudentAgendaPage from './pages/estudante/AgendaPage'
 import StudentCertificatePage from './pages/estudante/CertificatePage'
 import StudentEventPage from './pages/estudante/EventDetailPage'
+import StudentGroupsPage from './pages/estudante/GroupsPage'
 import StudentHomePage from './pages/estudante/HomePage'
 import StudentParticipationsPage from './pages/estudante/ParticipationsPage'
 import { PUBLIC_ROUTES, ROLE_ROUTES, studentEventPath } from './routeTable'
@@ -26,6 +27,7 @@ const PAGES: Partial<Record<`${Role}:${string}`, ReactElement>> = {
   'estudante:eventos/:eventId': <StudentEventPage />,
   'estudante:participacoes': <StudentParticipationsPage />,
   'estudante:participacoes/:registrationId/certificado': <StudentCertificatePage />,
+  'estudante:grupos': <StudentGroupsPage />,
 }
 
 function StyleGuidePage() {
