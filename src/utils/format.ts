@@ -21,6 +21,13 @@ export function formatShortDate(value: string): string {
   return `${pad(date.getDate())}/${pad(date.getMonth() + 1)}`
 }
 
+const WEEKDAYS = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb']
+
+export function formatWeekdayDate(value: string): string {
+  const date = parseLocal(value)
+  return `${WEEKDAYS[date.getDay()]}, ${pad(date.getDate())}/${pad(date.getMonth() + 1)}`
+}
+
 export function formatTime(value: string): string {
   const date = parseLocal(value)
   return `${pad(date.getHours())}:${pad(date.getMinutes())}`

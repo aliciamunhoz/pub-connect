@@ -1,8 +1,8 @@
 import type { AppData } from '../types'
 
-export const DB_KEY = 'upb-connect:db:v2'
+export const DB_KEY = 'upb-connect:db:v3'
 
-const LEGACY_KEYS = ['upb-connect:db']
+const LEGACY_KEYS = ['upb-connect:db', 'upb-connect:db:v2']
 
 const SEED_URL = '/data.json'
 

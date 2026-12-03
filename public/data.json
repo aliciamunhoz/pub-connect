@@ -1082,7 +1082,7 @@
         {
           "id": "s-react-componentes",
           "title": "Introdução a React e Componentes",
-          "date": "2026-11-22T16:00",
+          "date": "2027-01-13T16:00",
           "location": "Lab. Informática 1",
           "capacity": 35,
           "registered": 23
@@ -1090,7 +1090,7 @@
         {
           "id": "s-tailwind",
           "title": "Workshop Prático de Tailwind CSS",
-          "date": "2026-11-29T16:00",
+          "date": "2027-01-20T16:00",
           "location": "Lab. Informática 1",
           "capacity": 35,
           "registered": 31
@@ -1218,7 +1218,7 @@
         {
           "id": "s-integrais",
           "title": "Sessão de exercícios: integrais",
-          "date": "2026-10-22T18:00",
+          "date": "2027-01-14T18:00",
           "location": "Biblioteca Central, sala de grupo 3",
           "capacity": null,
           "registered": null
@@ -1226,7 +1226,7 @@
         {
           "id": "s-primeiro-teste",
           "title": "Preparação para o 1.º teste",
-          "date": "2026-11-03T17:00",
+          "date": "2027-01-19T17:00",
           "location": "Edifício A, sala A1.4",
           "capacity": null,
           "registered": null

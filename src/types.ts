@@ -107,6 +107,7 @@ export type GroupSession = {
   location: string
   capacity: number | null
   registered: number | null
+  attendeeIds?: string[]
 }
 
 export type Group = {

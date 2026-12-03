@@ -1,4 +1,4 @@
-import type { AppData, AppNotification, Group, Registration, RegistrationStatus } from '../types'
+import type { AppData, AppNotification, Group, GroupSession, Registration, RegistrationStatus } from '../types'
 import { loadDb, saveDb } from './store'
 import { findUser, now } from './utils'
 
@@ -135,4 +135,21 @@ export async function confirmarPresenca(userId: string, eventId: string): Promis
     saveDb(db)
   }
   return registration
+}
+
+export async function participarSessao(userId: string, groupId: string, sessionId: string): Promise<GroupSession> {
+  const db = await loadDb()
+  findUser(db, userId)
+  const group = db.groups.find((g) => g.id === groupId)
+  if (!group || group.status !== 'ativo') throw new Error('Este grupo não está disponível.')
+  if (!group.memberIds.includes(userId)) throw new Error('Adere ao grupo para participares nas sessões.')
+  const session = group.sessions.find((s) => s.id === sessionId)
+  if (!session) throw new Error('Sessão não encontrada.')
+  const attendees = session.attendeeIds ?? []
+  if (attendees.includes(userId)) throw new Error('Já confirmaste a participação nesta sessão.')
+  if (session.capacity !== null && (session.registered ?? 0) >= session.capacity) throw new Error('Esta sessão já está lotada.')
+  session.attendeeIds = [...attendees, userId]
+  if (session.registered !== null) session.registered += 1
+  saveDb(db)
+  return session
 }

@@ -1,4 +1,5 @@
-import type { AppData, Group, GroupType } from '../types'
+import type { AppData, Group, GroupSession, GroupType, User } from '../types'
+import { toTime } from '../utils/format'
 import { normalizeText } from './agenda'
 
 export type GroupFilter = GroupType | 'todos'
@@ -43,4 +44,20 @@ export function estadoNoGrupo(group: Group, userId: string): GroupMembership {
 
 export function membersLabel(count: number): string {
   return count === 1 ? '1 membro' : `${count} membros`
+}
+
+export function grupoParaEstudante(db: AppData, groupId: string): Group | null {
+  return gruposVisiveis(db).find((group) => group.id === groupId) ?? null
+}
+
+export function proximasSessoes(group: Group, reference = Date.now()): GroupSession[] {
+  return group.sessions
+    .filter((session) => toTime(session.date) >= reference)
+    .sort((a, b) => toTime(a.date) - toTime(b.date))
+}
+
+export function membrosDoGrupo(db: AppData, group: Group): User[] {
+  return group.memberIds
+    .map((id) => db.users.find((user) => user.id === id))
+    .filter((user): user is User => !!user)
 }

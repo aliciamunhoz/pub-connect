@@ -13,6 +13,7 @@ import RecoverPasswordPage from './pages/auth/RecoverPasswordPage'
 import StudentAgendaPage from './pages/estudante/AgendaPage'
 import StudentCertificatePage from './pages/estudante/CertificatePage'
 import StudentEventPage from './pages/estudante/EventDetailPage'
+import StudentGroupDetailPage from './pages/estudante/GroupDetailPage'
 import StudentGroupsPage from './pages/estudante/GroupsPage'
 import StudentHomePage from './pages/estudante/HomePage'
 import StudentParticipationsPage from './pages/estudante/ParticipationsPage'
@@ -28,6 +29,7 @@ const PAGES: Partial<Record<`${Role}:${string}`, ReactElement>> = {
   'estudante:participacoes': <StudentParticipationsPage />,
   'estudante:participacoes/:registrationId/certificado': <StudentCertificatePage />,
   'estudante:grupos': <StudentGroupsPage />,
+  'estudante:grupos/:groupId': <StudentGroupDetailPage />,
 }
 
 function StyleGuidePage() {
