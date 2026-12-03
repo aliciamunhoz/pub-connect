@@ -1,0 +1,200 @@
+.cover-dialog {
+  width: min(680px, calc(100% - var(--space-4)));
+}
+
+.cover-dialog .modal__content {
+  position: relative;
+}
+
+.cover-dialog__close {
+  position: absolute;
+  top: var(--space-4);
+  right: var(--space-4);
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-xs);
+  background: none;
+  color: var(--color-primary);
+  font: inherit;
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-medium);
+  line-height: 33px;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  cursor: pointer;
+}
+
+.cover-dialog__drop {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-1);
+  padding: var(--space-3) var(--space-2);
+  border: 1.5px dashed var(--color-border);
+  border-radius: var(--radius-md);
+  text-align: center;
+  transition: border-color 0.15s ease, background 0.15s ease;
+}
+
+.cover-dialog__drop.is-dragging {
+  border-color: var(--color-primary);
+  background: var(--color-primary-subtle);
+}
+
+.cover-dialog__drop-icon {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: var(--color-primary-soft);
+  color: var(--color-primary);
+}
+
+.cover-dialog__drop-title {
+  margin: 0;
+  font-family: var(--font-heading);
+  font-size: var(--font-size-lg);
+  font-weight: var(--font-weight-semibold);
+  line-height: 22px;
+  color: var(--color-text);
+}
+
+.cover-dialog__small {
+  margin: 0;
+  font-size: var(--font-size-xs);
+  line-height: 15px;
+  color: var(--color-text-muted);
+}
+
+.cover-dialog__files {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.cover-dialog__file {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1-5);
+  padding: var(--space-1-5) 0;
+  border-bottom: 1px solid var(--color-divider);
+}
+
+.cover-dialog__file-icon {
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: var(--radius-sm);
+  background: var(--color-primary-soft);
+  color: var(--color-primary);
+  font-family: var(--font-heading);
+  font-weight: var(--font-weight-bold);
+}
+
+.cover-dialog__file-icon--error {
+  color: var(--color-text);
+}
+
+.cover-dialog__file-text {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.cover-dialog__file-name {
+  overflow: hidden;
+  font-size: var(--font-size-md);
+  font-weight: var(--font-weight-semibold);
+  line-height: 17px;
+  color: var(--color-text);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.cover-dialog__error {
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-medium);
+  line-height: 15px;
+  color: var(--color-danger);
+}
+
+.cover-dialog__link {
+  flex-shrink: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-xs);
+  background: none;
+  color: var(--color-primary);
+  font: inherit;
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-medium);
+  line-height: 15px;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  cursor: pointer;
+}
+
+.cover-dialog__link:hover,
+.cover-dialog__close:hover {
+  text-decoration: none;
+}
+
+.cover-dialog__link:focus-visible,
+.cover-dialog__close:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+}
+
+.cover-dialog__crop {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1-5);
+}
+
+.cover-dialog__label {
+  margin: 0;
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-medium);
+  line-height: 16px;
+  color: var(--color-text);
+}
+
+.cover-dialog__stage {
+  display: grid;
+  place-items: center;
+  padding: var(--space-1);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface-muted);
+}
+
+.cover-dialog__canvas {
+  display: block;
+  width: min(100%, 360px);
+  height: auto;
+  aspect-ratio: 2 / 1;
+  outline: 2px dashed var(--color-primary);
+  outline-offset: 0;
+}
+
+.cover-dialog__controls {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1-5);
+}
+
+.cover-dialog__zoom {
+  flex: 0 1 220px;
+  accent-color: var(--color-primary);
+}

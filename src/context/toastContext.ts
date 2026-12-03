@@ -1,9 +1,15 @@
 import { createContext } from 'react'
 import type { ToastTone } from '../components/ui/Toast'
 
+export type ToastAction = {
+  label: string
+  onClick: () => void
+}
+
 export type ToastOptions = {
   tone?: ToastTone
   duration?: number
+  action?: ToastAction
 }
 
 export type ToastApi = {

@@ -3,13 +3,14 @@ import type { ReactNode } from 'react'
 import Toast from '../components/ui/Toast'
 import type { ToastTone } from '../components/ui/Toast'
 import { ToastContext } from './toastContext'
-import type { ToastApi, ToastOptions } from './toastContext'
+import type { ToastAction, ToastApi, ToastOptions } from './toastContext'
 
 type ToastItem = {
   id: number
   message: string
   tone: ToastTone
   leaving: boolean
+  action?: ToastAction
 }
 
 const DEFAULT_DURATION = 3000
@@ -38,9 +39,9 @@ function ToastProvider({ children }: { children: ReactNode }) {
   }, [])
 
   const show = useCallback(
-    (message: string, { tone = 'success', duration = DEFAULT_DURATION }: ToastOptions = {}) => {
+    (message: string, { tone = 'success', duration = DEFAULT_DURATION, action }: ToastOptions = {}) => {
       const id = nextId.current++
-      setToasts((current) => [...current, { id, message, tone, leaving: false }].slice(-MAX_TOASTS))
+      setToasts((current) => [...current, { id, message, tone, leaving: false, action }].slice(-MAX_TOASTS))
       schedule(() => {
         setToasts((current) => current.map((toast) => (toast.id === id ? { ...toast, leaving: true } : toast)))
       }, Math.max(duration - EXIT_DURATION, 0))
@@ -50,6 +51,10 @@ function ToastProvider({ children }: { children: ReactNode }) {
     },
     [schedule],
   )
+
+  const dismiss = useCallback((id: number) => {
+    setToasts((current) => current.filter((toast) => toast.id !== id))
+  }, [])
 
   const api = useMemo<ToastApi>(
     () => ({
@@ -65,7 +70,20 @@ function ToastProvider({ children }: { children: ReactNode }) {
       {children}
       <div className="toast-region" aria-live="polite">
         {toasts.map((toast) => (
-          <Toast key={toast.id} tone={toast.tone} leaving={toast.leaving}>
+          <Toast
+            key={toast.id}
+            tone={toast.tone}
+            leaving={toast.leaving}
+            action={
+              toast.action && {
+                label: toast.action.label,
+                onClick: () => {
+                  toast.action?.onClick()
+                  dismiss(toast.id)
+                },
+              }
+            }
+          >
             {toast.message}
           </Toast>
         ))}

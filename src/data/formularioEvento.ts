@@ -111,12 +111,12 @@ export function validarEvento(db: AppData, form: EventoForm, reference = new Dat
   return errors
 }
 
-export function checklistEvento(errors: ErrosEvento) {
+export function checklistEvento(errors: ErrosEvento, hasCover: boolean) {
   return [
     { id: 'titulo', label: 'Título e tipo', done: !errors.title && !errors.type },
     { id: 'data', label: 'Data válida', done: !errors.date && !errors.start && !errors.end },
     { id: 'local', label: 'Local disponível', done: !errors.locationId },
     { id: 'descricao', label: 'Descrição', done: !errors.description },
-    { id: 'capa', label: 'Imagem de capa', done: false },
+    { id: 'capa', label: 'Imagem de capa', done: hasCover },
   ]
 }

@@ -18,10 +18,14 @@ export type EventCardProps = {
 function EventCard({ event, href, action }: EventCardProps) {
   return (
     <Card as="article" className="event-card">
-      <div className="event-card__image" aria-hidden="true">
-        <Image size={28} strokeWidth={2} />
-        <span>Imagem do evento</span>
-      </div>
+      {event.cover ? (
+        <img className="event-card__image event-card__image--cover" src={event.cover.src} alt={event.cover.alt} />
+      ) : (
+        <div className="event-card__image" aria-hidden="true">
+          <Image size={28} strokeWidth={2} />
+          <span>Imagem do evento</span>
+        </div>
+      )}
       <Chip tone={EVENT_TYPE_TONE[event.type]} className="event-card__type">
         {event.typeLabel}
       </Chip>

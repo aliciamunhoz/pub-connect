@@ -1,7 +1,9 @@
 import { useState } from 'react'
-import type { FormEvent } from 'react'
+import type { DragEvent, FormEvent } from 'react'
 import { Image } from 'lucide-react'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
+import CoverUploadDialog from '../../components/events/CoverUploadDialog'
+import type { CoverSource } from '../../components/events/CoverUploadDialog'
 import Button from '../../components/ui/Button'
 import Card from '../../components/ui/Card'
 import Chip from '../../components/ui/Chip'
@@ -26,12 +28,16 @@ import { criarEvento } from '../../data/organizador'
 import { useDb } from '../../data/useDb'
 import { EVENT_TYPE_LABELS } from '../../data/utils'
 import { useDocumentTitle } from '../../hooks/useDocumentTitle'
-import type { AppData } from '../../types'
-import { formatDate, joinMeta } from '../../utils/format'
+import type { AppData, EventCover } from '../../types'
+import { formatBytes, formatDate, joinMeta } from '../../utils/format'
 import '../../components/events/EventCard.css'
 import './CreateEventPage.css'
 
 type Touched = Partial<Record<CampoEvento, boolean>>
+
+type CoverState = { value: EventCover; source: CoverSource }
+
+type DialogState = { mode: 'novo'; files?: File[] } | { mode: 'editar' } | null
 
 const fieldId = (field: CampoEvento) => `evento-${field}`
 
@@ -40,16 +46,20 @@ function focusFirst(errors: ErrosEvento, fields: CampoEvento[]) {
   if (first) document.getElementById(fieldId(first))?.focus()
 }
 
-function EventPreview({ db, form }: { db: AppData; form: EventoForm }) {
+function EventPreview({ db, form, cover }: { db: AppData; form: EventoForm; cover: EventCover | null }) {
   const location = db.locations.find((item) => item.id === form.locationId)
   const when = form.date ? joinMeta(formatDate(`${form.date}T00:00`), form.start || null) : 'Data · hora'
 
   return (
     <div className="create-event__preview card">
-      <div className="event-card__image" aria-hidden="true">
-        <Image size={28} strokeWidth={2} />
-        <span>Imagem do evento</span>
-      </div>
+      {cover ? (
+        <img className="event-card__image event-card__image--cover" src={cover.src} alt={cover.alt} />
+      ) : (
+        <div className="event-card__image" aria-hidden="true">
+          <Image size={28} strokeWidth={2} />
+          <span>Imagem do evento</span>
+        </div>
+      )}
       <Chip tone={form.type ? EVENT_TYPE_TONE[form.type] : 'neutral'} className="event-card__type">
         {form.type ? EVENT_TYPE_LABELS[form.type] : 'Tipo'}
       </Chip>
@@ -72,6 +82,9 @@ function CreateEventPage() {
   const [touched, setTouched] = useState<Touched>({})
   const [submitted, setSubmitted] = useState<'rascunho' | 'submeter' | null>(null)
   const [busy, setBusy] = useState(false)
+  const [cover, setCover] = useState<CoverState | null>(null)
+  const [dialog, setDialog] = useState<DialogState>(null)
+  const [dropping, setDropping] = useState(false)
 
   if (error) return <p className="create-event__muted">Não foi possível carregar os dados: {error}</p>
   if (!db || !user) return <p className="create-event__muted">A carregar…</p>
@@ -80,7 +93,7 @@ function CreateEventPage() {
   const visibleFields = submitted === 'submeter' ? CAMPOS_EVENTO : submitted === 'rascunho' ? CAMPOS_RASCUNHO : []
   const shown = (field: CampoEvento) =>
     touched[field] || visibleFields.includes(field) ? errors[field] : undefined
-  const checklist = checklistEvento(errors)
+  const checklist = checklistEvento(errors, !!cover)
   const locationOptions = db.locations
     .filter((location) => ['edificios', 'salas'].includes(location.category))
     .map((location) => ({ value: location.id, label: location.name }))
@@ -89,6 +102,34 @@ function CreateEventPage() {
   const update = <K extends keyof EventoForm>(key: K, value: EventoForm[K]) => {
     setForm((current) => ({ ...current, [key]: value }))
     if (key === 'date' || key === 'type' || key === 'locationId') setTouched((current) => ({ ...current, [key]: true }))
+  }
+
+  const applyCover = (value: EventCover, source: CoverSource) => {
+    const previous = cover
+    setCover({ value, source })
+    setDialog(null)
+    toast.show('Imagem de capa carregada com sucesso', {
+      tone: 'success',
+      duration: 6000,
+      action: { label: 'Anular', onClick: () => setCover(previous) },
+    })
+  }
+
+  const removeCover = () => {
+    const previous = cover
+    setCover(null)
+    toast.show('Imagem de capa removida', {
+      tone: 'info',
+      duration: 6000,
+      action: { label: 'Anular', onClick: () => setCover(previous) },
+    })
+  }
+
+  const dropCover = (event: DragEvent<HTMLButtonElement>) => {
+    event.preventDefault()
+    setDropping(false)
+    const files = Array.from(event.dataTransfer.files)
+    if (files.length > 0) setDialog({ mode: 'novo', files })
   }
 
   const blur = (field: CampoEvento) => () => setTouched((current) => ({ ...current, [field]: true }))
@@ -118,6 +159,7 @@ function CreateEventPage() {
         certificate: form.certificate,
         requiresValidation: form.requiresValidation,
         reminder24h: form.reminder24h,
+        cover: cover?.value ?? null,
         rascunho: mode === 'rascunho',
       })
       toast.success(mode === 'submeter' ? 'Evento submetido para aprovação' : 'Rascunho guardado')
@@ -255,6 +297,47 @@ function CreateEventPage() {
               onBlur={blur('description')}
             />
 
+            {cover ? (
+              <div className="create-event__cover">
+                <img src={cover.value.src} alt={cover.value.alt} className="create-event__cover-image" />
+                <div className="create-event__cover-bar">
+                  <span className="create-event__cover-meta">
+                    {joinMeta(
+                      cover.value.fileName,
+                      formatBytes(cover.value.sizeBytes),
+                      `${cover.value.width} × ${cover.value.height} px`,
+                      'carregada',
+                    )}
+                  </span>
+                  <div className="create-event__cover-actions">
+                    <button type="button" className="create-event__link" onClick={() => setDialog({ mode: 'editar' })}>
+                      Editar recorte
+                    </button>
+                    <button type="button" className="create-event__link" onClick={() => setDialog({ mode: 'novo' })}>
+                      Substituir
+                    </button>
+                    <button type="button" className="create-event__link" onClick={removeCover}>
+                      Remover
+                    </button>
+                  </div>
+                </div>
+              </div>
+            ) : (
+              <button
+                type="button"
+                className={['create-event__dropzone', dropping ? 'is-dragging' : null].filter(Boolean).join(' ')}
+                onClick={() => setDialog({ mode: 'novo' })}
+                onDragOver={(event) => {
+                  event.preventDefault()
+                  setDropping(true)
+                }}
+                onDragLeave={() => setDropping(false)}
+                onDrop={dropCover}
+              >
+                Arrasta a imagem de capa (JPG/PNG, até 5 MB)
+              </button>
+            )}
+
             <fieldset className="create-event__options">
               <legend className="create-event__legend">Opções</legend>
               <Toggle
@@ -293,7 +376,7 @@ function CreateEventPage() {
             <h2 id="criar-evento-preview" className="create-event__card-title">
               Pré-visualização
             </h2>
-            <EventPreview db={db} form={form} />
+            <EventPreview db={db} form={form} cover={cover?.value ?? null} />
           </Card>
 
           <Card as="section" aria-labelledby="criar-evento-checklist">
@@ -312,6 +395,15 @@ function CreateEventPage() {
           </Card>
         </div>
       </div>
+
+      {dialog && (
+        <CoverUploadDialog
+          initial={dialog.mode === 'editar' ? cover?.source : null}
+          initialFiles={dialog.mode === 'novo' ? dialog.files : undefined}
+          onClose={() => setDialog(null)}
+          onConfirm={applyCover}
+        />
+      )}
     </div>
   )
 }

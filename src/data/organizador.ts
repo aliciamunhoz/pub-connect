@@ -1,4 +1,4 @@
-import type { AcademicEvent, AppData, CapacityUnit, EventType, ProgramItem, Registration, User } from '../types'
+import type { AcademicEvent, AppData, CapacityUnit, EventCover, EventType, ProgramItem, Registration, User } from '../types'
 import { loadDb, saveDb } from './store'
 import { EVENT_TYPE_LABELS, now, pushNotification, requireRole, requireText, uniqueId } from './utils'
 
@@ -16,6 +16,7 @@ export type NovoEvento = {
   price?: string
   certificate?: boolean
   endTime?: string
+  cover?: EventCover | null
   requiresValidation?: boolean
   reminder24h?: boolean
   rascunho?: boolean
@@ -63,6 +64,7 @@ export async function criarEvento(userId: string, input: NovoEvento): Promise<Ac
     description: input.description?.trim() ?? '',
     program: input.program ?? [],
     endTime: input.endTime,
+    ...(input.cover ? { cover: input.cover } : {}),
     requiresValidation: input.requiresValidation ?? true,
     reminder24h: input.reminder24h ?? false,
   }

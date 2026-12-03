@@ -43,6 +43,28 @@
   flex-shrink: 0;
 }
 
+.toast__action {
+  margin: 0 0 0 var(--space-1);
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-xs);
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  cursor: pointer;
+}
+
+.toast__action:hover {
+  text-decoration: none;
+}
+
+.toast__action:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 2px;
+}
+
 @keyframes toast-in {
   from {
     opacity: 0;

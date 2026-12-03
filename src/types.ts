@@ -73,8 +73,18 @@ export type AcademicEvent = {
   description: string
   program: ProgramItem[]
   endTime?: string
+  cover?: EventCover
   requiresValidation?: boolean
   reminder24h?: boolean
+}
+
+export type EventCover = {
+  src: string
+  alt: string
+  fileName: string
+  width: number
+  height: number
+  sizeBytes: number
 }
 
 export type RegistrationStatus = 'pendente' | 'confirmada' | 'lista-espera' | 'recusada' | 'cancelada'

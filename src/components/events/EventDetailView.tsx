@@ -36,10 +36,14 @@ function EventDetailView({ db, event, back, mapBase, statusBadge, aside, childre
 
       <div className="event-detail__layout">
         <div className="event-detail__main">
-          <div className="event-detail__cover" aria-hidden="true">
-            <Image size={28} strokeWidth={2} />
-            <span>Imagem / cartaz do evento</span>
-          </div>
+          {event.cover ? (
+            <img className="event-detail__cover event-detail__cover--image" src={event.cover.src} alt={event.cover.alt} />
+          ) : (
+            <div className="event-detail__cover" aria-hidden="true">
+              <Image size={28} strokeWidth={2} />
+              <span>Imagem / cartaz do evento</span>
+            </div>
+          )}
 
           <div className="event-detail__chips">
             <Chip tone={EVENT_TYPE_TONE[event.type]}>{event.typeLabel}</Chip>
