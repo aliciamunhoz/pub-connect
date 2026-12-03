@@ -2,6 +2,7 @@ import type { AcademicEvent, AppData, User } from '../types'
 import { toTime } from '../utils/format'
 import { occupancy } from './agenda'
 import { isOwnEvent } from './organizador'
+import { organizerManagePath } from '../routeTable'
 
 const ACTIVE: AcademicEvent['status'][] = ['publicado', 'pendente']
 
@@ -67,7 +68,7 @@ export function sugestoesOrganizador(db: AppData, user: User, reference = Date.n
       id: 'capacidade',
       text: `${busiest.title} está a ${occupancy(busiest)}% da capacidade`,
       action: 'Gerir participantes',
-      to: `/organizador/eventos/${encodeURIComponent(busiest.id)}/participantes`,
+      to: organizerManagePath(busiest.id, 'participantes'),
     })
   }
 
@@ -109,4 +110,33 @@ export function eventoParaOrganizador(db: AppData, user: User, eventId: string):
   if (!event) return null
   if (isOwnEvent(user, event)) return event
   return ['publicado', 'concluido', 'cancelado'].includes(event.status) ? event : null
+}
+
+export type SeparadorEventos = 'ativos' | 'rascunhos' | 'terminados'
+
+export const SEPARADORES_EVENTOS: { value: SeparadorEventos; label: string }[] = [
+  { value: 'ativos', label: 'Ativos' },
+  { value: 'rascunhos', label: 'Rascunhos' },
+  { value: 'terminados', label: 'Terminados' },
+]
+
+export function isSeparadorEventos(value: string | null): value is SeparadorEventos {
+  return SEPARADORES_EVENTOS.some((item) => item.value === value)
+}
+
+export function separadorDoEvento(event: AcademicEvent, reference = Date.now()): SeparadorEventos {
+  if (event.status === 'rascunho') return 'rascunhos'
+  if (ACTIVE.includes(event.status) && toTime(event.date) >= reference) return 'ativos'
+  return 'terminados'
+}
+
+export function meusEventosPorSeparador(
+  db: AppData,
+  user: User,
+  reference = Date.now(),
+): Record<SeparadorEventos, AcademicEvent[]> {
+  const groups: Record<SeparadorEventos, AcademicEvent[]> = { ativos: [], rascunhos: [], terminados: [] }
+  const sorted = [...meusEventos(db, user)].sort((a, b) => toTime(a.date) - toTime(b.date))
+  for (const event of sorted) groups[separadorDoEvento(event, reference)].push(event)
+  return groups
 }

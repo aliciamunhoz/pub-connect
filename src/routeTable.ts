@@ -106,3 +106,7 @@ export function studentOpportunityPath(opportunityId: string): string {
 export function organizerEventPath(eventId: string): string {
   return `${ROLE_BASE.organizador}/agenda/${encodeURIComponent(eventId)}`
 }
+
+export function organizerManagePath(eventId: string, section: 'participantes' | 'editar' | 'certificados'): string {
+  return `${ROLE_BASE.organizador}/eventos/${encodeURIComponent(eventId)}/${section}`
+}
