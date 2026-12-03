@@ -1,0 +1,146 @@
+.campus-map {
+  position: relative;
+  min-width: 0;
+  border-radius: var(--radius-md);
+  background: var(--color-map);
+  overflow: hidden;
+}
+
+.campus-map__viewport {
+  overflow: auto;
+}
+
+.campus-map__svg {
+  display: block;
+  max-width: none;
+  height: auto;
+}
+
+.campus-map__place {
+  cursor: pointer;
+  outline: none;
+  transition: opacity 0.15s ease;
+}
+
+.campus-map__area {
+  fill: var(--color-surface);
+  stroke: var(--color-border);
+  stroke-width: 1;
+}
+
+.campus-map__label {
+  font-family: var(--font-body);
+  font-size: 12px;
+  font-weight: var(--font-weight-medium);
+  fill: var(--color-text-muted);
+}
+
+.campus-map__dot {
+  fill: var(--color-gray-400);
+}
+
+.campus-map__place:hover .campus-map__area {
+  stroke: var(--color-primary);
+}
+
+.campus-map__place:focus-visible .campus-map__area {
+  stroke: var(--color-primary);
+  stroke-width: 3;
+}
+
+.campus-map__place--selected .campus-map__area {
+  fill: var(--color-primary-soft);
+  stroke: var(--color-primary);
+  stroke-width: 2;
+}
+
+.campus-map__place--selected .campus-map__label {
+  font-weight: var(--font-weight-bold);
+  fill: var(--color-text);
+}
+
+.campus-map__place--selected .campus-map__dot {
+  fill: var(--color-primary);
+}
+
+.campus-map__place--dimmed {
+  opacity: 0.35;
+}
+
+.campus-map__route {
+  stroke: var(--color-primary);
+  stroke-width: 3;
+  stroke-dasharray: 8 6;
+  stroke-linecap: round;
+}
+
+.campus-map__here circle {
+  fill: var(--color-surface);
+  stroke: var(--color-primary);
+  stroke-width: 4;
+}
+
+.campus-map__here text {
+  font-family: var(--font-body);
+  font-size: 12px;
+  font-weight: var(--font-weight-semibold);
+  fill: var(--color-text);
+}
+
+.campus-map__zoom {
+  position: absolute;
+  bottom: 26px;
+  left: 20px;
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface);
+  overflow: hidden;
+}
+
+.campus-map__zoom button {
+  width: 36px;
+  height: 36px;
+  border: 0;
+  background: none;
+  font-family: var(--font-heading);
+  font-size: var(--font-size-xl);
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-text);
+  cursor: pointer;
+}
+
+.campus-map__zoom button + button {
+  border-top: 1px solid var(--color-border);
+}
+
+.campus-map__zoom button:hover:not(:disabled) {
+  background: var(--color-surface-muted);
+}
+
+.campus-map__zoom button:disabled {
+  color: var(--color-text-disabled);
+  cursor: not-allowed;
+}
+
+.campus-map__zoom button:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: -2px;
+}
+
+.campus-map__legend {
+  position: absolute;
+  bottom: 21px;
+  left: 90px;
+  right: 20px;
+  width: fit-content;
+  margin: 0;
+  padding: 6px 10px;
+  border-radius: var(--radius-sm);
+  background: var(--color-surface);
+  font-size: var(--font-size-2xs);
+  font-weight: var(--font-weight-medium);
+  line-height: 13px;
+  color: var(--color-text-muted);
+}
