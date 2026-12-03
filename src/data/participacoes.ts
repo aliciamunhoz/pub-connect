@@ -48,3 +48,15 @@ export function participacoesDe(db: AppData, userId: string, reference = Date.no
 
   return { proximas, historico, certificados }
 }
+
+export type Certificado = Participacao & {
+  certificate: NonNullable<Registration['certificate']>
+}
+
+export function certificadoDe(db: AppData, userId: string, registrationId: string): Certificado | null {
+  const registration = db.registrations.find((item) => item.id === registrationId && item.userId === userId)
+  if (!registration?.certificate) return null
+  const event = db.events.find((item) => item.id === registration.eventId)
+  if (!event) return null
+  return { registration, event, certificate: registration.certificate }
+}

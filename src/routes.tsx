@@ -11,6 +11,7 @@ import StyleGuide from './pages/StyleGuide'
 import LoginPage from './pages/auth/LoginPage'
 import RecoverPasswordPage from './pages/auth/RecoverPasswordPage'
 import StudentAgendaPage from './pages/estudante/AgendaPage'
+import StudentCertificatePage from './pages/estudante/CertificatePage'
 import StudentEventPage from './pages/estudante/EventDetailPage'
 import StudentHomePage from './pages/estudante/HomePage'
 import StudentParticipationsPage from './pages/estudante/ParticipationsPage'
@@ -24,6 +25,7 @@ const PAGES: Partial<Record<`${Role}:${string}`, ReactElement>> = {
   'estudante:agenda': <StudentAgendaPage />,
   'estudante:eventos/:eventId': <StudentEventPage />,
   'estudante:participacoes': <StudentParticipationsPage />,
+  'estudante:participacoes/:registrationId/certificado': <StudentCertificatePage />,
 }
 
 function StyleGuidePage() {

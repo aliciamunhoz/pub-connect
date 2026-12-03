@@ -42,3 +42,23 @@ export function formatRelative(value: string, reference: Date = new Date()): str
 export function joinMeta(...parts: (string | null | undefined | false)[]): string {
   return parts.filter(Boolean).join(' · ')
 }
+
+const MONTHS = [
+  'janeiro',
+  'fevereiro',
+  'março',
+  'abril',
+  'maio',
+  'junho',
+  'julho',
+  'agosto',
+  'setembro',
+  'outubro',
+  'novembro',
+  'dezembro',
+]
+
+export function formatLongDate(value: string): string {
+  const date = parseLocal(value)
+  return `${date.getDate()} de ${MONTHS[date.getMonth()]} de ${date.getFullYear()}`
+}
