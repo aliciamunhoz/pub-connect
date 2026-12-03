@@ -1,0 +1,192 @@
+import { useState } from 'react'
+import { useNavigate, useSearchParams } from 'react-router-dom'
+import Badge from '../../components/ui/Badge'
+import Button from '../../components/ui/Button'
+import Card from '../../components/ui/Card'
+import Tabs from '../../components/ui/Tabs'
+import Toggle from '../../components/ui/Toggle'
+import { useSession } from '../../context/useSession'
+import { useToast } from '../../context/useToast'
+import { atualizarPreferenciasNotificacoes, marcarNotificacaoLida, marcarTodasLidas } from '../../data/estudante'
+import {
+  agruparPorSemana,
+  isNotificationTab,
+  NOTIFICATION_PREFS,
+  NOTIFICATION_TABS,
+  notificacoesDe,
+  porSeparador,
+  preferenciasDe,
+} from '../../data/notificacoes'
+import type { NotificationTab } from '../../data/notificacoes'
+import { useDb } from '../../data/useDb'
+import { useDocumentTitle } from '../../hooks/useDocumentTitle'
+import { linkTargetPath } from '../../routeTable'
+import type { AppNotification, NotificationPrefs } from '../../types'
+import { formatRelative, joinMeta } from '../../utils/format'
+import './NotificationsPage.css'
+
+function NotificationsPage() {
+  useDocumentTitle('Notificações')
+  const navigate = useNavigate()
+  const toast = useToast()
+  const { user: sessionUser } = useSession()
+  const { db, error } = useDb()
+  const [params, setParams] = useSearchParams()
+  const [busy, setBusy] = useState(false)
+
+  const tabParam = params.get('separador')
+  const tab: NotificationTab = isNotificationTab(tabParam) ? tabParam : 'todas'
+
+  if (error) return <p className="notifications__muted">Não foi possível carregar as notificações: {error}</p>
+  if (!db || !sessionUser) return <p className="notifications__muted">A carregar…</p>
+
+  const user = db.users.find((item) => item.id === sessionUser.id) ?? sessionUser
+  const all = notificacoesDe(db, user.id)
+  const visible = porSeparador(all, tab)
+  const groups = agruparPorSemana(visible)
+  const unreadVisible = visible.filter((item) => !item.read)
+  const prefs = preferenciasDe(user)
+
+  const changeTab = (value: string) => {
+    const next = new URLSearchParams(params)
+    if (value === 'todas') next.delete('separador')
+    else next.set('separador', value)
+    setParams(next, { replace: true })
+  }
+
+  const markRead = async (notification: AppNotification) => {
+    try {
+      await marcarNotificacaoLida(user.id, notification.id)
+    } catch (err) {
+      toast.info(err instanceof Error ? err.message : 'Não foi possível marcar a notificação como lida.')
+    }
+  }
+
+  const open = async (notification: AppNotification) => {
+    if (!notification.read) await markRead(notification)
+    if (notification.link) navigate(linkTargetPath(user.role, notification.link))
+  }
+
+  const markAll = async () => {
+    setBusy(true)
+    try {
+      const count = await marcarTodasLidas(
+        user.id,
+        tab === 'todas' ? undefined : unreadVisible.map((item) => item.id),
+      )
+      toast.success(count === 1 ? '1 notificação marcada como lida' : `${count} notificações marcadas como lidas`)
+    } catch (err) {
+      toast.info(err instanceof Error ? err.message : 'Não foi possível marcar as notificações como lidas.')
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  const changePref = async (key: keyof NotificationPrefs, value: boolean) => {
+    try {
+      await atualizarPreferenciasNotificacoes(user.id, { ...prefs, [key]: value })
+      const label = NOTIFICATION_PREFS.find((item) => item.key === key)?.label ?? 'Preferência'
+      toast.info(`${label}: ${value ? 'ativados' : 'desativados'}`)
+    } catch (err) {
+      toast.info(err instanceof Error ? err.message : 'Não foi possível guardar a preferência.')
+    }
+  }
+
+  return (
+    <div className="notifications">
+      <header className="notifications__header">
+        <div className="notifications__heading">
+          <h1 className="notifications__title">Notificações</h1>
+          <p className="notifications__muted">Alertas de eventos, lembretes de inscrição e recomendações</p>
+        </div>
+        <Button variant="link" disabled={busy || unreadVisible.length === 0} onClick={markAll}>
+          {tab === 'todas' ? 'Marcar todas como lidas' : 'Marcar estas como lidas'}
+        </Button>
+      </header>
+
+      <Tabs
+        label="Tipos de notificação"
+        value={tab}
+        onChange={changeTab}
+        items={NOTIFICATION_TABS.map((item) => ({
+          value: item.value,
+          label: item.label,
+          count: item.value === 'todas' ? all.length : undefined,
+        }))}
+      >
+        <div className="notifications__layout">
+          <div className="notifications__main">
+            {groups.length === 0 ? (
+              <Card>
+                <p className="notifications__muted">Não tens notificações deste tipo.</p>
+              </Card>
+            ) : (
+              groups.map((group) => (
+                <Card as="section" key={group.title} aria-label={group.title}>
+                  <h2 className="notifications__card-title">{group.title}</h2>
+                  <ul className="notifications__list">
+                    {group.items.map((notification) => (
+                      <li
+                        key={notification.id}
+                        className={[
+                          'notifications__item',
+                          notification.read ? null : 'notifications__item--unread',
+                        ]
+                          .filter(Boolean)
+                          .join(' ')}
+                      >
+                        <span className="notifications__dot" aria-hidden="true" />
+                        <div className="notifications__text">
+                          <button
+                            type="button"
+                            className="notifications__item-title"
+                            onClick={() => open(notification)}
+                          >
+                            {!notification.read && <span className="sr-only">Por ler: </span>}
+                            {notification.title}
+                          </button>
+                          <span className="notifications__meta">
+                            {joinMeta(notification.categoryLabel, formatRelative(notification.createdAt))}
+                          </span>
+                        </div>
+                        {!notification.read && (
+                          <div className="notifications__item-actions">
+                            <Badge tone="accent">Nova</Badge>
+                            <button
+                              type="button"
+                              className="notifications__mark"
+                              aria-label={`Marcar como lida: ${notification.title}`}
+                              onClick={() => markRead(notification)}
+                            >
+                              Marcar como lida
+                            </button>
+                          </div>
+                        )}
+                      </li>
+                    ))}
+                  </ul>
+                </Card>
+              ))
+            )}
+          </div>
+
+          <Card as="section" className="notifications__prefs" aria-labelledby="notificacoes-preferencias">
+            <h2 id="notificacoes-preferencias" className="notifications__card-title">
+              Preferências
+            </h2>
+            {NOTIFICATION_PREFS.map((item) => (
+              <Toggle
+                key={item.key}
+                label={item.label}
+                checked={prefs[item.key]}
+                onChange={(event) => changePref(item.key, event.target.checked)}
+              />
+            ))}
+          </Card>
+        </div>
+      </Tabs>
+    </div>
+  )
+}
+
+export default NotificationsPage

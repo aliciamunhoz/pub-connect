@@ -4,6 +4,12 @@ export type UserStatus = 'ativo' | 'inativo' | 'pedido-pendente'
 
 export type Language = 'pt' | 'en'
 
+export type NotificationPrefs = {
+  eventos: boolean
+  lembretes: boolean
+  recomendacoes: boolean
+}
+
 type BaseUser = {
   id: string
   roleLabel: string
@@ -13,6 +19,7 @@ type BaseUser = {
   status: UserStatus
   language?: Language
   interests?: string[]
+  notificationPrefs?: NotificationPrefs
 }
 
 export type StudentUser = BaseUser & {

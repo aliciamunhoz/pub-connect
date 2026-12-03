@@ -17,6 +17,7 @@ import StudentEventPage from './pages/estudante/EventDetailPage'
 import StudentGroupDetailPage from './pages/estudante/GroupDetailPage'
 import StudentGroupsPage from './pages/estudante/GroupsPage'
 import StudentHomePage from './pages/estudante/HomePage'
+import StudentNotificationsPage from './pages/estudante/NotificationsPage'
 import StudentOpportunitiesPage from './pages/estudante/OpportunitiesPage'
 import StudentOpportunityPage from './pages/estudante/OpportunityDetailPage'
 import StudentParticipationsPage from './pages/estudante/ParticipationsPage'
@@ -36,6 +37,7 @@ const PAGES: Partial<Record<`${Role}:${string}`, ReactElement>> = {
   'estudante:mapa': <StudentCampusMapPage />,
   'estudante:oportunidades': <StudentOpportunitiesPage />,
   'estudante:oportunidades/:opportunityId': <StudentOpportunityPage />,
+  'estudante:notificacoes': <StudentNotificationsPage />,
 }
 
 function StyleGuidePage() {

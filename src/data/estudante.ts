@@ -1,4 +1,13 @@
-import type { AppData, AppNotification, Group, GroupSession, Opportunity, Registration, RegistrationStatus } from '../types'
+import type {
+  AppData,
+  AppNotification,
+  Group,
+  GroupSession,
+  NotificationPrefs,
+  Opportunity,
+  Registration,
+  RegistrationStatus,
+} from '../types'
 import { loadDb, saveDb } from './store'
 import { findUser, now, pushNotification } from './utils'
 
@@ -111,6 +120,30 @@ export async function marcarNotificacaoLida(userId: string, notificationId: stri
     saveDb(db)
   }
   return notification
+}
+
+export async function marcarTodasLidas(userId: string, ids?: string[]): Promise<number> {
+  const db = await loadDb()
+  findUser(db, userId)
+  const targets = db.notifications.filter(
+    (n) => n.userId === userId && !n.read && (!ids || ids.includes(n.id)),
+  )
+  targets.forEach((n) => {
+    n.read = true
+  })
+  if (targets.length > 0) saveDb(db)
+  return targets.length
+}
+
+export async function atualizarPreferenciasNotificacoes(
+  userId: string,
+  prefs: NotificationPrefs,
+): Promise<NotificationPrefs> {
+  const db = await loadDb()
+  const user = findUser(db, userId)
+  user.notificationPrefs = { ...prefs }
+  saveDb(db)
+  return user.notificationPrefs
 }
 
 export async function atualizarInteresses(userId: string, interests: string[]): Promise<string[]> {
