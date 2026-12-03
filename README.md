@@ -10,7 +10,7 @@ Feita com React 19, TypeScript e Vite. Não precisa de servidor nem de base de d
 - [Git](https://git-scm.com/) (opcional, só para clonar o repositório).
 - Um browser atualizado (Chrome, Edge, Firefox ou Safari).
 
-Para confirmar as versões instaladas:
+Para confirmar as versões instaladas (se o comando não for reconhecido, segue o passo 0):
 
 ```bash
 node -v
@@ -18,6 +18,47 @@ npm -v
 ```
 
 ## Passo a passo
+
+### 0. Instalar o Node.js
+
+Se `node -v` já mostrar a versão 20.19 ou superior, passa ao passo 1.
+
+**Windows e macOS (instalador)**
+
+1. Abre [nodejs.org/pt/download](https://nodejs.org/pt/download).
+2. Descarrega o instalador da versão **LTS** (`.msi` no Windows, `.pkg` no macOS).
+3. Abre o ficheiro e segue o assistente com as opções predefinidas.
+4. Fecha e volta a abrir o terminal e confirma com `node -v`.
+
+**macOS com Homebrew**
+
+```bash
+brew install node
+```
+
+**Linux (Ubuntu/Debian)**
+
+```bash
+curl -fsSL https://deb.nodesource.com/setup_lts.x | sudo -E bash -
+```
+
+```bash
+sudo apt-get install -y nodejs
+```
+
+**Alternativa: nvm (qualquer sistema)**
+
+Permite ter várias versões do Node. Instala o [nvm](https://github.com/nvm-sh/nvm#installing-and-updating) (ou o [nvm-windows](https://github.com/coreybutler/nvm-windows/releases) no Windows) e depois:
+
+```bash
+nvm install --lts
+```
+
+```bash
+nvm use --lts
+```
+
+O `npm` é instalado juntamente com o Node, não é preciso instalá-lo à parte.
 
 ### 1. Baixar o projeto
 
