@@ -13,6 +13,7 @@ import RecoverPasswordPage from './pages/auth/RecoverPasswordPage'
 import OrganizerAgendaPage from './pages/organizador/AgendaPage'
 import OrganizerEventPage from './pages/organizador/EventDetailPage'
 import OrganizerHomePage from './pages/organizador/HomePage'
+import OrganizerCreateEventPage from './pages/organizador/CreateEventPage'
 import OrganizerMyEventsPage from './pages/organizador/MyEventsPage'
 import StudentAgendaPage from './pages/estudante/AgendaPage'
 import StudentCampusMapPage from './pages/estudante/CampusMapPage'
@@ -48,6 +49,7 @@ const PAGES: Partial<Record<`${Role}:${string}`, ReactElement>> = {
   'organizador:agenda': <OrganizerAgendaPage />,
   'organizador:agenda/:eventId': <OrganizerEventPage />,
   'organizador:eventos': <OrganizerMyEventsPage />,
+  'organizador:eventos/novo': <OrganizerCreateEventPage />,
 }
 
 function StyleGuidePage() {

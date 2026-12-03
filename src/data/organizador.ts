@@ -6,15 +6,18 @@ export type NovoEvento = {
   title: string
   type: EventType
   date: string
-  location: string
+  location?: string
   locationId?: string | null
-  capacity: number
+  capacity: number | null
   capacityUnit?: CapacityUnit
   description?: string
   program?: ProgramItem[]
   organizer?: string
   price?: string
   certificate?: boolean
+  endTime?: string
+  requiresValidation?: boolean
+  reminder24h?: boolean
   rascunho?: boolean
 }
 
@@ -28,10 +31,13 @@ export async function criarEvento(userId: string, input: NovoEvento): Promise<Ac
   const db = await loadDb()
   const user = requireRole(db, userId, ['organizador', 'admin'])
   const title = requireText(input.title, 'Título')
-  const location = requireText(input.location, 'Local')
+  const location = input.rascunho ? input.location?.trim() || null : requireText(input.location, 'Local')
   if (Number.isNaN(Date.parse(input.date))) throw new Error('A data do evento não é válida.')
   if (!input.rascunho && input.date < now()) throw new Error('A data não pode ser anterior a hoje.')
-  if (!Number.isInteger(input.capacity) || input.capacity <= 0) throw new Error('As vagas têm de ser um número positivo.')
+  const capacityRequired = !input.rascunho || input.capacity !== null
+  if (capacityRequired && (input.capacity === null || !Number.isInteger(input.capacity) || input.capacity <= 0)) {
+    throw new Error('As vagas têm de ser um número positivo.')
+  }
   if (input.locationId && !db.locations.some((l) => l.id === input.locationId)) throw new Error('Local do mapa não encontrado.')
 
   const status = input.rascunho ? 'rascunho' : user.role === 'admin' ? 'publicado' : 'pendente'
@@ -56,6 +62,9 @@ export async function criarEvento(userId: string, input: NovoEvento): Promise<Ac
     certificate: input.certificate ?? true,
     description: input.description?.trim() ?? '',
     program: input.program ?? [],
+    endTime: input.endTime,
+    requiresValidation: input.requiresValidation ?? true,
+    reminder24h: input.reminder24h ?? false,
   }
 
   db.events.push(event)

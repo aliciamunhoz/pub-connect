@@ -72,6 +72,9 @@ export type AcademicEvent = {
   certificate: boolean
   description: string
   program: ProgramItem[]
+  endTime?: string
+  requiresValidation?: boolean
+  reminder24h?: boolean
 }
 
 export type RegistrationStatus = 'pendente' | 'confirmada' | 'lista-espera' | 'recusada' | 'cancelada'

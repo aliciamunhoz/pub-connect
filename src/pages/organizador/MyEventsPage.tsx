@@ -27,7 +27,9 @@ const EMPTY: Record<SeparadorEventos, string> = {
 
 function registeredCell(event: AcademicEvent) {
   if (event.status === 'pendente') return '—'
-  if (event.capacity === null) return event.registered === null ? '—' : String(event.registered)
+  if (event.capacity === null) {
+    return event.registered === null || event.status === 'rascunho' ? '—' : String(event.registered)
+  }
   const unit = event.capacityUnit === 'equipas' ? ' equipas' : ''
   return `${event.registered ?? 0}/${event.capacity}${unit}`
 }
