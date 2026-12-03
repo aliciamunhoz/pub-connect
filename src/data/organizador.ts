@@ -1,4 +1,4 @@
-import type { AcademicEvent, AppData, CapacityUnit, EventCover, EventType, ProgramItem, Registration, User } from '../types'
+import type { AcademicEvent, AppData, CapacityUnit, EventCover, EventType, ProgramItem, User } from '../types'
 import { loadDb, saveDb } from './store'
 import { EVENT_TYPE_LABELS, now, pushNotification, requireRole, requireText, uniqueId } from './utils'
 
@@ -115,41 +115,84 @@ export async function atualizarRascunho(userId: string, eventId: string, input: 
   return event
 }
 
-function findManagedRegistration(db: AppData, userId: string, registrationId: string) {
+export type DecisaoInscricoes = {
+  eventId: string
+  registrationIds: string[]
+  status: 'confirmada' | 'recusada'
+  notificationIds: string[]
+}
+
+function inscricoesPorValidar(db: AppData, userId: string, registrationIds: string[]) {
   const user = requireRole(db, userId, ['organizador', 'admin'])
-  const registration = db.registrations.find((r) => r.id === registrationId)
-  if (!registration) throw new Error('Inscrição não encontrada.')
-  const event = db.events.find((e) => e.id === registration.eventId)
+  if (registrationIds.length === 0) throw new Error('Seleciona pelo menos uma inscrição.')
+  const registrations = registrationIds.map((id) => {
+    const registration = db.registrations.find((r) => r.id === id)
+    if (!registration) throw new Error('Inscrição não encontrada.')
+    if (registration.status !== 'pendente') throw new Error('Esta inscrição já não está a aguardar validação.')
+    return registration
+  })
+  const eventIds = new Set(registrations.map((r) => r.eventId))
+  if (eventIds.size > 1) throw new Error('As inscrições têm de ser do mesmo evento.')
+  const event = db.events.find((e) => e.id === registrations[0].eventId)
   if (!event) throw new Error('Evento não encontrado.')
   if (!isOwnEvent(user, event)) throw new Error('Só podes gerir inscrições dos teus eventos.')
-  if (registration.status !== 'pendente') throw new Error('Esta inscrição já não está a aguardar validação.')
-  return { registration, event }
+  return { registrations, event }
 }
 
-export async function validarInscricao(userId: string, registrationId: string): Promise<Registration> {
+export async function validarInscricoes(userId: string, registrationIds: string[]): Promise<DecisaoInscricoes> {
   const db = await loadDb()
-  const { registration, event } = findManagedRegistration(db, userId, registrationId)
+  const { registrations, event } = inscricoesPorValidar(db, userId, registrationIds)
+  const link = { type: 'event' as const, id: event.id }
 
-  registration.status = 'confirmada'
-  event.pendingValidation = Math.max(0, event.pendingValidation - 1)
-  pushNotification(db, registration.userId, `Inscrição confirmada: ${event.title}`, 'inscricoes', 'Inscrições', { type: 'event', id: event.id })
+  const notificationIds = registrations.map((registration) => {
+    registration.status = 'confirmada'
+    return pushNotification(db, registration.userId, `Inscrição confirmada: ${event.title}`, 'inscricoes', 'Inscrições', link).id
+  })
+  event.pendingValidation = Math.max(0, event.pendingValidation - registrations.length)
 
   saveDb(db)
-  return registration
+  return { eventId: event.id, registrationIds, status: 'confirmada', notificationIds }
 }
 
-export async function recusarInscricao(userId: string, registrationId: string, motivo?: string): Promise<Registration> {
+export async function recusarInscricoes(
+  userId: string,
+  registrationIds: string[],
+  motivo?: string,
+): Promise<DecisaoInscricoes> {
   const db = await loadDb()
-  const { registration, event } = findManagedRegistration(db, userId, registrationId)
-
-  registration.status = 'recusada'
-  event.pendingValidation = Math.max(0, event.pendingValidation - 1)
-  event.registered = Math.max(0, (event.registered ?? 0) - 1)
+  const { registrations, event } = inscricoesPorValidar(db, userId, registrationIds)
+  const link = { type: 'event' as const, id: event.id }
   const detail = motivo?.trim() ? ` — ${motivo.trim()}` : ''
-  pushNotification(db, registration.userId, `Inscrição recusada: ${event.title}${detail}`, 'inscricoes', 'Inscrições', { type: 'event', id: event.id })
+
+  const notificationIds = registrations.map((registration) => {
+    registration.status = 'recusada'
+    return pushNotification(db, registration.userId, `Inscrição recusada: ${event.title}${detail}`, 'inscricoes', 'Inscrições', link).id
+  })
+  event.pendingValidation = Math.max(0, event.pendingValidation - registrations.length)
+  event.registered = Math.max(0, (event.registered ?? 0) - registrations.length)
 
   saveDb(db)
-  return registration
+  return { eventId: event.id, registrationIds, status: 'recusada', notificationIds }
+}
+
+export async function desfazerDecisao(userId: string, decisao: DecisaoInscricoes): Promise<void> {
+  const db = await loadDb()
+  const user = requireRole(db, userId, ['organizador', 'admin'])
+  const event = db.events.find((e) => e.id === decisao.eventId)
+  if (!event || !isOwnEvent(user, event)) throw new Error('Só podes gerir inscrições dos teus eventos.')
+  const registrations = db.registrations.filter(
+    (r) => decisao.registrationIds.includes(r.id) && r.eventId === event.id && r.status === decisao.status,
+  )
+  if (registrations.length === 0) throw new Error('Já não é possível desfazer esta ação.')
+
+  registrations.forEach((registration) => {
+    registration.status = 'pendente'
+  })
+  event.pendingValidation += registrations.length
+  if (decisao.status === 'recusada') event.registered = (event.registered ?? 0) + registrations.length
+  db.notifications = db.notifications.filter((n) => !decisao.notificationIds.includes(n.id))
+
+  saveDb(db)
 }
 
 export async function enviarLembrete(userId: string, eventId: string): Promise<number> {

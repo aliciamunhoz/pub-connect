@@ -15,6 +15,7 @@ import OrganizerEventPage from './pages/organizador/EventDetailPage'
 import OrganizerHomePage from './pages/organizador/HomePage'
 import OrganizerCreateEventPage from './pages/organizador/CreateEventPage'
 import OrganizerMyEventsPage from './pages/organizador/MyEventsPage'
+import OrganizerParticipantsPage from './pages/organizador/ParticipantsPage'
 import StudentAgendaPage from './pages/estudante/AgendaPage'
 import StudentCampusMapPage from './pages/estudante/CampusMapPage'
 import StudentCertificatePage from './pages/estudante/CertificatePage'
@@ -50,6 +51,7 @@ const PAGES: Partial<Record<`${Role}:${string}`, ReactElement>> = {
   'organizador:agenda/:eventId': <OrganizerEventPage />,
   'organizador:eventos': <OrganizerMyEventsPage />,
   'organizador:eventos/novo': <OrganizerCreateEventPage />,
+  'organizador:eventos/:eventId/participantes': <OrganizerParticipantsPage />,
 }
 
 function StyleGuidePage() {

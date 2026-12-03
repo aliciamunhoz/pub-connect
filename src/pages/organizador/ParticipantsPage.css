@@ -1,0 +1,110 @@
+.participants {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.participants__breadcrumb ol {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-medium);
+  line-height: 16px;
+  color: var(--color-text-muted);
+}
+
+.participants__breadcrumb li + li::before {
+  content: '/';
+  margin-right: var(--space-1);
+}
+
+.participants__breadcrumb a {
+  border-radius: var(--radius-xs);
+  color: inherit;
+  text-decoration: none;
+}
+
+.participants__breadcrumb a:hover {
+  color: var(--color-primary);
+  text-decoration: underline;
+}
+
+.participants__breadcrumb a:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+}
+
+.participants__header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+
+.participants__heading {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.participants__title {
+  margin: 0;
+  font-family: var(--font-heading);
+  font-size: var(--font-size-4xl);
+  font-weight: var(--font-weight-bold);
+  line-height: 42px;
+  color: var(--color-text);
+}
+
+.participants__muted {
+  margin: 0;
+  font-size: var(--font-size-md);
+  line-height: 17px;
+  color: var(--color-text-muted);
+}
+
+.participants__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1-5);
+}
+
+.participants__kpis {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--space-2);
+}
+
+.participants__toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1-5);
+}
+
+.participants__nowrap {
+  white-space: nowrap;
+}
+
+.participants__names {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin: 0;
+  padding-left: var(--space-2-5);
+  font-size: var(--font-size-md);
+  font-weight: var(--font-weight-medium);
+  line-height: 20px;
+  color: var(--color-text);
+}
+
+@media (max-width: 1100px) {
+  .participants__kpis {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
