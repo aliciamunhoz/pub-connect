@@ -1,0 +1,101 @@
+.event-row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1-5);
+  padding: 10px 0;
+  border-bottom: 1px solid var(--color-divider);
+}
+
+.event-row__icon {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border-radius: var(--radius-input);
+  background: var(--color-primary-soft);
+  color: var(--color-primary);
+}
+
+.event-row__text {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  min-width: 0;
+}
+
+.event-row__title {
+  max-width: 100%;
+  overflow: hidden;
+  border-radius: var(--radius-xs);
+  font-size: var(--font-size-md);
+  font-weight: var(--font-weight-semibold);
+  line-height: 17px;
+  color: var(--color-text);
+  text-decoration: none;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.event-row__title:hover {
+  color: var(--color-primary);
+}
+
+.event-row__title:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+}
+
+.event-row__meta {
+  font-size: var(--font-size-xs);
+  line-height: 15px;
+  color: var(--color-text-muted);
+}
+
+.event-row__actions {
+  display: flex;
+  flex-shrink: 0;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--space-1-5);
+}
+
+.event-row__link-button {
+  padding: 6px 0;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: none;
+  font-family: var(--font-body);
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-medium);
+  line-height: 15px;
+  color: var(--color-primary);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  cursor: pointer;
+}
+
+.event-row__link-button:hover {
+  text-decoration: none;
+}
+
+.event-row__link-button:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+}
+
+@media (max-width: 720px) {
+  .event-row {
+    flex-wrap: wrap;
+  }
+
+  .event-row__actions {
+    width: 100%;
+    justify-content: flex-start;
+    padding-left: 56px;
+  }
+}

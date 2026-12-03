@@ -84,6 +84,7 @@ export type Registration = {
   status: RegistrationStatus
   registeredAt: string
   attendance: Attendance | null
+  presenceConfirmedAt?: string
   certificate?: Certificate
 }
 

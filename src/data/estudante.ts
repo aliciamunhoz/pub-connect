@@ -122,3 +122,17 @@ export async function atualizarInteresses(userId: string, interests: string[]): 
   saveDb(db)
   return unique
 }
+
+export async function confirmarPresenca(userId: string, eventId: string): Promise<Registration> {
+  const db = await loadDb()
+  const registration = findActiveRegistration(db, userId, eventId)
+  if (!registration) throw new Error('Não tens uma inscrição ativa neste evento.')
+  if (registration.status !== 'confirmada') throw new Error('Só podes confirmar presença depois de a inscrição estar confirmada.')
+  const event = db.events.find((e) => e.id === eventId)
+  if (!event || event.status !== 'publicado') throw new Error('Este evento já não aceita confirmações de presença.')
+  if (!registration.presenceConfirmedAt) {
+    registration.presenceConfirmedAt = now()
+    saveDb(db)
+  }
+  return registration
+}
