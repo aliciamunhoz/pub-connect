@@ -60,24 +60,6 @@
   color: var(--color-text);
 }
 
-.admin-home__modal .modal__icon {
-  background: var(--color-danger-soft);
-  color: var(--color-danger);
-}
-
-.admin-home__modal-body {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-1-5);
-}
-
-.admin-home__modal-target {
-  margin: 0;
-  font-size: var(--font-size-md);
-  font-weight: var(--font-weight-semibold);
-  color: var(--color-text);
-}
-
 @media (max-width: 640px) {
   .admin-home__request {
     flex-wrap: wrap;

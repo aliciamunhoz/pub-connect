@@ -3,6 +3,7 @@ import { formatDate, formatRelative, formatTime, joinMeta, toTime } from '../uti
 import { aprovarEvento } from './admin'
 import { occupancy } from './agenda'
 import { loadDb, saveDb } from './store'
+import { DEFAULT_PERMISSIONS, registarHistorico } from './formularioUtilizador'
 import { pushNotification, requireRole } from './utils'
 
 const DAY = 86400000
@@ -173,9 +174,10 @@ export function pedidosAprovacao(db: AppData): PedidoAprovacao[] {
   )
 }
 
-function promoverAOrganizador(db: AppData, user: User, group: Group): User {
+function promoverAOrganizador(db: AppData, user: User, group: Group, by: string): User {
   if (user.role !== 'estudante') {
     user.status = 'ativo'
+    registarHistorico(user, 'Pedido de permissão aprovado', by)
     return user
   }
   const staff: StaffUser = {
@@ -189,12 +191,18 @@ function promoverAOrganizador(db: AppData, user: User, group: Group): User {
     language: user.language,
     interests: user.interests,
     notificationPrefs: user.notificationPrefs,
+    permissions: [...DEFAULT_PERMISSIONS.organizador],
+    scopeGroupId: group.id,
+    validUntil: user.validUntil ?? null,
+    createdAt: user.createdAt,
+    history: [...(user.history ?? [])],
     entity: group.name,
     position: 'Responsável',
     bio: '',
     contact: '',
     linkedin: '',
   }
+  registarHistorico(staff, 'Pedido de permissão aprovado · papel alterado para Organizador', by)
   db.users[db.users.indexOf(user)] = staff
   return staff
 }
@@ -206,14 +214,14 @@ export async function aprovarPedido(adminId: string, pedido: PedidoAprovacao): P
   }
 
   const db = await loadDb()
-  requireRole(db, adminId, ['admin'])
+  const admin = requireRole(db, adminId, ['admin'])
   const group = db.groups.find((item) => item.id === pedido.targetId)
   if (!group || group.status !== 'pendente') throw new Error('Este pedido já não está a aguardar aprovação.')
 
   const user = requerente(db, group)
   group.status = 'ativo'
   if (user) {
-    const manager = pedido.kind === 'permissao' ? promoverAOrganizador(db, user, group) : user
+    const manager = pedido.kind === 'permissao' ? promoverAOrganizador(db, user, group, admin.name) : user
     if (!group.managerId) group.managerId = manager.id
     if (!group.memberIds.includes(manager.id)) {
       group.memberIds.push(manager.id)
@@ -238,7 +246,7 @@ export type Recusa = { motivo: string; mensagem: string; notificar: boolean }
 
 export async function recusarPedido(adminId: string, pedido: PedidoAprovacao, recusa: Recusa): Promise<boolean> {
   const db = await loadDb()
-  requireRole(db, adminId, ['admin'])
+  const admin = requireRole(db, adminId, ['admin'])
   const motivo = recusa.motivo.trim()
   if (!motivo) throw new Error('Indica o motivo da recusa.')
   const detalhe = joinMeta(motivo, recusa.mensagem.trim())
@@ -262,7 +270,10 @@ export async function recusarPedido(adminId: string, pedido: PedidoAprovacao, re
   if (!group || group.status !== 'pendente') throw new Error('Este pedido já não está a aguardar aprovação.')
   const user = requerente(db, group)
   group.status = 'rascunho'
-  if (user?.status === 'pedido-pendente') user.status = 'ativo'
+  if (user?.status === 'pedido-pendente') {
+    user.status = 'ativo'
+    registarHistorico(user, `Pedido de permissão recusado · ${motivo}`, admin.name)
+  }
   if (recusa.notificar && user) {
     pushNotification(
       db,

@@ -12,6 +12,8 @@ import LoginPage from './pages/auth/LoginPage'
 import RecoverPasswordPage from './pages/auth/RecoverPasswordPage'
 import AdminHomePage from './pages/admin/HomePage'
 import AdminUsersPage from './pages/admin/UsersPage'
+import AdminCreateUserPage from './pages/admin/CreateUserPage'
+import AdminEditUserPage from './pages/admin/EditUserPage'
 import OrganizerAgendaPage from './pages/organizador/AgendaPage'
 import OrganizerEventPage from './pages/organizador/EventDetailPage'
 import OrganizerHomePage from './pages/organizador/HomePage'
@@ -57,6 +59,8 @@ const PAGES: Partial<Record<`${Role}:${string}`, ReactElement>> = {
   'estudante:perfil': <StudentProfilePage />,
   'admin:': <AdminHomePage />,
   'admin:utilizadores': <AdminUsersPage />,
+  'admin:utilizadores/novo': <AdminCreateUserPage />,
+  'admin:utilizadores/:userId/editar': <AdminEditUserPage />,
   'organizador:': <OrganizerHomePage />,
   'organizador:agenda': <OrganizerAgendaPage />,
   'organizador:agenda/:eventId': <OrganizerEventPage />,

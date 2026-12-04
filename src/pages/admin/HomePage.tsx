@@ -1,20 +1,16 @@
 import { useRef, useState } from 'react'
 import { Calendar, X } from 'lucide-react'
 import { Link } from 'react-router-dom'
+import RefuseRequestModal from '../../components/admin/RefuseRequestModal'
 import Badge from '../../components/ui/Badge'
 import Button from '../../components/ui/Button'
 import Card from '../../components/ui/Card'
-import Checkbox from '../../components/ui/Checkbox'
 import KpiCard from '../../components/ui/KpiCard'
-import Modal from '../../components/ui/Modal'
-import Select from '../../components/ui/Select'
-import Textarea from '../../components/ui/Textarea'
 import { EVENT_STATUS } from '../../components/ui/status'
 import { useSession } from '../../context/useSession'
 import { useToast } from '../../context/useToast'
 import { eventLocationName } from '../../data/agenda'
 import {
-  MOTIVOS_RECUSA,
   aprovarPedido,
   enviadaRecente,
   kpisAdmin,
@@ -26,7 +22,7 @@ import {
   sugestoesAdmin,
   ultimasEnviadas,
 } from '../../data/painelAdmin'
-import type { PedidoAprovacao } from '../../data/painelAdmin'
+import type { PedidoAprovacao, Recusa } from '../../data/painelAdmin'
 import { useDb } from '../../data/useDb'
 import { useDocumentTitle } from '../../hooks/useDocumentTitle'
 import { linkTargetPath } from '../../routeTable'
@@ -49,9 +45,6 @@ function AdminHomePage() {
   const [busy, setBusy] = useState<string | null>(null)
   const [dismissed, setDismissed] = useState<string[]>([])
   const [refusing, setRefusing] = useState<PedidoAprovacao | null>(null)
-  const [reason, setReason] = useState(MOTIVOS_RECUSA[0].value)
-  const [message, setMessage] = useState('')
-  const [notify, setNotify] = useState(true)
 
   if (error) return <p className="home__empty">Não foi possível carregar os dados: {error}</p>
   if (!db || !sessionUser) return <p className="home__empty">A carregar…</p>
@@ -77,19 +70,12 @@ function AdminHomePage() {
     }
   }
 
-  const openRefuse = (request: PedidoAprovacao) => {
-    setReason(MOTIVOS_RECUSA[0].value)
-    setMessage('')
-    setNotify(true)
-    setRefusing(request)
-  }
-
-  const confirmRefuse = async () => {
+  const confirmRefuse = async (recusa: Recusa) => {
     if (!refusing) return
     const request = refusing
     setBusy(request.id)
     try {
-      const notified = await recusarPedido(user.id, request, { motivo: reason, mensagem: message, notificar: notify })
+      const notified = await recusarPedido(user.id, request, recusa)
       setRefusing(null)
       toast.success(notified ? 'Pedido recusado. Quem o submeteu foi avisado.' : 'Pedido recusado.')
       requestsTitle.current?.focus()
@@ -227,7 +213,7 @@ function AdminHomePage() {
                       size="sm"
                       disabled={busy !== null}
                       aria-label={`Recusar pedido: ${request.title}`}
-                      onClick={() => openRefuse(request)}
+                      onClick={() => setRefusing(request)}
                     >
                       Recusar
                     </Button>
@@ -280,47 +266,12 @@ function AdminHomePage() {
         </Card>
       </div>
 
-      <Modal
-        open={refusing !== null}
+      <RefuseRequestModal
+        target={refusing?.title ?? null}
+        busy={busy !== null}
         onClose={() => setRefusing(null)}
-        icon="!"
-        title="Recusar pedido?"
-        className="admin-home__modal"
-        description="O pedido vai ser recusado e quem o submeteu será avisado. Indica o motivo para que possa corrigir o pedido e voltar a submetê-lo."
-        actions={
-          <>
-            <Button variant="secondary" onClick={() => setRefusing(null)}>
-              Cancelar
-            </Button>
-            <Button variant="danger" disabled={busy !== null} onClick={confirmRefuse}>
-              Recusar pedido
-            </Button>
-          </>
-        }
-      >
-        <div className="admin-home__modal-body">
-          {refusing && <p className="admin-home__modal-target">{refusing.title}</p>}
-          <Select
-            label="Motivo"
-            required
-            options={MOTIVOS_RECUSA}
-            value={reason}
-            onChange={(change) => setReason(change.target.value)}
-          />
-          <Textarea
-            label="Mensagem para quem fez o pedido (opcional)"
-            rows={3}
-            placeholder="Acrescenta mais detalhes ao pedido e volta a submetê-lo."
-            value={message}
-            onChange={(change) => setMessage(change.target.value)}
-          />
-          <Checkbox
-            label="Avisar por email e na app"
-            checked={notify}
-            onChange={(change) => setNotify(change.target.checked)}
-          />
-        </div>
-      </Modal>
+        onConfirm={confirmRefuse}
+      />
     </div>
   )
 }

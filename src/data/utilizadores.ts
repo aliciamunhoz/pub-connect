@@ -2,6 +2,7 @@ import type { AppData, Role, User } from '../types'
 import { ROLE_LABELS, USER_STATUS } from '../components/ui/status'
 import { normalizeText } from './agenda'
 import { loadDb, saveDb } from './store'
+import { registarHistorico } from './formularioUtilizador'
 import { requireRole } from './utils'
 
 export type FiltroPerfil = 'todos' | Role
@@ -96,13 +97,14 @@ export function utilizadoresCsv(users: User[]): string {
 
 export async function alterarEstadoConta(adminId: string, userId: string, ativo: boolean): Promise<User> {
   const db = await loadDb()
-  requireRole(db, adminId, ['admin'])
+  const admin = requireRole(db, adminId, ['admin'])
   if (adminId === userId) throw new Error('Não podes desativar a tua própria conta.')
   const user = db.users.find((item) => item.id === userId)
   if (!user) throw new Error('Utilizador não encontrado.')
   if (ativo && user.status !== 'inativo') throw new Error('Esta conta não está desativada.')
   if (!ativo && user.status === 'inativo') throw new Error('Esta conta já está desativada.')
   user.status = ativo ? 'ativo' : 'inativo'
+  registarHistorico(user, ativo ? 'Conta reativada' : 'Conta desativada', admin.name)
   saveDb(db)
   return user
 }

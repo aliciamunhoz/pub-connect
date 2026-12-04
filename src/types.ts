@@ -15,6 +15,22 @@ export type NotificationPrefs = {
   email?: boolean
 }
 
+export type Permission =
+  | 'criar-eventos'
+  | 'validar-inscricoes'
+  | 'cancelar-eventos'
+  | 'criar-grupos'
+  | 'moderar-grupos'
+  | 'notificar-membros'
+  | 'publicar-oportunidades'
+
+export type UserHistoryEntry = {
+  id: string
+  title: string
+  by: string
+  at: string
+}
+
 type BaseUser = {
   id: string
   roleLabel: string
@@ -25,6 +41,11 @@ type BaseUser = {
   language?: Language
   interests?: string[]
   notificationPrefs?: NotificationPrefs
+  permissions?: Permission[]
+  scopeGroupId?: string | null
+  validUntil?: string | null
+  createdAt?: string
+  history?: UserHistoryEntry[]
 }
 
 export type StudentUser = BaseUser & {

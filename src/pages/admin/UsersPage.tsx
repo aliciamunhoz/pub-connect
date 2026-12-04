@@ -1,11 +1,10 @@
 import { useState } from 'react'
 import { ChevronLeft, ChevronRight } from 'lucide-react'
 import { Link, useSearchParams } from 'react-router-dom'
+import DeactivateUserModal from '../../components/admin/DeactivateUserModal'
 import Badge from '../../components/ui/Badge'
 import Button from '../../components/ui/Button'
-import Checkbox from '../../components/ui/Checkbox'
 import Chip from '../../components/ui/Chip'
-import Modal from '../../components/ui/Modal'
 import SearchField from '../../components/ui/SearchField'
 import Table from '../../components/ui/Table'
 import type { TableColumn } from '../../components/ui/Table'
@@ -39,7 +38,6 @@ function UsersPage() {
   const [params, setParams] = useSearchParams()
   const [busy, setBusy] = useState<string | null>(null)
   const [deactivating, setDeactivating] = useState<User | null>(null)
-  const [notify, setNotify] = useState(true)
 
   const perfilParam = params.get('perfil')
   const perfil: FiltroPerfil = isFiltroPerfil(perfilParam) ? perfilParam : 'todos'
@@ -149,10 +147,7 @@ function UsersPage() {
             disabled={self || busy === user.id}
             title={self ? 'Não podes desativar a tua própria conta' : undefined}
             aria-label={`Desativar ${user.name}`}
-            onClick={() => {
-              setNotify(true)
-              setDeactivating(user)
-            }}
+            onClick={() => setDeactivating(user)}
           >
             Desativar
           </button>
@@ -262,41 +257,12 @@ function UsersPage() {
         )}
       </div>
 
-      <Modal
-        open={deactivating !== null}
+      <DeactivateUserModal
+        user={deactivating}
+        busy={busy !== null}
         onClose={() => setDeactivating(null)}
-        icon="!"
-        title="Desativar conta?"
-        className="users__modal"
-        description="A conta deixa de poder iniciar sessão na UPB Connect. Os dados e o histórico são mantidos e a conta pode ser reativada a qualquer momento."
-        actions={
-          <>
-            <Button variant="secondary" onClick={() => setDeactivating(null)}>
-              Cancelar
-            </Button>
-            <Button
-              variant="danger"
-              disabled={busy !== null}
-              onClick={() => deactivating && setStatus(deactivating, false)}
-            >
-              Desativar conta
-            </Button>
-          </>
-        }
-      >
-        {deactivating && (
-          <div className="users__modal-body">
-            <p className="users__modal-target">
-              {deactivating.name} · {deactivating.email}
-            </p>
-            <Checkbox
-              label="Avisar o utilizador por email"
-              checked={notify}
-              onChange={(change) => setNotify(change.target.checked)}
-            />
-          </div>
-        )}
-      </Modal>
+        onConfirm={(target) => setStatus(target, false)}
+      />
     </div>
   )
 }
