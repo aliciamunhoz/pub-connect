@@ -1,4 +1,4 @@
-import type { AcademicEvent, AppData, CapacityUnit, EventCover, EventType, ProgramItem, User } from '../types'
+import type { AcademicEvent, AppData, CapacityUnit, Certificate, EventCover, EventType, ProgramItem, User } from '../types'
 import { loadDb, saveDb } from './store'
 import { EVENT_TYPE_LABELS, now, pushNotification, requireRole, requireText, uniqueId } from './utils'
 
@@ -193,6 +193,90 @@ export async function desfazerDecisao(userId: string, decisao: DecisaoInscricoes
   db.notifications = db.notifications.filter((n) => !decisao.notificationIds.includes(n.id))
 
   saveDb(db)
+}
+
+function eventoProprio(db: AppData, userId: string, eventId: string) {
+  const user = requireRole(db, userId, ['organizador', 'admin'])
+  const event = db.events.find((e) => e.id === eventId)
+  if (!event) throw new Error('Evento não encontrado.')
+  if (!isOwnEvent(user, event)) throw new Error('Só podes gerir participantes dos teus eventos.')
+  return event
+}
+
+export async function registarPresencas(
+  userId: string,
+  eventId: string,
+  registrationIds: string[],
+  presente: boolean,
+): Promise<number> {
+  const db = await loadDb()
+  const event = eventoProprio(db, userId, eventId)
+  if (registrationIds.length === 0) throw new Error('Seleciona pelo menos um participante.')
+  const registrations = db.registrations.filter(
+    (r) => registrationIds.includes(r.id) && r.eventId === event.id && r.status === 'confirmada',
+  )
+  if (registrations.length === 0) throw new Error('Só podes registar presenças de inscrições confirmadas.')
+  if (!presente && registrations.some((r) => r.certificate?.status === 'valido')) {
+    throw new Error('Não podes anular a presença de quem já tem certificado emitido.')
+  }
+
+  const checkIn = now()
+  registrations.forEach((registration) => {
+    if (presente) {
+      if (registration.attendance !== 'presente') registration.checkInAt = checkIn
+      registration.attendance = 'presente'
+    } else {
+      registration.attendance = null
+      delete registration.checkInAt
+    }
+  })
+
+  saveDb(db)
+  return registrations.length
+}
+
+function codigoCertificado(db: AppData, date: string) {
+  const used = new Set(db.registrations.map((r) => r.certificate?.code).filter(Boolean))
+  const prefix = `UPB-${date.slice(0, 4)}-${date.slice(5, 7)}${date.slice(8, 10)}`
+  let sequence = used.size + 1
+  let code = `${prefix}-${String(sequence).padStart(4, '0')}`
+  while (used.has(code)) {
+    sequence += 1
+    code = `${prefix}-${String(sequence).padStart(4, '0')}`
+  }
+  return code
+}
+
+export async function emitirCertificados(
+  userId: string,
+  eventId: string,
+  registrationIds: string[],
+  durationHours: number,
+): Promise<number> {
+  const db = await loadDb()
+  const event = eventoProprio(db, userId, eventId)
+  if (!event.certificate) throw new Error('Este evento não inclui certificado de participação.')
+  if (!Number.isFinite(durationHours) || durationHours <= 0) throw new Error('Indica a carga horária em horas.')
+  if (registrationIds.length === 0) throw new Error('Seleciona pelo menos um destinatário.')
+  const registrations = db.registrations.filter(
+    (r) =>
+      registrationIds.includes(r.id) &&
+      r.eventId === event.id &&
+      r.status === 'confirmada' &&
+      r.attendance === 'presente' &&
+      r.certificate?.status !== 'valido',
+  )
+  if (registrations.length === 0) throw new Error('Só recebem certificado os participantes com presença confirmada.')
+
+  const link = { type: 'event' as const, id: event.id }
+  registrations.forEach((registration) => {
+    const certificate: Certificate = { code: codigoCertificado(db, event.date), status: 'valido', durationHours }
+    registration.certificate = certificate
+    pushNotification(db, registration.userId, `Certificado disponível: ${event.title}`, 'evento', 'Certificados', link)
+  })
+
+  saveDb(db)
+  return registrations.length
 }
 
 export async function enviarLembrete(userId: string, eventId: string): Promise<number> {

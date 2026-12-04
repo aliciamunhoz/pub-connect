@@ -48,6 +48,28 @@ export function cursoLabel(user: User): string {
   return [course, `${user.year}.º ano`, user.international ? 'Internacional' : null].filter(Boolean).join(' · ')
 }
 
+export function presencasDoEvento(rows: Participante[]) {
+  const presentes = rows.filter((row) => row.registration.attendance === 'presente')
+  return {
+    presentes,
+    elegiveis: presentes.filter((row) => row.registration.certificate?.status !== 'valido'),
+    comCertificado: presentes.filter((row) => row.registration.certificate?.status === 'valido'),
+  }
+}
+
+function minutes(time: string) {
+  const [hours, mins] = time.split(':').map(Number)
+  return hours * 60 + mins
+}
+
+export function horasDoEvento(event: AcademicEvent): number | null {
+  const start = minutes(event.date.slice(11, 16))
+  const lastProgram = event.program.at(-1)?.time
+  const end = event.endTime ? minutes(event.endTime) : lastProgram ? minutes(lastProgram) + 60 : null
+  if (end === null || end <= start) return null
+  return Math.round(((end - start) / 60) * 2) / 2
+}
+
 export function nomesSelecionados(rows: Participante[], ids: string[]): string[] {
   return rows.filter((row) => ids.includes(row.registration.id)).map((row) => row.user.name)
 }

@@ -13,7 +13,7 @@ import Textarea from '../../components/ui/Textarea'
 import { useSession } from '../../context/useSession'
 import { useToast } from '../../context/useToast'
 import { eventLocationName } from '../../data/agenda'
-import { desfazerDecisao, recusarInscricoes, validarInscricoes } from '../../data/organizador'
+import { desfazerDecisao, recusarInscricoes, registarPresencas, validarInscricoes } from '../../data/organizador'
 import type { DecisaoInscricoes } from '../../data/organizador'
 import {
   SEPARADORES_PARTICIPANTES,
@@ -43,7 +43,7 @@ const STATUS_BADGE: Partial<Record<RegistrationStatus, { label: string; tone: Ba
 const EMPTY: Record<SeparadorParticipantes, string> = {
   'por-validar': 'Não há inscrições por validar.',
   confirmados: 'Ainda não há inscrições confirmadas.',
-  presencas: 'As presenças ficam disponíveis no dia do evento.',
+  presencas: 'Ainda não há inscrições confirmadas para registar presença.',
   'lista-espera': 'A lista de espera está vazia.',
 }
 
@@ -66,6 +66,35 @@ const baseColumns: TableColumn<Participante>[] = [
       const badge = STATUS_BADGE[registration.status]
       return badge ? <Badge tone={badge.tone}>{badge.label}</Badge> : null
     },
+  },
+]
+
+const presenceColumns: TableColumn<Participante>[] = [
+  baseColumns[0],
+  baseColumns[1],
+  {
+    key: 'checkin',
+    header: 'Check-in',
+    render: ({ registration }) =>
+      registration.checkInAt ? (
+        <span className="participants__nowrap">
+          {joinMeta(formatDate(registration.checkInAt), formatTime(registration.checkInAt))}
+        </span>
+      ) : (
+        '—'
+      ),
+  },
+  {
+    key: 'presenca',
+    header: 'Estado',
+    render: ({ registration }) =>
+      registration.certificate?.status === 'valido' ? (
+        <Badge tone="accent">Certificado emitido</Badge>
+      ) : registration.attendance === 'presente' ? (
+        <Badge tone="success">Presente</Badge>
+      ) : (
+        <Badge tone="info">Por registar</Badge>
+      ),
   },
 ]
 
@@ -94,11 +123,15 @@ function ParticipantsPage() {
 
   const { porValidar, confirmados, listaEspera } = participantesDoEvento(db, event.id)
   const pendingIds = porValidar.map((row) => row.registration.id)
-  const selection = selected.filter((id) => pendingIds.includes(id))
-  const allSelected = pendingIds.length > 0 && selection.length === pendingIds.length
   const presentCount = confirmados.filter((row) => row.registration.attendance === 'presente').length
   const tabParam = params.get('separador')
   const tab: SeparadorParticipantes = isSeparadorParticipantes(tabParam) ? tabParam : 'por-validar'
+  const unmarkedIds = confirmados
+    .filter((row) => row.registration.attendance !== 'presente')
+    .map((row) => row.registration.id)
+  const selectableIds = tab === 'por-validar' ? pendingIds : tab === 'presencas' ? unmarkedIds : []
+  const selection = selected.filter((id) => selectableIds.includes(id))
+  const allSelected = selectableIds.length > 0 && selection.length === selectableIds.length
   const counts: Partial<Record<SeparadorParticipantes, number>> = {
     'por-validar': porValidar.length,
     confirmados: confirmados.length,
@@ -107,7 +140,7 @@ function ParticipantsPage() {
   const rowsByTab: Record<SeparadorParticipantes, Participante[]> = {
     'por-validar': porValidar,
     confirmados,
-    presencas: [],
+    presencas: confirmados,
     'lista-espera': listaEspera,
   }
 
@@ -116,6 +149,7 @@ function ParticipantsPage() {
     if (value === 'por-validar') next.delete('separador')
     else next.set('separador', value)
     setParams(next, { replace: true })
+    setSelected([])
   }
 
   const toggle = (id: string, checked: boolean) =>
@@ -164,20 +198,48 @@ function ParticipantsPage() {
     }
   }
 
+  const markPresence = async (ids: string[], presente: boolean) => {
+    const names = nomesSelecionados(confirmados, ids)
+    setBusy(true)
+    try {
+      const count = await registarPresencas(user.id, event.id, ids, presente)
+      setSelected((current) => current.filter((id) => !ids.includes(id)))
+      if (presente) {
+        toast.show(plural(count, `Presença de ${names[0]} registada.`, '{n} presenças registadas.'), {
+          tone: 'success',
+          duration: 6000,
+          action: { label: 'Desfazer', onClick: () => markPresence(ids, false) },
+        })
+      } else {
+        toast.info(plural(count, `Presença de ${names[0]} anulada.`, '{n} presenças anuladas.'))
+      }
+    } catch (err) {
+      toast.info(err instanceof Error ? err.message : 'Não foi possível registar a presença.')
+    } finally {
+      setBusy(false)
+    }
+  }
+
   const selectionColumn: TableColumn<Participante> = {
     key: 'selecionar',
     header: <span className="sr-only">Selecionar</span>,
     width: 40,
-    render: ({ registration, user: student }) => (
-      <Checkbox
-        checked={selection.includes(registration.id)}
-        aria-label={`Selecionar ${student.name}`}
-        onChange={(change) => toggle(registration.id, change.target.checked)}
-      />
-    ),
+    render: ({ registration, user: student }) =>
+      selectableIds.includes(registration.id) ? (
+        <Checkbox
+          checked={selection.includes(registration.id)}
+          aria-label={`Selecionar ${student.name}`}
+          onChange={(change) => toggle(registration.id, change.target.checked)}
+        />
+      ) : null,
   }
 
-  const columns = tab === 'por-validar' ? [selectionColumn, ...baseColumns] : baseColumns
+  const columns =
+    tab === 'por-validar'
+      ? [selectionColumn, ...baseColumns]
+      : tab === 'presencas'
+        ? [selectionColumn, ...presenceColumns]
+        : baseColumns
   const decisionNames = decision ? nomesSelecionados(porValidar, decision.ids) : []
   const isBatch = !!decision && decision.ids.length > 1
   const refusing = decision?.action === 'recusar'
@@ -208,9 +270,11 @@ function ParticipantsPage() {
           </p>
         </div>
         <div className="participants__actions">
-          <Link to={organizerManagePath(event.id, 'certificados')} className="btn btn--secondary btn--md">
-            Emitir certificados
-          </Link>
+          {event.certificate && (
+            <Link to={organizerManagePath(event.id, 'certificados')} className="btn btn--secondary btn--md">
+              Emitir certificados
+            </Link>
+          )}
           <Link to={organizerManagePath(event.id, 'editar')} className="btn btn--primary btn--md">
             Editar evento
           </Link>
@@ -224,7 +288,11 @@ function ParticipantsPage() {
           note={event.capacity === null ? 'entrada livre' : `de ${event.capacity} vagas`}
         />
         <KpiCard label="Por validar" value={event.pendingValidation} />
-        <KpiCard label="Presenças confirmadas" value={presentCount} note="disponível no dia do evento" />
+        <KpiCard
+          label="Presenças confirmadas"
+          value={presentCount}
+          note={presentCount > 0 ? `de ${confirmados.length} confirmados` : 'disponível no dia do evento'}
+        />
         <KpiCard label="Lista de espera" value={event.waitlist} />
       </div>
 
@@ -239,7 +307,7 @@ function ParticipantsPage() {
             <Checkbox
               label="Selecionar todos"
               checked={allSelected}
-              onChange={(change) => setSelected(change.target.checked ? pendingIds : [])}
+              onChange={(change) => setSelected(change.target.checked ? selectableIds : [])}
             />
             <Button size="sm" disabled={selection.length === 0} onClick={() => open('validar', selection)}>
               Validar selecionados ({selection.length})
@@ -251,6 +319,20 @@ function ParticipantsPage() {
               onClick={() => open('recusar', selection)}
             >
               Recusar selecionados
+            </Button>
+          </div>
+        )}
+
+        {tab === 'presencas' && confirmados.length > 0 && (
+          <div className="participants__toolbar">
+            <Checkbox
+              label="Selecionar todos"
+              checked={allSelected}
+              disabled={selectableIds.length === 0}
+              onChange={(change) => setSelected(change.target.checked ? selectableIds : [])}
+            />
+            <Button size="sm" disabled={selection.length === 0 || busy} onClick={() => markPresence(selection, true)}>
+              Marcar presença (selecionados)
             </Button>
           </div>
         )}
@@ -282,7 +364,29 @@ function ParticipantsPage() {
                     </Button>
                   </>
                 )
-              : undefined
+              : tab === 'presencas'
+                ? ({ registration, user: student }) =>
+                    registration.certificate?.status === 'valido' ? null : registration.attendance === 'presente' ? (
+                      <Button
+                        size="sm"
+                        variant="link"
+                        disabled={busy}
+                        aria-label={`Anular presença de ${student.name}`}
+                        onClick={() => markPresence([registration.id], false)}
+                      >
+                        Anular presença
+                      </Button>
+                    ) : (
+                      <Button
+                        size="sm"
+                        disabled={busy}
+                        aria-label={`Marcar presença de ${student.name}`}
+                        onClick={() => markPresence([registration.id], true)}
+                      >
+                        Marcar presença
+                      </Button>
+                    )
+                : undefined
           }
         />
       </Tabs>
