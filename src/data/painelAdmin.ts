@@ -121,7 +121,7 @@ export function enviadaRecente(broadcast: Broadcast, reference = Date.now()): bo
   return toTime(broadcast.sendAt) >= reference - 3 * DAY
 }
 
-function requerente(db: AppData, group: Group): User | undefined {
+export function requerente(db: AppData, group: Group): User | undefined {
   const id = group.requestedBy ?? group.managerId
   return db.users.find((user) => user.id === id)
 }

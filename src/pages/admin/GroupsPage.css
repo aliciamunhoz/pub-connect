@@ -1,0 +1,116 @@
+.admin-groups__layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 320px;
+  align-items: start;
+  gap: var(--space-3);
+}
+
+.admin-groups__main {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.admin-groups__actions {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+}
+
+.admin-groups__archive {
+  padding-inline: 0;
+}
+
+.admin-groups__requests {
+  gap: var(--space-2);
+  padding: var(--space-2-5);
+}
+
+.admin-groups__requests-title {
+  margin: 0;
+  font-family: var(--font-heading);
+  font-size: var(--font-size-xl);
+  font-weight: var(--font-weight-semibold);
+  line-height: 24px;
+  color: var(--color-text);
+}
+
+.admin-groups__requests-title:focus {
+  outline: none;
+}
+
+.admin-groups__requests-title:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+}
+
+.admin-groups__request-list {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.admin-groups__request {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1-5);
+  padding-block: var(--space-1-5);
+}
+
+.admin-groups__request:first-child {
+  padding-top: 0;
+}
+
+.admin-groups__request:last-child {
+  padding-bottom: 0;
+}
+
+.admin-groups__request-text {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding-bottom: var(--space-1-5);
+  border-bottom: 1px solid var(--color-divider);
+}
+
+.admin-groups__request-name {
+  font-size: var(--font-size-md);
+  font-weight: var(--font-weight-semibold);
+  line-height: 18px;
+  color: var(--color-text);
+}
+
+.admin-groups__request-meta {
+  font-size: var(--font-size-xs);
+  line-height: 15px;
+  color: var(--color-text-muted);
+}
+
+.admin-groups__request-actions {
+  display: flex;
+  gap: var(--space-1);
+}
+
+@media (max-width: 1280px) {
+  .admin-groups__grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 960px) {
+  .admin-groups__layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .admin-groups__requests {
+    order: -1;
+  }
+}
+
+@media (max-width: 720px) {
+  .admin-groups__grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
