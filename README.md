@@ -97,7 +97,7 @@ Para parar o servidor, carrega em `Ctrl + C` no terminal.
 
 ### 4. Entrar na aplicação
 
-No ecrã **Entrar**, escolhe o perfil de demonstração. O email é preenchido automaticamente e **qualquer palavra-passe** é aceite.
+No ecrã **Entrar**, escreve o email da conta de demonstração e **qualquer palavra-passe**. O perfil é escolhido a partir do email; o email do estudante já vem preenchido.
 
 | Perfil      | Email                 |
 | ----------- | --------------------- |

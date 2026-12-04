@@ -15,7 +15,7 @@ const languages: { value: Language; label: string; name: string }[] = [
   { value: 'en', label: 'EN', name: 'English' },
 ]
 
-function AuthLayout({ children }: { children: ReactNode }) {
+function AuthLayout({ children, footer }: { children: ReactNode; footer?: ReactNode }) {
   const [language, setLanguage] = useState<Language>('pt')
 
   return (
@@ -66,6 +66,7 @@ function AuthLayout({ children }: { children: ReactNode }) {
             ))}
           </div>
         </div>
+        {footer && <div className="auth__footer">{footer}</div>}
       </main>
     </div>
   )

@@ -5,7 +5,6 @@ import { ROLE_HOME } from '../../components/layout/nav'
 import Button from '../../components/ui/Button'
 import Checkbox from '../../components/ui/Checkbox'
 import Input from '../../components/ui/Input'
-import { ROLE_LABELS } from '../../components/ui/status'
 import { useSession } from '../../context/useSession'
 import { useToast } from '../../context/useToast'
 import { PUBLIC_ROUTES } from '../../routeTable'
@@ -13,13 +12,7 @@ import type { Role } from '../../types'
 import AuthLayout from './AuthLayout'
 import ResetDemoData from './ResetDemoData'
 
-const DEMO_ACCOUNTS: Record<Role, string> = {
-  estudante: 'joao.martins@upb.pt',
-  organizador: 'marta.lopes@upb.pt',
-  admin: 'ana.ribeiro@upb.pt',
-}
-
-const roles = Object.keys(DEMO_ACCOUNTS) as Role[]
+const DEMO_EMAIL = 'joao.martins@upb.pt'
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 
@@ -36,8 +29,7 @@ function LoginPage() {
   const location = useLocation()
   const toast = useToast()
   const { user, status, login } = useSession()
-  const [role, setRole] = useState<Role>('estudante')
-  const [email, setEmail] = useState(DEMO_ACCOUNTS.estudante)
+  const [email, setEmail] = useState(DEMO_EMAIL)
   const [password, setPassword] = useState('')
   const [remember, setRemember] = useState(true)
   const [errors, setErrors] = useState<Errors>({})
@@ -46,12 +38,6 @@ function LoginPage() {
 
   if (status === 'loading') return <p className="db-status">A carregar sessão…</p>
   if (user && !submitting) return <Navigate to={redirectTarget(from, user.role)} replace />
-
-  const chooseRole = (next: Role) => {
-    setRole(next)
-    setEmail(DEMO_ACCOUNTS[next])
-    setErrors({})
-  }
 
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
@@ -68,7 +54,7 @@ function LoginPage() {
 
     setSubmitting(true)
     try {
-      const signedIn = await login(email, role)
+      const signedIn = await login(email)
       toast.success(`Bem-vindo(a), ${signedIn.name.split(' ')[0]}!`)
       navigate(redirectTarget(from, signedIn.role), { replace: true })
     } catch (err) {
@@ -80,29 +66,11 @@ function LoginPage() {
   }
 
   return (
-    <AuthLayout>
+    <AuthLayout footer={<ResetDemoData />}>
       <h1 className="auth__title">Entrar</h1>
       <p className="auth__text">Acede com a tua conta institucional da UPB.</p>
 
       <form className="auth__form" noValidate onSubmit={handleSubmit}>
-        <fieldset className="auth__profiles">
-          <legend>Perfil de demonstração</legend>
-          <div className="auth__profile-options">
-            {roles.map((item) => (
-              <label key={item} className="auth__profile">
-                <input
-                  type="radio"
-                  name="perfil"
-                  value={item}
-                  checked={role === item}
-                  onChange={() => chooseRole(item)}
-                />
-                <span>{ROLE_LABELS[item]}</span>
-              </label>
-            ))}
-          </div>
-        </fieldset>
-
         <Input
           id="login-email"
           label="Email institucional"
@@ -153,7 +121,6 @@ function LoginPage() {
           </Button>
         </div>
       </form>
-      <ResetDemoData />
     </AuthLayout>
   )
 }
