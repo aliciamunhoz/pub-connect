@@ -1458,6 +1458,146 @@
       }
     },
     {
+      "id": "lab-b1-02",
+      "name": "Sala de aula B1.02",
+      "category": "salas",
+      "categoryLabel": "Salas de aula",
+      "building": "Edifício B · 1.º piso · B1.02",
+      "hours": "Seg–Sex · 08:30 – 20:00",
+      "info": [
+        "40 lugares"
+      ],
+      "x": 41.8,
+      "y": 15.3,
+      "area": {
+        "x": 39.8,
+        "y": 13.3,
+        "width": 4,
+        "height": 4
+      },
+      "parentId": "edificio-b",
+      "code": "B1.02",
+      "floor": "1.º piso",
+      "capacity": 40,
+      "days": [
+        "Seg",
+        "Ter",
+        "Qua",
+        "Qui",
+        "Sex"
+      ],
+      "opens": "08:30",
+      "closes": "20:00",
+      "visible": true,
+      "eventVenue": true,
+      "status": "publicado"
+    },
+    {
+      "id": "lab-b1-05",
+      "name": "Lab. de Redes",
+      "category": "salas",
+      "categoryLabel": "Salas de aula",
+      "building": "Edifício B · 1.º piso · B1.05",
+      "hours": "Seg–Sex · 08:30 – 20:00",
+      "info": [
+        "24 lugares"
+      ],
+      "x": 47.2,
+      "y": 17.8,
+      "area": {
+        "x": 45.2,
+        "y": 15.8,
+        "width": 4,
+        "height": 4
+      },
+      "parentId": "edificio-b",
+      "code": "B1.05",
+      "floor": "1.º piso",
+      "capacity": 24,
+      "days": [
+        "Seg",
+        "Ter",
+        "Qua",
+        "Qui",
+        "Sex"
+      ],
+      "opens": "08:30",
+      "closes": "20:00",
+      "visible": true,
+      "eventVenue": true,
+      "status": "publicado"
+    },
+    {
+      "id": "lab-b2-07",
+      "name": "Lab. de Eletrónica",
+      "category": "salas",
+      "categoryLabel": "Salas de aula",
+      "building": "Edifício B · 2.º piso · B2.07",
+      "hours": "Seg–Sex · 08:30 – 20:00",
+      "info": [
+        "24 lugares"
+      ],
+      "x": 52.6,
+      "y": 15.3,
+      "area": {
+        "x": 50.6,
+        "y": 13.3,
+        "width": 4,
+        "height": 4
+      },
+      "parentId": "edificio-b",
+      "code": "B2.07",
+      "floor": "2.º piso",
+      "capacity": 24,
+      "days": [
+        "Seg",
+        "Ter",
+        "Qua",
+        "Qui",
+        "Sex"
+      ],
+      "opens": "08:30",
+      "closes": "20:00",
+      "visible": true,
+      "eventVenue": true,
+      "status": "publicado"
+    },
+    {
+      "id": "sala-estudo-b2-10",
+      "name": "Sala de estudo B2.10",
+      "category": "estudo",
+      "categoryLabel": "Espaços de estudo",
+      "building": "Edifício B · 2.º piso · B2.10",
+      "hours": "Seg–Sex · 08:30 – 20:00",
+      "info": [
+        "30 lugares"
+      ],
+      "x": 56.7,
+      "y": 18.6,
+      "area": {
+        "x": 54.7,
+        "y": 16.6,
+        "width": 4,
+        "height": 4
+      },
+      "parentId": "edificio-b",
+      "code": "B2.10",
+      "floor": "2.º piso",
+      "capacity": 30,
+      "days": [
+        "Seg",
+        "Ter",
+        "Qua",
+        "Qui",
+        "Sex"
+      ],
+      "opens": "08:30",
+      "closes": "20:00",
+      "visible": true,
+      "eventVenue": true,
+      "status": "publicado"
+    },
+    {
       "id": "biblioteca-central",
       "name": "Biblioteca Central",
       "category": "bibliotecas",

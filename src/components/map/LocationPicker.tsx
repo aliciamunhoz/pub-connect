@@ -1,0 +1,129 @@
+import { useRef, useState } from 'react'
+import type { KeyboardEvent, PointerEvent } from 'react'
+import type { CampusLocation, CampusMap } from '../../types'
+import './CampusMapView.css'
+import './LocationPicker.css'
+
+export type LocationPickerProps = {
+  id: string
+  map: CampusMap
+  areas: CampusLocation[]
+  parentId: string
+  label: string
+  x: number | null
+  y: number | null
+  invalid?: boolean
+  describedBy?: string
+  onChange: (x: number, y: number) => void
+}
+
+function LocationPicker({ id, map, areas, parentId, label, x, y, invalid, describedBy, onChange }: LocationPickerProps) {
+  const svgRef = useRef<SVGSVGElement>(null)
+  const [dragging, setDragging] = useState(false)
+  const px = (value: number) => (value / 100) * map.width
+  const py = (value: number) => (value / 100) * map.height
+
+  const toPercent = (event: PointerEvent<SVGSVGElement>) => {
+    const box = svgRef.current?.getBoundingClientRect()
+    if (!box) return null
+    return {
+      x: ((event.clientX - box.left) / box.width) * 100,
+      y: ((event.clientY - box.top) / box.height) * 100,
+    }
+  }
+
+  const place = (event: PointerEvent<SVGSVGElement>) => {
+    const point = toPercent(event)
+    if (point) onChange(point.x, point.y)
+  }
+
+  const handleKey = (event: KeyboardEvent<HTMLDivElement>) => {
+    const step = event.shiftKey ? 5 : 1
+    const moves: Record<string, [number, number]> = {
+      ArrowLeft: [-step, 0],
+      ArrowRight: [step, 0],
+      ArrowUp: [0, -step],
+      ArrowDown: [0, step],
+    }
+    const move = moves[event.key]
+    if (!move) return
+    event.preventDefault()
+    onChange((x ?? 50) + move[0], (y ?? 50) + move[1])
+  }
+
+  const hasPoint = x !== null && y !== null
+  const pillWidth = Math.max(label.length * 7 + 28, 60)
+
+  return (
+    <div className={`campus-map location-picker${invalid ? ' location-picker--invalid' : ''}`}>
+      <svg
+        ref={svgRef}
+        className="campus-map__svg location-picker__svg"
+        viewBox={`0 0 ${map.width} ${map.height}`}
+        aria-hidden="true"
+        onPointerDown={(event) => {
+          setDragging(true)
+          event.currentTarget.setPointerCapture(event.pointerId)
+          place(event)
+        }}
+        onPointerMove={(event) => dragging && place(event)}
+        onPointerUp={() => setDragging(false)}
+        onPointerCancel={() => setDragging(false)}
+      >
+        {areas.map((area) => {
+          const active = area.id === parentId
+          return (
+            <g key={area.id} className={`campus-map__place${active ? ' campus-map__place--selected' : ''}`}>
+              <rect
+                className="campus-map__area"
+                x={px(area.area.x)}
+                y={py(area.area.y)}
+                width={px(area.area.width)}
+                height={py(area.area.height)}
+                rx={6}
+              />
+              <text className="campus-map__label" x={px(area.area.x) + 10} y={py(area.area.y) + 22}>
+                {area.name}
+              </text>
+            </g>
+          )
+        })}
+        {hasPoint && (
+          <g className="location-picker__marker">
+            <rect
+              x={px(x) - pillWidth / 2}
+              y={py(y) - 46}
+              width={pillWidth}
+              height={28}
+              rx={14}
+            />
+            <text x={px(x)} y={py(y) - 27} textAnchor="middle">
+              {label}
+            </text>
+            <circle cx={px(x)} cy={py(y)} r={8} />
+          </g>
+        )}
+      </svg>
+      <div
+        id={id}
+        className="location-picker__handle"
+        role="slider"
+        tabIndex={0}
+        aria-label="Posição do local no mapa"
+        aria-valuetext={hasPoint ? `${Math.round(x)}% da esquerda, ${Math.round(y)}% do topo` : 'Posição por marcar'}
+        aria-valuenow={hasPoint ? Math.round(x) : undefined}
+        aria-valuemin={0}
+        aria-valuemax={100}
+        aria-invalid={invalid || undefined}
+        aria-describedby={describedBy}
+        onKeyDown={handleKey}
+      >
+        <span className="location-picker__hint">
+          {hasPoint ? 'Arrasta o marcador para a posição exata' : 'Clica no mapa para marcar a posição'} · setas do teclado para ajustar
+        </span>
+      </div>
+    </div>
+  )
+}
+
+export default LocationPicker

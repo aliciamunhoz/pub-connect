@@ -63,6 +63,39 @@
   fill: var(--color-primary);
 }
 
+.campus-map__hit {
+  fill: transparent;
+}
+
+.campus-map__place--room .campus-map__dot {
+  fill: var(--color-gray-500);
+}
+
+.campus-map__place--room:hover .campus-map__dot,
+.campus-map__place--room:focus-visible .campus-map__dot {
+  fill: var(--color-primary);
+}
+
+.campus-map__place--room:focus-visible .campus-map__hit {
+  stroke: var(--color-primary);
+  stroke-width: 2;
+}
+
+.campus-map__place--room.campus-map__place--selected .campus-map__dot {
+  fill: var(--color-primary);
+}
+
+.campus-map__pill rect {
+  fill: var(--color-primary);
+}
+
+.campus-map__pill text {
+  font-family: var(--font-body);
+  font-size: 12px;
+  font-weight: var(--font-weight-semibold);
+  fill: var(--color-white);
+}
+
 .campus-map__place--dimmed {
   opacity: 0.35;
 }

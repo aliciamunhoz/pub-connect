@@ -1,0 +1,24 @@
+import { erroDoFicheiro, lerImagem, libertarImagem } from './imagemCapa'
+
+export const FOTO_LARGURA = 640
+export const FOTO_ALTURA = 360
+
+export async function fotoParaDataUrl(file: File): Promise<string> {
+  const error = erroDoFicheiro(file)
+  if (error) throw new Error(error)
+  const loaded = await lerImagem(file)
+  try {
+    const canvas = document.createElement('canvas')
+    canvas.width = FOTO_LARGURA
+    canvas.height = FOTO_ALTURA
+    const context = canvas.getContext('2d')
+    if (!context) throw new Error('Erro: não foi possível processar a imagem.')
+    const scale = Math.max(FOTO_LARGURA / loaded.width, FOTO_ALTURA / loaded.height)
+    const width = loaded.width * scale
+    const height = loaded.height * scale
+    context.drawImage(loaded.image, (FOTO_LARGURA - width) / 2, (FOTO_ALTURA - height) / 2, width, height)
+    return canvas.toDataURL('image/jpeg', 0.8)
+  } finally {
+    libertarImagem(loaded)
+  }
+}

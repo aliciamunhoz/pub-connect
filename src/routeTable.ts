@@ -66,6 +66,7 @@ export const ROLE_ROUTES: Record<Role, PageRoute[]> = {
     { path: 'grupos/:groupId/editar', title: 'Editar grupo', screen: 'ADM-29' },
     { path: 'mapa', title: 'Mapa do Campus', screen: 'ADM-12' },
     { path: 'mapa/locais/novo', title: 'Adicionar local', screen: 'ADM-12A' },
+    { path: 'mapa/locais/:locationId/editar', title: 'Editar local', screen: 'ADM-12A' },
     { path: 'oportunidades', title: 'Oportunidades', screen: 'ADM-07' },
     { path: 'oportunidades/nova', title: 'Publicar oportunidade', screen: 'ADM-08' },
     { path: 'oportunidades/:opportunityId/editar', title: 'Editar oportunidade', screen: 'ADM-24' },

@@ -258,6 +258,23 @@ export type CampusLocation = MapPoint & {
   hours: string | null
   info: string[] | null
   area: MapArea
+  parentId?: string | null
+  code?: string
+  floor?: string
+  description?: string
+  capacity?: number | null
+  days?: string[]
+  opens?: string
+  closes?: string
+  amenities?: string[]
+  entrance?: string
+  contact?: string
+  photo?: string
+  visible?: boolean
+  eventVenue?: boolean
+  studySuggestion?: boolean
+  status?: 'publicado' | 'rascunho'
+  createdAt?: string
 }
 
 export type CampusMap = {

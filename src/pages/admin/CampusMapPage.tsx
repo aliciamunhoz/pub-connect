@@ -1,0 +1,154 @@
+import { CalendarDays } from 'lucide-react'
+import { Link, useSearchParams } from 'react-router-dom'
+import CampusMapView from '../../components/map/CampusMapView'
+import Badge from '../../components/ui/Badge'
+import Button from '../../components/ui/Button'
+import Card from '../../components/ui/Card'
+import Chip from '../../components/ui/Chip'
+import SearchField from '../../components/ui/SearchField'
+import { filtrarLocaisAdmin, locaisDoAdmin, locaisVisiveis, metaDoLocal } from '../../data/locaisAdmin'
+import { LOCATION_FILTERS, isLocationCategory } from '../../data/mapa'
+import { useDb } from '../../data/useDb'
+import { useDocumentTitle } from '../../hooks/useDocumentTitle'
+import type { LocationCategory } from '../../types'
+import '../estudante/CampusMapPage.css'
+import './CampusMapPage.css'
+
+type MapParams = { tipo?: LocationCategory | null; q?: string; local?: string | null }
+
+function AdminCampusMapPage() {
+  useDocumentTitle('Mapa do Campus')
+  const { db, error } = useDb()
+  const [params, setParams] = useSearchParams()
+
+  const typeParam = params.get('tipo')
+  const category = isLocationCategory(typeParam) ? typeParam : null
+  const query = params.get('q') ?? ''
+  const localParam = params.get('local')
+
+  if (error) return <p className="campus-page__muted">Não foi possível carregar o mapa: {error}</p>
+  if (!db) return <p className="campus-page__muted">A carregar…</p>
+
+  const all = locaisDoAdmin(db)
+  const listed = filtrarLocaisAdmin(all, category, query)
+  const onMap = locaisVisiveis(db)
+  const filtering = !!category || query.trim() !== ''
+  const matches = new Set((filtering ? listed : onMap).map((item) => item.id))
+  const selected = all.find((item) => item.id === localParam) ?? null
+
+  const update = (next: MapParams) => {
+    const merged = new URLSearchParams(params)
+    const nextCategory = next.tipo === undefined ? category : next.tipo
+    const nextQuery = next.q ?? query
+    if (nextCategory) merged.set('tipo', nextCategory)
+    else merged.delete('tipo')
+    if (nextQuery) merged.set('q', nextQuery)
+    else merged.delete('q')
+    const nextLocal = next.local === undefined ? localParam : next.local
+    if (nextLocal) merged.set('local', nextLocal)
+    else merged.delete('local')
+    setParams(merged, { replace: true })
+  }
+
+  return (
+    <div className="campus-page">
+      <header className="admin-map__header">
+        <div className="campus-page__header">
+          <h1 className="campus-page__title">Mapa do Campus</h1>
+          <p className="campus-page__muted">Gerir edifícios, salas, bibliotecas, serviços, cantinas e espaços de estudo</p>
+        </div>
+        <Link to="/admin/mapa/locais/novo" className="btn btn--primary btn--md">
+          + Adicionar local
+        </Link>
+      </header>
+
+      <div className="campus-page__layout">
+        <div className="campus-page__aside">
+          <Card as="section" aria-labelledby="admin-mapa-procurar">
+            <h2 id="admin-mapa-procurar" className="campus-page__card-title">
+              Locais do campus
+            </h2>
+            <SearchField
+              label="Pesquisar locais"
+              placeholder="Edifício, sala, serviço…"
+              value={query}
+              onValueChange={(value) => update({ q: value })}
+            />
+            <div className="campus-page__chips" role="group" aria-label="Filtrar por tipo de local">
+              {LOCATION_FILTERS.map((filter) => (
+                <Chip
+                  key={filter.value}
+                  active={category === filter.value}
+                  onClick={() => update({ tipo: category === filter.value ? null : filter.value })}
+                >
+                  {filter.label}
+                </Chip>
+              ))}
+            </div>
+          </Card>
+
+          <Card as="section" aria-labelledby="admin-mapa-registados">
+            <h2 id="admin-mapa-registados" className="campus-page__card-title">
+              Locais registados ({listed.length})
+            </h2>
+            {listed.length === 0 ? (
+              <div className="campus-page__empty">
+                <p className="campus-page__small">Nenhum local corresponde à pesquisa.</p>
+                <Button variant="secondary" size="sm" onClick={() => setParams({}, { replace: true })}>
+                  Limpar filtros
+                </Button>
+              </div>
+            ) : (
+              <ul className="admin-map__list">
+                {listed.map((location) => (
+                  <li
+                    key={location.id}
+                    className={`admin-map__item${location.id === selected?.id ? ' admin-map__item--selected' : ''}`}
+                  >
+                    <span className="admin-map__icon" aria-hidden="true">
+                      <CalendarDays size={16} strokeWidth={2} />
+                    </span>
+                    <div className="admin-map__text">
+                      <button
+                        type="button"
+                        className="admin-map__name"
+                        aria-pressed={location.id === selected?.id}
+                        onClick={() => update({ local: location.id })}
+                      >
+                        {location.name}
+                      </button>
+                      <span className="admin-map__meta">{metaDoLocal(location)}</span>
+                    </div>
+                    {location.status === 'rascunho' && <Badge tone="warning">Rascunho</Badge>}
+                    <Link
+                      to={`/admin/mapa/locais/${encodeURIComponent(location.id)}/editar`}
+                      className="admin-map__edit"
+                      aria-label={`Editar ${location.name}`}
+                    >
+                      Editar
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </Card>
+        </div>
+
+        <CampusMapView
+          map={db.campusMap}
+          locations={onMap}
+          matches={matches}
+          selectedId={selected?.id ?? null}
+          showRoute={false}
+          onSelect={(id) => update({ local: id })}
+        />
+      </div>
+
+      <p className="sr-only" role="status">
+        {selected ? `${selected.name} destacado no mapa` : `${listed.length} locais na lista`}
+      </p>
+    </div>
+  )
+}
+
+export default AdminCampusMapPage

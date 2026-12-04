@@ -1,0 +1,204 @@
+.location-form__layout {
+  grid-template-columns: minmax(0, 1fr) 340px;
+}
+
+.location-form__error {
+  margin: 0;
+  font-size: var(--font-size-xs);
+  line-height: 15px;
+  color: var(--color-danger);
+}
+
+.location-form__checks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-2-5);
+}
+
+.location-form__drop {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 110px;
+  padding: var(--space-2);
+  border: 1px dashed var(--color-primary);
+  border-radius: var(--radius-md);
+  background: var(--color-primary-soft);
+  font-size: var(--font-size-sm);
+  line-height: 18px;
+  color: var(--color-primary);
+  text-align: center;
+  cursor: pointer;
+}
+
+.location-form__drop:hover,
+.location-form__drop--over {
+  border-style: solid;
+}
+
+.location-form__drop:focus-within {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+}
+
+.location-form__photo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--space-1-5);
+}
+
+.location-form__photo img {
+  width: 240px;
+  aspect-ratio: 16 / 9;
+  border-radius: var(--radius-md);
+  object-fit: cover;
+}
+
+.location-form__actions {
+  align-items: center;
+}
+
+.location-form__cancel {
+  border-radius: var(--radius-xs);
+  font-size: var(--font-size-md);
+  font-weight: var(--font-weight-medium);
+  color: var(--color-primary);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.location-form__cancel:hover {
+  text-decoration: none;
+}
+
+.location-form__cancel:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+}
+
+.location-form__aside {
+  position: sticky;
+  top: var(--space-3);
+}
+
+.location-form__aside-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-1);
+}
+
+.location-preview {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  padding: var(--space-2);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+}
+
+.location-preview__photo {
+  width: 100%;
+  aspect-ratio: 16 / 7.5;
+  border-radius: var(--radius-sm);
+  object-fit: cover;
+}
+
+.location-preview__photo--empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-1);
+  background: linear-gradient(135deg, var(--color-primary-soft), var(--color-accent-soft));
+  font-size: var(--font-size-xs);
+  color: var(--color-primary);
+}
+
+.location-preview__type {
+  align-self: flex-start;
+}
+
+.location-preview__name {
+  margin: 0;
+  font-family: var(--font-heading);
+  font-size: var(--font-size-lg);
+  font-weight: var(--font-weight-semibold);
+  line-height: 23px;
+  color: var(--color-text);
+  overflow-wrap: anywhere;
+}
+
+.location-preview__lines {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: var(--font-size-sm);
+  line-height: 16px;
+  color: var(--color-text-muted);
+}
+
+.location-preview__cta {
+  align-self: flex-start;
+  pointer-events: none;
+}
+
+.location-checklist,
+.location-rooms {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.location-checklist li {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  font-size: var(--font-size-md);
+  line-height: 20px;
+  color: var(--color-text);
+}
+
+.location-checklist__box {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 16px;
+  height: 16px;
+  border: 1.5px solid var(--color-border-strong);
+  border-radius: 3px;
+  color: var(--color-white);
+}
+
+.location-checklist__item--done .location-checklist__box {
+  border-color: var(--color-primary);
+  background: var(--color-primary);
+}
+
+.location-rooms li {
+  font-size: var(--font-size-sm);
+  line-height: 18px;
+  color: var(--color-text-muted);
+}
+
+.location-modal .modal__icon {
+  font-size: var(--font-size-md);
+}
+
+@media (max-width: 1100px) {
+  .location-form__layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .location-form__aside {
+    position: static;
+  }
+}

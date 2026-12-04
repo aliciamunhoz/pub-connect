@@ -5,6 +5,7 @@ import Button from '../../components/ui/Button'
 import Card from '../../components/ui/Card'
 import Chip from '../../components/ui/Chip'
 import SearchField from '../../components/ui/SearchField'
+import { locaisVisiveis } from '../../data/locaisAdmin'
 import { filtrarLocais, isLocationCategory, LOCATION_FILTERS } from '../../data/mapa'
 import { useDb } from '../../data/useDb'
 import { useDocumentTitle } from '../../hooks/useDocumentTitle'
@@ -27,7 +28,7 @@ function CampusMapPage() {
   if (error) return <p className="campus-page__muted">Não foi possível carregar o mapa: {error}</p>
   if (!db) return <p className="campus-page__muted">A carregar…</p>
 
-  const locations = db.locations
+  const locations = locaisVisiveis(db)
   const matches = filtrarLocais(locations, category, query)
   const filtering = !!category || query.trim() !== ''
   const selected = locations.find((item) => item.id === localParam) ?? null

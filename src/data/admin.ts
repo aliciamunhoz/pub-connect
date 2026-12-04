@@ -223,10 +223,32 @@ export type NovoLocal = {
   hours?: string
   info?: string[]
   area?: MapArea
+  parentId?: string | null
+  code?: string
+  floor?: string
+  description?: string
+  capacity?: number | null
+  days?: string[]
+  opens?: string
+  closes?: string
+  amenities?: string[]
+  entrance?: string
+  contact?: string
+  photo?: string
+  visible?: boolean
+  eventVenue?: boolean
+  studySuggestion?: boolean
+  rascunho?: boolean
 }
 
 function inRange(value: number) {
   return Number.isFinite(value) && value >= 0 && value <= 100
+}
+
+export function localComCodigo(db: AppData, code: string, ignoreId?: string): CampusLocation | undefined {
+  const normalized = code.trim().toLowerCase()
+  if (!normalized) return undefined
+  return db.locations.find((item) => item.id !== ignoreId && item.code?.toLowerCase() === normalized)
 }
 
 export async function adicionarLocal(userId: string, input: NovoLocal): Promise<CampusLocation> {
@@ -235,8 +257,15 @@ export async function adicionarLocal(userId: string, input: NovoLocal): Promise<
   const name = requireText(input.name, 'Nome')
   if (!inRange(input.x) || !inRange(input.y)) throw new Error('As coordenadas x e y têm de estar entre 0 e 100.')
   if (db.locations.some((l) => l.name.toLowerCase() === name.toLowerCase())) throw new Error('Já existe um local com este nome.')
+  const code = input.code?.trim() || undefined
+  if (code) {
+    const existing = localComCodigo(db, code)
+    if (existing) throw new Error(`Já existe um local com este código (${existing.name}).`)
+  }
+  const parent = input.parentId ? db.locations.find((item) => item.id === input.parentId) : undefined
+  if (input.parentId && !parent) throw new Error('Edifício não encontrado.')
 
-  const size = 10
+  const size = parent ? 4 : 14
   const area: MapArea = input.area ?? {
     x: Math.min(Math.max(input.x - size / 2, 0), 100 - size),
     y: Math.min(Math.max(input.y - size / 2, 0), 100 - size),
@@ -255,6 +284,23 @@ export async function adicionarLocal(userId: string, input: NovoLocal): Promise<
     x: input.x,
     y: input.y,
     area,
+    parentId: parent?.id ?? null,
+    code,
+    floor: input.floor,
+    description: input.description?.trim() || undefined,
+    capacity: input.capacity ?? null,
+    days: input.days,
+    opens: input.opens,
+    closes: input.closes,
+    amenities: input.amenities,
+    entrance: input.entrance,
+    contact: input.contact?.trim() || undefined,
+    photo: input.photo,
+    visible: input.visible ?? true,
+    eventVenue: input.eventVenue ?? false,
+    studySuggestion: input.studySuggestion ?? false,
+    status: input.rascunho ? 'rascunho' : 'publicado',
+    createdAt: now(),
   }
 
   db.locations.push(location)

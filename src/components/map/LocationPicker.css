@@ -1,0 +1,57 @@
+.location-picker {
+  border: 1px solid transparent;
+}
+
+.location-picker--invalid {
+  border-color: var(--color-danger);
+}
+
+.location-picker__svg {
+  width: 100%;
+  cursor: crosshair;
+  touch-action: none;
+}
+
+.location-picker .campus-map__place {
+  cursor: inherit;
+}
+
+.location-picker__marker rect {
+  fill: var(--color-primary);
+}
+
+.location-picker__marker text {
+  font-family: var(--font-body);
+  font-size: 12px;
+  font-weight: var(--font-weight-semibold);
+  fill: var(--color-white);
+}
+
+.location-picker__marker circle {
+  fill: var(--color-primary);
+  stroke: var(--color-white);
+  stroke-width: 3;
+}
+
+.location-picker__handle {
+  position: absolute;
+  bottom: 12px;
+  left: 12px;
+  border-radius: var(--radius-sm);
+}
+
+.location-picker__handle:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+}
+
+.location-picker__hint {
+  display: block;
+  padding: 6px 10px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface);
+  font-size: var(--font-size-xs);
+  line-height: 15px;
+  color: var(--color-text-muted);
+}

@@ -1,0 +1,103 @@
+.admin-map__header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+
+.admin-map__list {
+  display: flex;
+  flex-direction: column;
+  max-height: 420px;
+  margin: 0;
+  padding: 0;
+  overflow-y: auto;
+  list-style: none;
+}
+
+.admin-map__item {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1-5);
+  padding: var(--space-1-5) var(--space-0-5);
+  border-bottom: 1px solid var(--color-divider);
+}
+
+.admin-map__item:last-child {
+  border-bottom: 0;
+}
+
+.admin-map__item--selected {
+  border-radius: var(--radius-sm);
+  background: var(--color-primary-soft);
+}
+
+.admin-map__icon {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: var(--radius-sm);
+  background: var(--color-primary-soft);
+  color: var(--color-primary);
+}
+
+.admin-map__text {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.admin-map__name {
+  align-self: flex-start;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-xs);
+  background: none;
+  font-family: var(--font-heading);
+  font-size: var(--font-size-md);
+  font-weight: var(--font-weight-semibold);
+  line-height: 20px;
+  color: var(--color-text);
+  text-align: left;
+  cursor: pointer;
+}
+
+.admin-map__name:hover {
+  color: var(--color-primary);
+  text-decoration: underline;
+}
+
+.admin-map__meta {
+  overflow: hidden;
+  font-size: var(--font-size-xs);
+  line-height: 15px;
+  color: var(--color-text-muted);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.admin-map__edit {
+  flex: none;
+  border-radius: var(--radius-xs);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-medium);
+  line-height: 16px;
+  color: var(--color-primary);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.admin-map__edit:hover {
+  text-decoration: none;
+}
+
+.admin-map__name:focus-visible,
+.admin-map__edit:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+}
