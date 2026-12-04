@@ -15,15 +15,31 @@ export type ModalProps = {
 
 function Modal({ open, onClose, title, icon, description, children, actions, className }: ModalProps) {
   const ref = useRef<HTMLDialogElement>(null)
+  const opener = useRef<HTMLElement | null>(null)
   const titleId = useId()
   const descriptionId = useId()
 
   useEffect(() => {
     const dialog = ref.current
     if (!dialog) return
-    if (open && !dialog.open) dialog.showModal()
+    if (open && !dialog.open) {
+      const active = document.activeElement
+      opener.current = active instanceof HTMLElement && active !== document.body ? active : null
+      dialog.showModal()
+    }
     if (!open && dialog.open) dialog.close()
   }, [open])
+
+  const restoreFocus = () => {
+    const target = opener.current
+    opener.current = null
+    requestAnimationFrame(() => {
+      const active = document.activeElement
+      if (active && active !== document.body && !ref.current?.contains(active)) return
+      if (target?.isConnected) target.focus()
+      else document.getElementById('conteudo')?.focus({ preventScroll: true })
+    })
+  }
 
   const classes = ['modal', className].filter(Boolean).join(' ')
 
@@ -36,6 +52,10 @@ function Modal({ open, onClose, title, icon, description, children, actions, cla
       onCancel={(event) => {
         event.preventDefault()
         onClose()
+      }}
+      onClose={() => {
+        restoreFocus()
+        if (open) onClose()
       }}
       onClick={(event) => {
         if (event.target === event.currentTarget) onClose()
