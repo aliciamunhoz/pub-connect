@@ -16,6 +16,9 @@ import OrganizerHomePage from './pages/organizador/HomePage'
 import OrganizerCreateEventPage from './pages/organizador/CreateEventPage'
 import OrganizerCreateGroupPage from './pages/organizador/CreateGroupPage'
 import OrganizerEditGroupPage from './pages/organizador/EditGroupPage'
+import OrganizerCreateGroupEventPage from './pages/organizador/CreateGroupEventPage'
+import OrganizerEditEventPage from './pages/organizador/EditEventPage'
+import OrganizerEventRegistrantsPage from './pages/organizador/EventRegistrantsPage'
 import OrganizerManageGroupPage from './pages/organizador/ManageGroupPage'
 import OrganizerMyEventsPage from './pages/organizador/MyEventsPage'
 import OrganizerIssueCertificatesPage from './pages/organizador/IssueCertificatesPage'
@@ -55,11 +58,20 @@ const PAGES: Partial<Record<`${Role}:${string}`, ReactElement>> = {
   'organizador:agenda/:eventId': <OrganizerEventPage />,
   'organizador:eventos': <OrganizerMyEventsPage />,
   'organizador:eventos/novo': <OrganizerCreateEventPage />,
+  'organizador:eventos/:eventId/editar': <OrganizerEditEventPage />,
   'organizador:eventos/:eventId/participantes': <OrganizerParticipantsPage />,
   'organizador:eventos/:eventId/certificados': <OrganizerIssueCertificatesPage />,
+  'organizador:grupos': <StudentGroupsPage />,
+  'organizador:grupos/:groupId': <StudentGroupDetailPage />,
   'organizador:grupos/novo': <OrganizerCreateGroupPage />,
+  'organizador:oportunidades': <StudentOpportunitiesPage />,
+  'organizador:oportunidades/:opportunityId': <StudentOpportunityPage />,
+  'organizador:mapa': <StudentCampusMapPage />,
+  'organizador:notificacoes': <StudentNotificationsPage />,
   'organizador:grupos/:groupId/gerir': <OrganizerManageGroupPage />,
   'organizador:grupos/:groupId/editar': <OrganizerEditGroupPage />,
+  'organizador:grupos/:groupId/eventos/novo': <OrganizerCreateGroupEventPage />,
+  'organizador:grupos/:groupId/eventos/:eventId/inscritos': <OrganizerEventRegistrantsPage />,
 }
 
 function StyleGuidePage() {

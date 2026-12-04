@@ -8,6 +8,7 @@ import { useSession } from '../../context/useSession'
 import { deadlineLabel, isOpen, OPPORTUNITY_SHORT_LABEL, oportunidadeParaEstudante } from '../../data/oportunidades'
 import { useDb } from '../../data/useDb'
 import { useDocumentTitle } from '../../hooks/useDocumentTitle'
+import { rolePath } from '../../routeTable'
 import { formatDate } from '../../utils/format'
 import NotFoundPage from '../NotFoundPage'
 import './OpportunityDetailPage.css'
@@ -42,7 +43,7 @@ function OpportunityDetailPage() {
       <nav className="opportunity-detail__breadcrumb" aria-label="Caminho">
         <ol>
           <li>
-            <Link to="/estudante/oportunidades">Oportunidades</Link>
+            <Link to={rolePath(user.role, 'oportunidades')}>Oportunidades</Link>
           </li>
           <li aria-current="page">{opportunity.title}</li>
         </ol>

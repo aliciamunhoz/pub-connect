@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { useSearchParams } from 'react-router-dom'
+import { Link, useSearchParams } from 'react-router-dom'
 import GroupCard from '../../components/groups/GroupCard'
 import Badge from '../../components/ui/Badge'
 import Button from '../../components/ui/Button'
@@ -9,10 +9,11 @@ import { useSession } from '../../context/useSession'
 import { useToast } from '../../context/useToast'
 import { aderirGrupo } from '../../data/estudante'
 import { GROUP_FILTERS, estadoNoGrupo, filtrarGrupos, gruposVisiveis, isGroupFilter } from '../../data/grupos'
+import { isOwnGroup } from '../../data/gruposOrganizador'
 import type { GroupFilter } from '../../data/grupos'
 import { useDb } from '../../data/useDb'
 import { useDocumentTitle } from '../../hooks/useDocumentTitle'
-import { studentGroupPath } from '../../routeTable'
+import { linkTargetPath, organizerGroupPath } from '../../routeTable'
 import type { Group } from '../../types'
 import './GroupsPage.css'
 
@@ -27,13 +28,18 @@ function GroupsPage() {
   const typeParam = params.get('tipo')
   const type: GroupFilter = isGroupFilter(typeParam) ? typeParam : 'todos'
   const query = params.get('q') ?? ''
+  const staff = user?.role === 'organizador' || user?.role === 'admin'
+  const mine = staff && params.get('separador') === 'meus'
 
-  const updateParams = (next: { tipo?: GroupFilter; q?: string }) => {
+  const updateParams = (next: { tipo?: GroupFilter; q?: string; meus?: boolean }) => {
     const merged = new URLSearchParams(params)
     const nextType = next.tipo ?? type
     const nextQuery = next.q ?? query
+    const nextMine = next.meus ?? (next.tipo ? false : mine)
     if (nextType === 'todos') merged.delete('tipo')
     else merged.set('tipo', nextType)
+    if (nextMine) merged.set('separador', 'meus')
+    else merged.delete('separador')
     if (nextQuery) merged.set('q', nextQuery)
     else merged.delete('q')
     setParams(merged, { replace: true })
@@ -42,7 +48,15 @@ function GroupsPage() {
   if (error) return <p className="groups__empty">Não foi possível carregar os grupos: {error}</p>
   if (!db || !user) return <p className="groups__empty">A carregar…</p>
 
-  const groups = filtrarGrupos(gruposVisiveis(db), type, query)
+  const ownGroups = staff
+    ? db.groups.filter((group) => ['ativo', 'pendente', 'rascunho'].includes(group.status) && isOwnGroup(user, group))
+    : []
+  const groups = filtrarGrupos(mine ? ownGroups : gruposVisiveis(db), mine ? 'todos' : type, query)
+  const groupHref = (group: Group) => {
+    if (group.status === 'rascunho') return `/organizador/grupos/novo?rascunho=${encodeURIComponent(group.id)}`
+    if (group.status !== 'ativo') return undefined
+    return linkTargetPath(user.role, { type: 'group', id: group.id })
+  }
   const activeFilter = GROUP_FILTERS.find((item) => item.value === type)
 
   const join = async (group: Group) => {
@@ -58,7 +72,31 @@ function GroupsPage() {
     }
   }
 
+  const renderStaffAction = (group: Group) => {
+    if (group.status === 'pendente') return <Badge tone="warning">Em aprovação</Badge>
+    if (group.status === 'rascunho') {
+      return (
+        <Link to={groupHref(group) ?? ''} className="btn btn--secondary btn--sm" aria-label={`Continuar rascunho ${group.name}`}>
+          Continuar
+        </Link>
+      )
+    }
+    if (isOwnGroup(user, group)) {
+      return (
+        <Link to={organizerGroupPath(group.id, 'gerir')} className="btn btn--primary btn--sm" aria-label={`Gerir ${group.name}`}>
+          Gerir
+        </Link>
+      )
+    }
+    return (
+      <Link to={groupHref(group) ?? ''} className="btn btn--secondary btn--sm" aria-label={`Ver grupo ${group.name}`}>
+        Ver grupo
+      </Link>
+    )
+  }
+
   const renderAction = (group: Group) => {
+    if (staff) return renderStaffAction(group)
     const membership = estadoNoGrupo(group, user.id)
     if (membership === 'membro') return <Badge tone="success">Membro</Badge>
     if (membership === 'pedido') return <Badge tone="warning">Pedido enviado</Badge>
@@ -77,8 +115,17 @@ function GroupsPage() {
   return (
     <div className="groups">
       <header className="groups__header">
-        <h1 className="groups__title">Grupos e Comunidades</h1>
-        <p className="groups__subtitle">Encontra grupos de estudo, núcleos, associações e clubes</p>
+        <div className="groups__heading">
+          <h1 className="groups__title">Grupos e Comunidades</h1>
+          <p className="groups__subtitle">
+            {staff ? 'Grupos de estudo, núcleos, associações e clubes' : 'Encontra grupos de estudo, núcleos, associações e clubes'}
+          </p>
+        </div>
+        {staff && user.role === 'organizador' && (
+          <Link to="/organizador/grupos/novo" className="btn btn--primary btn--md">
+            + Criar grupo de estudo
+          </Link>
+        )}
       </header>
 
       <div className="groups__filters">
@@ -91,10 +138,19 @@ function GroupsPage() {
         />
         <div className="groups__chips" role="group" aria-label="Filtrar por tipo de grupo">
           {GROUP_FILTERS.map((filter) => (
-            <Chip key={filter.value} active={type === filter.value} onClick={() => updateParams({ tipo: filter.value })}>
+            <Chip
+              key={filter.value}
+              active={!mine && type === filter.value}
+              onClick={() => updateParams({ tipo: filter.value, meus: false })}
+            >
               {filter.label}
             </Chip>
           ))}
+          {staff && ownGroups.length > 0 && (
+            <Chip active={mine} onClick={() => updateParams({ tipo: 'todos', meus: true })}>
+              Os meus grupos ({ownGroups.length})
+            </Chip>
+          )}
         </div>
       </div>
 
@@ -117,7 +173,7 @@ function GroupsPage() {
         <ul className="groups__grid">
           {groups.map((group) => (
             <li key={group.id}>
-              <GroupCard group={group} href={studentGroupPath(group.id)} action={renderAction(group)} />
+              <GroupCard group={group} href={groupHref(group)} action={renderAction(group)} />
             </li>
           ))}
         </ul>

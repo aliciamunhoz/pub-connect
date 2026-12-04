@@ -8,6 +8,11 @@ export type NotificationPrefs = {
   eventos: boolean
   lembretes: boolean
   recomendacoes: boolean
+  inscricoes?: boolean
+  aprovacoes?: boolean
+  validacao?: boolean
+  capacidade?: boolean
+  email?: boolean
 }
 
 type BaseUser = {

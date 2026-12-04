@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { Link, useParams, useSearchParams } from 'react-router-dom'
+import DateBlock from '../../components/events/DateBlock'
 import Badge from '../../components/ui/Badge'
 import Button from '../../components/ui/Button'
 import Card from '../../components/ui/Card'
@@ -25,19 +26,11 @@ import {
 import type { DecisaoPedido, SeparadorNucleo } from '../../data/nucleo'
 import { useDb } from '../../data/useDb'
 import { useDocumentTitle } from '../../hooks/useDocumentTitle'
-import { organizerGroupPath, organizerManagePath } from '../../routeTable'
+import { organizerGroupEventPath, organizerGroupPath, organizerManagePath } from '../../routeTable'
 import type { AcademicEvent, Group } from '../../types'
-import { formatTime, joinMeta } from '../../utils/format'
+import { dateParts, formatTime, joinMeta } from '../../utils/format'
 import NotFoundPage from '../NotFoundPage'
 import './ManageGroupPage.css'
-
-const MONTHS = ['JAN', 'FEV', 'MAR', 'ABR', 'MAI', 'JUN', 'JUL', 'AGO', 'SET', 'OUT', 'NOV', 'DEZ']
-
-function dateParts(value: string) {
-  const [year, month, day] = value.slice(0, 10).split('-').map(Number)
-  const shortMonth = MONTHS[month - 1]
-  return { day: String(day), month: shortMonth, label: `${day} ${shortMonth.charAt(0)}${shortMonth.slice(1).toLowerCase()}`, year }
-}
 
 function GroupAvatar({ group, size = 'lg' }: { group: Group; size?: 'lg' | 'md' }) {
   const className = `manage-group__avatar manage-group__avatar--${size}`
@@ -139,7 +132,7 @@ function ManageGroupPage() {
           <Link to={organizerGroupPath(group.id, 'editar')} className="btn btn--secondary btn--md">
             Editar grupo
           </Link>
-          <Link to="/organizador/eventos/novo" className="btn btn--primary btn--md">
+          <Link to={`/organizador/grupos/${encodeURIComponent(group.id)}/eventos/novo`} className="btn btn--primary btn--md">
             + Novo evento
           </Link>
         </div>
@@ -253,21 +246,17 @@ function ManageGroupPage() {
             ) : (
               <ul className="manage-group__list">
                 {eventos.map((event) => {
-                  const date = dateParts(event.date)
                   const status = EVENT_STATUS[event.status]
                   return (
                     <li key={event.id} className="manage-group__row">
-                      <span className="manage-group__date" aria-hidden="true">
-                        <span className="manage-group__date-day">{date.day}</span>
-                        <span className="manage-group__date-month">{date.month}</span>
-                      </span>
+                      <DateBlock date={event.date} />
                       <div className="manage-group__person">
                         <span className="manage-group__person-name">
                           {event.title} <Badge tone={status.tone}>{status.label}</Badge>
                         </span>
                         <span className="manage-group__person-meta">
                           {joinMeta(
-                            `${date.label} ${date.year}`,
+                            dateParts(event.date).label,
                             formatTime(event.date),
                             eventLocationName(db, event),
                             event.status !== 'rascunho' && event.registered !== null ? `${event.registered} inscritos` : null,
@@ -277,7 +266,7 @@ function ManageGroupPage() {
                       <div className="manage-group__row-actions">
                         {event.status !== 'rascunho' && (
                           <Link
-                            to={organizerManagePath(event.id, 'participantes')}
+                            to={organizerGroupEventPath(group.id, event.id)}
                             className="btn btn--secondary btn--sm"
                             aria-label={`Ver inscritos de ${event.title}`}
                           >

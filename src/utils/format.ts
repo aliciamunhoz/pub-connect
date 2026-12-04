@@ -75,3 +75,15 @@ export function formatBytes(bytes: number): string {
   if (bytes < 1024 * 1024) return `${Math.round(bytes / 1024)} KB`
   return `${(bytes / (1024 * 1024)).toFixed(1).replace('.', ',')} MB`
 }
+
+const SHORT_MONTHS = ['JAN', 'FEV', 'MAR', 'ABR', 'MAI', 'JUN', 'JUL', 'AGO', 'SET', 'OUT', 'NOV', 'DEZ']
+
+export function dateParts(value: string) {
+  const date = parseLocal(value)
+  const month = SHORT_MONTHS[date.getMonth()]
+  return {
+    day: String(date.getDate()),
+    month,
+    label: `${date.getDate()} ${month.charAt(0)}${month.slice(1).toLowerCase()} ${date.getFullYear()}`,
+  }
+}

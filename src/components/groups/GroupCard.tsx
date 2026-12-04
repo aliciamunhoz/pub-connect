@@ -8,7 +8,7 @@ import './GroupCard.css'
 
 export type GroupCardProps = {
   group: Group
-  href: string
+  href?: string
   action?: ReactNode
 }
 
@@ -22,7 +22,7 @@ function GroupCard({ group, href, action }: GroupCardProps) {
         <Chip tone="accent">{group.typeLabel}</Chip>
       </div>
       <h2 className="group-card__title">
-        <Link to={href}>{group.name}</Link>
+        {href ? <Link to={href}>{group.name}</Link> : group.name}
       </h2>
       {group.description && <p className="group-card__description">{group.description}</p>}
       <div className="group-card__footer">

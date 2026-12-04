@@ -42,6 +42,7 @@ export const ROLE_ROUTES: Record<Role, PageRoute[]> = {
     { path: 'grupos/:groupId/gerir', title: 'Gerir grupo', screen: 'ORG-08' },
     { path: 'grupos/:groupId/editar', title: 'Editar grupo e definições', screen: 'ORG-08b' },
     { path: 'grupos/:groupId/eventos/novo', title: 'Criar evento do núcleo', screen: 'ORG-13' },
+    { path: 'grupos/:groupId/eventos/:eventId/inscritos', title: 'Inscritos do evento', screen: 'ORG-15' },
     { path: 'oportunidades', title: 'Oportunidades', screen: 'ORG-09' },
     { path: 'oportunidades/:opportunityId', title: 'Detalhe da oportunidade', screen: 'ORG-09' },
     { path: 'mapa', title: 'Mapa do Campus', screen: 'ORG-10' },
@@ -114,4 +115,12 @@ export function organizerManagePath(eventId: string, section: 'participantes' | 
 export function organizerGroupPath(groupId: string, section?: 'gerir' | 'editar'): string {
   const base = `${ROLE_BASE.organizador}/grupos/${encodeURIComponent(groupId)}`
   return section ? `${base}/${section}` : base
+}
+
+export function organizerGroupEventPath(groupId: string, eventId: string): string {
+  return `${ROLE_BASE.organizador}/grupos/${encodeURIComponent(groupId)}/eventos/${encodeURIComponent(eventId)}/inscritos`
+}
+
+export function rolePath(role: Role, path = ''): string {
+  return path ? `${ROLE_BASE[role]}/${path}` : ROLE_BASE[role]
 }

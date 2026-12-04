@@ -10,18 +10,17 @@ import { useToast } from '../../context/useToast'
 import { atualizarPreferenciasNotificacoes, marcarNotificacaoLida, marcarTodasLidas } from '../../data/estudante'
 import {
   agruparPorSemana,
+  configuracaoNotificacoes,
   isNotificationTab,
-  NOTIFICATION_PREFS,
-  NOTIFICATION_TABS,
   notificacoesDe,
   porSeparador,
   preferenciasDe,
 } from '../../data/notificacoes'
-import type { NotificationTab } from '../../data/notificacoes'
+import type { NotificationTab, PrefKey } from '../../data/notificacoes'
 import { useDb } from '../../data/useDb'
 import { useDocumentTitle } from '../../hooks/useDocumentTitle'
 import { linkTargetPath } from '../../routeTable'
-import type { AppNotification, NotificationPrefs } from '../../types'
+import type { AppNotification } from '../../types'
 import { formatRelative, joinMeta } from '../../utils/format'
 import './NotificationsPage.css'
 
@@ -34,15 +33,15 @@ function NotificationsPage() {
   const [params, setParams] = useSearchParams()
   const [busy, setBusy] = useState(false)
 
-  const tabParam = params.get('separador')
-  const tab: NotificationTab = isNotificationTab(tabParam) ? tabParam : 'todas'
-
   if (error) return <p className="notifications__muted">Não foi possível carregar as notificações: {error}</p>
   if (!db || !sessionUser) return <p className="notifications__muted">A carregar…</p>
 
   const user = db.users.find((item) => item.id === sessionUser.id) ?? sessionUser
+  const config = configuracaoNotificacoes(user.role)
+  const tabParam = params.get('separador')
+  const tab: NotificationTab = isNotificationTab(config, tabParam) ? tabParam : 'todas'
   const all = notificacoesDe(db, user.id)
-  const visible = porSeparador(all, tab)
+  const visible = porSeparador(config, all, tab)
   const groups = agruparPorSemana(visible)
   const unreadVisible = visible.filter((item) => !item.read)
   const prefs = preferenciasDe(user)
@@ -82,10 +81,10 @@ function NotificationsPage() {
     }
   }
 
-  const changePref = async (key: keyof NotificationPrefs, value: boolean) => {
+  const changePref = async (key: PrefKey, value: boolean) => {
     try {
       await atualizarPreferenciasNotificacoes(user.id, { ...prefs, [key]: value })
-      const label = NOTIFICATION_PREFS.find((item) => item.key === key)?.label ?? 'Preferência'
+      const label = config.prefs.find((item) => item.key === key)?.label ?? 'Preferência'
       toast.info(`${label}: ${value ? 'ativados' : 'desativados'}`)
     } catch (err) {
       toast.info(err instanceof Error ? err.message : 'Não foi possível guardar a preferência.')
@@ -97,7 +96,7 @@ function NotificationsPage() {
       <header className="notifications__header">
         <div className="notifications__heading">
           <h1 className="notifications__title">Notificações</h1>
-          <p className="notifications__muted">Alertas de eventos, lembretes de inscrição e recomendações</p>
+          <p className="notifications__muted">{config.subtitle}</p>
         </div>
         <Button variant="link" disabled={busy || unreadVisible.length === 0} onClick={markAll}>
           {tab === 'todas' ? 'Marcar todas como lidas' : 'Marcar estas como lidas'}
@@ -108,7 +107,7 @@ function NotificationsPage() {
         label="Tipos de notificação"
         value={tab}
         onChange={changeTab}
-        items={NOTIFICATION_TABS.map((item) => ({
+        items={config.tabs.map((item) => ({
           value: item.value,
           label: item.label,
           count: item.value === 'todas' ? all.length : undefined,
@@ -174,7 +173,7 @@ function NotificationsPage() {
             <h2 id="notificacoes-preferencias" className="notifications__card-title">
               Preferências
             </h2>
-            {NOTIFICATION_PREFS.map((item) => (
+            {config.prefs.map((item) => (
               <Toggle
                 key={item.key}
                 label={item.label}

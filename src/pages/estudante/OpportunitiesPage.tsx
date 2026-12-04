@@ -22,7 +22,7 @@ import {
 import type { OpportunityFilter } from '../../data/oportunidades'
 import { useDb } from '../../data/useDb'
 import { useDocumentTitle } from '../../hooks/useDocumentTitle'
-import { studentOpportunityPath } from '../../routeTable'
+import { linkTargetPath } from '../../routeTable'
 import { formatDate } from '../../utils/format'
 import './OpportunitiesPage.css'
 
@@ -51,6 +51,7 @@ function OpportunitiesPage() {
   if (error) return <p className="opportunities__muted">Não foi possível carregar as oportunidades: {error}</p>
   if (!db || !user) return <p className="opportunities__muted">A carregar…</p>
 
+  const opportunityHref = (id: string) => linkTargetPath(user.role, { type: 'opportunity', id })
   const all = oportunidadesVisiveis(db)
   const items = filtrarOportunidades(all, type, query)
   const saved = guardadasPor(all, user.id)
@@ -113,7 +114,7 @@ function OpportunitiesPage() {
                         {item.typeLabel}
                       </Chip>
                       <h2 className="opportunity-card__title">
-                        <Link to={studentOpportunityPath(item.id)}>{item.title}</Link>
+                        <Link to={opportunityHref(item.id)}>{item.title}</Link>
                       </h2>
                       <p className="opportunity-card__meta">
                         {item.entity} · Candidaturas até {formatDate(item.deadline)}
@@ -132,7 +133,7 @@ function OpportunitiesPage() {
                         {isSaved ? 'Guardada' : 'Guardar'}
                       </Button>
                       <Link
-                        to={studentOpportunityPath(item.id)}
+                        to={opportunityHref(item.id)}
                         className="btn btn--secondary btn--sm"
                         aria-label={`Ver detalhes de ${item.title}`}
                       >
@@ -163,7 +164,7 @@ function OpportunitiesPage() {
                 <ul className="opportunities__side-list">
                   {recommended.items.map((item) => (
                     <li key={item.id}>
-                      <Link to={studentOpportunityPath(item.id)} className="opportunities__side-title">
+                      <Link to={opportunityHref(item.id)} className="opportunities__side-title">
                         {OPPORTUNITY_SHORT_LABEL[item.type]} · {item.title}
                       </Link>
                       <span className="opportunities__side-meta">{item.entity}</span>
@@ -184,7 +185,7 @@ function OpportunitiesPage() {
               <ul className="opportunities__side-list">
                 {saved.map((item) => (
                   <li key={item.id}>
-                    <Link to={studentOpportunityPath(item.id)} className="opportunities__side-title">
+                    <Link to={opportunityHref(item.id)} className="opportunities__side-title">
                       {item.title}
                     </Link>
                     <span className="opportunities__side-meta">{deadlineLabel(item) ?? item.entity}</span>

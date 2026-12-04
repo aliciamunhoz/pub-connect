@@ -9,8 +9,10 @@ import { useSession } from '../../context/useSession'
 import { useToast } from '../../context/useToast'
 import { aderirGrupo, participarSessao } from '../../data/estudante'
 import { estadoNoGrupo, grupoParaEstudante, membersLabel, membrosDoGrupo, proximasSessoes } from '../../data/grupos'
+import { grupoGerido } from '../../data/nucleo'
 import { useDb } from '../../data/useDb'
 import { useDocumentTitle } from '../../hooks/useDocumentTitle'
+import { organizerGroupPath, rolePath } from '../../routeTable'
 import type { GroupSession } from '../../types'
 import { formatTime, formatWeekdayDate, joinMeta } from '../../utils/format'
 import NotFoundPage from '../NotFoundPage'
@@ -33,6 +35,7 @@ function GroupDetailPage() {
   if (!group) return <NotFoundPage />
 
   const membership = estadoNoGrupo(group, user.id)
+  const manages = user.role !== 'estudante' && grupoGerido(db, user, group.id) !== null
   const manager = db.users.find((item) => item.id === group.managerId)
   const members = membrosDoGrupo(db, group)
   const avatars = members.slice(0, VISIBLE_AVATARS)
@@ -74,7 +77,7 @@ function GroupDetailPage() {
       <nav className="group-detail__breadcrumb" aria-label="Caminho">
         <ol>
           <li>
-            <Link to="/estudante/grupos">Grupos e Comunidades</Link>
+            <Link to={rolePath(user.role, 'grupos')}>Grupos e Comunidades</Link>
           </li>
           <li aria-current="page">{group.name}</li>
         </ol>
@@ -87,7 +90,11 @@ function GroupDetailPage() {
             {joinMeta(group.typeLabel, membersLabel(group.membersCount), manager && `moderado por ${manager.name}`)}
           </p>
         </div>
-        {membership === 'membro' ? (
+        {manages ? (
+          <Link to={organizerGroupPath(group.id, 'gerir')} className="btn btn--primary btn--md">
+            Gerir grupo
+          </Link>
+        ) : membership === 'membro' ? (
           <Badge tone="success">Membro</Badge>
         ) : membership === 'pedido' ? (
           <Badge tone="warning">Pedido enviado</Badge>

@@ -20,6 +20,7 @@ export type NovoEvento = {
   requiresValidation?: boolean
   reminder24h?: boolean
   rascunho?: boolean
+  publicar?: boolean
 }
 
 export function isOwnEvent(user: User, event: AcademicEvent): boolean {
@@ -75,7 +76,7 @@ export async function criarEvento(userId: string, input: NovoEvento): Promise<Ac
   const db = await loadDb()
   const user = requireRole(db, userId, ['organizador', 'admin'])
   const { title, location } = validarNovoEvento(db, input)
-  const status = input.rascunho ? 'rascunho' : user.role === 'admin' ? 'publicado' : 'pendente'
+  const status = input.rascunho ? 'rascunho' : user.role === 'admin' || input.publicar ? 'publicado' : 'pendente'
 
   const event: AcademicEvent = {
     ...camposDoEvento(input, title, location),
