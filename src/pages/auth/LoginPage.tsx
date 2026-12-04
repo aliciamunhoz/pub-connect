@@ -11,6 +11,7 @@ import { useToast } from '../../context/useToast'
 import { PUBLIC_ROUTES } from '../../routeTable'
 import type { Role } from '../../types'
 import AuthLayout from './AuthLayout'
+import ResetDemoData from './ResetDemoData'
 
 const DEMO_ACCOUNTS: Record<Role, string> = {
   estudante: 'joao.martins@upb.pt',
@@ -152,6 +153,7 @@ function LoginPage() {
           </Button>
         </div>
       </form>
+      <ResetDemoData />
     </AuthLayout>
   )
 }

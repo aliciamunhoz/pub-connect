@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { Link, useParams, useSearchParams } from 'react-router-dom'
+import ExportParticipantsModal from '../../components/events/ExportParticipantsModal'
 import Badge from '../../components/ui/Badge'
 import type { BadgeTone } from '../../components/ui/Badge'
 import Button from '../../components/ui/Button'
@@ -13,6 +14,8 @@ import Textarea from '../../components/ui/Textarea'
 import { useSession } from '../../context/useSession'
 import { useToast } from '../../context/useToast'
 import { eventLocationName } from '../../data/agenda'
+import { FORMATOS_EXPORTACAO, ficheiroExportacao } from '../../data/exportarParticipantes'
+import type { ColunaExportacao, FormatoExportacao } from '../../data/exportarParticipantes'
 import { desfazerDecisao, recusarInscricoes, registarPresencas, validarInscricoes } from '../../data/organizador'
 import type { DecisaoInscricoes } from '../../data/organizador'
 import {
@@ -28,6 +31,7 @@ import { useDb } from '../../data/useDb'
 import { useDocumentTitle } from '../../hooks/useDocumentTitle'
 import { organizerManagePath } from '../../routeTable'
 import type { RegistrationStatus } from '../../types'
+import { downloadBlob } from '../../utils/exportFiles'
 import { formatDate, formatTime, joinMeta } from '../../utils/format'
 import NotFoundPage from '../NotFoundPage'
 import './ParticipantsPage.css'
@@ -112,6 +116,7 @@ function ParticipantsPage() {
   const [decision, setDecision] = useState<Decision | null>(null)
   const [reason, setReason] = useState('')
   const [busy, setBusy] = useState(false)
+  const [exporting, setExporting] = useState(false)
 
   const user = db && sessionUser ? (db.users.find((item) => item.id === sessionUser.id) ?? sessionUser) : null
   const event = db && user ? eventoGerido(db, user, eventId) : null
@@ -123,6 +128,21 @@ function ParticipantsPage() {
 
   const { porValidar, confirmados, listaEspera } = participantesDoEvento(db, event.id)
   const pendingIds = porValidar.map((row) => row.registration.id)
+  const exportRows = [...porValidar, ...confirmados, ...listaEspera]
+
+  const exportList = (formato: FormatoExportacao, colunas: ColunaExportacao[]) => {
+    try {
+      const { blob, filename } = ficheiroExportacao(event, exportRows, formato, colunas)
+      downloadBlob(blob, filename)
+      setExporting(false)
+      const label = FORMATOS_EXPORTACAO.find((option) => option.value === formato)?.short ?? formato
+      toast.success(
+        plural(exportRows.length, `Lista exportada em ${label} com 1 participante`, `Lista exportada em ${label} com {n} participantes`),
+      )
+    } catch (err) {
+      toast.info(err instanceof Error ? err.message : 'Não foi possível exportar a lista.')
+    }
+  }
   const presentCount = confirmados.filter((row) => row.registration.attendance === 'presente').length
   const tabParam = params.get('separador')
   const tab: SeparadorParticipantes = isSeparadorParticipantes(tabParam) ? tabParam : 'por-validar'
@@ -270,6 +290,9 @@ function ParticipantsPage() {
           </p>
         </div>
         <div className="participants__actions">
+          <Button variant="secondary" onClick={() => setExporting(true)}>
+            Exportar lista
+          </Button>
           {event.certificate && (
             <Link to={organizerManagePath(event.id, 'certificados')} className="btn btn--secondary btn--md">
               Emitir certificados
@@ -430,6 +453,13 @@ function ParticipantsPage() {
           />
         )}
       </Modal>
+
+      <ExportParticipantsModal
+        open={exporting}
+        summary={joinMeta(event.title, plural(exportRows.length, '1 participante', '{n} participantes'))}
+        onClose={() => setExporting(false)}
+        onExport={exportList}
+      />
     </div>
   )
 }

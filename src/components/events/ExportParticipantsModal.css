@@ -1,0 +1,57 @@
+.export-modal__body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.export-modal__group {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.export-modal__label {
+  margin: 0 0 2px;
+  padding: 0;
+  font-size: var(--font-size-md);
+  font-weight: var(--font-weight-medium);
+  line-height: 18px;
+  color: var(--color-text);
+}
+
+.export-modal__formats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+}
+
+.export-modal__format {
+  padding: 6px 12px;
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface);
+  font: inherit;
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-medium);
+  line-height: 16px;
+  color: var(--color-text);
+  cursor: pointer;
+}
+
+.export-modal__format:hover:not(.export-modal__format--active) {
+  border-color: var(--color-primary);
+}
+
+.export-modal__format--active {
+  border-color: var(--color-primary);
+  background: var(--color-primary);
+  color: var(--color-on-primary);
+}
+
+.export-modal__format:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+}

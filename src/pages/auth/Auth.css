@@ -232,6 +232,39 @@
   width: 100%;
 }
 
+.auth__reset {
+  display: flex;
+  justify-content: center;
+  padding-top: var(--space-2);
+  border-top: 1px solid var(--color-border);
+}
+
+.auth__reset-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-xs);
+  background: none;
+  font: inherit;
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-medium);
+  line-height: 15px;
+  color: var(--color-text-muted);
+  cursor: pointer;
+}
+
+.auth__reset-button:hover {
+  color: var(--color-primary);
+  text-decoration: underline;
+}
+
+.auth__reset-button:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+}
+
 .auth__notice {
   margin: 0;
   padding: var(--space-1-5) var(--space-2);

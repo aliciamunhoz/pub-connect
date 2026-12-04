@@ -109,7 +109,7 @@ Para trocar de perfil, usa **Terminar sessão** no fundo do menu lateral.
 
 ### 5. Repor os dados de demonstração
 
-Inscrições, perfis e notificações alterados ficam guardados no browser. Para voltar ao estado inicial, abre as ferramentas de programador do browser (**F12**), vai a **Application → Local Storage → http://localhost:…** e apaga as chaves que começam por `upb-connect:`. Depois recarrega a página.
+Inscrições, perfis e notificações alterados ficam guardados no browser. Para voltar ao estado inicial, termina a sessão e, no ecrã **Entrar**, carrega em **Repor dados de demonstração** e confirma.
 
 ## Outros comandos
 
