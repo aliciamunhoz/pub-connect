@@ -232,6 +232,9 @@ export type Opportunity = {
   howToApply: string[]
   savedBy: string[]
   appliedBy?: string[]
+  applyUrl?: string
+  audience?: string[]
+  createdAt?: string
 }
 
 export type LocationCategory = 'edificios' | 'salas' | 'bibliotecas' | 'cantinas' | 'servicos' | 'estudo'

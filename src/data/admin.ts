@@ -52,16 +52,23 @@ export type NovaOportunidade = {
   requirements?: string[]
   howToApply?: string[]
   tags?: string[]
+  applyUrl?: string
+  audience?: string[]
+  notificarInteresse?: string | null
   rascunho?: boolean
 }
 
-export async function publicarOportunidade(userId: string, input: NovaOportunidade): Promise<Opportunity> {
+export type OportunidadePublicada = { opportunity: Opportunity; notified: number }
+
+export async function publicarOportunidade(userId: string, input: NovaOportunidade): Promise<OportunidadePublicada> {
   const db = await loadDb()
   requireRole(db, userId, ['admin'])
   const title = requireText(input.title, 'Título')
   const entity = requireText(input.entity, 'Entidade')
   if (!/^\d{4}-\d{2}-\d{2}$/.test(input.deadline)) throw new Error('O prazo tem de estar no formato AAAA-MM-DD.')
   if (!input.rascunho && input.deadline < now().slice(0, 10)) throw new Error('O prazo não pode ser anterior a hoje.')
+  const applyUrl = input.applyUrl?.trim() || undefined
+  if (applyUrl && !/^https?:\/\/\S+\.\S+$/.test(applyUrl)) throw new Error('O link de candidatura tem de começar por http:// ou https://.')
 
   const opportunity: Opportunity = {
     id: uniqueId(slugify(title).startsWith(input.type) ? title : `${input.type}-${title}`, db.opportunities),
@@ -76,13 +83,30 @@ export async function publicarOportunidade(userId: string, input: NovaOportunida
     summary: input.summary?.trim() ?? '',
     details: input.details ?? {},
     requirements: input.requirements ?? [],
-    howToApply: input.howToApply ?? [],
+    howToApply: input.howToApply ?? (applyUrl ? [`Submete a candidatura em ${applyUrl}`] : []),
     savedBy: [],
+    applyUrl,
+    audience: input.audience ?? [],
+    createdAt: now(),
   }
 
   db.opportunities.push(opportunity)
+
+  let notified = 0
+  const interest = input.notificarInteresse
+  if (!input.rascunho && interest) {
+    for (const user of db.users) {
+      if (user.role !== 'estudante' || user.status !== 'ativo' || !(user.interests ?? []).includes(interest)) continue
+      pushNotification(db, user.id, `Nova oportunidade: ${title} · ${entity}`, 'oportunidade', 'Oportunidade', {
+        type: 'opportunity',
+        id: opportunity.id,
+      })
+      notified += 1
+    }
+  }
+
   saveDb(db)
-  return opportunity
+  return { opportunity, notified }
 }
 
 export type Audiencia =

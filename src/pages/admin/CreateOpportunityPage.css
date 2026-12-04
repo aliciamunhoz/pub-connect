@@ -1,0 +1,28 @@
+.opportunity-form__layout {
+  grid-template-columns: minmax(0, 1fr) 360px;
+}
+
+.opportunity-preview {
+  position: sticky;
+  top: var(--space-3);
+}
+
+.opportunity-preview__card {
+  align-items: flex-start;
+  box-shadow: none;
+}
+
+.opportunity-preview__card .opportunity-card__title {
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 1100px) {
+  .opportunity-form__layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .opportunity-preview {
+    position: static;
+    order: -1;
+  }
+}
