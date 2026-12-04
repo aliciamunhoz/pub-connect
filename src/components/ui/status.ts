@@ -36,7 +36,7 @@ export const EVENT_TYPE_TONE: Record<EventType, ChipTone> = {
 export const USER_STATUS: Record<UserStatus, StatusStyle> = {
   ativo: { label: 'Ativo', tone: 'success' },
   inativo: { label: 'Inativo', tone: 'danger' },
-  'pedido-pendente': { label: 'Pendente', tone: 'warning' },
+  'pedido-pendente': { label: 'Pedido pendente', tone: 'warning' },
 }
 
 export const ROLE_LABELS: Record<Role, string> = {
