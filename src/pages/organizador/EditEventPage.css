@@ -178,17 +178,6 @@
   color: var(--color-warning);
 }
 
-.edit-event__modal .modal__icon {
-  background: var(--color-danger-soft);
-  color: var(--color-danger);
-}
-
-.edit-event__modal-body {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-1-5);
-}
-
 @media (max-width: 1100px) {
   .edit-event__layout {
     grid-template-columns: minmax(0, 1fr);

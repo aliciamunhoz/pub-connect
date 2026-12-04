@@ -1,10 +1,10 @@
 import { useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import EventDetailView from '../../components/events/EventDetailView'
+import ShareEventCard from '../../components/events/ShareEventCard'
 import Badge from '../../components/ui/Badge'
 import Button from '../../components/ui/Button'
 import Card from '../../components/ui/Card'
-import Chip from '../../components/ui/Chip'
 import { EVENT_STATUS } from '../../components/ui/status'
 import { useSession } from '../../context/useSession'
 import { useToast } from '../../context/useToast'
@@ -13,8 +13,6 @@ import { enviarLembrete, isOwnEvent } from '../../data/organizador'
 import { eventoParaOrganizador } from '../../data/painelOrganizador'
 import { useDb } from '../../data/useDb'
 import { useDocumentTitle } from '../../hooks/useDocumentTitle'
-import { studentEventPath } from '../../routeTable'
-import { formatDate, formatTime } from '../../utils/format'
 import NotFoundPage from '../NotFoundPage'
 
 function OrganizerEventDetailPage() {
@@ -33,8 +31,6 @@ function OrganizerEventDetailPage() {
 
   const own = isOwnEvent(user, event)
   const base = `/organizador/eventos/${encodeURIComponent(event.id)}`
-  const shareUrl = `${window.location.origin}${studentEventPath(event.id)}`
-  const shareText = `${event.title} · ${formatDate(event.date)} às ${formatTime(event.date)}`
   const status = EVENT_STATUS[event.status]
 
   const sendReminder = async () => {
@@ -47,15 +43,6 @@ function OrganizerEventDetailPage() {
       toast.info(err instanceof Error ? err.message : 'Não foi possível enviar o lembrete.')
     } finally {
       setSending(false)
-    }
-  }
-
-  const copyLink = async () => {
-    try {
-      await navigator.clipboard.writeText(shareUrl)
-      toast.success('Link copiado')
-    } catch {
-      toast.info(`Copia este link: ${shareUrl}`)
     }
   }
 
@@ -127,30 +114,7 @@ function OrganizerEventDetailPage() {
             )}
           </Card>
 
-          {event.status === 'publicado' && (
-            <Card as="section" aria-labelledby="evento-partilhar">
-              <h2 id="evento-partilhar" className="event-detail__card-title">
-                Partilhar
-              </h2>
-              <div className="event-detail__share">
-                <Chip onClick={copyLink}>Copiar link</Chip>
-                <a
-                  className="chip chip--neutral chip--interactive"
-                  href={`mailto:?subject=${encodeURIComponent(event.title)}&body=${encodeURIComponent(`${shareText}\n${shareUrl}`)}`}
-                >
-                  Email
-                </a>
-                <a
-                  className="chip chip--neutral chip--interactive"
-                  href={`https://wa.me/?text=${encodeURIComponent(`${shareText} ${shareUrl}`)}`}
-                  target="_blank"
-                  rel="noreferrer"
-                >
-                  WhatsApp<span className="sr-only"> (abre numa nova janela)</span>
-                </a>
-              </div>
-            </Card>
-          )}
+          {event.status === 'publicado' && <ShareEventCard event={event} />}
         </>
       }
     />

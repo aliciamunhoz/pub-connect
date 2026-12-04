@@ -2,12 +2,12 @@ import { useState } from 'react'
 import type { FormEvent } from 'react'
 import { Info } from 'lucide-react'
 import { Link, Navigate, useNavigate, useParams } from 'react-router-dom'
+import CancelEventModal from '../../components/events/CancelEventModal'
+import type { CancelOptions } from '../../components/events/CancelEventModal'
 import Badge from '../../components/ui/Badge'
 import Button from '../../components/ui/Button'
 import Card from '../../components/ui/Card'
-import Checkbox from '../../components/ui/Checkbox'
 import Input from '../../components/ui/Input'
-import Modal from '../../components/ui/Modal'
 import Select from '../../components/ui/Select'
 import Textarea from '../../components/ui/Textarea'
 import Toggle from '../../components/ui/Toggle'
@@ -29,7 +29,6 @@ import { useDb } from '../../data/useDb'
 import { useDocumentTitle } from '../../hooks/useDocumentTitle'
 import { organizerEventPath, organizerGroupPath } from '../../routeTable'
 import type { AcademicEvent, AppData, Group, User } from '../../types'
-import { formatDate } from '../../utils/format'
 import NotFoundPage from '../NotFoundPage'
 import './EditGroupPage.css'
 import './EditEventPage.css'
@@ -55,10 +54,6 @@ function EditEventForm({ db, user, event, group }: EditProps) {
   const [busy, setBusy] = useState(false)
   const [email, setEmail] = useState(true)
   const [cancelOpen, setCancelOpen] = useState(false)
-  const [reason, setReason] = useState('')
-  const [reasonTried, setReasonTried] = useState(false)
-  const [notify, setNotify] = useState(true)
-  const [includeReason, setIncludeReason] = useState(true)
 
   const back = group ? organizerGroupPath(group.id, 'gerir') : '/organizador/eventos'
   const backLabel = group ? group.name : 'Os meus eventos'
@@ -122,15 +117,10 @@ function EditEventForm({ db, user, event, group }: EditProps) {
     toast.info('Alterações descartadas')
   }
 
-  const confirmCancel = async () => {
-    setReasonTried(true)
-    if (!reason.trim()) {
-      document.getElementById('cancelar-motivo')?.focus()
-      return
-    }
+  const confirmCancel = async (reason: string, options: CancelOptions) => {
     setBusy(true)
     try {
-      const count = await cancelarEvento(user.id, event.id, reason, { notificar: notify, incluirMotivo: includeReason })
+      const count = await cancelarEvento(user.id, event.id, reason, options)
       setCancelOpen(false)
       toast.success(
         count > 0
@@ -317,50 +307,15 @@ function EditEventForm({ db, user, event, group }: EditProps) {
         </Card>
       </form>
 
-      <Modal
+      <CancelEventModal
+        event={event}
         open={cancelOpen}
+        inscritos={inscritos}
+        listaEspera={counts.listaEspera}
+        busy={busy}
         onClose={() => setCancelOpen(false)}
-        icon="!"
-        title="Cancelar evento?"
-        className="edit-event__modal"
-        description={`O evento “${event.title}” (${formatDate(event.date)}) passa para Cancelados. ${
-          inscritos > 0 ? `${plural(inscritos, 'O inscrito será avisado', 'Os {n} inscritos serão avisados')} se mantiveres a opção ativa. ` : ''
-        }Esta ação não pode ser anulada.`}
-        actions={
-          <>
-            <Button variant="secondary" onClick={() => setCancelOpen(false)}>
-              Manter evento
-            </Button>
-            <Button variant="danger" disabled={busy} onClick={confirmCancel}>
-              Sim, cancelar evento
-            </Button>
-          </>
-        }
-      >
-        <div className="edit-event__modal-body">
-          <Textarea
-            id="cancelar-motivo"
-            label="Motivo do cancelamento"
-            required
-            rows={3}
-            placeholder="Ex.: Indisponibilidade do orador convidado…"
-            value={reason}
-            error={reasonTried && !reason.trim() ? 'Erro: indica o motivo do cancelamento' : undefined}
-            onChange={(change) => setReason(change.target.value)}
-          />
-          <Checkbox
-            label="Notificar os inscritos (app + email)"
-            checked={notify}
-            onChange={(change) => setNotify(change.target.checked)}
-          />
-          <Checkbox
-            label="Incluir o motivo na notificação"
-            checked={includeReason}
-            disabled={!notify}
-            onChange={(change) => setIncludeReason(change.target.checked)}
-          />
-        </div>
-      </Modal>
+        onConfirm={confirmCancel}
+      />
     </div>
   )
 }
