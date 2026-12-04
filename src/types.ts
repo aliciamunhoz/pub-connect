@@ -113,7 +113,7 @@ export type GroupType = 'grupo-estudo' | 'nucleo' | 'associacao' | 'clube'
 
 export type GroupAccess = 'livre' | 'pedido'
 
-export type GroupStatus = 'pendente' | 'ativo' | 'arquivado'
+export type GroupStatus = 'rascunho' | 'pendente' | 'ativo' | 'arquivado'
 
 export type JoinRequest = {
   userId: string
@@ -129,6 +129,20 @@ export type GroupSession = {
   capacity: number | null
   registered: number | null
   attendeeIds?: string[]
+}
+
+export type GroupFrequency = 'semanal' | 'quinzenal' | 'mensal'
+
+export type GroupVisibility = 'publico' | 'convite'
+
+export type GroupMeeting = {
+  frequency: GroupFrequency
+  weekday: number
+  time: string
+  locationId: string | null
+  location: string
+  online: boolean
+  onlineUrl?: string
 }
 
 export type Group = {
@@ -151,6 +165,14 @@ export type Group = {
   eventIds: string[]
   status: GroupStatus
   requestedBy?: string
+  topic?: string
+  course?: string
+  year?: number
+  meeting?: GroupMeeting
+  memberLimit?: number | null
+  visibility?: GroupVisibility
+  invitedIds?: string[]
+  submittedAt?: string
 }
 
 export type OpportunityType = 'estagio' | 'voluntariado' | 'bolsa' | 'investigacao' | 'mobilidade'

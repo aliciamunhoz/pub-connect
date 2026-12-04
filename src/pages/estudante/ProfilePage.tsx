@@ -4,6 +4,7 @@ import { Link } from 'react-router-dom'
 import Button from '../../components/ui/Button'
 import Card from '../../components/ui/Card'
 import Chip from '../../components/ui/Chip'
+import SegmentedControl from '../../components/ui/SegmentedControl'
 import Input from '../../components/ui/Input'
 import Select from '../../components/ui/Select'
 import Toggle from '../../components/ui/Toggle'
@@ -247,22 +248,12 @@ function ProfileForm({ db, user }: { db: AppData; user: StudentUser }) {
             <h2 id="perfil-idioma" className="profile__card-title">
               Idioma
             </h2>
-            <div className="profile__segmented" role="group" aria-labelledby="perfil-idioma">
-              {LANGUAGES.map((item) => (
-                <button
-                  key={item.value}
-                  type="button"
-                  lang={item.value}
-                  aria-pressed={language === item.value}
-                  className={['profile__segment', language === item.value ? 'profile__segment--active' : null]
-                    .filter(Boolean)
-                    .join(' ')}
-                  onClick={() => changeLanguage(item.value)}
-                >
-                  {item.label}
-                </button>
-              ))}
-            </div>
+            <SegmentedControl
+              labelledBy="perfil-idioma"
+              options={LANGUAGES.map((item) => ({ ...item, lang: item.value }))}
+              value={language}
+              onChange={changeLanguage}
+            />
           </Card>
 
           <Card as="section" aria-labelledby="perfil-internacional">
