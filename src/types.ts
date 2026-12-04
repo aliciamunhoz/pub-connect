@@ -81,6 +81,7 @@ export type AcademicEvent = {
   cover?: EventCover
   requiresValidation?: boolean
   reminder24h?: boolean
+  submittedAt?: string
 }
 
 export type EventCover = {

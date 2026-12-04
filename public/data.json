@@ -447,6 +447,7 @@
       "organizer": "Escola de Tecnologia",
       "createdBy": "u-organizador",
       "status": "pendente",
+      "submittedAt": "2026-12-03T10:15",
       "capacity": 200,
       "registered": 80,
       "capacityUnit": "vagas",
@@ -496,6 +497,7 @@
       "organizer": "ESN UPB",
       "createdBy": null,
       "status": "pendente",
+      "submittedAt": "2026-12-02T16:40",
       "capacity": 120,
       "registered": 60,
       "capacityUnit": "vagas",
@@ -1283,6 +1285,7 @@
       "sessions": [],
       "eventIds": [],
       "status": "pendente",
+      "submittedAt": "2026-12-01T11:20",
       "requestedBy": "u-rita-alves"
     },
     {
@@ -1305,6 +1308,7 @@
       "sessions": [],
       "eventIds": [],
       "status": "pendente",
+      "submittedAt": "2026-11-30T18:05",
       "requestedBy": "u-lucas-ferreira"
     }
   ],

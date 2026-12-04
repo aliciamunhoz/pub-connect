@@ -88,6 +88,7 @@ export async function criarEvento(userId: string, input: NovoEvento): Promise<Ac
     pendingValidation: 0,
     waitlist: 0,
   }
+  if (status === 'pendente') event.submittedAt = now()
 
   db.events.push(event)
   avisarSubmissao(db, user, event)
@@ -110,6 +111,7 @@ export async function atualizarRascunho(userId: string, eventId: string, input: 
   Object.assign(event, camposDoEvento(input, title, location))
   if (!event.cover) delete event.cover
   event.status = input.rascunho ? 'rascunho' : user.role === 'admin' ? 'publicado' : 'pendente'
+  if (event.status === 'pendente') event.submittedAt = now()
 
   avisarSubmissao(db, user, event)
   saveDb(db)
