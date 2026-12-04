@@ -110,3 +110,8 @@ export function organizerEventPath(eventId: string): string {
 export function organizerManagePath(eventId: string, section: 'participantes' | 'editar' | 'certificados'): string {
   return `${ROLE_BASE.organizador}/eventos/${encodeURIComponent(eventId)}/${section}`
 }
+
+export function organizerGroupPath(groupId: string, section?: 'gerir' | 'editar'): string {
+  const base = `${ROLE_BASE.organizador}/grupos/${encodeURIComponent(groupId)}`
+  return section ? `${base}/${section}` : base
+}

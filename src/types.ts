@@ -173,6 +173,9 @@ export type Group = {
   visibility?: GroupVisibility
   invitedIds?: string[]
   submittedAt?: string
+  logo?: string
+  contactEmail?: string
+  headquartersId?: string | null
 }
 
 export type OpportunityType = 'estagio' | 'voluntariado' | 'bolsa' | 'investigacao' | 'mobilidade'

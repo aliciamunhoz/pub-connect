@@ -1,0 +1,212 @@
+.group-settings {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.group-settings__back {
+  align-self: flex-start;
+  border-radius: var(--radius-xs);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-medium);
+  line-height: 16px;
+  color: var(--color-primary);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.group-settings__back:hover {
+  text-decoration: none;
+}
+
+.group-settings__back:focus-visible,
+.group-settings__link:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+}
+
+.group-settings__header {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.group-settings__title {
+  margin: 0;
+  font-family: var(--font-heading);
+  font-size: var(--font-size-4xl);
+  font-weight: var(--font-weight-bold);
+  line-height: 42px;
+  color: var(--color-text);
+}
+
+.group-settings__muted {
+  margin: 0;
+  font-size: var(--font-size-md);
+  line-height: 17px;
+  color: var(--color-text-muted);
+}
+
+.group-settings__form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.group-settings__card {
+  gap: var(--space-2);
+}
+
+.group-settings__card-title {
+  margin: 0;
+  font-family: var(--font-heading);
+  font-size: var(--font-size-xl);
+  font-weight: var(--font-weight-semibold);
+  line-height: 24px;
+  color: var(--color-text);
+}
+
+.group-settings__logo {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.group-settings__logo-image {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 72px;
+  height: 72px;
+  border-radius: 50%;
+  background: var(--color-primary-soft);
+  font-family: var(--font-heading);
+  font-size: var(--font-size-2xl);
+  font-weight: var(--font-weight-semibold);
+  line-height: 30px;
+  color: var(--color-primary);
+  object-fit: cover;
+}
+
+.group-settings__logo-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.group-settings__logo-buttons {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1-5);
+}
+
+.group-settings__hint {
+  font-size: var(--font-size-xs);
+  line-height: 15px;
+  color: var(--color-text-muted);
+}
+
+.group-settings__link {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-xs);
+  background: none;
+  color: var(--color-primary);
+  font: inherit;
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-medium);
+  line-height: 15px;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.group-settings__row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+  gap: var(--space-2);
+}
+
+.group-settings__options {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.group-settings__option {
+  align-items: flex-start;
+  padding: var(--space-1-5) var(--space-2);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  transition:
+    border-color 0.15s ease,
+    background-color 0.15s ease;
+}
+
+.group-settings__option .choice__input {
+  margin-top: 2px;
+}
+
+.group-settings__option:hover {
+  border-color: var(--color-primary-border);
+}
+
+.group-settings__option.is-selected {
+  border: 1.5px solid var(--color-primary);
+  background: var(--color-primary-soft);
+}
+
+.group-settings__option:has(.choice__input:focus-visible) {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+}
+
+.group-settings__option-text,
+.group-settings__visibility-text {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.group-settings__option-title {
+  font-size: var(--font-size-md);
+  font-weight: var(--font-weight-semibold);
+  line-height: 19px;
+  color: var(--color-text);
+}
+
+.group-settings__option-description {
+  font-size: var(--font-size-xs);
+  line-height: 15px;
+  color: var(--color-text-muted);
+}
+
+.group-settings__visibility {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+
+.group-settings__actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: var(--space-2);
+}
+
+@media (max-width: 720px) {
+  .group-settings__row,
+  .group-settings__options {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .group-settings__visibility {
+    flex-wrap: wrap;
+  }
+}

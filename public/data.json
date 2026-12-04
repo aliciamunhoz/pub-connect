@@ -1140,7 +1140,9 @@
         "workshop-git-github",
         "hackathon-upb-2027"
       ],
-      "status": "ativo"
+      "status": "ativo",
+      "contactEmail": "nei@upb.pt",
+      "headquartersId": "edificio-b"
     },
     {
       "id": "associacao-academica-upb",
