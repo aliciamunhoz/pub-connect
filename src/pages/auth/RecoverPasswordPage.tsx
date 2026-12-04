@@ -19,8 +19,16 @@ function RecoverPasswordPage() {
   const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
     const value = email.trim()
-    if (!value) return setError('Indica o teu email institucional.')
-    if (!EMAIL_PATTERN.test(value)) return setError('Indica um email válido, por exemplo nome.apelido@upb.pt.')
+    const message = !value
+      ? 'Erro: indica o teu email institucional'
+      : !EMAIL_PATTERN.test(value)
+        ? 'Erro: indica um email válido, por exemplo nome.apelido@upb.pt'
+        : undefined
+    if (message) {
+      setError(message)
+      document.getElementById('recuperar-email')?.focus()
+      return
+    }
     setError(undefined)
     setSentTo(value)
     toast.success('Pedido de recuperação enviado')
@@ -35,6 +43,7 @@ function RecoverPasswordPage() {
 
       <form className="auth__form" noValidate onSubmit={handleSubmit}>
         <Input
+          id="recuperar-email"
           label="Email institucional"
           type="email"
           autoComplete="username"

@@ -20,6 +20,8 @@ const DEMO_ACCOUNTS: Record<Role, string> = {
 
 const roles = Object.keys(DEMO_ACCOUNTS) as Role[]
 
+const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
+
 type Errors = { email?: string; password?: string }
 
 function redirectTarget(from: unknown, role: Role) {
@@ -53,10 +55,15 @@ function LoginPage() {
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
     const nextErrors: Errors = {}
-    if (!email.trim()) nextErrors.email = 'Indica o teu email institucional.'
-    if (!password) nextErrors.password = 'Indica a tua palavra-passe.'
+    const value = email.trim()
+    if (!value) nextErrors.email = 'Erro: indica o teu email institucional'
+    else if (!EMAIL_PATTERN.test(value)) nextErrors.email = 'Erro: indica um email válido, por exemplo nome.apelido@upb.pt'
+    if (!password) nextErrors.password = 'Erro: indica a tua palavra-passe'
     setErrors(nextErrors)
-    if (nextErrors.email || nextErrors.password) return
+    if (nextErrors.email || nextErrors.password) {
+      document.getElementById(nextErrors.email ? 'login-email' : 'login-password')?.focus()
+      return
+    }
 
     setSubmitting(true)
     try {
@@ -64,8 +71,10 @@ function LoginPage() {
       toast.success(`Bem-vindo(a), ${signedIn.name.split(' ')[0]}!`)
       navigate(redirectTarget(from, signedIn.role), { replace: true })
     } catch (err) {
-      setErrors({ email: err instanceof Error ? err.message : 'Não foi possível entrar.' })
+      const message = (err instanceof Error ? err.message : 'Não foi possível entrar.').replace(/\.$/, '')
+      setErrors({ email: `Erro: ${message.charAt(0).toLowerCase()}${message.slice(1)}` })
       setSubmitting(false)
+      document.getElementById('login-email')?.focus()
     }
   }
 
@@ -94,22 +103,30 @@ function LoginPage() {
         </fieldset>
 
         <Input
+          id="login-email"
           label="Email institucional"
           type="email"
           autoComplete="username"
           placeholder="nome.apelido@upb.pt"
           value={email}
           error={errors.email}
-          onChange={(event) => setEmail(event.target.value)}
+          onChange={(event) => {
+            setEmail(event.target.value)
+            if (errors.email) setErrors((current) => ({ ...current, email: undefined }))
+          }}
         />
         <Input
+          id="login-password"
           label="Palavra-passe"
           type="password"
           autoComplete="current-password"
           placeholder="••••••••"
           value={password}
           error={errors.password}
-          onChange={(event) => setPassword(event.target.value)}
+          onChange={(event) => {
+            setPassword(event.target.value)
+            if (errors.password) setErrors((current) => ({ ...current, password: undefined }))
+          }}
         />
 
         <div className="auth__row">

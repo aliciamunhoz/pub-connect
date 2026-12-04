@@ -75,11 +75,11 @@ function ProfileForm({ db, user }: { db: AppData; user: StudentUser }) {
   const addInterest = () => {
     const value = newInterest.trim()
     if (!value) {
-      setInterestError('Escreve um interesse.')
+      setInterestError('Erro: escreve um interesse')
       return
     }
     if (value.length > 30) {
-      setInterestError('Usa no máximo 30 caracteres.')
+      setInterestError('Erro: usa no máximo 30 caracteres')
       return
     }
     const existing = available.find((item) => item.toLowerCase() === value.toLowerCase())
@@ -105,7 +105,9 @@ function ProfileForm({ db, user }: { db: AppData; user: StudentUser }) {
   const submit = async (event: FormEvent) => {
     event.preventDefault()
     if (!draft.name.trim()) {
-      setNameError('Indica o teu nome.')
+      setNameError('Erro: indica o teu nome')
+      document.getElementById('perfil-nome')?.focus()
+      toast.info('Corrige os campos assinalados antes de guardar.')
       return
     }
     setNameError(undefined)
@@ -157,12 +159,16 @@ function ProfileForm({ db, user }: { db: AppData; user: StudentUser }) {
             </div>
             <div className="profile__grid">
               <Input
+                id="perfil-nome"
                 label="Nome"
                 required
                 autoComplete="name"
                 value={draft.name}
                 error={nameError}
-                onChange={(event) => update({ name: event.target.value })}
+                onChange={(event) => {
+                  update({ name: event.target.value })
+                  if (nameError) setNameError(undefined)
+                }}
               />
               <Input
                 label="Email institucional"
