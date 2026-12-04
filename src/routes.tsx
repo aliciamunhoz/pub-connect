@@ -19,6 +19,8 @@ import AdminEditUserPage from './pages/admin/EditUserPage'
 import AdminGroupsPage from './pages/admin/GroupsPage'
 import AdminOpportunitiesPage from './pages/admin/OpportunitiesPage'
 import AdminCreateOpportunityPage from './pages/admin/CreateOpportunityPage'
+import AdminNotificationsPage from './pages/admin/NotificationsPage'
+import AdminCreateNotificationPage from './pages/admin/CreateNotificationPage'
 import OrganizerAgendaPage from './pages/organizador/AgendaPage'
 import OrganizerEventPage from './pages/organizador/EventDetailPage'
 import OrganizerHomePage from './pages/organizador/HomePage'
@@ -71,6 +73,8 @@ const PAGES: Partial<Record<`${Role}:${string}`, ReactElement>> = {
   'admin:grupos': <AdminGroupsPage />,
   'admin:oportunidades': <AdminOpportunitiesPage />,
   'admin:oportunidades/nova': <AdminCreateOpportunityPage />,
+  'admin:notificacoes': <AdminNotificationsPage />,
+  'admin:notificacoes/nova': <AdminCreateNotificationPage />,
   'organizador:': <OrganizerHomePage />,
   'organizador:agenda': <OrganizerAgendaPage />,
   'organizador:agenda/:eventId': <OrganizerEventPage />,

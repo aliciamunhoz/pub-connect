@@ -127,6 +127,12 @@
   outline-offset: 2px;
 }
 
+.notifications__message {
+  font-size: var(--font-size-sm);
+  line-height: 18px;
+  color: var(--color-text);
+}
+
 .notifications__meta {
   font-size: var(--font-size-xs);
   line-height: 15px;

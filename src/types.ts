@@ -291,6 +291,7 @@ export type AppNotification = {
   createdAt: string
   read: boolean
   link: LinkTarget | null
+  message?: string
 }
 
 export type BroadcastType = 'evento' | 'lembrete' | 'recomendacao' | 'aviso'
@@ -311,6 +312,8 @@ export type Broadcast = {
   sendAt: string
   status: BroadcastStatus
   link: LinkTarget | null
+  message?: string
+  sentBy?: string
 }
 
 export type AppData = {

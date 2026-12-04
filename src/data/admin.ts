@@ -11,6 +11,7 @@ import type {
   Opportunity,
   OpportunityDetails,
   OpportunityType,
+  Role,
   User,
 } from '../types'
 import { loadDb, saveDb } from './store'
@@ -114,9 +115,12 @@ export type Audiencia =
   | { kind: 'estudantes' }
   | { kind: 'inscritos'; eventId: string }
   | { kind: 'interesse'; interest: string }
+  | { kind: 'curso'; course: string }
+  | { kind: 'papel'; role: Role }
 
 export type NovaNotificacao = {
   title: string
+  message?: string
   type: BroadcastType
   audience: Audiencia
   channel: BroadcastChannel
@@ -124,7 +128,13 @@ export type NovaNotificacao = {
   link?: LinkTarget | null
 }
 
-function resolveAudience(db: AppData, sender: User, audience: Audiencia): { users: User[]; label: string } {
+const ROLE_PLURAL: Record<Role, string> = {
+  estudante: 'Estudantes',
+  organizador: 'Organizadores',
+  admin: 'Administradores',
+}
+
+export function resolveAudience(db: AppData, sender: User, audience: Audiencia): { users: User[]; label: string } {
   if (sender.role === 'organizador') {
     if (audience.kind !== 'inscritos') throw new Error('Só podes enviar notificações aos inscritos dos teus eventos.')
     const event = db.events.find((e) => e.id === audience.eventId)
@@ -150,6 +160,16 @@ function resolveAudience(db: AppData, sender: User, audience: Audiencia): { user
         users: db.users.filter((u) => u.status === 'ativo' && u.interests?.includes(audience.interest)),
         label: `Interesse: ${audience.interest}`,
       }
+    case 'curso':
+      return {
+        users: db.users.filter((u) => u.status === 'ativo' && u.role === 'estudante' && u.course === audience.course),
+        label: `Estudantes de ${audience.course}`,
+      }
+    case 'papel':
+      return {
+        users: db.users.filter((u) => u.status === 'ativo' && u.role === audience.role),
+        label: ROLE_PLURAL[audience.role],
+      }
   }
 }
 
@@ -157,6 +177,8 @@ export async function enviarNotificacao(userId: string, input: NovaNotificacao):
   const db = await loadDb()
   const sender = requireRole(db, userId, ['admin', 'organizador'])
   const title = requireText(input.title, 'Título')
+  if (title.length > 60) throw new Error('O título não pode ter mais de 60 caracteres.')
+  const message = input.message?.trim() || undefined
   const { users, label } = resolveAudience(db, sender, input.audience)
   if (users.length === 0) throw new Error('Não há destinatários para esta notificação.')
 
@@ -176,12 +198,15 @@ export async function enviarNotificacao(userId: string, input: NovaNotificacao):
     sendAt,
     status: scheduled ? 'agendada' : 'enviada',
     link: input.link ?? null,
+    message,
+    sentBy: sender.id,
   }
 
   db.broadcasts.push(broadcast)
   if (!scheduled) {
     for (const user of users) {
-      pushNotification(db, user.id, title, input.type, typeLabel, broadcast.link)
+      const notification = pushNotification(db, user.id, title, input.type, typeLabel, broadcast.link)
+      if (message) notification.message = message
     }
   }
 

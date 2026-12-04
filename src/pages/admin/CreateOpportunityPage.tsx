@@ -24,6 +24,7 @@ import {
 } from '../../data/formularioOportunidade'
 import type { CampoOportunidade, OportunidadeForm } from '../../data/formularioOportunidade'
 import { interessesDisponiveis } from '../../data/formularioUtilizador'
+import { numero } from '../../data/notificacoesAdmin'
 import { OPPORTUNITY_TYPE_TONE } from '../../data/oportunidades'
 import { useDb } from '../../data/useDb'
 import { useDocumentTitle } from '../../hooks/useDocumentTitle'
@@ -222,7 +223,7 @@ function CreateOpportunityForm({ db, admin }: FormProps) {
             />
             {form.interest && (
               <Checkbox
-                label={`Notificar utilizadores com interesse em “${form.interest}” (${audienceCount.toLocaleString('pt-PT')})`}
+                label={`Notificar utilizadores com interesse em “${form.interest}” (${numero(audienceCount)})`}
                 checked={form.notify}
                 onChange={(event) => update('notify', event.target.checked)}
               />

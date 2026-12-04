@@ -144,6 +144,9 @@ function NotificationsPage() {
                             {!notification.read && <span className="sr-only">Por ler: </span>}
                             {notification.title}
                           </button>
+                          {notification.message && (
+                            <span className="notifications__message">{notification.message}</span>
+                          )}
                           <span className="notifications__meta">
                             {joinMeta(notification.categoryLabel, formatRelative(notification.createdAt))}
                           </span>
