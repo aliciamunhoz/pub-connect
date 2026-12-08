@@ -58,6 +58,7 @@ const DEFAULT_PREFS: Required<NotificationPrefs> = {
   validacao: true,
   capacidade: true,
   email: false,
+  app: true,
 }
 
 const WEEK = 7 * 86400000

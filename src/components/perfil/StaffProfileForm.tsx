@@ -1,0 +1,414 @@
+import { useRef, useState } from 'react'
+import type { ChangeEvent, FormEvent, KeyboardEvent } from 'react'
+import { useNavigate } from 'react-router-dom'
+import Button from '../ui/Button'
+import Card from '../ui/Card'
+import Chip from '../ui/Chip'
+import Input from '../ui/Input'
+import Select from '../ui/Select'
+import Textarea from '../ui/Textarea'
+import Toggle from '../ui/Toggle'
+import { useToast } from '../../context/useToast'
+import { LOGO_ACCEPT, gerarLogo } from '../../data/nucleo'
+import {
+  BIO_MAX,
+  CAMPOS_PERFIL_STAFF,
+  IDIOMAS,
+  atualizarPerfilStaff,
+  cargosDisponiveis,
+  entidadesDisponiveis,
+  erroDaFoto,
+  formularioDoPerfilStaff,
+  iniciais,
+  interessesDoPerfil,
+  papelDoPerfil,
+  resumoDeAtividade,
+  rotulosDoPerfil,
+  validarPerfilStaff,
+} from '../../data/perfilStaff'
+import type { CampoPerfilStaff, PerfilStaffForm } from '../../data/perfilStaff'
+import type { AppData, Language, StaffUser } from '../../types'
+import '../admin/UserForm.css'
+import './StaffProfileForm.css'
+
+export type StaffProfileFormProps = {
+  db: AppData
+  user: StaffUser
+  homePath: string
+}
+
+const fieldId = (field: CampoPerfilStaff) => `perfil-staff-${field}`
+
+function Avatar({ src, initials, size }: { src: string; initials: string; size: 'lg' | 'md' }) {
+  const className = `staff-profile__avatar staff-profile__avatar--${size}`
+  if (src) return <img className={className} src={src} alt="" />
+  return (
+    <span className={className} aria-hidden="true">
+      {initials}
+    </span>
+  )
+}
+
+function StaffProfileForm({ db, user, homePath }: StaffProfileFormProps) {
+  const toast = useToast()
+  const navigate = useNavigate()
+  const fileRef = useRef<HTMLInputElement>(null)
+  const [form, setForm] = useState<PerfilStaffForm>(() => formularioDoPerfilStaff(user))
+  const [touched, setTouched] = useState<Partial<Record<CampoPerfilStaff, boolean>>>({})
+  const [submitted, setSubmitted] = useState(false)
+  const [photoError, setPhotoError] = useState<string | null>(null)
+  const [adding, setAdding] = useState(false)
+  const [newInterest, setNewInterest] = useState('')
+  const [interestError, setInterestError] = useState<string | undefined>()
+  const [busy, setBusy] = useState(false)
+
+  const labels = rotulosDoPerfil(user)
+  const errors = validarPerfilStaff(form)
+  const errorOf = (field: CampoPerfilStaff) => (submitted || touched[field] ? errors[field] : undefined)
+  const initials = iniciais(form.name, user.initials)
+  const interests = interessesDoPerfil(user, form)
+  const role = papelDoPerfil(user)
+  const roleLabel = user.roleLabel || role
+
+  const update = <K extends keyof PerfilStaffForm>(key: K, value: PerfilStaffForm[K]) =>
+    setForm((current) => ({ ...current, [key]: value }))
+  const touch = (field: CampoPerfilStaff) => setTouched((current) => ({ ...current, [field]: true }))
+
+  const toggleInterest = (interest: string) =>
+    update(
+      'interests',
+      form.interests.includes(interest) ? form.interests.filter((item) => item !== interest) : [...form.interests, interest],
+    )
+
+  const closeAdd = () => {
+    setAdding(false)
+    setNewInterest('')
+    setInterestError(undefined)
+  }
+
+  const addInterest = () => {
+    const value = newInterest.trim()
+    if (!value) {
+      setInterestError('Erro: escreve um interesse')
+      return
+    }
+    if (value.length > 30) {
+      setInterestError('Erro: usa no máximo 30 caracteres')
+      return
+    }
+    const existing = interests.find((item) => item.toLowerCase() === value.toLowerCase()) ?? value
+    if (!form.interests.includes(existing)) update('interests', [...form.interests, existing])
+    closeAdd()
+  }
+
+  const handleInterestKey = (event: KeyboardEvent<HTMLInputElement>) => {
+    if (event.key === 'Enter') {
+      event.preventDefault()
+      addInterest()
+    }
+    if (event.key === 'Escape') closeAdd()
+  }
+
+  const choosePhoto = async (event: ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0]
+    event.target.value = ''
+    if (!file) return
+    const error = erroDaFoto(file)
+    if (error) {
+      setPhotoError(error)
+      return
+    }
+    try {
+      update('avatar', await gerarLogo(file))
+      setPhotoError(null)
+    } catch {
+      setPhotoError('Erro: não foi possível ler a imagem. Experimenta outro ficheiro.')
+    }
+  }
+
+  const submit = async (event: FormEvent) => {
+    event.preventDefault()
+    setSubmitted(true)
+    const first = CAMPOS_PERFIL_STAFF.find((field) => errors[field])
+    if (first) {
+      document.getElementById(fieldId(first))?.focus()
+      toast.info('Corrige os campos assinalados antes de guardar.')
+      return
+    }
+    setBusy(true)
+    try {
+      const saved = await atualizarPerfilStaff(user.id, form)
+      setForm(formularioDoPerfilStaff(saved))
+      setSubmitted(false)
+      setTouched({})
+      toast.success('Perfil guardado')
+    } catch (err) {
+      toast.info(err instanceof Error ? err.message : 'Não foi possível guardar o perfil.')
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  const previewInterests = form.interests.slice(0, 3)
+
+  return (
+    <div className="user-form">
+      <nav className="user-form__breadcrumb" aria-label="Caminho">
+        <ol>
+          <li>Conta</li>
+          <li aria-current="page">O meu perfil</li>
+        </ol>
+      </nav>
+
+      <header className="user-form__header">
+        <h1 className="user-form__title">Editar o meu perfil</h1>
+        <p className="user-form__subtitle">Personaliza como apareces na UPB Connect · campos com * são obrigatórios</p>
+      </header>
+
+      <form className="user-form__layout staff-profile__layout" noValidate onSubmit={submit}>
+        <Card as="section" className="user-form__card" aria-labelledby="perfil-staff-publico">
+          <h2 id="perfil-staff-publico" className="user-form__card-title">
+            Perfil público
+          </h2>
+
+          <div className="staff-profile__photo">
+            <Avatar src={form.avatar} initials={initials} size="lg" />
+            <div className="staff-profile__photo-text">
+              <span className="staff-profile__photo-title">Foto de perfil</span>
+              <span className="user-form__muted">JPG ou PNG, quadrada, até 2 MB</span>
+              {photoError && (
+                <span className="staff-profile__error" role="alert">
+                  {photoError}
+                </span>
+              )}
+            </div>
+            <div className="staff-profile__photo-actions">
+              <input
+                ref={fileRef}
+                type="file"
+                accept={LOGO_ACCEPT}
+                className="sr-only"
+                tabIndex={-1}
+                aria-hidden="true"
+                onChange={choosePhoto}
+              />
+              <Button variant="secondary" onClick={() => fileRef.current?.click()}>
+                Alterar foto
+              </Button>
+              <button
+                type="button"
+                className="staff-profile__link"
+                disabled={!form.avatar}
+                onClick={() => {
+                  update('avatar', '')
+                  setPhotoError(null)
+                }}
+              >
+                Remover
+              </button>
+            </div>
+          </div>
+
+          <div className="user-form__row user-form__row--2">
+            <Input
+              id={fieldId('name')}
+              label="Nome completo"
+              required
+              autoComplete="name"
+              value={form.name}
+              error={errorOf('name')}
+              onBlur={() => touch('name')}
+              onChange={(event) => update('name', event.target.value)}
+            />
+            <Input
+              className="staff-profile__readonly"
+              label="Email institucional"
+              required
+              type="email"
+              value={user.email}
+              readOnly
+              hint="Gerido pelos Serviços Académicos — não editável"
+            />
+          </div>
+
+          <div className="user-form__row user-form__row--3">
+            <Select
+              label="Papel"
+              value={role}
+              disabled
+              options={[{ value: role, label: role }]}
+            />
+            <Select
+              label={labels.entity}
+              value={form.entity}
+              options={entidadesDisponiveis(db, user)}
+              onChange={(event) => update('entity', event.target.value)}
+            />
+            <Select
+              label={labels.position}
+              value={form.position}
+              options={cargosDisponiveis(db, user)}
+              onChange={(event) => update('position', event.target.value)}
+            />
+          </div>
+
+          <Textarea
+            id={fieldId('bio')}
+            label={`Bio (até ${BIO_MAX} caracteres)`}
+            rows={3}
+            value={form.bio}
+            error={errorOf('bio')}
+            hint={`${form.bio.trim().length}/${BIO_MAX} caracteres`}
+            onBlur={() => touch('bio')}
+            onChange={(event) => update('bio', event.target.value)}
+          />
+
+          <div className="user-form__row user-form__row--3">
+            <Select
+              label="Idioma preferido"
+              value={form.language}
+              options={IDIOMAS}
+              onChange={(event) => update('language', event.target.value as Language)}
+            />
+            <Input
+              id={fieldId('contact')}
+              label={labels.contact}
+              placeholder={labels.contactPlaceholder}
+              value={form.contact}
+              error={errorOf('contact')}
+              onBlur={() => touch('contact')}
+              onChange={(event) => update('contact', event.target.value)}
+            />
+            <Input
+              id={fieldId('linkedin')}
+              label="LinkedIn / portefólio"
+              placeholder="linkedin.com/in/nome"
+              value={form.linkedin}
+              error={errorOf('linkedin')}
+              onBlur={() => touch('linkedin')}
+              onChange={(event) => update('linkedin', event.target.value)}
+            />
+          </div>
+
+          <fieldset className="user-form__fieldset">
+            <legend className="user-form__legend">Interesses (usados nas recomendações)</legend>
+            <div className="user-form__chips">
+              {interests.map((interest) => (
+                <Chip key={interest} active={form.interests.includes(interest)} onClick={() => toggleInterest(interest)}>
+                  {interest}
+                </Chip>
+              ))}
+              {!adding && <Chip onClick={() => setAdding(true)}>+ Adicionar</Chip>}
+            </div>
+            {adding && (
+              <div className="staff-profile__add">
+                <Input
+                  label="Novo interesse"
+                  autoFocus
+                  maxLength={30}
+                  value={newInterest}
+                  error={interestError}
+                  onChange={(event) => setNewInterest(event.target.value)}
+                  onKeyDown={handleInterestKey}
+                />
+                <div className="staff-profile__add-actions">
+                  <Button size="sm" onClick={addInterest}>
+                    Adicionar
+                  </Button>
+                  <Button size="sm" variant="secondary" onClick={closeAdd}>
+                    Cancelar
+                  </Button>
+                </div>
+              </div>
+            )}
+          </fieldset>
+
+          <fieldset className="user-form__fieldset">
+            <legend className="user-form__legend">Privacidade e visibilidade</legend>
+            <div className="staff-profile__toggles">
+              <Toggle
+                label="Perfil visível para outros membros"
+                checked={form.visible}
+                onChange={(event) => update('visible', event.target.checked)}
+              />
+              <Toggle
+                label={labels.showContact}
+                checked={form.showContact}
+                onChange={(event) => update('showContact', event.target.checked)}
+              />
+              <Toggle
+                label="Aparecer em “Pessoas que talvez conheças”"
+                checked={form.suggestions}
+                onChange={(event) => update('suggestions', event.target.checked)}
+              />
+            </div>
+          </fieldset>
+
+          <div className="user-form__actions">
+            <Button variant="secondary" disabled={busy} onClick={() => navigate(homePath)}>
+              Cancelar
+            </Button>
+            <Button type="submit" disabled={busy}>
+              Guardar perfil
+            </Button>
+          </div>
+        </Card>
+
+        <div className="user-form__aside staff-profile__aside">
+          <Card as="section" className="user-form__card" aria-labelledby="perfil-staff-previsualizacao">
+            <h2 id="perfil-staff-previsualizacao" className="user-form__card-title">
+              Pré-visualização do perfil
+            </h2>
+            <div className="staff-profile__person">
+              <Avatar src={form.avatar} initials={initials} size="md" />
+              <div className="user-form__person-text">
+                <span className="staff-profile__name">{form.name.trim() || user.name}</span>
+                <span className="user-form__muted">
+                  {roleLabel} · {form.entity}
+                </span>
+              </div>
+            </div>
+            {form.bio.trim() && <p className="staff-profile__bio">{form.bio.trim()}</p>}
+            {previewInterests.length > 0 && (
+              <div className="user-form__chips">
+                {previewInterests.map((interest) => (
+                  <Chip key={interest} active>
+                    {interest}
+                  </Chip>
+                ))}
+              </div>
+            )}
+            <p className="user-form__muted">{resumoDeAtividade(db, user)}</p>
+            {!form.visible && <p className="user-form__muted">O perfil está oculto para outros membros.</p>}
+          </Card>
+
+          <Card as="section" className="user-form__card" aria-labelledby="perfil-staff-notificacoes">
+            <h2 id="perfil-staff-notificacoes" className="user-form__card-title">
+              Notificações
+            </h2>
+            <p className="user-form__muted">Escolhe como recebes alertas e recomendações.</p>
+            <div className="staff-profile__toggles">
+              <Toggle
+                label="Notificações na app"
+                checked={form.notifyApp}
+                onChange={(event) => update('notifyApp', event.target.checked)}
+              />
+              <Toggle
+                label="Resumo semanal por email"
+                checked={form.weeklyEmail}
+                onChange={(event) => update('weeklyEmail', event.target.checked)}
+              />
+              <Toggle
+                label="Recomendações personalizadas"
+                checked={form.recommendations}
+                onChange={(event) => update('recommendations', event.target.checked)}
+              />
+            </div>
+          </Card>
+        </div>
+      </form>
+    </div>
+  )
+}
+
+export default StaffProfileForm
