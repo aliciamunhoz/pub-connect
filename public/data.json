@@ -75,6 +75,12 @@
       "course": "Gestão",
       "year": 1,
       "international": true,
+      "interests": [
+        "Empreendedorismo",
+        "Carreira",
+        "Internacional",
+        "Cultura"
+      ],
       "status": "ativo"
     },
     {
@@ -87,6 +93,11 @@
       "course": "Engenharia Informática",
       "year": 3,
       "international": false,
+      "interests": [
+        "Tecnologia",
+        "Programação",
+        "Investigação"
+      ],
       "status": "ativo"
     },
     {
@@ -99,6 +110,10 @@
       "course": "Design",
       "year": 2,
       "international": false,
+      "interests": [
+        "Cultura",
+        "Design"
+      ],
       "status": "ativo"
     },
     {
@@ -111,6 +126,10 @@
       "course": "Engenharia Civil",
       "year": 1,
       "international": false,
+      "interests": [
+        "Investigação",
+        "Desporto"
+      ],
       "status": "ativo"
     },
     {
@@ -123,6 +142,10 @@
       "course": "Engenharia Civil",
       "year": 1,
       "international": false,
+      "interests": [
+        "Investigação",
+        "Desporto"
+      ],
       "status": "inativo"
     },
     {
@@ -135,6 +158,10 @@
       "course": "Design",
       "year": 3,
       "international": false,
+      "interests": [
+        "Cultura",
+        "Design"
+      ],
       "status": "pedido-pendente"
     },
     {
@@ -147,6 +174,11 @@
       "course": "Engenharia Informática",
       "year": 2,
       "international": false,
+      "interests": [
+        "Tecnologia",
+        "Programação",
+        "Workshops"
+      ],
       "status": "ativo"
     },
     {
@@ -159,6 +191,11 @@
       "course": "Gestão",
       "year": 1,
       "international": false,
+      "interests": [
+        "Empreendedorismo",
+        "Carreira",
+        "Tecnologia"
+      ],
       "status": "ativo"
     },
     {
@@ -171,6 +208,11 @@
       "course": "Design",
       "year": 2,
       "international": false,
+      "interests": [
+        "Cultura",
+        "Design",
+        "Voluntariado"
+      ],
       "status": "ativo"
     },
     {
@@ -183,6 +225,10 @@
       "course": "Engenharia Civil",
       "year": 3,
       "international": false,
+      "interests": [
+        "Investigação",
+        "Desporto"
+      ],
       "status": "ativo"
     },
     {
@@ -195,6 +241,11 @@
       "course": "Engenharia Informática",
       "year": 1,
       "international": false,
+      "interests": [
+        "Tecnologia",
+        "Programação",
+        "Voluntariado"
+      ],
       "status": "ativo"
     },
     {
@@ -207,6 +258,11 @@
       "course": "Engenharia Informática",
       "year": 1,
       "international": false,
+      "interests": [
+        "Tecnologia",
+        "Programação",
+        "Desporto"
+      ],
       "status": "ativo"
     },
     {
@@ -219,6 +275,10 @@
       "course": "Design",
       "year": 3,
       "international": false,
+      "interests": [
+        "Cultura",
+        "Design"
+      ],
       "status": "ativo"
     },
     {
@@ -231,6 +291,10 @@
       "course": "Gestão",
       "year": 2,
       "international": false,
+      "interests": [
+        "Empreendedorismo",
+        "Carreira"
+      ],
       "status": "ativo"
     },
     {
@@ -243,6 +307,10 @@
       "course": "Engenharia Civil",
       "year": 1,
       "international": false,
+      "interests": [
+        "Investigação",
+        "Desporto"
+      ],
       "status": "ativo"
     },
     {
@@ -255,6 +323,10 @@
       "course": "Engenharia Informática",
       "year": 3,
       "international": false,
+      "interests": [
+        "Tecnologia",
+        "Programação"
+      ],
       "status": "ativo"
     },
     {
@@ -267,6 +339,10 @@
       "course": "Engenharia Civil",
       "year": 1,
       "international": false,
+      "interests": [
+        "Investigação",
+        "Desporto"
+      ],
       "status": "ativo"
     },
     {
@@ -279,6 +355,10 @@
       "course": "Design",
       "year": 2,
       "international": false,
+      "interests": [
+        "Cultura",
+        "Design"
+      ],
       "status": "ativo"
     },
     {
@@ -291,6 +371,10 @@
       "course": "Engenharia Informática",
       "year": 3,
       "international": false,
+      "interests": [
+        "Tecnologia",
+        "Programação"
+      ],
       "status": "ativo"
     },
     {
@@ -303,6 +387,11 @@
       "course": "Gestão",
       "year": 2,
       "international": false,
+      "interests": [
+        "Empreendedorismo",
+        "Carreira",
+        "Internacional"
+      ],
       "status": "ativo"
     },
     {
@@ -315,6 +404,10 @@
       "course": "Engenharia Informática",
       "year": 2,
       "international": false,
+      "interests": [
+        "Tecnologia",
+        "Programação"
+      ],
       "status": "ativo"
     },
     {
@@ -327,6 +420,10 @@
       "course": "Engenharia Informática",
       "year": 1,
       "international": false,
+      "interests": [
+        "Tecnologia",
+        "Programação"
+      ],
       "status": "ativo"
     },
     {
@@ -339,6 +436,10 @@
       "course": "Engenharia Informática",
       "year": 3,
       "international": false,
+      "interests": [
+        "Tecnologia",
+        "Programação"
+      ],
       "status": "ativo"
     }
   ],

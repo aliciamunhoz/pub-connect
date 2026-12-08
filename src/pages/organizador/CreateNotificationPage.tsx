@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import type { FormEvent } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
+import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import Button from '../../components/ui/Button'
 import Card from '../../components/ui/Card'
 import Chip from '../../components/ui/Chip'
@@ -18,7 +18,7 @@ import {
   TIPOS_NOTIFICACAO_ORG,
   alcanceOrg,
   destinosDoOrganizador,
-  formularioNotificacaoOrgVazio,
+  formularioParaDivulgar,
   paraNotificacaoOrg,
   resumoDaMensagem,
   validarNotificacaoOrg,
@@ -39,7 +39,8 @@ function plural(count: number, one: string, many: string) {
 function CreateNotificationForm({ db, sender }: { db: AppData; sender: User }) {
   const navigate = useNavigate()
   const toast = useToast()
-  const [form, setForm] = useState<NotificacaoOrgForm>(formularioNotificacaoOrgVazio)
+  const [params] = useSearchParams()
+  const [form, setForm] = useState<NotificacaoOrgForm>(() => formularioParaDivulgar(db, sender, params.get('evento')))
   const [touched, setTouched] = useState<Partial<Record<CampoNotificacaoOrg, boolean>>>({})
   const [submitted, setSubmitted] = useState(false)
   const [confirming, setConfirming] = useState(false)
@@ -54,17 +55,24 @@ function CreateNotificationForm({ db, sender }: { db: AppData; sender: User }) {
   const destinations = destinosDoOrganizador(db, sender, form.filter)
   const destination = destinations.find((item) => item.value === form.recipients)
   const isGroup = destination?.kind === 'grupo'
+  const isInterest = destination?.kind === 'interesse'
   const reach = alcanceOrg(db, sender, form)
   const scheduled = form.when === 'agendar' && !!form.sendAt
   const channelLabel = CANAIS.find((item) => item.value === form.channel)?.label.toLowerCase() ?? ''
   const titleLength = form.title.trim().length
   const source = sender.role === 'estudante' ? sender.name : sender.entity
 
-  const audienceText = destination
-    ? isGroup
+  const audienceText = !destination
+    ? plural(reach, '1 utilizador', '{n} utilizadores')
+    : isGroup
       ? `${plural(reach, '1 membro', 'os {n} membros')} de ${destination.name}`
-      : `${plural(reach, '1 inscrito', 'os {n} inscritos')} em ${destination.name}`
-    : plural(reach, '1 utilizador', '{n} utilizadores')
+      : isInterest
+        ? plural(
+            reach,
+            `1 estudante com interesse em ${destination.interest} que ainda não está inscrito`,
+            `os {n} estudantes com interesse em ${destination.interest} que ainda não estão inscritos`,
+          )
+        : `${plural(reach, '1 inscrito', 'os {n} inscritos')} em ${destination.name}`
 
   const review = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
@@ -193,8 +201,14 @@ function CreateNotificationForm({ db, sender }: { db: AppData; sender: User }) {
               <Select
                 id="notificacao-org-filtro"
                 label="Filtrar por"
-                disabled={isGroup}
-                options={isGroup ? [{ value: form.filter, label: 'Todos os membros' }] : FILTROS_INSCRITOS}
+                disabled={isGroup || isInterest}
+                options={
+                  isGroup
+                    ? [{ value: form.filter, label: 'Todos os membros' }]
+                    : isInterest
+                      ? [{ value: form.filter, label: 'Ainda não inscritos' }]
+                      : FILTROS_INSCRITOS
+                }
                 value={form.filter}
                 onChange={(event) => update('filter', event.target.value as FiltroInscritos)}
               />

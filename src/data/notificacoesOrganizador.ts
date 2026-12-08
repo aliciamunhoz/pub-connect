@@ -1,5 +1,5 @@
-import type { AppData, BroadcastChannel, BroadcastType, RegistrationStatus, User } from '../types'
-import { toTime } from '../utils/format'
+import type { AcademicEvent, AppData, BroadcastChannel, BroadcastType, RegistrationStatus, User } from '../types'
+import { formatDate, formatTime, joinMeta, toTime } from '../utils/format'
 import { resolveAudience } from './admin'
 import type { Audiencia, NovaNotificacao } from './admin'
 import { TITULO_MAX, numero } from './notificacoesAdmin'
@@ -47,7 +47,14 @@ export type ErrosNotificacaoOrg = Partial<Record<CampoNotificacaoOrg, string>>
 
 export const CAMPOS_NOTIFICACAO_ORG: CampoNotificacaoOrg[] = ['type', 'title', 'message', 'recipients', 'sendAt']
 
-export type DestinoOrg = { value: string; label: string; name: string; kind: 'evento' | 'grupo'; count: number }
+export type DestinoOrg = {
+  value: string
+  label: string
+  name: string
+  kind: 'evento' | 'grupo' | 'interesse'
+  count: number
+  interest?: string
+}
 
 export function formularioNotificacaoOrgVazio(): NotificacaoOrgForm {
   return {
@@ -62,14 +69,20 @@ export function formularioNotificacaoOrgVazio(): NotificacaoOrgForm {
   }
 }
 
-type AudienciaOrg = Extract<Audiencia, { kind: 'inscritos' } | { kind: 'membros' }>
+type AudienciaOrg = Extract<Audiencia, { kind: 'inscritos' } | { kind: 'membros' } | { kind: 'interesse' }>
 
 function audienciaDe(recipients: string, filter: FiltroInscritos): AudienciaOrg | null {
-  const [kind, id] = recipients.split(':')
+  const [kind, id, ...rest] = recipients.split(':')
   if (!id) return null
   if (kind === 'evento') return { kind: 'inscritos', eventId: id, statuses: ESTADOS_POR_FILTRO[filter] }
   if (kind === 'grupo') return { kind: 'membros', groupId: id }
+  const interest = rest.join(':')
+  if (kind === 'interesse' && interest) return { kind: 'interesse', interest, eventId: id }
   return null
+}
+
+function destinoDeInteresse(eventId: string, interest: string): string {
+  return `interesse:${eventId}:${interest}`
 }
 
 function contar(db: AppData, sender: User, audience: Audiencia): number {
@@ -80,8 +93,8 @@ function contar(db: AppData, sender: User, audience: Audiencia): number {
   }
 }
 
-export function destinosDoOrganizador(db: AppData, sender: User, filter: FiltroInscritos, reference = now()): DestinoOrg[] {
-  const events = db.events
+function eventosDoOrganizador(db: AppData, sender: User, reference: string): AcademicEvent[] {
+  return db.events
     .filter(
       (event) =>
         event.createdBy === sender.id &&
@@ -89,7 +102,11 @@ export function destinosDoOrganizador(db: AppData, sender: User, filter: FiltroI
         event.date >= reference.slice(0, 10),
     )
     .sort((a, b) => toTime(a.date) - toTime(b.date))
-    .map((event) => {
+}
+
+export function destinosDoOrganizador(db: AppData, sender: User, filter: FiltroInscritos, reference = now()): DestinoOrg[] {
+  const ownEvents = eventosDoOrganizador(db, sender, reference)
+  const events = ownEvents.map((event) => {
       const count = contar(db, sender, { kind: 'inscritos', eventId: event.id, statuses: ESTADOS_POR_FILTRO[filter] })
       return {
         value: `evento:${event.id}`,
@@ -99,6 +116,22 @@ export function destinosDoOrganizador(db: AppData, sender: User, filter: FiltroI
         count,
       }
     })
+  const interested = ownEvents
+    .filter((event) => event.status === 'publicado')
+    .flatMap((event) =>
+      (event.interests ?? []).map((interest) => {
+        const count = contar(db, sender, { kind: 'interesse', interest, eventId: event.id })
+        return {
+          value: destinoDeInteresse(event.id, interest),
+          label: `Interessados em ${interest} · ${event.title} (${numero(count)})`,
+          name: event.title,
+          kind: 'interesse' as const,
+          count,
+          interest,
+        }
+      }),
+    )
+    .filter((item) => item.count > 0)
   const groups = db.groups
     .filter((group) => group.managerId === sender.id && group.status === 'ativo')
     .sort((a, b) => a.name.localeCompare(b.name, 'pt'))
@@ -112,7 +145,7 @@ export function destinosDoOrganizador(db: AppData, sender: User, filter: FiltroI
         count,
       }
     })
-  return [...events, ...groups]
+  return [...events, ...interested, ...groups]
 }
 
 export function alcanceOrg(db: AppData, sender: User, form: NotificacaoOrgForm): number {
@@ -146,7 +179,37 @@ export function paraNotificacaoOrg(form: NotificacaoOrgForm): NovaNotificacao {
     audience,
     channel: form.channel,
     sendAt: form.when === 'agendar' ? form.sendAt : undefined,
-    link: audience.kind === 'inscritos' ? { type: 'event', id: audience.eventId } : { type: 'group', id: audience.groupId },
+    link:
+      audience.kind === 'membros'
+        ? { type: 'group', id: audience.groupId }
+        : audience.eventId
+          ? { type: 'event', id: audience.eventId }
+          : null,
+  }
+}
+
+export function formularioParaDivulgar(
+  db: AppData,
+  sender: User,
+  eventId: string | null,
+  reference = now(),
+): NotificacaoOrgForm {
+  const form = formularioNotificacaoOrgVazio()
+  const event = eventId ? eventosDoOrganizador(db, sender, reference).find((item) => item.id === eventId) : undefined
+  if (!event) return form
+  const interest =
+    event.status === 'publicado'
+      ? event.interests?.find((item) => contar(db, sender, { kind: 'interesse', interest: item, eventId: event.id }) > 0)
+      : undefined
+  const when = joinMeta(formatDate(event.date), formatTime(event.date), event.location)
+  return {
+    ...form,
+    type: 'outro',
+    recipients: interest ? destinoDeInteresse(event.id, interest) : `evento:${event.id}`,
+    title: `Não percas: ${event.title}`.slice(0, TITULO_MAX),
+    message: interest
+      ? `Achamos que te pode interessar: ${event.title}, ${when}. Inscreve-te na Agenda Académica.`
+      : `Lembrete: ${event.title}, ${when}.`,
   }
 }
 

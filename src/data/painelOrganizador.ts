@@ -1,5 +1,6 @@
 import type { AcademicEvent, AppData, User } from '../types'
 import { toTime } from '../utils/format'
+import { interessadosPorConvidar } from './admin'
 import { occupancy } from './agenda'
 import { isOwnEvent } from './organizador'
 import { organizerManagePath } from '../routeTable'
@@ -72,10 +73,14 @@ export function sugestoesOrganizador(db: AppData, user: User, reference = Date.n
     })
   }
 
-  const next = upcoming[0]
-  const topic = next?.interests?.[0]
-  if (next && topic) {
-    const count = db.users.filter((item) => item.role === 'estudante' && item.interests?.includes(topic)).length
+  const promotion = upcoming
+    .filter((event) => event.status === 'publicado')
+    .flatMap((event) =>
+      (event.interests ?? []).map((topic) => ({ event, topic, count: interessadosPorConvidar(db, event, topic).length })),
+    )
+    .find((item) => item.count > 0)
+  if (promotion) {
+    const { event: next, topic, count } = promotion
     suggestions.push({
       id: 'interesse',
       text: `${count} ${count === 1 ? 'estudante' : 'estudantes'} com interesse em ${topic}`,

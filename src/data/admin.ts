@@ -116,7 +116,7 @@ export type Audiencia =
   | { kind: 'estudantes' }
   | { kind: 'inscritos'; eventId: string; statuses?: RegistrationStatus[] }
   | { kind: 'membros'; groupId: string }
-  | { kind: 'interesse'; interest: string }
+  | { kind: 'interesse'; interest: string; eventId?: string }
   | { kind: 'curso'; course: string }
   | { kind: 'papel'; role: Role }
 
@@ -136,6 +136,19 @@ const ROLE_PLURAL: Record<Role, string> = {
   admin: 'Administradores',
 }
 
+const INSCRICAO_ATIVA: RegistrationStatus[] = ['pendente', 'confirmada', 'lista-espera']
+
+export function interessadosPorConvidar(db: AppData, event: AcademicEvent, interest: string): User[] {
+  const registered = new Set(
+    db.registrations
+      .filter((r) => r.eventId === event.id && INSCRICAO_ATIVA.includes(r.status))
+      .map((r) => r.userId),
+  )
+  return db.users.filter(
+    (u) => u.role === 'estudante' && u.status === 'ativo' && u.interests?.includes(interest) && !registered.has(u.id),
+  )
+}
+
 export function resolveAudience(db: AppData, sender: User, audience: Audiencia): { users: User[]; label: string } {
   if (sender.role === 'organizador') {
     const denied = 'Só podes enviar notificações aos inscritos dos teus eventos e aos membros dos teus grupos.'
@@ -145,6 +158,9 @@ export function resolveAudience(db: AppData, sender: User, audience: Audiencia):
     } else if (audience.kind === 'membros') {
       const group = db.groups.find((g) => g.id === audience.groupId)
       if (!group || group.managerId !== sender.id) throw new Error(denied)
+    } else if (audience.kind === 'interesse' && audience.eventId) {
+      const event = db.events.find((e) => e.id === audience.eventId)
+      if (!event || event.createdBy !== sender.id || !event.interests?.includes(audience.interest)) throw new Error(denied)
     } else {
       throw new Error(denied)
     }
@@ -171,11 +187,17 @@ export function resolveAudience(db: AppData, sender: User, audience: Audiencia):
       const ids = new Set(group.memberIds)
       return { users: db.users.filter((u) => u.status === 'ativo' && ids.has(u.id)), label: `Membros de ${group.name}` }
     }
-    case 'interesse':
+    case 'interesse': {
+      if (audience.eventId) {
+        const event = db.events.find((e) => e.id === audience.eventId)
+        if (!event) throw new Error('Evento não encontrado.')
+        return { users: interessadosPorConvidar(db, event, audience.interest), label: `Interesse: ${audience.interest}` }
+      }
       return {
         users: db.users.filter((u) => u.status === 'ativo' && u.interests?.includes(audience.interest)),
         label: `Interesse: ${audience.interest}`,
       }
+    }
     case 'curso':
       return {
         users: db.users.filter((u) => u.status === 'ativo' && u.role === 'estudante' && u.course === audience.course),
