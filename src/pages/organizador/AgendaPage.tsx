@@ -15,6 +15,8 @@ function OrganizerAgendaPage() {
     <AgendaView
       db={db}
       subtitle="Todos os eventos da UPB"
+      calendar
+      contextualSubtitle
       headerActions={
         <Link to="/organizador/eventos/novo" className="btn btn--primary btn--md">
           + Criar evento
