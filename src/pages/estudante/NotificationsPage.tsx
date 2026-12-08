@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { useNavigate, useSearchParams } from 'react-router-dom'
+import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import Badge from '../../components/ui/Badge'
 import Button from '../../components/ui/Button'
 import Card from '../../components/ui/Card'
@@ -98,9 +98,16 @@ function NotificationsPage() {
           <h1 className="notifications__title">Notificações</h1>
           <p className="notifications__muted">{config.subtitle}</p>
         </div>
-        <Button variant="link" disabled={busy || unreadVisible.length === 0} onClick={markAll}>
-          {tab === 'todas' ? 'Marcar todas como lidas' : 'Marcar estas como lidas'}
-        </Button>
+        <div className="notifications__actions">
+          <Button variant="link" disabled={busy || unreadVisible.length === 0} onClick={markAll}>
+            {tab === 'todas' ? 'Marcar todas como lidas' : 'Marcar estas como lidas'}
+          </Button>
+          {user.role === 'organizador' && (
+            <Link to="/organizador/notificacoes/nova" className="btn btn--primary btn--md">
+              + Nova notificação
+            </Link>
+          )}
+        </div>
       </header>
 
       <Tabs

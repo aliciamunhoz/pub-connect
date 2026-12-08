@@ -12,6 +12,13 @@
   gap: var(--space-2);
 }
 
+.notifications__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+
 .notifications__heading {
   display: flex;
   flex-direction: column;
