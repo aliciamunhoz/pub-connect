@@ -164,20 +164,48 @@ export function precisaDeEdificio(form: LocalForm): boolean {
   return form.category !== '' && form.category !== 'edificios'
 }
 
-export function estadoDoCodigo(db: AppData, form: LocalForm): { taken: CampusLocation | undefined; available: boolean } {
-  const taken = localComCodigo(db, form.code)
+export function formularioDoLocal(location: CampusLocation): LocalForm {
+  return {
+    name: location.name,
+    category: location.category,
+    parentId: location.parentId ?? '',
+    floor: location.floor ?? '',
+    code: location.code ?? '',
+    description: location.description ?? '',
+    x: location.x,
+    y: location.y,
+    entrance: location.entrance ?? '',
+    capacity: location.capacity ? String(location.capacity) : '',
+    opens: location.opens ?? '',
+    closes: location.closes ?? '',
+    days: location.days ?? [],
+    amenities: location.amenities ?? [],
+    contact: location.contact ?? '',
+    photo: location.photo ?? '',
+    visible: location.visible ?? true,
+    eventVenue: location.eventVenue ?? false,
+    studySuggestion: location.studySuggestion ?? false,
+  }
+}
+
+export function estadoDoCodigo(
+  db: AppData,
+  form: LocalForm,
+  ignoreId?: string,
+): { taken: CampusLocation | undefined; available: boolean } {
+  const taken = localComCodigo(db, form.code, ignoreId)
   return { taken, available: !!form.code.trim() && !taken }
 }
 
-export function validarLocal(db: AppData, form: LocalForm, rascunho = false): ErrosLocal {
+export function validarLocal(db: AppData, form: LocalForm, rascunho = false, ignoreId?: string): ErrosLocal {
   const errors: ErrosLocal = {}
   const name = form.name.trim()
   if (!name) errors.name = 'Erro: indica o nome do local'
-  else if (db.locations.some((item) => normalizeText(item.name) === normalizeText(name))) {
+  else if (db.locations.some((item) => item.id !== ignoreId && normalizeText(item.name) === normalizeText(name))) {
     errors.name = 'Erro: já existe um local com este nome'
   }
   if (!form.category) errors.category = 'Erro: escolhe o tipo de local'
-  const { taken } = estadoDoCodigo(db, form)
+  const { taken } = estadoDoCodigo(db, form, ignoreId)
   if (taken) errors.code = `Erro: já existe um local com este código (${taken.name})`
   if (rascunho) return errors
 
@@ -197,11 +225,11 @@ export function validarLocal(db: AppData, form: LocalForm, rascunho = false): Er
 
 export type ItemChecklist = { label: string; done: boolean }
 
-export function checklist(db: AppData, form: LocalForm): ItemChecklist[] {
-  const { available } = estadoDoCodigo(db, form)
+export function checklist(db: AppData, form: LocalForm, ignoreId?: string): ItemChecklist[] {
+  const { available, taken } = estadoDoCodigo(db, form, ignoreId)
   return [
     { label: 'Nome e tipo', done: !!form.name.trim() && !!form.category },
-    { label: 'Código único', done: precisaDeEdificio(form) ? available : !estadoDoCodigo(db, form).taken },
+    { label: 'Código único', done: precisaDeEdificio(form) ? available : !taken },
     { label: 'Posição no mapa', done: form.x !== null && form.y !== null },
     { label: 'Horário', done: !!form.opens && !!form.closes && form.days.length > 0 },
     { label: 'Fotografia', done: !!form.photo },

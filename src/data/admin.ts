@@ -11,6 +11,7 @@ import type {
   Opportunity,
   OpportunityDetails,
   OpportunityType,
+  RegistrationStatus,
   Role,
   User,
 } from '../types'
@@ -113,7 +114,8 @@ export async function publicarOportunidade(userId: string, input: NovaOportunida
 export type Audiencia =
   | { kind: 'todos' }
   | { kind: 'estudantes' }
-  | { kind: 'inscritos'; eventId: string }
+  | { kind: 'inscritos'; eventId: string; statuses?: RegistrationStatus[] }
+  | { kind: 'membros'; groupId: string }
   | { kind: 'interesse'; interest: string }
   | { kind: 'curso'; course: string }
   | { kind: 'papel'; role: Role }
@@ -136,9 +138,16 @@ const ROLE_PLURAL: Record<Role, string> = {
 
 export function resolveAudience(db: AppData, sender: User, audience: Audiencia): { users: User[]; label: string } {
   if (sender.role === 'organizador') {
-    if (audience.kind !== 'inscritos') throw new Error('Só podes enviar notificações aos inscritos dos teus eventos.')
-    const event = db.events.find((e) => e.id === audience.eventId)
-    if (!event || event.createdBy !== sender.id) throw new Error('Só podes enviar notificações aos inscritos dos teus eventos.')
+    const denied = 'Só podes enviar notificações aos inscritos dos teus eventos e aos membros dos teus grupos.'
+    if (audience.kind === 'inscritos') {
+      const event = db.events.find((e) => e.id === audience.eventId)
+      if (!event || event.createdBy !== sender.id) throw new Error(denied)
+    } else if (audience.kind === 'membros') {
+      const group = db.groups.find((g) => g.id === audience.groupId)
+      if (!group || group.managerId !== sender.id) throw new Error(denied)
+    } else {
+      throw new Error(denied)
+    }
   }
 
   switch (audience.kind) {
@@ -148,12 +157,19 @@ export function resolveAudience(db: AppData, sender: User, audience: Audiencia):
       return { users: db.users.filter((u) => u.role === 'estudante' && u.status === 'ativo'), label: 'Todos os estudantes' }
     case 'inscritos': {
       if (!db.events.some((e) => e.id === audience.eventId)) throw new Error('Evento não encontrado.')
+      const statuses: RegistrationStatus[] = audience.statuses ?? ['confirmada', 'pendente']
       const ids = new Set(
         db.registrations
-          .filter((r) => r.eventId === audience.eventId && (r.status === 'confirmada' || r.status === 'pendente'))
+          .filter((r) => r.eventId === audience.eventId && statuses.includes(r.status))
           .map((r) => r.userId),
       )
       return { users: db.users.filter((u) => ids.has(u.id)), label: 'Inscritos no evento' }
+    }
+    case 'membros': {
+      const group = db.groups.find((g) => g.id === audience.groupId)
+      if (!group) throw new Error('Grupo não encontrado.')
+      const ids = new Set(group.memberIds)
+      return { users: db.users.filter((u) => u.status === 'ativo' && ids.has(u.id)), label: `Membros de ${group.name}` }
     }
     case 'interesse':
       return {
@@ -304,6 +320,64 @@ export async function adicionarLocal(userId: string, input: NovoLocal): Promise<
   }
 
   db.locations.push(location)
+  saveDb(db)
+  return location
+}
+
+export async function editarLocal(userId: string, locationId: string, input: NovoLocal): Promise<CampusLocation> {
+  const db = await loadDb()
+  requireRole(db, userId, ['admin'])
+  const location = db.locations.find((item) => item.id === locationId)
+  if (!location) throw new Error('Local não encontrado.')
+  const name = requireText(input.name, 'Nome')
+  if (!inRange(input.x) || !inRange(input.y)) throw new Error('As coordenadas x e y têm de estar entre 0 e 100.')
+  if (db.locations.some((l) => l.id !== locationId && l.name.toLowerCase() === name.toLowerCase())) {
+    throw new Error('Já existe um local com este nome.')
+  }
+  const code = input.code?.trim() || undefined
+  if (code) {
+    const existing = localComCodigo(db, code, locationId)
+    if (existing) throw new Error(`Já existe um local com este código (${existing.name}).`)
+  }
+  const parent = input.parentId ? db.locations.find((item) => item.id === input.parentId) : undefined
+  if (input.parentId && !parent) throw new Error('Edifício não encontrado.')
+  if (parent?.id === locationId) throw new Error('Um local não pode estar dentro de si próprio.')
+
+  const dx = input.x - location.x
+  const dy = input.y - location.y
+  const clamp = (value: number, size: number) => Math.min(Math.max(value, 0), 100 - size)
+  location.area = {
+    ...location.area,
+    x: clamp(location.area.x + dx, location.area.width),
+    y: clamp(location.area.y + dy, location.area.height),
+  }
+  Object.assign(location, {
+    name,
+    category: input.category,
+    categoryLabel: LOCATION_CATEGORY_LABELS[input.category],
+    building: input.building?.trim() || (parent ? null : location.building),
+    hours: input.hours?.trim() || location.hours,
+    info: input.info?.length ? input.info : location.info,
+    x: input.x,
+    y: input.y,
+    parentId: parent?.id ?? null,
+    code,
+    floor: input.floor,
+    description: input.description?.trim() || undefined,
+    capacity: input.capacity ?? null,
+    days: input.days,
+    opens: input.opens,
+    closes: input.closes,
+    amenities: input.amenities,
+    entrance: input.entrance,
+    contact: input.contact?.trim() || undefined,
+    photo: input.photo,
+    visible: input.visible ?? true,
+    eventVenue: input.eventVenue ?? false,
+    studySuggestion: input.studySuggestion ?? false,
+    status: input.rascunho ? 'rascunho' : 'publicado',
+  } satisfies Partial<CampusLocation>)
+
   saveDb(db)
   return location
 }
