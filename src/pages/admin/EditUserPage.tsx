@@ -296,6 +296,7 @@ function EditUserForm({ db, user, admin }: FormProps) {
 
       <RefuseRequestModal
         target={refusing && request ? request.title : null}
+        variant={request?.kind === 'permissao' ? 'permissao' : 'pedido'}
         busy={busy}
         onClose={() => setRefusing(false)}
         onConfirm={confirmRefuse}

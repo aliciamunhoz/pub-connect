@@ -8,16 +8,47 @@ import { MOTIVOS_RECUSA } from '../../data/painelAdmin'
 import type { Recusa } from '../../data/painelAdmin'
 import './AdminModals.css'
 
+export type RefuseRequestVariant = 'pedido' | 'permissao'
+
+const COPY: Record<
+  RefuseRequestVariant,
+  { title: string; description: string; message: string; placeholder: string; notify: string }
+> = {
+  pedido: {
+    title: 'Recusar pedido?',
+    description:
+      'O pedido vai ser recusado e quem o submeteu será avisado. Indica o motivo para que possa corrigir o pedido e voltar a submetê-lo.',
+    message: 'Mensagem para quem fez o pedido (opcional)',
+    placeholder: 'Acrescenta mais detalhes ao pedido e volta a submetê-lo.',
+    notify: 'Avisar por email e na app',
+  },
+  permissao: {
+    title: 'Recusar pedido de permissão?',
+    description:
+      'O pedido vai ser recusado e o utilizador mantém as permissões que já tinha. Indica o motivo para que possa corrigir o pedido e voltar a submetê-lo.',
+    message: 'Mensagem para o utilizador (opcional)',
+    placeholder: 'Acrescenta mais detalhes sobre o que pretendes fazer com esta permissão e volta a submeter o pedido.',
+    notify: 'Avisar o utilizador por email e na app',
+  },
+}
+
 export type RefuseRequestModalProps = {
   target: string | null
+  variant?: RefuseRequestVariant
   busy: boolean
   onClose: () => void
   onConfirm: (recusa: Recusa) => void
 }
 
-type BodyProps = { target: string; onChange: (recusa: Recusa) => void; recusa: Recusa }
+type BodyProps = {
+  target: string
+  variant: RefuseRequestVariant
+  onChange: (recusa: Recusa) => void
+  recusa: Recusa
+}
 
-function RefuseRequestBody({ target, recusa, onChange }: BodyProps) {
+function RefuseRequestBody({ target, variant, recusa, onChange }: BodyProps) {
+  const copy = COPY[variant]
   return (
     <div className="admin-modal__body">
       <p className="admin-modal__target">{target}</p>
@@ -29,14 +60,14 @@ function RefuseRequestBody({ target, recusa, onChange }: BodyProps) {
         onChange={(change) => onChange({ ...recusa, motivo: change.target.value })}
       />
       <Textarea
-        label="Mensagem para quem fez o pedido (opcional)"
+        label={copy.message}
         rows={3}
-        placeholder="Acrescenta mais detalhes ao pedido e volta a submetê-lo."
+        placeholder={copy.placeholder}
         value={recusa.mensagem}
         onChange={(change) => onChange({ ...recusa, mensagem: change.target.value })}
       />
       <Checkbox
-        label="Avisar por email e na app"
+        label={copy.notify}
         checked={recusa.notificar}
         onChange={(change) => onChange({ ...recusa, notificar: change.target.checked })}
       />
@@ -46,7 +77,7 @@ function RefuseRequestBody({ target, recusa, onChange }: BodyProps) {
 
 const initial = (): Recusa => ({ motivo: MOTIVOS_RECUSA[0].value, mensagem: '', notificar: true })
 
-function RefuseRequestModal({ target, busy, onClose, onConfirm }: RefuseRequestModalProps) {
+function RefuseRequestModal({ target, variant = 'pedido', busy, onClose, onConfirm }: RefuseRequestModalProps) {
   const [recusa, setRecusa] = useState<Recusa>(initial)
   const [shown, setShown] = useState<string | null>(null)
 
@@ -60,9 +91,9 @@ function RefuseRequestModal({ target, busy, onClose, onConfirm }: RefuseRequestM
       open={target !== null}
       onClose={onClose}
       icon="!"
-      title="Recusar pedido?"
+      title={COPY[variant].title}
       className="admin-modal"
-      description="O pedido vai ser recusado e quem o submeteu será avisado. Indica o motivo para que possa corrigir o pedido e voltar a submetê-lo."
+      description={COPY[variant].description}
       actions={
         <>
           <Button variant="secondary" onClick={onClose}>
@@ -74,7 +105,7 @@ function RefuseRequestModal({ target, busy, onClose, onConfirm }: RefuseRequestM
         </>
       }
     >
-      {target && <RefuseRequestBody target={target} recusa={recusa} onChange={setRecusa} />}
+      {target && <RefuseRequestBody target={target} variant={variant} recusa={recusa} onChange={setRecusa} />}
     </Modal>
   )
 }

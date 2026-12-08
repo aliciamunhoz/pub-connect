@@ -83,7 +83,7 @@ export function paginasVisiveis(page: number, pages: number): (number | 'gap')[]
   return result
 }
 
-function csvCell(value: string) {
+export function csvCell(value: string) {
   return /[;"\n]/.test(value) ? `"${value.replace(/"/g, '""')}"` : value
 }
 
