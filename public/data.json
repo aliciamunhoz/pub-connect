@@ -1117,7 +1117,18 @@
       "accessLabel": "Acesso livre para estudantes UPB",
       "managerId": null,
       "memberIds": [
-        "u-estudante"
+        "u-estudante",
+        "u-ana-costa",
+        "u-carla-dias",
+        "u-bruno-lima",
+        "u-goncalo-pinto",
+        "u-miguel-sousa",
+        "u-tiago-costa",
+        "u-mariana-sousa",
+        "u-luis-pereira",
+        "u-sofia-pereira",
+        "u-diana-matos",
+        "u-pedro-santos"
       ],
       "joinRequests": [],
       "sessions": [
@@ -1157,7 +1168,16 @@
       "accessLabel": "Adesão sujeita a aprovação",
       "managerId": "u-organizador",
       "memberIds": [
-        "u-organizador"
+        "u-organizador",
+        "u-ana-costa",
+        "u-carla-dias",
+        "u-bruno-lima",
+        "u-goncalo-pinto",
+        "u-miguel-sousa",
+        "u-tiago-costa",
+        "u-mariana-sousa",
+        "u-luis-pereira",
+        "u-sofia-pereira"
       ],
       "joinRequests": [
         {
@@ -1202,7 +1222,20 @@
       "access": "pedido",
       "accessLabel": "Adesão sujeita a aprovação",
       "managerId": null,
-      "memberIds": [],
+      "memberIds": [
+        "u-lucas-ferreira",
+        "u-miguel-rocha",
+        "u-ines-carvalho",
+        "u-pedro-santos",
+        "u-marta-gomes",
+        "u-rui-almeida",
+        "u-diana-matos",
+        "u-tiago-faria",
+        "u-helena-ramos",
+        "u-daniel-pires",
+        "u-beatriz-rocha",
+        "u-carolina-dias"
+      ],
       "joinRequests": [],
       "sessions": [],
       "eventIds": [
@@ -1225,7 +1258,14 @@
       "access": "pedido",
       "accessLabel": "Adesão sujeita a aprovação",
       "managerId": null,
-      "memberIds": [],
+      "memberIds": [
+        "u-ana-costa",
+        "u-bruno-lima",
+        "u-rui-almeida",
+        "u-daniel-pires",
+        "u-tiago-costa",
+        "u-goncalo-pinto"
+      ],
       "joinRequests": [],
       "sessions": [],
       "eventIds": [],
@@ -1296,7 +1336,11 @@
       "accessLabel": "Acesso livre para estudantes UPB",
       "managerId": null,
       "memberIds": [
-        "u-lucas-ferreira"
+        "u-lucas-ferreira",
+        "u-marta-gomes",
+        "u-carolina-dias",
+        "u-helena-ramos",
+        "u-beatriz-rocha"
       ],
       "joinRequests": [],
       "sessions": [],
