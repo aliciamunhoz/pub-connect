@@ -127,12 +127,13 @@ export function InternationalField({ form, update }: Pick<FieldsProps, 'form' | 
 }
 
 type InterestsProps = {
+  legend?: string
   options: string[]
   value: string[]
   onChange: (value: string[]) => void
 }
 
-export function InterestsField({ options, value, onChange }: InterestsProps) {
+export function InterestsField({ legend = 'Interesses', options, value, onChange }: InterestsProps) {
   const [extra, setExtra] = useState<string[]>([])
   const [adding, setAdding] = useState(false)
   const [draft, setDraft] = useState('')
@@ -166,7 +167,7 @@ export function InterestsField({ options, value, onChange }: InterestsProps) {
 
   return (
     <fieldset className="user-form__fieldset">
-      <legend className="user-form__legend">Interesses</legend>
+      <legend className="user-form__legend">{legend}</legend>
       <div className="user-form__chips">
         {all.map((interest) => (
           <Chip key={interest} active={value.includes(interest)} onClick={() => toggle(interest)}>
