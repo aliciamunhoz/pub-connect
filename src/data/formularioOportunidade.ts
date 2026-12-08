@@ -1,4 +1,4 @@
-import type { AppData, OpportunityType } from '../types'
+import type { AppData, Opportunity, OpportunityType } from '../types'
 import type { NovaOportunidade } from './admin'
 import { OPPORTUNITY_TYPE_LABELS, now } from './utils'
 
@@ -59,14 +59,28 @@ export function interessadosEm(db: AppData, interest: string): number {
   ).length
 }
 
-export function validarOportunidade(form: OportunidadeForm, rascunho = false): ErrosOportunidade {
+export function formularioDaOportunidade(opportunity: Opportunity): OportunidadeForm {
+  return {
+    type: opportunity.type,
+    entity: opportunity.entity,
+    title: opportunity.title,
+    summary: opportunity.summary,
+    deadline: opportunity.deadline.slice(0, 10),
+    applyUrl: opportunity.applyUrl ?? '',
+    audience: opportunity.audience?.length ? opportunity.audience : [TODOS_OS_CURSOS],
+    interest: opportunity.tags[0] ?? '',
+    notify: true,
+  }
+}
+
+export function validarOportunidade(form: OportunidadeForm, rascunho = false, prazoOriginal?: string): ErrosOportunidade {
   const errors: ErrosOportunidade = {}
   if (!form.type) errors.type = 'Erro: escolhe o tipo de oportunidade'
   if (!form.entity.trim()) errors.entity = 'Erro: indica a entidade'
   if (!form.title.trim()) errors.title = 'Erro: indica o título ou a área'
   if (!rascunho && !form.summary.trim()) errors.summary = 'Erro: descreve a oportunidade'
   if (!/^\d{4}-\d{2}-\d{2}$/.test(form.deadline)) errors.deadline = 'Erro: indica o prazo de candidatura'
-  else if (!rascunho && form.deadline < now().slice(0, 10)) errors.deadline = 'Erro: o prazo não pode ser anterior a hoje'
+  else if (!rascunho && form.deadline !== prazoOriginal && form.deadline < now().slice(0, 10)) errors.deadline = 'Erro: o prazo não pode ser anterior a hoje'
   const url = form.applyUrl.trim()
   if (url && !/^https?:\/\/\S+\.\S+$/.test(url)) errors.applyUrl = 'Erro: o link tem de começar por http:// ou https://'
   return errors
