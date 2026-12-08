@@ -30,6 +30,7 @@ export async function inscrever(userId: string, eventId: string): Promise<Regist
   const event = db.events.find((e) => e.id === eventId)
   if (!event) throw new Error('Evento não encontrado.')
   if (event.status !== 'publicado') throw new Error('Este evento não está aberto a inscrições.')
+  if (event.registrationDeadline && now() > event.registrationDeadline) throw new Error('As inscrições para este evento já terminaram.')
   if (findActiveRegistration(db, userId, eventId)) throw new Error('Já estás inscrito neste evento.')
 
   const isFull = event.capacity !== null && (event.registered ?? 0) >= event.capacity

@@ -14,15 +14,26 @@ import AdminHomePage from './pages/admin/HomePage'
 import AdminUsersPage from './pages/admin/UsersPage'
 import AdminEventsPage from './pages/admin/EventsPage'
 import AdminEventDetailPage from './pages/admin/EventDetailPage'
+import AdminCreateEventPage from './pages/admin/CreateEventPage'
+import AdminEditEventPage from './pages/admin/EditEventPage'
+import AdminCreateGroupPage from './pages/admin/CreateGroupPage'
+import AdminEditGroupPage from './pages/admin/EditGroupPage'
+import AdminPermissionRequestsPage from './pages/admin/PermissionRequestsPage'
+import AdminProfilePage from './pages/admin/ProfilePage'
+import OrganizerProfilePage from './pages/organizador/ProfilePage'
+import OrganizerCreateNotificationPage from './pages/organizador/CreateNotificationPage'
+import AdminEventParticipantsPage from './pages/admin/EventParticipantsPage'
 import AdminCreateUserPage from './pages/admin/CreateUserPage'
 import AdminEditUserPage from './pages/admin/EditUserPage'
 import AdminGroupsPage from './pages/admin/GroupsPage'
 import AdminOpportunitiesPage from './pages/admin/OpportunitiesPage'
 import AdminCreateOpportunityPage from './pages/admin/CreateOpportunityPage'
+import AdminEditOpportunityPage from './pages/admin/EditOpportunityPage'
 import AdminNotificationsPage from './pages/admin/NotificationsPage'
 import AdminCreateNotificationPage from './pages/admin/CreateNotificationPage'
 import AdminCampusMapPage from './pages/admin/CampusMapPage'
 import AdminCreateLocationPage from './pages/admin/CreateLocationPage'
+import AdminEditLocationPage from './pages/admin/EditLocationPage'
 import OrganizerAgendaPage from './pages/organizador/AgendaPage'
 import OrganizerEventPage from './pages/organizador/EventDetailPage'
 import OrganizerHomePage from './pages/organizador/HomePage'
@@ -67,18 +78,27 @@ const PAGES: Partial<Record<`${Role}:${string}`, ReactElement>> = {
   'estudante:notificacoes': <StudentNotificationsPage />,
   'estudante:perfil': <StudentProfilePage />,
   'admin:': <AdminHomePage />,
+  'admin:utilizadores/pedidos': <AdminPermissionRequestsPage />,
   'admin:utilizadores': <AdminUsersPage />,
   'admin:eventos': <AdminEventsPage />,
   'admin:eventos/:eventId': <AdminEventDetailPage />,
+  'admin:eventos/novo': <AdminCreateEventPage />,
+  'admin:eventos/:eventId/editar': <AdminEditEventPage />,
+  'admin:eventos/:eventId/participantes': <AdminEventParticipantsPage />,
   'admin:utilizadores/novo': <AdminCreateUserPage />,
   'admin:utilizadores/:userId/editar': <AdminEditUserPage />,
   'admin:grupos': <AdminGroupsPage />,
+  'admin:grupos/novo': <AdminCreateGroupPage />,
+  'admin:grupos/:groupId/editar': <AdminEditGroupPage />,
   'admin:oportunidades': <AdminOpportunitiesPage />,
   'admin:oportunidades/nova': <AdminCreateOpportunityPage />,
+  'admin:oportunidades/:opportunityId/editar': <AdminEditOpportunityPage />,
   'admin:notificacoes': <AdminNotificationsPage />,
   'admin:notificacoes/nova': <AdminCreateNotificationPage />,
+  'admin:perfil': <AdminProfilePage />,
   'admin:mapa': <AdminCampusMapPage />,
   'admin:mapa/locais/novo': <AdminCreateLocationPage />,
+  'admin:mapa/locais/:locationId/editar': <AdminEditLocationPage />,
   'organizador:': <OrganizerHomePage />,
   'organizador:agenda': <OrganizerAgendaPage />,
   'organizador:agenda/:eventId': <OrganizerEventPage />,
@@ -94,6 +114,8 @@ const PAGES: Partial<Record<`${Role}:${string}`, ReactElement>> = {
   'organizador:oportunidades/:opportunityId': <StudentOpportunityPage />,
   'organizador:mapa': <StudentCampusMapPage />,
   'organizador:notificacoes': <StudentNotificationsPage />,
+  'organizador:perfil': <OrganizerProfilePage />,
+  'organizador:notificacoes/nova': <OrganizerCreateNotificationPage />,
   'organizador:grupos/:groupId/gerir': <OrganizerManageGroupPage />,
   'organizador:grupos/:groupId/editar': <OrganizerEditGroupPage />,
   'organizador:grupos/:groupId/eventos/novo': <OrganizerCreateGroupEventPage />,

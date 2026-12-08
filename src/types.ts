@@ -13,6 +13,13 @@ export type NotificationPrefs = {
   validacao?: boolean
   capacidade?: boolean
   email?: boolean
+  app?: boolean
+}
+
+export type ProfilePrivacy = {
+  visible: boolean
+  showContact: boolean
+  suggestions: boolean
 }
 
 export type Permission =
@@ -41,6 +48,8 @@ type BaseUser = {
   language?: Language
   interests?: string[]
   notificationPrefs?: NotificationPrefs
+  avatar?: string
+  privacy?: ProfilePrivacy
   permissions?: Permission[]
   scopeGroupId?: string | null
   validUntil?: string | null
@@ -103,6 +112,8 @@ export type AcademicEvent = {
   requiresValidation?: boolean
   reminder24h?: boolean
   submittedAt?: string
+  registrationDeadline?: string
+  audience?: string[]
 }
 
 export type EventCover = {
