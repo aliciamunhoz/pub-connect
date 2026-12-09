@@ -34,7 +34,7 @@ function ResetDemoData() {
         onClose={() => setOpen(false)}
         icon="!"
         title="Repor dados de demonstração?"
-        description="Inscrições, eventos, grupos, oportunidades, notificações e perfis voltam ao estado inicial. As alterações feitas neste browser perdem-se."
+        description="Inscrições, eventos, grupos, oportunidades, notificações e perfis voltam ao estado inicial. As alterações feitas perdem-se."
         actions={
           <>
             <Button variant="secondary" onClick={() => setOpen(false)}>
