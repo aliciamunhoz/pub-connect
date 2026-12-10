@@ -25,3 +25,4 @@ dist-ssr
 
 server/db.json
 server/db.json.tmp
+server/db.json.seed

@@ -1,6 +1,7 @@
 import { useRef, useState } from 'react'
 import type { KeyboardEvent, PointerEvent } from 'react'
 import type { CampusLocation, CampusMap } from '../../types'
+import MapFootprint from './MapFootprint'
 import './CampusMapView.css'
 import './LocationPicker.css'
 
@@ -74,17 +75,7 @@ function LocationPicker({ id, map, areas, parentId, label, x, y, invalid, descri
           const active = area.id === parentId
           return (
             <g key={area.id} className={`campus-map__place${active ? ' campus-map__place--selected' : ''}`}>
-              <rect
-                className="campus-map__area"
-                x={px(area.area.x)}
-                y={py(area.area.y)}
-                width={px(area.area.width)}
-                height={py(area.area.height)}
-                rx={6}
-              />
-              <text className="campus-map__label" x={px(area.area.x) + 10} y={py(area.area.y) + 22}>
-                {area.name}
-              </text>
+              <MapFootprint location={area} px={px} py={py} />
             </g>
           )
         })}

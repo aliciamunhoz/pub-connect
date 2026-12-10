@@ -28,6 +28,20 @@
   stroke-width: 1;
 }
 
+.campus-map__area--outline {
+  stroke-width: 2;
+}
+
+.campus-map__area-fill {
+  fill: var(--color-surface);
+  stroke: none;
+  pointer-events: none;
+}
+
+.campus-map__place--selected .campus-map__area-fill {
+  fill: var(--color-primary-soft);
+}
+
 .campus-map__label {
   font-family: var(--font-body);
   font-size: 12px;
@@ -52,6 +66,11 @@
   fill: var(--color-primary-soft);
   stroke: var(--color-primary);
   stroke-width: 2;
+}
+
+.campus-map__place:focus-visible .campus-map__area--outline,
+.campus-map__place--selected .campus-map__area--outline {
+  stroke-width: 4;
 }
 
 .campus-map__place--selected .campus-map__label {

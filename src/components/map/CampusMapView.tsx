@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import type { KeyboardEvent } from 'react'
 import type { CampusLocation, CampusMap } from '../../types'
+import MapFootprint from './MapFootprint'
 import './CampusMapView.css'
 
 export type CampusMapViewProps = {
@@ -84,19 +85,7 @@ function CampusMapView({ map, locations, matches, selectedId, showRoute, onSelec
                     )}
                   </>
                 ) : (
-                  <>
-                    <rect
-                      className="campus-map__area"
-                      x={px(location.area.x)}
-                      y={py(location.area.y)}
-                      width={px(location.area.width)}
-                      height={py(location.area.height)}
-                      rx={6}
-                    />
-                    <text className="campus-map__label" x={px(location.area.x) + 10} y={py(location.area.y) + 22}>
-                      {location.name}
-                    </text>
-                  </>
+                  <MapFootprint location={location} px={px} py={py} />
                 )}
                 <circle
                   className="campus-map__dot"

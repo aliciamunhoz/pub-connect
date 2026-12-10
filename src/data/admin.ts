@@ -368,11 +368,13 @@ export async function editarLocal(userId: string, locationId: string, input: Nov
   const dx = input.x - location.x
   const dy = input.y - location.y
   const clamp = (value: number, size: number) => Math.min(Math.max(value, 0), 100 - size)
-  location.area = {
-    ...location.area,
-    x: clamp(location.area.x + dx, location.area.width),
-    y: clamp(location.area.y + dy, location.area.height),
-  }
+  const shift = (area: MapArea): MapArea => ({
+    ...area,
+    x: clamp(area.x + dx, area.width),
+    y: clamp(area.y + dy, area.height),
+  })
+  location.area = shift(location.area)
+  if (location.shape) location.shape = location.shape.map(shift)
   Object.assign(location, {
     name,
     category: input.category,

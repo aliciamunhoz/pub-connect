@@ -1,4 +1,4 @@
-import type { CampusLocation, LocationCategory } from '../types'
+import type { CampusLocation, LocationCategory, MapArea } from '../types'
 import { normalizeText } from './agenda'
 import { LOCATION_CATEGORY_LABELS } from './utils'
 
@@ -6,6 +6,10 @@ export const LOCATION_FILTERS = (Object.keys(LOCATION_CATEGORY_LABELS) as Locati
   value,
   label: LOCATION_CATEGORY_LABELS[value],
 }))
+
+export function pegadaDoLocal(location: CampusLocation): MapArea[] {
+  return [location.area, ...(location.shape ?? [])]
+}
 
 export function isLocationCategory(value: string | null): value is LocationCategory {
   return LOCATION_FILTERS.some((item) => item.value === value)

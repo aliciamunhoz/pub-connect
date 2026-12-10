@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto'
 import { copyFile, mkdir, readFile, rename, writeFile } from 'node:fs/promises'
 import { existsSync } from 'node:fs'
 import { dirname, resolve } from 'node:path'
@@ -51,14 +52,24 @@ export function jsonDb(options: Options): Plugin {
     return run
   }
 
+  const seedHash = async () => createHash('sha1').update(await readFile(seed)).digest('hex')
+
+  const marker = () => `${file}.seed`
+
   const restoreSeed = async () => {
     await mkdir(dirname(file), { recursive: true })
     await copyFile(seed, file)
+    await writeFile(marker(), await seedHash(), 'utf-8')
+  }
+
+  const isCurrent = async () => {
+    if (!existsSync(file) || !existsSync(marker())) return false
+    return (await readFile(marker(), 'utf-8')).trim() === (await seedHash())
   }
 
   const read = () =>
     exclusive(async () => {
-      if (!existsSync(file)) await restoreSeed()
+      if (!(await isCurrent())) await restoreSeed()
       return readFile(file, 'utf-8')
     })
 
@@ -84,7 +95,7 @@ export function jsonDb(options: Options): Plugin {
       seed = resolve(config.root, options.seed)
     },
     config() {
-      return { server: { watch: { ignored: [`**/${options.file}`, `**/${options.file}.tmp`] } } }
+      return { server: { watch: { ignored: [`**/${options.file}`, `**/${options.file}.tmp`, `**/${options.file}.seed`] } } }
     },
     configureServer(server) {
       server.middlewares.use(ROUTE, (req, res) => {

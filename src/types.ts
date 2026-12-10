@@ -269,6 +269,7 @@ export type CampusLocation = MapPoint & {
   hours: string | null
   info: string[] | null
   area: MapArea
+  shape?: MapArea[]
   parentId?: string | null
   code?: string
   floor?: string
