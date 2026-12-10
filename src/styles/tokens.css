@@ -43,6 +43,17 @@
   --color-icon: var(--color-gray-500);
   --color-overlay: rgba(17, 24, 39, 0.55);
 
+  /* Planta do campus: chão, vegetação e vias. */
+  --map-grass: #e4efd9;
+  --map-garden: #d3e6c1;
+  --map-tree: #8dbb73;
+  --map-tree-top: #a9cf91;
+  --map-path: #f6f1e7;
+  --map-road: #ffffff;
+  --map-road-edge: #c8cfd8;
+  --map-road-line: #d6dbe2;
+  --map-parking: #e9ecf0;
+
   --font-heading: 'Poppins', system-ui, 'Segoe UI', Roboto, sans-serif;
   --font-body: 'Inter', system-ui, 'Segoe UI', Roboto, sans-serif;
 

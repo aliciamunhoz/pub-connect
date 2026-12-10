@@ -23,38 +23,105 @@
 }
 
 .campus-map__area {
-  fill: var(--color-surface);
-  stroke: var(--color-border);
-  stroke-width: 1;
+  fill: var(--cat-fill);
+  stroke: var(--cat-stroke);
+  stroke-width: 1.5;
 }
 
 .campus-map__area--outline {
-  stroke-width: 2;
+  stroke-width: 3;
 }
 
 .campus-map__area-fill {
-  fill: var(--color-surface);
+  fill: var(--cat-fill);
   stroke: none;
   pointer-events: none;
 }
 
 .campus-map__place--selected .campus-map__area-fill {
-  fill: var(--color-primary-soft);
+  fill: var(--cat-fill);
 }
 
 .campus-map__label {
   font-family: var(--font-body);
   font-size: 12px;
-  font-weight: var(--font-weight-medium);
-  fill: var(--color-text-muted);
+  font-weight: var(--font-weight-semibold);
+  fill: var(--cat-text);
 }
 
 .campus-map__dot {
-  fill: var(--color-gray-400);
+  fill: var(--cat-stroke);
+  stroke: var(--color-white);
+  stroke-width: 2;
+}
+
+/* Cores de cada categoria: preenchimento claro, contorno e texto escuros. */
+.campus-map__place {
+  --cat-fill: var(--color-white);
+  --cat-stroke: var(--color-gray-500);
+  --cat-text: var(--color-gray-700);
+}
+
+.campus-map__place--edificios {
+  --cat-fill: #edf1f6;
+  --cat-stroke: #475569;
+  --cat-text: #334155;
+}
+
+.campus-map__place--salas {
+  --cat-fill: var(--color-info-soft);
+  --cat-stroke: var(--color-info);
+  --cat-text: #1e40af;
+}
+
+.campus-map__place--bibliotecas {
+  --cat-fill: var(--color-accent-soft);
+  --cat-stroke: var(--color-accent);
+  --cat-text: var(--color-accent);
+}
+
+.campus-map__place--estudo {
+  --cat-fill: var(--color-success-soft);
+  --cat-stroke: var(--color-success);
+  --cat-text: #166534;
+}
+
+.campus-map__place--cantinas {
+  --cat-fill: var(--color-warning-soft);
+  --cat-stroke: var(--color-warning);
+  --cat-text: #92400e;
+}
+
+.campus-map__place--servicos {
+  --cat-fill: var(--color-primary-soft);
+  --cat-stroke: var(--color-primary);
+  --cat-text: var(--color-primary);
+}
+
+.campus-map__badge circle {
+  fill: var(--color-white);
+  stroke: var(--cat-stroke);
+  stroke-width: 2;
+  filter: drop-shadow(0 1px 2px rgba(17, 24, 39, 0.18));
+}
+
+.campus-map__badge svg {
+  color: var(--cat-stroke);
+  pointer-events: none;
+}
+
+.campus-map__place--selected .campus-map__badge circle {
+  fill: var(--color-primary);
+  stroke: var(--color-white);
+  stroke-width: 3;
+}
+
+.campus-map__place--selected .campus-map__badge svg {
+  color: var(--color-white);
 }
 
 .campus-map__place:hover .campus-map__area {
-  stroke: var(--color-primary);
+  stroke-width: 2.5;
 }
 
 .campus-map__place:focus-visible .campus-map__area {
@@ -63,14 +130,17 @@
 }
 
 .campus-map__place--selected .campus-map__area {
-  fill: var(--color-primary-soft);
   stroke: var(--color-primary);
-  stroke-width: 2;
+  stroke-width: 3;
+}
+
+.campus-map__place:hover .campus-map__area--outline {
+  stroke-width: 4;
 }
 
 .campus-map__place:focus-visible .campus-map__area--outline,
 .campus-map__place--selected .campus-map__area--outline {
-  stroke-width: 4;
+  stroke-width: 5;
 }
 
 .campus-map__place--selected .campus-map__label {
@@ -84,10 +154,6 @@
 
 .campus-map__hit {
   fill: transparent;
-}
-
-.campus-map__place--room .campus-map__dot {
-  fill: var(--color-gray-500);
 }
 
 .campus-map__place--room:hover .campus-map__dot,
@@ -141,8 +207,8 @@
 
 .campus-map__zoom {
   position: absolute;
-  bottom: 26px;
-  left: 20px;
+  top: 16px;
+  right: 16px;
   display: flex;
   flex-direction: column;
   border: 1px solid var(--color-border);
@@ -182,17 +248,113 @@
 }
 
 .campus-map__legend {
-  position: absolute;
-  bottom: 21px;
-  left: 90px;
-  right: 20px;
-  width: fit-content;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 16px;
   margin: 0;
-  padding: 6px 10px;
-  border-radius: var(--radius-sm);
+  padding: 12px 16px;
+  border-top: 1px solid var(--color-border);
   background: var(--color-surface);
-  font-size: var(--font-size-2xs);
+  list-style: none;
+}
+
+.campus-map__legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: var(--font-size-xs);
   font-weight: var(--font-weight-medium);
-  line-height: 13px;
-  color: var(--color-text-muted);
+  line-height: 16px;
+  color: var(--color-text-secondary);
+}
+
+.campus-map__legend-swatch {
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  border: 1.5px solid var(--cat-stroke);
+  border-radius: var(--radius-xs);
+  background: var(--cat-fill);
+  color: var(--cat-stroke);
+}
+
+.campus-map__legend-here {
+  width: 14px;
+  height: 14px;
+  border: 3px solid var(--color-primary);
+  border-radius: 50%;
+  background: var(--color-white);
+}
+
+.campus-map__legend-route {
+  width: 22px;
+  border-top: 3px dashed var(--color-primary);
+}
+
+/* Fundo da planta (decorativo). */
+.campus-grounds__grass {
+  fill: var(--map-grass);
+}
+
+.campus-grounds__garden {
+  fill: var(--map-garden);
+}
+
+.campus-grounds__path {
+  fill: var(--map-path);
+}
+
+.campus-grounds__road {
+  fill: var(--map-road);
+  stroke: var(--map-road-edge);
+  stroke-width: 1.5;
+}
+
+.campus-grounds__road-line {
+  stroke: var(--map-road-line);
+  stroke-width: 2;
+  stroke-dasharray: 14 10;
+}
+
+.campus-grounds__parking-lot {
+  fill: var(--map-parking);
+  stroke: var(--map-road-edge);
+  stroke-width: 1.5;
+}
+
+.campus-grounds__parking line {
+  stroke: var(--color-white);
+  stroke-width: 2;
+}
+
+.campus-grounds__parking-sign {
+  fill: var(--color-info);
+}
+
+.campus-grounds__parking-letter {
+  font-family: var(--font-heading);
+  font-size: 14px;
+  font-weight: var(--font-weight-bold);
+  fill: var(--color-white);
+  text-anchor: middle;
+}
+
+.campus-grounds__caption {
+  font-family: var(--font-body);
+  font-size: 12px;
+  font-weight: var(--font-weight-medium);
+  fill: var(--color-gray-700);
+}
+
+.campus-grounds__tree circle {
+  fill: var(--map-tree);
+}
+
+.campus-grounds__tree .campus-grounds__tree-top {
+  fill: var(--map-tree-top);
+}
+
+.campus-grounds__entrance rect {
+  fill: var(--color-primary);
 }
