@@ -441,6 +441,600 @@
         "Programação"
       ],
       "status": "ativo"
+    },
+    {
+      "id": "u-pedro-nogueira",
+      "role": "organizador",
+      "roleLabel": "Organizador",
+      "name": "Pedro Nogueira",
+      "entity": "Associação Académica UPB",
+      "position": "Vice-presidente",
+      "bio": "Estudante de Gestão e vice-presidente da Associação Académica. Trato das festas académicas, da receção ao caloiro e das ações solidárias.",
+      "contact": "aaupb@upb.pt",
+      "linkedin": "linkedin.com/in/pedronogueira",
+      "interests": [
+        "Eventos",
+        "Cultura",
+        "Voluntariado",
+        "Empreendedorismo"
+      ],
+      "initials": "PN",
+      "email": "pedro.nogueira@upb.pt",
+      "language": "pt",
+      "status": "ativo",
+      "createdAt": "2026-09-01T09:00"
+    },
+    {
+      "id": "u-joana-teixeira",
+      "role": "organizador",
+      "roleLabel": "Organizadora",
+      "name": "Joana Teixeira",
+      "entity": "Gabinete de Desporto",
+      "position": "Coordenadora",
+      "bio": "Coordenadora do Gabinete de Desporto da UPB. Organizo torneios inter-cursos, a corrida solidária e as aulas abertas no pavilhão.",
+      "contact": "desporto@upb.pt",
+      "linkedin": "linkedin.com/in/joanateixeira",
+      "interests": [
+        "Desporto",
+        "Saúde",
+        "Eventos"
+      ],
+      "initials": "JT",
+      "email": "joana.teixeira@upb.pt",
+      "language": "pt",
+      "status": "ativo",
+      "createdAt": "2026-09-01T09:00"
+    },
+    {
+      "id": "u-ricardo-moura",
+      "role": "organizador",
+      "roleLabel": "Organizador",
+      "name": "Ricardo Moura",
+      "entity": "Núcleo de Design",
+      "position": "Presidente",
+      "bio": "Estudante do 3.º ano de Design. No Núcleo de Design organizo exposições, workshops de fotografia e visitas a estúdios.",
+      "contact": "design@upb.pt",
+      "linkedin": "linkedin.com/in/ricardomoura",
+      "interests": [
+        "Design",
+        "Cultura",
+        "Fotografia",
+        "Workshops"
+      ],
+      "initials": "RM",
+      "email": "ricardo.moura@upb.pt",
+      "language": "pt",
+      "status": "ativo",
+      "createdAt": "2026-09-01T09:00"
+    },
+    {
+      "id": "u-carlos-mendes",
+      "role": "admin",
+      "roleLabel": "Administrador",
+      "name": "Carlos Mendes",
+      "entity": "Gabinete de Relações Internacionais",
+      "position": "Técnico superior",
+      "bio": "Técnico do Gabinete de Relações Internacionais. Acompanho os programas Erasmus+ e o acolhimento de estudantes internacionais.",
+      "contact": "Ext. 2210",
+      "linkedin": "linkedin.com/in/carlosmendes",
+      "interests": [
+        "Internacional",
+        "Mobilidade",
+        "Ensino superior",
+        "Comunicação"
+      ],
+      "initials": "CM",
+      "email": "carlos.mendes@upb.pt",
+      "language": "pt",
+      "status": "ativo",
+      "createdAt": "2026-09-01T09:00"
+    },
+    {
+      "id": "u-afonso-ribeiro",
+      "role": "estudante",
+      "roleLabel": "Estudante",
+      "name": "Afonso Ribeiro",
+      "initials": "AR",
+      "email": "afonso.ribeiro@upb.pt",
+      "course": "Engenharia Informática",
+      "year": 1,
+      "international": false,
+      "language": "pt",
+      "interests": [
+        "Tecnologia",
+        "Programação",
+        "Investigação",
+        "Empreendedorismo"
+      ],
+      "status": "ativo",
+      "createdAt": "2026-09-01T10:00"
+    },
+    {
+      "id": "u-leonor-fonseca",
+      "role": "estudante",
+      "roleLabel": "Estudante",
+      "name": "Leonor Fonseca",
+      "initials": "LF",
+      "email": "leonor.fonseca@upb.pt",
+      "course": "Design",
+      "year": 2,
+      "international": false,
+      "language": "pt",
+      "interests": [
+        "Design",
+        "Cultura",
+        "Fotografia"
+      ],
+      "status": "ativo",
+      "createdAt": "2026-09-02T10:00"
+    },
+    {
+      "id": "u-duarte-moreira",
+      "role": "estudante",
+      "roleLabel": "Estudante",
+      "name": "Duarte Moreira",
+      "initials": "DM",
+      "email": "duarte.moreira@upb.pt",
+      "course": "Engenharia Civil",
+      "year": 3,
+      "international": false,
+      "language": "pt",
+      "interests": [
+        "Engenharia",
+        "Investigação",
+        "Desporto"
+      ],
+      "status": "ativo",
+      "createdAt": "2026-09-03T10:00"
+    },
+    {
+      "id": "u-matilde-barros",
+      "role": "estudante",
+      "roleLabel": "Estudante",
+      "name": "Matilde Barros",
+      "initials": "MB",
+      "email": "matilde.barros@upb.pt",
+      "course": "Gestão",
+      "year": 1,
+      "international": false,
+      "language": "pt",
+      "interests": [
+        "Empreendedorismo",
+        "Gestão",
+        "Voluntariado"
+      ],
+      "status": "ativo",
+      "createdAt": "2026-09-04T10:00"
+    },
+    {
+      "id": "u-francisco-lopes",
+      "role": "estudante",
+      "roleLabel": "Estudante",
+      "name": "Francisco Lopes",
+      "initials": "FL",
+      "email": "francisco.lopes@upb.pt",
+      "course": "Engenharia Mecânica",
+      "year": 2,
+      "international": false,
+      "language": "pt",
+      "interests": [
+        "Engenharia",
+        "Tecnologia",
+        "Desporto"
+      ],
+      "status": "ativo",
+      "createdAt": "2026-09-05T10:00"
+    },
+    {
+      "id": "u-ines-monteiro",
+      "role": "estudante",
+      "roleLabel": "Estudante",
+      "name": "Inês Monteiro",
+      "initials": "IM",
+      "email": "ines.monteiro@upb.pt",
+      "course": "Enfermagem",
+      "year": 3,
+      "international": false,
+      "language": "pt",
+      "interests": [
+        "Saúde",
+        "Voluntariado",
+        "Desporto"
+      ],
+      "status": "ativo",
+      "createdAt": "2026-09-06T10:00"
+    },
+    {
+      "id": "u-rodrigo-cunha",
+      "role": "estudante",
+      "roleLabel": "Estudante",
+      "name": "Rodrigo Cunha",
+      "initials": "RC",
+      "email": "rodrigo.cunha@upb.pt",
+      "course": "Turismo",
+      "year": 1,
+      "international": false,
+      "language": "pt",
+      "interests": [
+        "Cultura",
+        "Internacional",
+        "Línguas"
+      ],
+      "status": "ativo",
+      "createdAt": "2026-09-07T10:00"
+    },
+    {
+      "id": "u-clara-antunes",
+      "role": "estudante",
+      "roleLabel": "Estudante",
+      "name": "Clara Antunes",
+      "initials": "CA",
+      "email": "clara.antunes@upb.pt",
+      "course": "Contabilidade",
+      "year": 2,
+      "international": false,
+      "language": "pt",
+      "interests": [
+        "Gestão",
+        "Empreendedorismo"
+      ],
+      "status": "ativo",
+      "createdAt": "2026-09-08T10:00"
+    },
+    {
+      "id": "u-henrique-sa",
+      "role": "estudante",
+      "roleLabel": "Estudante",
+      "name": "Henrique Sá",
+      "initials": "HS",
+      "email": "henrique.sa@upb.pt",
+      "course": "Engenharia Informática",
+      "year": 3,
+      "international": false,
+      "language": "pt",
+      "interests": [
+        "Tecnologia",
+        "Programação",
+        "Investigação",
+        "Empreendedorismo"
+      ],
+      "status": "ativo",
+      "createdAt": "2026-09-09T10:00"
+    },
+    {
+      "id": "u-beatriz-gaspar",
+      "role": "estudante",
+      "roleLabel": "Estudante",
+      "name": "Beatriz Gaspar",
+      "initials": "BG",
+      "email": "beatriz.gaspar@upb.pt",
+      "course": "Design",
+      "year": 1,
+      "international": false,
+      "language": "pt",
+      "interests": [
+        "Design",
+        "Cultura",
+        "Fotografia"
+      ],
+      "status": "ativo",
+      "createdAt": "2026-09-10T10:00"
+    },
+    {
+      "id": "u-tomas-correia",
+      "role": "estudante",
+      "roleLabel": "Estudante",
+      "name": "Tomás Correia",
+      "initials": "TC",
+      "email": "tomas.correia@upb.pt",
+      "course": "Engenharia Civil",
+      "year": 2,
+      "international": false,
+      "language": "pt",
+      "interests": [
+        "Engenharia",
+        "Investigação",
+        "Desporto"
+      ],
+      "status": "ativo",
+      "createdAt": "2026-09-11T10:00"
+    },
+    {
+      "id": "u-laura-vieira",
+      "role": "estudante",
+      "roleLabel": "Estudante",
+      "name": "Laura Vieira",
+      "initials": "LV",
+      "email": "laura.vieira@upb.pt",
+      "course": "Gestão",
+      "year": 3,
+      "international": false,
+      "language": "pt",
+      "interests": [
+        "Empreendedorismo",
+        "Gestão",
+        "Voluntariado"
+      ],
+      "status": "ativo",
+      "createdAt": "2026-09-12T10:00"
+    },
+    {
+      "id": "u-guilherme-neves",
+      "role": "estudante",
+      "roleLabel": "Estudante",
+      "name": "Guilherme Neves",
+      "initials": "GN",
+      "email": "guilherme.neves@upb.pt",
+      "course": "Engenharia Mecânica",
+      "year": 1,
+      "international": false,
+      "language": "pt",
+      "interests": [
+        "Engenharia",
+        "Tecnologia",
+        "Desporto"
+      ],
+      "status": "ativo",
+      "createdAt": "2026-09-13T10:00"
+    },
+    {
+      "id": "u-margarida-pacheco",
+      "role": "estudante",
+      "roleLabel": "Estudante",
+      "name": "Margarida Pacheco",
+      "initials": "MP",
+      "email": "margarida.pacheco@upb.pt",
+      "course": "Enfermagem",
+      "year": 2,
+      "international": false,
+      "language": "pt",
+      "interests": [
+        "Saúde",
+        "Voluntariado",
+        "Desporto"
+      ],
+      "status": "ativo",
+      "createdAt": "2026-09-14T10:00"
+    },
+    {
+      "id": "u-salvador-leite",
+      "role": "estudante",
+      "roleLabel": "Estudante",
+      "name": "Salvador Leite",
+      "initials": "SL",
+      "email": "salvador.leite@upb.pt",
+      "course": "Turismo",
+      "year": 3,
+      "international": false,
+      "language": "pt",
+      "interests": [
+        "Cultura",
+        "Internacional",
+        "Línguas"
+      ],
+      "status": "ativo",
+      "createdAt": "2026-09-15T10:00"
+    },
+    {
+      "id": "u-joana-quintas",
+      "role": "estudante",
+      "roleLabel": "Estudante",
+      "name": "Joana Quintas",
+      "initials": "JQ",
+      "email": "joana.quintas@upb.pt",
+      "course": "Contabilidade",
+      "year": 1,
+      "international": false,
+      "language": "pt",
+      "interests": [
+        "Gestão",
+        "Empreendedorismo"
+      ],
+      "status": "ativo",
+      "createdAt": "2026-09-16T10:00"
+    },
+    {
+      "id": "u-martim-paiva",
+      "role": "estudante",
+      "roleLabel": "Estudante",
+      "name": "Martim Paiva",
+      "initials": "MP",
+      "email": "martim.paiva@upb.pt",
+      "course": "Engenharia Informática",
+      "year": 2,
+      "international": false,
+      "language": "pt",
+      "interests": [
+        "Tecnologia",
+        "Programação",
+        "Investigação",
+        "Empreendedorismo"
+      ],
+      "status": "ativo",
+      "createdAt": "2026-09-17T10:00"
+    },
+    {
+      "id": "u-catarina-brito",
+      "role": "estudante",
+      "roleLabel": "Estudante",
+      "name": "Catarina Brito",
+      "initials": "CB",
+      "email": "catarina.brito@upb.pt",
+      "course": "Design",
+      "year": 3,
+      "international": false,
+      "language": "pt",
+      "interests": [
+        "Design",
+        "Cultura",
+        "Fotografia"
+      ],
+      "status": "ativo",
+      "createdAt": "2026-09-18T10:00"
+    },
+    {
+      "id": "u-vasco-tavares",
+      "role": "estudante",
+      "roleLabel": "Estudante",
+      "name": "Vasco Tavares",
+      "initials": "VT",
+      "email": "vasco.tavares@upb.pt",
+      "course": "Engenharia Civil",
+      "year": 1,
+      "international": false,
+      "language": "pt",
+      "interests": [
+        "Engenharia",
+        "Investigação",
+        "Desporto"
+      ],
+      "status": "inativo",
+      "createdAt": "2026-09-19T10:00"
+    },
+    {
+      "id": "u-alice-seabra",
+      "role": "estudante",
+      "roleLabel": "Estudante",
+      "name": "Alice Seabra",
+      "initials": "AS",
+      "email": "alice.seabra@upb.pt",
+      "course": "Gestão",
+      "year": 2,
+      "international": false,
+      "language": "pt",
+      "interests": [
+        "Empreendedorismo",
+        "Gestão",
+        "Voluntariado"
+      ],
+      "status": "ativo",
+      "createdAt": "2026-09-20T10:00"
+    },
+    {
+      "id": "u-lucia-garcia",
+      "role": "estudante",
+      "roleLabel": "Estudante",
+      "name": "Lucía García",
+      "initials": "LG",
+      "email": "lucia.garcia@upb.pt",
+      "course": "Engenharia Mecânica",
+      "year": 2,
+      "international": true,
+      "language": "en",
+      "interests": [
+        "Engenharia",
+        "Tecnologia",
+        "Desporto",
+        "Internacional",
+        "Línguas"
+      ],
+      "status": "ativo",
+      "createdAt": "2026-09-21T10:00"
+    },
+    {
+      "id": "u-mateo-fernandez",
+      "role": "estudante",
+      "roleLabel": "Estudante",
+      "name": "Mateo Fernández",
+      "initials": "MF",
+      "email": "mateo.fernandez@upb.pt",
+      "course": "Enfermagem",
+      "year": 2,
+      "international": true,
+      "language": "en",
+      "interests": [
+        "Saúde",
+        "Voluntariado",
+        "Desporto",
+        "Internacional",
+        "Línguas"
+      ],
+      "status": "ativo",
+      "createdAt": "2026-09-22T10:00"
+    },
+    {
+      "id": "u-emma-schmidt",
+      "role": "estudante",
+      "roleLabel": "Estudante",
+      "name": "Emma Schmidt",
+      "initials": "ES",
+      "email": "emma.schmidt@upb.pt",
+      "course": "Turismo",
+      "year": 2,
+      "international": true,
+      "language": "en",
+      "interests": [
+        "Cultura",
+        "Internacional",
+        "Línguas",
+        "Internacional",
+        "Línguas"
+      ],
+      "status": "ativo",
+      "createdAt": "2026-09-23T10:00"
+    },
+    {
+      "id": "u-yusuf-demir",
+      "role": "estudante",
+      "roleLabel": "Estudante",
+      "name": "Yusuf Demir",
+      "initials": "YD",
+      "email": "yusuf.demir@upb.pt",
+      "course": "Contabilidade",
+      "year": 2,
+      "international": true,
+      "language": "en",
+      "interests": [
+        "Gestão",
+        "Empreendedorismo",
+        "Internacional",
+        "Línguas"
+      ],
+      "status": "ativo",
+      "createdAt": "2026-09-24T10:00"
+    },
+    {
+      "id": "u-ana-clara-souza",
+      "role": "estudante",
+      "roleLabel": "Estudante",
+      "name": "Ana Clara Souza",
+      "initials": "AS",
+      "email": "ana.clara.souza@upb.pt",
+      "course": "Engenharia Informática",
+      "year": 2,
+      "international": true,
+      "language": "pt",
+      "interests": [
+        "Tecnologia",
+        "Programação",
+        "Investigação",
+        "Empreendedorismo",
+        "Internacional",
+        "Línguas"
+      ],
+      "status": "ativo",
+      "createdAt": "2026-09-25T10:00"
+    },
+    {
+      "id": "u-kofi-mensah",
+      "role": "estudante",
+      "roleLabel": "Estudante",
+      "name": "Kofi Mensah",
+      "initials": "KM",
+      "email": "kofi.mensah@upb.pt",
+      "course": "Design",
+      "year": 2,
+      "international": true,
+      "language": "en",
+      "interests": [
+        "Design",
+        "Cultura",
+        "Fotografia",
+        "Internacional",
+        "Línguas"
+      ],
+      "status": "ativo",
+      "createdAt": "2026-09-26T10:00"
     }
   ],
   "events": [
@@ -956,6 +1550,676 @@
       "description": "",
       "program": [],
       "locationId": null
+    },
+    {
+      "id": "workshop-cv-linkedin",
+      "title": "Workshop: CV e LinkedIn que se destacam",
+      "type": "workshop",
+      "typeLabel": "Workshop",
+      "interests": [
+        "Empreendedorismo",
+        "Carreira",
+        "Workshops"
+      ],
+      "date": "2026-12-16T17:00",
+      "location": "Sala A1.03",
+      "organizer": "Serviços Académicos",
+      "createdBy": "u-admin",
+      "status": "publicado",
+      "capacity": 40,
+      "registered": 37,
+      "capacityUnit": "vagas",
+      "pendingValidation": 0,
+      "waitlist": 0,
+      "price": "Gratuito",
+      "certificate": true,
+      "description": "Sessão prática para rever o teu CV e otimizar o perfil de LinkedIn antes da época de estágios. Traz o portátil e a versão atual do teu CV.",
+      "program": [
+        {
+          "time": "17:00",
+          "title": "O que os recrutadores procuram"
+        },
+        {
+          "time": "17:40",
+          "title": "Revisão de CVs em pares"
+        },
+        {
+          "time": "18:30",
+          "title": "LinkedIn: fotografia, título e resumo"
+        }
+      ],
+      "locationId": "sala-a1-03",
+      "requiresValidation": false,
+      "endTime": "19:00"
+    },
+    {
+      "id": "concerto-natal-tuna",
+      "title": "Concerto de Natal da Tuna Académica",
+      "type": "cultural",
+      "typeLabel": "Cultural",
+      "interests": [
+        "Cultura",
+        "Música",
+        "Eventos"
+      ],
+      "date": "2026-12-18T21:00",
+      "location": "Auditório Principal",
+      "organizer": "Associação Académica UPB",
+      "createdBy": "u-pedro-nogueira",
+      "status": "publicado",
+      "capacity": 150,
+      "registered": 46,
+      "capacityUnit": "vagas",
+      "pendingValidation": 0,
+      "waitlist": 0,
+      "price": "Gratuito",
+      "certificate": false,
+      "description": "O tradicional concerto de Natal da Tuna Académica, com convidados e a atuação do coro da UPB. Entrada gratuita mediante inscrição.",
+      "program": [
+        {
+          "time": "21:00",
+          "title": "Abertura"
+        },
+        {
+          "time": "21:15",
+          "title": "Tuna Académica UPB"
+        },
+        {
+          "time": "22:15",
+          "title": "Coro da UPB"
+        }
+      ],
+      "locationId": "auditorio-principal",
+      "requiresValidation": false,
+      "endTime": "23:00",
+      "registrationDeadline": "2026-12-17T23:59"
+    },
+    {
+      "id": "workshop-docker",
+      "title": "Workshop de Docker e Contentores",
+      "type": "workshop",
+      "typeLabel": "Workshop",
+      "interests": [
+        "Tecnologia",
+        "Programação",
+        "Workshops"
+      ],
+      "date": "2027-01-20T15:00",
+      "location": "Lab. Informática 1",
+      "organizer": "Núcleo Est. Informática",
+      "createdBy": "u-organizador",
+      "status": "publicado",
+      "capacity": 30,
+      "registered": 30,
+      "capacityUnit": "vagas",
+      "pendingValidation": 0,
+      "waitlist": 4,
+      "price": "Gratuito",
+      "certificate": true,
+      "description": "Aprende a criar imagens, correr contentores e orquestrar uma aplicação com Docker Compose. Vagas limitadas ao número de computadores do laboratório.",
+      "program": [
+        {
+          "time": "15:00",
+          "title": "Conceitos: imagens e contentores"
+        },
+        {
+          "time": "15:45",
+          "title": "Hands-on: Dockerfile"
+        },
+        {
+          "time": "16:45",
+          "title": "Docker Compose"
+        }
+      ],
+      "locationId": "lab-informatica-1",
+      "requiresValidation": false,
+      "endTime": "18:00"
+    },
+    {
+      "id": "workshop-fotografia-movel",
+      "title": "Fotografia com o telemóvel",
+      "type": "workshop",
+      "typeLabel": "Workshop",
+      "interests": [
+        "Fotografia",
+        "Design",
+        "Cultura"
+      ],
+      "date": "2027-01-27T16:00",
+      "location": "Edifício B · Laboratórios",
+      "organizer": "Núcleo de Design",
+      "createdBy": "u-ricardo-moura",
+      "status": "publicado",
+      "capacity": 20,
+      "registered": 16,
+      "capacityUnit": "vagas",
+      "pendingValidation": 6,
+      "waitlist": 0,
+      "price": "Gratuito",
+      "certificate": false,
+      "description": "Composição, luz natural e edição rápida — tudo com o telemóvel. Termina com uma saída fotográfica pelo campus.",
+      "program": [
+        {
+          "time": "16:00",
+          "title": "Composição e luz"
+        },
+        {
+          "time": "17:00",
+          "title": "Saída pelo campus"
+        },
+        {
+          "time": "18:00",
+          "title": "Edição e partilha"
+        }
+      ],
+      "locationId": "edificio-b",
+      "requiresValidation": true,
+      "endTime": "18:30"
+    },
+    {
+      "id": "palestra-ciberseguranca",
+      "title": "Palestra: Cibersegurança no dia a dia",
+      "type": "palestra",
+      "typeLabel": "Palestra",
+      "interests": [
+        "Tecnologia",
+        "Investigação"
+      ],
+      "date": "2027-02-10T18:00",
+      "location": "Anfiteatro E0.01",
+      "organizer": "Associação Académica UPB",
+      "createdBy": "u-pedro-nogueira",
+      "status": "publicado",
+      "capacity": 140,
+      "registered": 25,
+      "capacityUnit": "vagas",
+      "pendingValidation": 0,
+      "waitlist": 0,
+      "price": "Gratuito",
+      "certificate": true,
+      "description": "Como proteger as tuas contas, reconhecer phishing e usar gestores de palavras-passe. Com um especialista do CERT.PT.",
+      "program": [
+        {
+          "time": "18:00",
+          "title": "Ameaças comuns"
+        },
+        {
+          "time": "18:45",
+          "title": "Demonstração ao vivo"
+        },
+        {
+          "time": "19:15",
+          "title": "Perguntas"
+        }
+      ],
+      "locationId": "anfiteatro-e0-01",
+      "requiresValidation": false,
+      "endTime": "19:30"
+    },
+    {
+      "id": "info-day-erasmus",
+      "title": "Info Day Erasmus+ 2027/28",
+      "type": "palestra",
+      "typeLabel": "Palestra",
+      "interests": [
+        "Internacional",
+        "Mobilidade",
+        "Línguas"
+      ],
+      "date": "2027-02-17T10:00",
+      "location": "Auditório Principal",
+      "organizer": "Gabinete de Relações Internacionais",
+      "createdBy": "u-carlos-mendes",
+      "status": "publicado",
+      "capacity": 80,
+      "registered": 18,
+      "capacityUnit": "vagas",
+      "pendingValidation": 0,
+      "waitlist": 0,
+      "price": "Gratuito",
+      "certificate": false,
+      "description": "Tudo sobre as candidaturas Erasmus+ para 2027/28: destinos, bolsas, prazos e testemunhos de quem já foi.",
+      "program": [
+        {
+          "time": "10:00",
+          "title": "Programa Erasmus+"
+        },
+        {
+          "time": "10:45",
+          "title": "Testemunhos"
+        },
+        {
+          "time": "11:30",
+          "title": "Esclarecimento de dúvidas"
+        }
+      ],
+      "locationId": "auditorio-principal",
+      "requiresValidation": false,
+      "endTime": "12:00"
+    },
+    {
+      "id": "torneio-basquetebol-3x3",
+      "title": "Torneio de Basquetebol 3x3",
+      "type": "desportiva",
+      "typeLabel": "Desportiva",
+      "interests": [
+        "Desporto",
+        "Eventos"
+      ],
+      "date": "2027-02-24T10:00",
+      "location": "Pavilhão Desportivo",
+      "organizer": "Gabinete de Desporto",
+      "createdBy": "u-joana-teixeira",
+      "status": "publicado",
+      "capacity": 12,
+      "registered": 10,
+      "capacityUnit": "equipas",
+      "pendingValidation": 3,
+      "waitlist": 0,
+      "price": "Gratuito",
+      "certificate": false,
+      "description": "Torneio inter-cursos em formato 3x3. Inscrição por equipa (3 jogadores + 1 suplente); as equipas são validadas pelo Gabinete de Desporto.",
+      "program": [
+        {
+          "time": "10:00",
+          "title": "Fase de grupos"
+        },
+        {
+          "time": "14:00",
+          "title": "Eliminatórias"
+        },
+        {
+          "time": "17:00",
+          "title": "Final e entrega de prémios"
+        }
+      ],
+      "locationId": "pavilhao-desportivo",
+      "requiresValidation": true,
+      "endTime": "18:00"
+    },
+    {
+      "id": "exposicao-design-interiores",
+      "title": "Exposição: Formas do Interior",
+      "type": "cultural",
+      "typeLabel": "Cultural",
+      "interests": [
+        "Design",
+        "Cultura"
+      ],
+      "date": "2027-03-05T18:00",
+      "location": "Biblioteca Central",
+      "organizer": "Núcleo de Design",
+      "createdBy": "u-ricardo-moura",
+      "status": "publicado",
+      "capacity": null,
+      "registered": 0,
+      "capacityUnit": "vagas",
+      "pendingValidation": 0,
+      "waitlist": 0,
+      "price": "Gratuito",
+      "certificate": false,
+      "description": "Exposição de projetos finais dos estudantes de Design. Entrada livre durante todo o mês de março.",
+      "program": [
+        {
+          "time": "18:00",
+          "title": "Inauguração"
+        },
+        {
+          "time": "18:30",
+          "title": "Visita guiada com os autores"
+        }
+      ],
+      "locationId": "biblioteca-central",
+      "requiresValidation": false
+    },
+    {
+      "id": "jornadas-gestao-2027",
+      "title": "Jornadas de Gestão e Inovação",
+      "type": "jornada",
+      "typeLabel": "Jornada científica",
+      "interests": [
+        "Gestão",
+        "Empreendedorismo",
+        "Investigação"
+      ],
+      "date": "2027-04-15T09:30",
+      "location": "Auditório Principal",
+      "organizer": "Serviços Académicos",
+      "createdBy": "u-admin",
+      "status": "publicado",
+      "capacity": 200,
+      "registered": 30,
+      "capacityUnit": "vagas",
+      "pendingValidation": 0,
+      "waitlist": 0,
+      "price": "Gratuito",
+      "certificate": true,
+      "description": "Dois dias de palestras e mesas-redondas sobre gestão, inovação e empreendedorismo na região.",
+      "program": [
+        {
+          "time": "09:30",
+          "title": "Sessão de abertura"
+        },
+        {
+          "time": "10:00",
+          "title": "Painel: inovação no interior"
+        },
+        {
+          "time": "14:30",
+          "title": "Pitch de startups"
+        }
+      ],
+      "locationId": "auditorio-principal",
+      "requiresValidation": false,
+      "endTime": "18:00",
+      "registrationDeadline": "2027-04-10T23:59"
+    },
+    {
+      "id": "corrida-solidaria-2027",
+      "title": "Corrida Solidária UPB",
+      "type": "desportiva",
+      "typeLabel": "Desportiva",
+      "interests": [
+        "Desporto",
+        "Voluntariado",
+        "Saúde"
+      ],
+      "date": "2027-05-08T09:00",
+      "location": "Pavilhão Desportivo",
+      "organizer": "Gabinete de Desporto",
+      "createdBy": "u-joana-teixeira",
+      "status": "publicado",
+      "capacity": 300,
+      "registered": 40,
+      "capacityUnit": "vagas",
+      "pendingValidation": 0,
+      "waitlist": 0,
+      "price": "5 €",
+      "certificate": false,
+      "description": "Corrida e caminhada de 5 km pelo campus e arredores. As inscrições revertem para a Liga contra o Cancro.",
+      "program": [
+        {
+          "time": "09:00",
+          "title": "Aquecimento"
+        },
+        {
+          "time": "09:30",
+          "title": "Partida"
+        },
+        {
+          "time": "11:00",
+          "title": "Entrega de medalhas"
+        }
+      ],
+      "locationId": "pavilhao-desportivo",
+      "requiresValidation": false,
+      "endTime": "12:00"
+    },
+    {
+      "id": "palestra-saude-mental",
+      "title": "Palestra: Saúde mental no ensino superior",
+      "type": "palestra",
+      "typeLabel": "Palestra",
+      "interests": [
+        "Saúde",
+        "Voluntariado"
+      ],
+      "date": "2026-10-22T18:00",
+      "location": "Auditório Principal",
+      "organizer": "Serviços Académicos",
+      "createdBy": "u-admin",
+      "status": "concluido",
+      "capacity": 120,
+      "registered": 35,
+      "capacityUnit": "vagas",
+      "pendingValidation": 0,
+      "waitlist": 0,
+      "price": "Gratuito",
+      "certificate": false,
+      "description": "Conversa aberta com a equipa de psicologia da UPB sobre ansiedade, gestão do tempo e onde pedir ajuda.",
+      "program": [
+        {
+          "time": "18:00",
+          "title": "Apresentação"
+        },
+        {
+          "time": "18:45",
+          "title": "Conversa aberta"
+        }
+      ],
+      "locationId": "auditorio-principal",
+      "endTime": "19:30"
+    },
+    {
+      "id": "workshop-python-iniciacao",
+      "title": "Workshop de Iniciação a Python",
+      "type": "workshop",
+      "typeLabel": "Workshop",
+      "interests": [
+        "Tecnologia",
+        "Programação",
+        "Workshops"
+      ],
+      "date": "2026-11-12T14:00",
+      "location": "Lab. Informática 2",
+      "organizer": "Núcleo Est. Informática",
+      "createdBy": "u-organizador",
+      "status": "concluido",
+      "capacity": 30,
+      "registered": 26,
+      "capacityUnit": "vagas",
+      "pendingValidation": 0,
+      "waitlist": 0,
+      "price": "Gratuito",
+      "certificate": true,
+      "description": "Primeiros passos em Python: variáveis, ciclos, funções e um pequeno projeto final.",
+      "program": [
+        {
+          "time": "14:00",
+          "title": "Fundamentos"
+        },
+        {
+          "time": "15:30",
+          "title": "Projeto final"
+        }
+      ],
+      "locationId": "lab-informatica-2",
+      "endTime": "17:00"
+    },
+    {
+      "id": "torneio-futsal-outono",
+      "title": "Torneio de Futsal de Outono",
+      "type": "desportiva",
+      "typeLabel": "Desportiva",
+      "interests": [
+        "Desporto"
+      ],
+      "date": "2026-11-20T18:00",
+      "location": "Pavilhão Desportivo",
+      "organizer": "Gabinete de Desporto",
+      "createdBy": "u-joana-teixeira",
+      "status": "concluido",
+      "capacity": 8,
+      "registered": 8,
+      "capacityUnit": "equipas",
+      "pendingValidation": 0,
+      "waitlist": 0,
+      "price": "Gratuito",
+      "certificate": false,
+      "description": "Torneio relâmpago de futsal entre cursos.",
+      "program": [
+        {
+          "time": "18:00",
+          "title": "Jogos"
+        },
+        {
+          "time": "21:00",
+          "title": "Final"
+        }
+      ],
+      "locationId": "pavilhao-desportivo",
+      "endTime": "22:00"
+    },
+    {
+      "id": "visita-estudio-design",
+      "title": "Visita a estúdio de design no Porto",
+      "type": "cultural",
+      "typeLabel": "Cultural",
+      "interests": [
+        "Design",
+        "Cultura"
+      ],
+      "date": "2027-01-15T08:00",
+      "location": "Campus",
+      "organizer": "Núcleo de Design",
+      "createdBy": "u-ricardo-moura",
+      "status": "cancelado",
+      "capacity": 25,
+      "registered": 9,
+      "capacityUnit": "vagas",
+      "pendingValidation": 0,
+      "waitlist": 0,
+      "price": "10 €",
+      "certificate": false,
+      "description": "Visita a um estúdio de design gráfico no Porto, com transporte incluído.",
+      "program": [
+        {
+          "time": "08:00",
+          "title": "Partida do campus"
+        },
+        {
+          "time": "11:00",
+          "title": "Visita ao estúdio"
+        },
+        {
+          "time": "19:00",
+          "title": "Regresso"
+        }
+      ],
+      "locationId": null
+    },
+    {
+      "id": "semana-ciencia-aberta",
+      "title": "Semana da Ciência Aberta",
+      "type": "jornada",
+      "typeLabel": "Jornada científica",
+      "interests": [
+        "Investigação",
+        "Tecnologia"
+      ],
+      "date": "2027-04-20T09:00",
+      "location": "Anfiteatro E0.01",
+      "organizer": "Associação Académica UPB",
+      "createdBy": "u-pedro-nogueira",
+      "status": "pendente",
+      "capacity": 140,
+      "registered": 0,
+      "capacityUnit": "vagas",
+      "pendingValidation": 0,
+      "waitlist": 0,
+      "price": "Gratuito",
+      "certificate": true,
+      "description": "Laboratórios abertos, demonstrações e palestras de divulgação científica para estudantes e escolas da região.",
+      "program": [
+        {
+          "time": "09:00",
+          "title": "Abertura"
+        },
+        {
+          "time": "10:00",
+          "title": "Laboratórios abertos"
+        }
+      ],
+      "locationId": "anfiteatro-e0-01",
+      "endTime": "17:00",
+      "submittedAt": "2026-12-08T15:30"
+    },
+    {
+      "id": "torneio-esports",
+      "title": "Torneio de eSports UPB",
+      "type": "desportiva",
+      "typeLabel": "Desportiva",
+      "interests": [
+        "Tecnologia",
+        "Desporto"
+      ],
+      "date": "2027-03-12T14:00",
+      "location": "Lab. Informática 1",
+      "organizer": "Gabinete de Desporto",
+      "createdBy": "u-joana-teixeira",
+      "status": "pendente",
+      "capacity": 16,
+      "registered": 0,
+      "capacityUnit": "equipas",
+      "pendingValidation": 0,
+      "waitlist": 0,
+      "price": "Gratuito",
+      "certificate": false,
+      "description": "Torneio de eSports em equipas de 5, com transmissão em direto.",
+      "program": [
+        {
+          "time": "14:00",
+          "title": "Fase de grupos"
+        },
+        {
+          "time": "18:00",
+          "title": "Final"
+        }
+      ],
+      "locationId": "lab-informatica-1",
+      "requiresValidation": true,
+      "endTime": "20:00",
+      "submittedAt": "2026-12-09T11:00"
+    },
+    {
+      "id": "workshop-figma",
+      "title": "Workshop de Figma para iniciantes",
+      "type": "workshop",
+      "typeLabel": "Workshop",
+      "interests": [
+        "Design",
+        "Tecnologia"
+      ],
+      "date": "2027-03-18T16:00",
+      "location": "Edifício B · Laboratórios",
+      "organizer": "Núcleo de Design",
+      "createdBy": "u-ricardo-moura",
+      "status": "rascunho",
+      "capacity": 25,
+      "registered": 0,
+      "capacityUnit": "vagas",
+      "pendingValidation": 0,
+      "waitlist": 0,
+      "price": "Gratuito",
+      "certificate": false,
+      "description": "",
+      "program": [],
+      "locationId": "edificio-b"
+    },
+    {
+      "id": "workshop-testes-automatizados",
+      "title": "Workshop de Testes Automatizados",
+      "type": "workshop",
+      "typeLabel": "Workshop",
+      "interests": [
+        "Programação",
+        "Tecnologia"
+      ],
+      "date": "2027-02-03T15:00",
+      "location": "Lab. Informática 2",
+      "organizer": "Núcleo Est. Informática",
+      "createdBy": "u-organizador",
+      "status": "rascunho",
+      "capacity": 30,
+      "registered": 0,
+      "capacityUnit": "vagas",
+      "pendingValidation": 0,
+      "waitlist": 0,
+      "price": "Gratuito",
+      "certificate": false,
+      "description": "Rascunho: testes unitários com Vitest e testes end-to-end com Playwright.",
+      "program": [],
+      "locationId": "lab-informatica-2"
     }
   ],
   "registrations": [
@@ -1199,6 +2463,2840 @@
       "status": "pendente",
       "registeredAt": "2026-10-11T19:25",
       "attendance": null
+    },
+    {
+      "id": "r-workshop-cv-linkedin-estudante",
+      "eventId": "workshop-cv-linkedin",
+      "userId": "u-estudante",
+      "status": "confirmada",
+      "registeredAt": "2026-12-06T17:00",
+      "attendance": null
+    },
+    {
+      "id": "r-workshop-cv-linkedin-tiago-costa",
+      "eventId": "workshop-cv-linkedin",
+      "userId": "u-tiago-costa",
+      "status": "confirmada",
+      "registeredAt": "2026-12-07T17:00",
+      "attendance": null
+    },
+    {
+      "id": "r-workshop-cv-linkedin-afonso-ribeiro",
+      "eventId": "workshop-cv-linkedin",
+      "userId": "u-afonso-ribeiro",
+      "status": "confirmada",
+      "registeredAt": "2026-12-08T17:00",
+      "attendance": null
+    },
+    {
+      "id": "r-workshop-cv-linkedin-clara-antunes",
+      "eventId": "workshop-cv-linkedin",
+      "userId": "u-clara-antunes",
+      "status": "confirmada",
+      "registeredAt": "2026-12-09T17:00",
+      "attendance": null
+    },
+    {
+      "id": "r-workshop-cv-linkedin-diana-matos",
+      "eventId": "workshop-cv-linkedin",
+      "userId": "u-diana-matos",
+      "status": "confirmada",
+      "registeredAt": "2026-12-10T17:00",
+      "attendance": null
+    },
+    {
+      "id": "r-workshop-cv-linkedin-duarte-moreira",
+      "eventId": "workshop-cv-linkedin",
+      "userId": "u-duarte-moreira",
+      "status": "confirmada",
+      "registeredAt": "2026-12-11T17:00",
+      "attendance": null
+    },
+    {
+      "id": "r-workshop-cv-linkedin-bruno-lima",
+      "eventId": "workshop-cv-linkedin",
+      "userId": "u-bruno-lima",
+      "status": "confirmada",
+      "registeredAt": "2026-12-12T17:00",
+      "attendance": null
+    },
+    {
+      "id": "r-workshop-cv-linkedin-henrique-sa",
+      "eventId": "workshop-cv-linkedin",
+      "userId": "u-henrique-sa",
+      "status": "confirmada",
+      "registeredAt": "2026-12-13T17:00",
+      "attendance": null
+    },
+    {
+      "id": "r-workshop-cv-linkedin-guilherme-neves",
+      "eventId": "workshop-cv-linkedin",
+      "userId": "u-guilherme-neves",
+      "status": "confirmada",
+      "registeredAt": "2026-12-14T17:00",
+      "attendance": null
+    },
+    {
+      "id": "r-workshop-cv-linkedin-helena-ramos",
+      "eventId": "workshop-cv-linkedin",
+      "userId": "u-helena-ramos",
+      "status": "confirmada",
+      "registeredAt": "2026-12-06T17:00",
+      "attendance": null
+    },
+    {
+      "id": "r-workshop-cv-linkedin-ines-carvalho",
+      "eventId": "workshop-cv-linkedin",
+      "userId": "u-ines-carvalho",
+      "status": "confirmada",
+      "registeredAt": "2026-12-07T17:00",
+      "attendance": null
+    },
+    {
+      "id": "r-workshop-cv-linkedin-martim-paiva",
+      "eventId": "workshop-cv-linkedin",
+      "userId": "u-martim-paiva",
+      "status": "confirmada",
+      "registeredAt": "2026-12-08T17:00",
+      "attendance": null
+    },
+    {
+      "id": "r-workshop-cv-linkedin-ana-costa",
+      "eventId": "workshop-cv-linkedin",
+      "userId": "u-ana-costa",
+      "status": "confirmada",
+      "registeredAt": "2026-12-09T17:00",
+      "attendance": null
+    },
+    {
+      "id": "r-workshop-cv-linkedin-mateo-fernandez",
+      "eventId": "workshop-cv-linkedin",
+      "userId": "u-mateo-fernandez",
+      "status": "confirmada",
+      "registeredAt": "2026-12-10T17:00",
+      "attendance": null
+    },
+    {
+      "id": "r-workshop-cv-linkedin-francisco-lopes",
+      "eventId": "workshop-cv-linkedin",
+      "userId": "u-francisco-lopes",
+      "status": "confirmada",
+      "registeredAt": "2026-12-11T17:00",
+      "attendance": null
+    },
+    {
+      "id": "r-workshop-cv-linkedin-tiago-faria",
+      "eventId": "workshop-cv-linkedin",
+      "userId": "u-tiago-faria",
+      "status": "confirmada",
+      "registeredAt": "2026-12-12T17:00",
+      "attendance": null
+    },
+    {
+      "id": "r-workshop-cv-linkedin-laura-vieira",
+      "eventId": "workshop-cv-linkedin",
+      "userId": "u-laura-vieira",
+      "status": "confirmada",
+      "registeredAt": "2026-12-13T17:00",
+      "attendance": null
+    },
+    {
+      "id": "r-workshop-cv-linkedin-salvador-leite",
+      "eventId": "workshop-cv-linkedin",
+      "userId": "u-salvador-leite",
+      "status": "confirmada",
+      "registeredAt": "2026-12-14T17:00",
+      "attendance": null
+    },
+    {
+      "id": "r-workshop-cv-linkedin-alice-seabra",
+      "eventId": "workshop-cv-linkedin",
+      "userId": "u-alice-seabra",
+      "status": "confirmada",
+      "registeredAt": "2026-12-06T17:00",
+      "attendance": null
+    },
+    {
+      "id": "r-workshop-cv-linkedin-kofi-mensah",
+      "eventId": "workshop-cv-linkedin",
+      "userId": "u-kofi-mensah",
+      "status": "confirmada",
+      "registeredAt": "2026-12-07T17:00",
+      "attendance": null
+    },
+    {
+      "id": "r-workshop-cv-linkedin-beatriz-gaspar",
+      "eventId": "workshop-cv-linkedin",
+      "userId": "u-beatriz-gaspar",
+      "status": "confirmada",
+      "registeredAt": "2026-12-08T17:00",
+      "attendance": null
+    },
+    {
+      "id": "r-workshop-cv-linkedin-tomas-correia",
+      "eventId": "workshop-cv-linkedin",
+      "userId": "u-tomas-correia",
+      "status": "confirmada",
+      "registeredAt": "2026-12-09T17:00",
+      "attendance": null
+    },
+    {
+      "id": "r-workshop-cv-linkedin-ines-monteiro",
+      "eventId": "workshop-cv-linkedin",
+      "userId": "u-ines-monteiro",
+      "status": "confirmada",
+      "registeredAt": "2026-12-10T17:00",
+      "attendance": null
+    },
+    {
+      "id": "r-workshop-cv-linkedin-matilde-barros",
+      "eventId": "workshop-cv-linkedin",
+      "userId": "u-matilde-barros",
+      "status": "confirmada",
+      "registeredAt": "2026-12-11T17:00",
+      "attendance": null
+    },
+    {
+      "id": "r-workshop-cv-linkedin-luis-pereira",
+      "eventId": "workshop-cv-linkedin",
+      "userId": "u-luis-pereira",
+      "status": "confirmada",
+      "registeredAt": "2026-12-12T17:00",
+      "attendance": null
+    },
+    {
+      "id": "r-workshop-cv-linkedin-leonor-fonseca",
+      "eventId": "workshop-cv-linkedin",
+      "userId": "u-leonor-fonseca",
+      "status": "confirmada",
+      "registeredAt": "2026-12-13T17:00",
+      "attendance": null
+    },
+    {
+      "id": "r-workshop-cv-linkedin-catarina-brito",
+      "eventId": "workshop-cv-linkedin",
+      "userId": "u-catarina-brito",
+      "status": "confirmada",
+      "registeredAt": "2026-12-14T17:00",
+      "attendance": null
+    },
+    {
+      "id": "r-workshop-cv-linkedin-emma-schmidt",
+      "eventId": "workshop-cv-linkedin",
+      "userId": "u-emma-schmidt",
+      "status": "confirmada",
+      "registeredAt": "2026-12-06T17:00",
+      "attendance": null
+    },
+    {
+      "id": "r-workshop-cv-linkedin-lucas-ferreira",
+      "eventId": "workshop-cv-linkedin",
+      "userId": "u-lucas-ferreira",
+      "status": "confirmada",
+      "registeredAt": "2026-12-07T17:00",
+      "attendance": null
+    },
+    {
+      "id": "r-workshop-cv-linkedin-mariana-sousa",
+      "eventId": "workshop-cv-linkedin",
+      "userId": "u-mariana-sousa",
+      "status": "confirmada",
+      "registeredAt": "2026-12-08T17:00",
+      "attendance": null
+    },
+    {
+      "id": "r-workshop-cv-linkedin-miguel-sousa",
+      "eventId": "workshop-cv-linkedin",
+      "userId": "u-miguel-sousa",
+      "status": "confirmada",
+      "registeredAt": "2026-12-09T17:00",
+      "attendance": null
+    },
+    {
+      "id": "r-workshop-cv-linkedin-ana-clara-souza",
+      "eventId": "workshop-cv-linkedin",
+      "userId": "u-ana-clara-souza",
+      "status": "confirmada",
+      "registeredAt": "2026-12-10T17:00",
+      "attendance": null
+    },
+    {
+      "id": "r-workshop-cv-linkedin-goncalo-pinto",
+      "eventId": "workshop-cv-linkedin",
+      "userId": "u-goncalo-pinto",
+      "status": "confirmada",
+      "registeredAt": "2026-12-11T17:00",
+      "attendance": null
+    },
+    {
+      "id": "r-workshop-cv-linkedin-joana-quintas",
+      "eventId": "workshop-cv-linkedin",
+      "userId": "u-joana-quintas",
+      "status": "confirmada",
+      "registeredAt": "2026-12-12T17:00",
+      "attendance": null
+    },
+    {
+      "id": "r-workshop-cv-linkedin-yusuf-demir",
+      "eventId": "workshop-cv-linkedin",
+      "userId": "u-yusuf-demir",
+      "status": "confirmada",
+      "registeredAt": "2026-12-13T17:00",
+      "attendance": null
+    },
+    {
+      "id": "r-workshop-cv-linkedin-miguel-rocha",
+      "eventId": "workshop-cv-linkedin",
+      "userId": "u-miguel-rocha",
+      "status": "confirmada",
+      "registeredAt": "2026-12-14T17:00",
+      "attendance": null
+    },
+    {
+      "id": "r-workshop-cv-linkedin-rodrigo-cunha",
+      "eventId": "workshop-cv-linkedin",
+      "userId": "u-rodrigo-cunha",
+      "status": "confirmada",
+      "registeredAt": "2026-12-06T17:00",
+      "attendance": null
+    },
+    {
+      "id": "r-concerto-natal-tuna-lucas-ferreira",
+      "eventId": "concerto-natal-tuna",
+      "userId": "u-lucas-ferreira",
+      "status": "confirmada",
+      "registeredAt": "2026-12-10T21:00",
+      "attendance": null
+    },
+    {
+      "id": "r-concerto-natal-tuna-goncalo-pinto",
+      "eventId": "concerto-natal-tuna",
+      "userId": "u-goncalo-pinto",
+      "status": "confirmada",
+      "registeredAt": "2026-12-11T21:00",
+      "attendance": null
+    },
+    {
+      "id": "r-concerto-natal-tuna-tomas-correia",
+      "eventId": "concerto-natal-tuna",
+      "userId": "u-tomas-correia",
+      "status": "confirmada",
+      "registeredAt": "2026-12-12T21:00",
+      "attendance": null
+    },
+    {
+      "id": "r-concerto-natal-tuna-sofia-pereira",
+      "eventId": "concerto-natal-tuna",
+      "userId": "u-sofia-pereira",
+      "status": "confirmada",
+      "registeredAt": "2026-12-13T21:00",
+      "attendance": null
+    },
+    {
+      "id": "r-concerto-natal-tuna-yusuf-demir",
+      "eventId": "concerto-natal-tuna",
+      "userId": "u-yusuf-demir",
+      "status": "confirmada",
+      "registeredAt": "2026-12-14T21:00",
+      "attendance": null
+    },
+    {
+      "id": "r-concerto-natal-tuna-leonor-fonseca",
+      "eventId": "concerto-natal-tuna",
+      "userId": "u-leonor-fonseca",
+      "status": "confirmada",
+      "registeredAt": "2026-12-15T21:00",
+      "attendance": null
+    },
+    {
+      "id": "r-concerto-natal-tuna-martim-paiva",
+      "eventId": "concerto-natal-tuna",
+      "userId": "u-martim-paiva",
+      "status": "confirmada",
+      "registeredAt": "2026-12-16T21:00",
+      "attendance": null
+    },
+    {
+      "id": "r-concerto-natal-tuna-carolina-dias",
+      "eventId": "concerto-natal-tuna",
+      "userId": "u-carolina-dias",
+      "status": "confirmada",
+      "registeredAt": "2026-12-10T21:00",
+      "attendance": null
+    },
+    {
+      "id": "r-concerto-natal-tuna-clara-antunes",
+      "eventId": "concerto-natal-tuna",
+      "userId": "u-clara-antunes",
+      "status": "confirmada",
+      "registeredAt": "2026-12-11T21:00",
+      "attendance": null
+    },
+    {
+      "id": "r-concerto-natal-tuna-francisco-lopes",
+      "eventId": "concerto-natal-tuna",
+      "userId": "u-francisco-lopes",
+      "status": "confirmada",
+      "registeredAt": "2026-12-12T21:00",
+      "attendance": null
+    },
+    {
+      "id": "r-concerto-natal-tuna-ines-monteiro",
+      "eventId": "concerto-natal-tuna",
+      "userId": "u-ines-monteiro",
+      "status": "confirmada",
+      "registeredAt": "2026-12-13T21:00",
+      "attendance": null
+    },
+    {
+      "id": "r-concerto-natal-tuna-miguel-sousa",
+      "eventId": "concerto-natal-tuna",
+      "userId": "u-miguel-sousa",
+      "status": "confirmada",
+      "registeredAt": "2026-12-14T21:00",
+      "attendance": null
+    },
+    {
+      "id": "r-concerto-natal-tuna-beatriz-rocha",
+      "eventId": "concerto-natal-tuna",
+      "userId": "u-beatriz-rocha",
+      "status": "confirmada",
+      "registeredAt": "2026-12-15T21:00",
+      "attendance": null
+    },
+    {
+      "id": "r-concerto-natal-tuna-diana-matos",
+      "eventId": "concerto-natal-tuna",
+      "userId": "u-diana-matos",
+      "status": "confirmada",
+      "registeredAt": "2026-12-16T21:00",
+      "attendance": null
+    },
+    {
+      "id": "r-concerto-natal-tuna-bruno-lima",
+      "eventId": "concerto-natal-tuna",
+      "userId": "u-bruno-lima",
+      "status": "confirmada",
+      "registeredAt": "2026-12-10T21:00",
+      "attendance": null
+    },
+    {
+      "id": "r-concerto-natal-tuna-beatriz-gaspar",
+      "eventId": "concerto-natal-tuna",
+      "userId": "u-beatriz-gaspar",
+      "status": "confirmada",
+      "registeredAt": "2026-12-11T21:00",
+      "attendance": null
+    },
+    {
+      "id": "r-concerto-natal-tuna-mateo-fernandez",
+      "eventId": "concerto-natal-tuna",
+      "userId": "u-mateo-fernandez",
+      "status": "confirmada",
+      "registeredAt": "2026-12-12T21:00",
+      "attendance": null
+    },
+    {
+      "id": "r-concerto-natal-tuna-marta-gomes",
+      "eventId": "concerto-natal-tuna",
+      "userId": "u-marta-gomes",
+      "status": "confirmada",
+      "registeredAt": "2026-12-13T21:00",
+      "attendance": null
+    },
+    {
+      "id": "r-concerto-natal-tuna-mariana-sousa",
+      "eventId": "concerto-natal-tuna",
+      "userId": "u-mariana-sousa",
+      "status": "confirmada",
+      "registeredAt": "2026-12-14T21:00",
+      "attendance": null
+    },
+    {
+      "id": "r-concerto-natal-tuna-afonso-ribeiro",
+      "eventId": "concerto-natal-tuna",
+      "userId": "u-afonso-ribeiro",
+      "status": "confirmada",
+      "registeredAt": "2026-12-15T21:00",
+      "attendance": null
+    },
+    {
+      "id": "r-concerto-natal-tuna-lucia-garcia",
+      "eventId": "concerto-natal-tuna",
+      "userId": "u-lucia-garcia",
+      "status": "confirmada",
+      "registeredAt": "2026-12-16T21:00",
+      "attendance": null
+    },
+    {
+      "id": "r-concerto-natal-tuna-tiago-faria",
+      "eventId": "concerto-natal-tuna",
+      "userId": "u-tiago-faria",
+      "status": "confirmada",
+      "registeredAt": "2026-12-10T21:00",
+      "attendance": null
+    },
+    {
+      "id": "r-concerto-natal-tuna-luis-pereira",
+      "eventId": "concerto-natal-tuna",
+      "userId": "u-luis-pereira",
+      "status": "confirmada",
+      "registeredAt": "2026-12-11T21:00",
+      "attendance": null
+    },
+    {
+      "id": "r-concerto-natal-tuna-laura-vieira",
+      "eventId": "concerto-natal-tuna",
+      "userId": "u-laura-vieira",
+      "status": "confirmada",
+      "registeredAt": "2026-12-12T21:00",
+      "attendance": null
+    },
+    {
+      "id": "r-concerto-natal-tuna-carla-dias",
+      "eventId": "concerto-natal-tuna",
+      "userId": "u-carla-dias",
+      "status": "confirmada",
+      "registeredAt": "2026-12-13T21:00",
+      "attendance": null
+    },
+    {
+      "id": "r-concerto-natal-tuna-alice-seabra",
+      "eventId": "concerto-natal-tuna",
+      "userId": "u-alice-seabra",
+      "status": "confirmada",
+      "registeredAt": "2026-12-14T21:00",
+      "attendance": null
+    },
+    {
+      "id": "r-concerto-natal-tuna-ines-carvalho",
+      "eventId": "concerto-natal-tuna",
+      "userId": "u-ines-carvalho",
+      "status": "confirmada",
+      "registeredAt": "2026-12-15T21:00",
+      "attendance": null
+    },
+    {
+      "id": "r-concerto-natal-tuna-ana-clara-souza",
+      "eventId": "concerto-natal-tuna",
+      "userId": "u-ana-clara-souza",
+      "status": "confirmada",
+      "registeredAt": "2026-12-16T21:00",
+      "attendance": null
+    },
+    {
+      "id": "r-concerto-natal-tuna-emma-schmidt",
+      "eventId": "concerto-natal-tuna",
+      "userId": "u-emma-schmidt",
+      "status": "confirmada",
+      "registeredAt": "2026-12-10T21:00",
+      "attendance": null
+    },
+    {
+      "id": "r-concerto-natal-tuna-rodrigo-cunha",
+      "eventId": "concerto-natal-tuna",
+      "userId": "u-rodrigo-cunha",
+      "status": "confirmada",
+      "registeredAt": "2026-12-11T21:00",
+      "attendance": null
+    },
+    {
+      "id": "r-concerto-natal-tuna-guilherme-neves",
+      "eventId": "concerto-natal-tuna",
+      "userId": "u-guilherme-neves",
+      "status": "confirmada",
+      "registeredAt": "2026-12-12T21:00",
+      "attendance": null
+    },
+    {
+      "id": "r-concerto-natal-tuna-catarina-brito",
+      "eventId": "concerto-natal-tuna",
+      "userId": "u-catarina-brito",
+      "status": "confirmada",
+      "registeredAt": "2026-12-13T21:00",
+      "attendance": null
+    },
+    {
+      "id": "r-concerto-natal-tuna-daniel-pires",
+      "eventId": "concerto-natal-tuna",
+      "userId": "u-daniel-pires",
+      "status": "confirmada",
+      "registeredAt": "2026-12-14T21:00",
+      "attendance": null
+    },
+    {
+      "id": "r-concerto-natal-tuna-kofi-mensah",
+      "eventId": "concerto-natal-tuna",
+      "userId": "u-kofi-mensah",
+      "status": "confirmada",
+      "registeredAt": "2026-12-15T21:00",
+      "attendance": null
+    },
+    {
+      "id": "r-concerto-natal-tuna-ana-costa",
+      "eventId": "concerto-natal-tuna",
+      "userId": "u-ana-costa",
+      "status": "confirmada",
+      "registeredAt": "2026-12-16T21:00",
+      "attendance": null
+    },
+    {
+      "id": "r-concerto-natal-tuna-helena-ramos",
+      "eventId": "concerto-natal-tuna",
+      "userId": "u-helena-ramos",
+      "status": "confirmada",
+      "registeredAt": "2026-12-10T21:00",
+      "attendance": null
+    },
+    {
+      "id": "r-concerto-natal-tuna-joana-quintas",
+      "eventId": "concerto-natal-tuna",
+      "userId": "u-joana-quintas",
+      "status": "confirmada",
+      "registeredAt": "2026-12-11T21:00",
+      "attendance": null
+    },
+    {
+      "id": "r-concerto-natal-tuna-duarte-moreira",
+      "eventId": "concerto-natal-tuna",
+      "userId": "u-duarte-moreira",
+      "status": "confirmada",
+      "registeredAt": "2026-12-12T21:00",
+      "attendance": null
+    },
+    {
+      "id": "r-concerto-natal-tuna-tiago-costa",
+      "eventId": "concerto-natal-tuna",
+      "userId": "u-tiago-costa",
+      "status": "confirmada",
+      "registeredAt": "2026-12-13T21:00",
+      "attendance": null
+    },
+    {
+      "id": "r-concerto-natal-tuna-salvador-leite",
+      "eventId": "concerto-natal-tuna",
+      "userId": "u-salvador-leite",
+      "status": "confirmada",
+      "registeredAt": "2026-12-14T21:00",
+      "attendance": null
+    },
+    {
+      "id": "r-concerto-natal-tuna-pedro-santos",
+      "eventId": "concerto-natal-tuna",
+      "userId": "u-pedro-santos",
+      "status": "confirmada",
+      "registeredAt": "2026-12-15T21:00",
+      "attendance": null
+    },
+    {
+      "id": "r-concerto-natal-tuna-matilde-barros",
+      "eventId": "concerto-natal-tuna",
+      "userId": "u-matilde-barros",
+      "status": "confirmada",
+      "registeredAt": "2026-12-16T21:00",
+      "attendance": null
+    },
+    {
+      "id": "r-concerto-natal-tuna-rui-almeida",
+      "eventId": "concerto-natal-tuna",
+      "userId": "u-rui-almeida",
+      "status": "confirmada",
+      "registeredAt": "2026-12-10T21:00",
+      "attendance": null
+    },
+    {
+      "id": "r-concerto-natal-tuna-margarida-pacheco",
+      "eventId": "concerto-natal-tuna",
+      "userId": "u-margarida-pacheco",
+      "status": "confirmada",
+      "registeredAt": "2026-12-11T21:00",
+      "attendance": null
+    },
+    {
+      "id": "r-concerto-natal-tuna-henrique-sa",
+      "eventId": "concerto-natal-tuna",
+      "userId": "u-henrique-sa",
+      "status": "confirmada",
+      "registeredAt": "2026-12-12T21:00",
+      "attendance": null
+    },
+    {
+      "id": "r-concerto-natal-tuna-miguel-rocha",
+      "eventId": "concerto-natal-tuna",
+      "userId": "u-miguel-rocha",
+      "status": "confirmada",
+      "registeredAt": "2026-12-13T21:00",
+      "attendance": null
+    },
+    {
+      "id": "r-workshop-docker-afonso-ribeiro",
+      "eventId": "workshop-docker",
+      "userId": "u-afonso-ribeiro",
+      "status": "confirmada",
+      "registeredAt": "2026-12-31T15:00",
+      "attendance": null
+    },
+    {
+      "id": "r-workshop-docker-luis-pereira",
+      "eventId": "workshop-docker",
+      "userId": "u-luis-pereira",
+      "status": "confirmada",
+      "registeredAt": "2027-01-01T15:00",
+      "attendance": null
+    },
+    {
+      "id": "r-workshop-docker-tomas-correia",
+      "eventId": "workshop-docker",
+      "userId": "u-tomas-correia",
+      "status": "confirmada",
+      "registeredAt": "2027-01-02T15:00",
+      "attendance": null
+    },
+    {
+      "id": "r-workshop-docker-ana-costa",
+      "eventId": "workshop-docker",
+      "userId": "u-ana-costa",
+      "status": "confirmada",
+      "registeredAt": "2027-01-03T15:00",
+      "attendance": null
+    },
+    {
+      "id": "r-workshop-docker-francisco-lopes",
+      "eventId": "workshop-docker",
+      "userId": "u-francisco-lopes",
+      "status": "confirmada",
+      "registeredAt": "2027-01-04T15:00",
+      "attendance": null
+    },
+    {
+      "id": "r-workshop-docker-guilherme-neves",
+      "eventId": "workshop-docker",
+      "userId": "u-guilherme-neves",
+      "status": "confirmada",
+      "registeredAt": "2027-01-05T15:00",
+      "attendance": null
+    },
+    {
+      "id": "r-workshop-docker-kofi-mensah",
+      "eventId": "workshop-docker",
+      "userId": "u-kofi-mensah",
+      "status": "confirmada",
+      "registeredAt": "2027-01-06T15:00",
+      "attendance": null
+    },
+    {
+      "id": "r-workshop-docker-tiago-costa",
+      "eventId": "workshop-docker",
+      "userId": "u-tiago-costa",
+      "status": "confirmada",
+      "registeredAt": "2027-01-07T15:00",
+      "attendance": null
+    },
+    {
+      "id": "r-workshop-docker-pedro-santos",
+      "eventId": "workshop-docker",
+      "userId": "u-pedro-santos",
+      "status": "confirmada",
+      "registeredAt": "2027-01-08T15:00",
+      "attendance": null
+    },
+    {
+      "id": "r-workshop-docker-bruno-lima",
+      "eventId": "workshop-docker",
+      "userId": "u-bruno-lima",
+      "status": "confirmada",
+      "registeredAt": "2027-01-09T15:00",
+      "attendance": null
+    },
+    {
+      "id": "r-workshop-docker-yusuf-demir",
+      "eventId": "workshop-docker",
+      "userId": "u-yusuf-demir",
+      "status": "confirmada",
+      "registeredAt": "2027-01-10T15:00",
+      "attendance": null
+    },
+    {
+      "id": "r-workshop-docker-ana-clara-souza",
+      "eventId": "workshop-docker",
+      "userId": "u-ana-clara-souza",
+      "status": "confirmada",
+      "registeredAt": "2027-01-11T15:00",
+      "attendance": null
+    },
+    {
+      "id": "r-workshop-docker-joana-quintas",
+      "eventId": "workshop-docker",
+      "userId": "u-joana-quintas",
+      "status": "confirmada",
+      "registeredAt": "2027-01-12T15:00",
+      "attendance": null
+    },
+    {
+      "id": "r-workshop-docker-lucas-ferreira",
+      "eventId": "workshop-docker",
+      "userId": "u-lucas-ferreira",
+      "status": "confirmada",
+      "registeredAt": "2027-01-13T15:00",
+      "attendance": null
+    },
+    {
+      "id": "r-workshop-docker-daniel-pires",
+      "eventId": "workshop-docker",
+      "userId": "u-daniel-pires",
+      "status": "confirmada",
+      "registeredAt": "2027-01-14T15:00",
+      "attendance": null
+    },
+    {
+      "id": "r-workshop-docker-margarida-pacheco",
+      "eventId": "workshop-docker",
+      "userId": "u-margarida-pacheco",
+      "status": "confirmada",
+      "registeredAt": "2026-12-31T15:00",
+      "attendance": null
+    },
+    {
+      "id": "r-workshop-docker-henrique-sa",
+      "eventId": "workshop-docker",
+      "userId": "u-henrique-sa",
+      "status": "confirmada",
+      "registeredAt": "2027-01-01T15:00",
+      "attendance": null
+    },
+    {
+      "id": "r-workshop-docker-laura-vieira",
+      "eventId": "workshop-docker",
+      "userId": "u-laura-vieira",
+      "status": "confirmada",
+      "registeredAt": "2027-01-02T15:00",
+      "attendance": null
+    },
+    {
+      "id": "r-workshop-docker-diana-matos",
+      "eventId": "workshop-docker",
+      "userId": "u-diana-matos",
+      "status": "confirmada",
+      "registeredAt": "2027-01-03T15:00",
+      "attendance": null
+    },
+    {
+      "id": "r-workshop-docker-tiago-faria",
+      "eventId": "workshop-docker",
+      "userId": "u-tiago-faria",
+      "status": "confirmada",
+      "registeredAt": "2027-01-04T15:00",
+      "attendance": null
+    },
+    {
+      "id": "r-workshop-docker-duarte-moreira",
+      "eventId": "workshop-docker",
+      "userId": "u-duarte-moreira",
+      "status": "confirmada",
+      "registeredAt": "2027-01-05T15:00",
+      "attendance": null
+    },
+    {
+      "id": "r-workshop-docker-martim-paiva",
+      "eventId": "workshop-docker",
+      "userId": "u-martim-paiva",
+      "status": "confirmada",
+      "registeredAt": "2027-01-06T15:00",
+      "attendance": null
+    },
+    {
+      "id": "r-workshop-docker-carolina-dias",
+      "eventId": "workshop-docker",
+      "userId": "u-carolina-dias",
+      "status": "confirmada",
+      "registeredAt": "2027-01-07T15:00",
+      "attendance": null
+    },
+    {
+      "id": "r-workshop-docker-rodrigo-cunha",
+      "eventId": "workshop-docker",
+      "userId": "u-rodrigo-cunha",
+      "status": "confirmada",
+      "registeredAt": "2027-01-08T15:00",
+      "attendance": null
+    },
+    {
+      "id": "r-workshop-docker-rui-almeida",
+      "eventId": "workshop-docker",
+      "userId": "u-rui-almeida",
+      "status": "confirmada",
+      "registeredAt": "2027-01-09T15:00",
+      "attendance": null
+    },
+    {
+      "id": "r-workshop-docker-ines-monteiro",
+      "eventId": "workshop-docker",
+      "userId": "u-ines-monteiro",
+      "status": "confirmada",
+      "registeredAt": "2027-01-10T15:00",
+      "attendance": null
+    },
+    {
+      "id": "r-workshop-docker-lucia-garcia",
+      "eventId": "workshop-docker",
+      "userId": "u-lucia-garcia",
+      "status": "confirmada",
+      "registeredAt": "2027-01-11T15:00",
+      "attendance": null
+    },
+    {
+      "id": "r-workshop-docker-leonor-fonseca",
+      "eventId": "workshop-docker",
+      "userId": "u-leonor-fonseca",
+      "status": "confirmada",
+      "registeredAt": "2027-01-12T15:00",
+      "attendance": null
+    },
+    {
+      "id": "r-workshop-docker-marta-gomes",
+      "eventId": "workshop-docker",
+      "userId": "u-marta-gomes",
+      "status": "confirmada",
+      "registeredAt": "2027-01-13T15:00",
+      "attendance": null
+    },
+    {
+      "id": "r-workshop-docker-alice-seabra",
+      "eventId": "workshop-docker",
+      "userId": "u-alice-seabra",
+      "status": "confirmada",
+      "registeredAt": "2027-01-14T15:00",
+      "attendance": null
+    },
+    {
+      "id": "r-workshop-docker-beatriz-rocha",
+      "eventId": "workshop-docker",
+      "userId": "u-beatriz-rocha",
+      "status": "lista-espera",
+      "registeredAt": "2027-01-17T15:00",
+      "attendance": null
+    },
+    {
+      "id": "r-workshop-docker-carla-dias",
+      "eventId": "workshop-docker",
+      "userId": "u-carla-dias",
+      "status": "lista-espera",
+      "registeredAt": "2027-01-17T15:00",
+      "attendance": null
+    },
+    {
+      "id": "r-workshop-docker-clara-antunes",
+      "eventId": "workshop-docker",
+      "userId": "u-clara-antunes",
+      "status": "lista-espera",
+      "registeredAt": "2027-01-17T15:00",
+      "attendance": null
+    },
+    {
+      "id": "r-workshop-docker-estudante",
+      "eventId": "workshop-docker",
+      "userId": "u-estudante",
+      "status": "lista-espera",
+      "registeredAt": "2027-01-17T15:00",
+      "attendance": null
+    },
+    {
+      "id": "r-workshop-fotografia-movel-miguel-rocha",
+      "eventId": "workshop-fotografia-movel",
+      "userId": "u-miguel-rocha",
+      "status": "confirmada",
+      "registeredAt": "2027-01-12T16:00",
+      "attendance": null
+    },
+    {
+      "id": "r-workshop-fotografia-movel-daniel-pires",
+      "eventId": "workshop-fotografia-movel",
+      "userId": "u-daniel-pires",
+      "status": "confirmada",
+      "registeredAt": "2027-01-13T16:00",
+      "attendance": null
+    },
+    {
+      "id": "r-workshop-fotografia-movel-helena-ramos",
+      "eventId": "workshop-fotografia-movel",
+      "userId": "u-helena-ramos",
+      "status": "confirmada",
+      "registeredAt": "2027-01-14T16:00",
+      "attendance": null
+    },
+    {
+      "id": "r-workshop-fotografia-movel-alice-seabra",
+      "eventId": "workshop-fotografia-movel",
+      "userId": "u-alice-seabra",
+      "status": "confirmada",
+      "registeredAt": "2027-01-15T16:00",
+      "attendance": null
+    },
+    {
+      "id": "r-workshop-fotografia-movel-carla-dias",
+      "eventId": "workshop-fotografia-movel",
+      "userId": "u-carla-dias",
+      "status": "confirmada",
+      "registeredAt": "2027-01-16T16:00",
+      "attendance": null
+    },
+    {
+      "id": "r-workshop-fotografia-movel-kofi-mensah",
+      "eventId": "workshop-fotografia-movel",
+      "userId": "u-kofi-mensah",
+      "status": "confirmada",
+      "registeredAt": "2027-01-17T16:00",
+      "attendance": null
+    },
+    {
+      "id": "r-workshop-fotografia-movel-leonor-fonseca",
+      "eventId": "workshop-fotografia-movel",
+      "userId": "u-leonor-fonseca",
+      "status": "confirmada",
+      "registeredAt": "2027-01-18T16:00",
+      "attendance": null
+    },
+    {
+      "id": "r-workshop-fotografia-movel-clara-antunes",
+      "eventId": "workshop-fotografia-movel",
+      "userId": "u-clara-antunes",
+      "status": "confirmada",
+      "registeredAt": "2027-01-19T16:00",
+      "attendance": null
+    },
+    {
+      "id": "r-workshop-fotografia-movel-matilde-barros",
+      "eventId": "workshop-fotografia-movel",
+      "userId": "u-matilde-barros",
+      "status": "confirmada",
+      "registeredAt": "2027-01-20T16:00",
+      "attendance": null
+    },
+    {
+      "id": "r-workshop-fotografia-movel-goncalo-pinto",
+      "eventId": "workshop-fotografia-movel",
+      "userId": "u-goncalo-pinto",
+      "status": "confirmada",
+      "registeredAt": "2027-01-21T16:00",
+      "attendance": null
+    },
+    {
+      "id": "r-workshop-fotografia-movel-sofia-pereira",
+      "eventId": "workshop-fotografia-movel",
+      "userId": "u-sofia-pereira",
+      "status": "pendente",
+      "registeredAt": "2027-01-12T16:00",
+      "attendance": null
+    },
+    {
+      "id": "r-workshop-fotografia-movel-beatriz-rocha",
+      "eventId": "workshop-fotografia-movel",
+      "userId": "u-beatriz-rocha",
+      "status": "pendente",
+      "registeredAt": "2027-01-13T16:00",
+      "attendance": null
+    },
+    {
+      "id": "r-workshop-fotografia-movel-catarina-brito",
+      "eventId": "workshop-fotografia-movel",
+      "userId": "u-catarina-brito",
+      "status": "pendente",
+      "registeredAt": "2027-01-14T16:00",
+      "attendance": null
+    },
+    {
+      "id": "r-workshop-fotografia-movel-martim-paiva",
+      "eventId": "workshop-fotografia-movel",
+      "userId": "u-martim-paiva",
+      "status": "pendente",
+      "registeredAt": "2027-01-15T16:00",
+      "attendance": null
+    },
+    {
+      "id": "r-workshop-fotografia-movel-francisco-lopes",
+      "eventId": "workshop-fotografia-movel",
+      "userId": "u-francisco-lopes",
+      "status": "pendente",
+      "registeredAt": "2027-01-16T16:00",
+      "attendance": null
+    },
+    {
+      "id": "r-workshop-fotografia-movel-guilherme-neves",
+      "eventId": "workshop-fotografia-movel",
+      "userId": "u-guilherme-neves",
+      "status": "pendente",
+      "registeredAt": "2027-01-17T16:00",
+      "attendance": null
+    },
+    {
+      "id": "r-palestra-ciberseguranca-estudante",
+      "eventId": "palestra-ciberseguranca",
+      "userId": "u-estudante",
+      "status": "confirmada",
+      "registeredAt": "2027-01-16T18:00",
+      "attendance": null
+    },
+    {
+      "id": "r-palestra-ciberseguranca-kofi-mensah",
+      "eventId": "palestra-ciberseguranca",
+      "userId": "u-kofi-mensah",
+      "status": "confirmada",
+      "registeredAt": "2027-01-17T18:00",
+      "attendance": null
+    },
+    {
+      "id": "r-palestra-ciberseguranca-pedro-santos",
+      "eventId": "palestra-ciberseguranca",
+      "userId": "u-pedro-santos",
+      "status": "confirmada",
+      "registeredAt": "2027-01-18T18:00",
+      "attendance": null
+    },
+    {
+      "id": "r-palestra-ciberseguranca-bruno-lima",
+      "eventId": "palestra-ciberseguranca",
+      "userId": "u-bruno-lima",
+      "status": "confirmada",
+      "registeredAt": "2027-01-19T18:00",
+      "attendance": null
+    },
+    {
+      "id": "r-palestra-ciberseguranca-emma-schmidt",
+      "eventId": "palestra-ciberseguranca",
+      "userId": "u-emma-schmidt",
+      "status": "confirmada",
+      "registeredAt": "2027-01-20T18:00",
+      "attendance": null
+    },
+    {
+      "id": "r-palestra-ciberseguranca-beatriz-rocha",
+      "eventId": "palestra-ciberseguranca",
+      "userId": "u-beatriz-rocha",
+      "status": "confirmada",
+      "registeredAt": "2027-01-21T18:00",
+      "attendance": null
+    },
+    {
+      "id": "r-palestra-ciberseguranca-mateo-fernandez",
+      "eventId": "palestra-ciberseguranca",
+      "userId": "u-mateo-fernandez",
+      "status": "confirmada",
+      "registeredAt": "2027-01-22T18:00",
+      "attendance": null
+    },
+    {
+      "id": "r-palestra-ciberseguranca-marta-gomes",
+      "eventId": "palestra-ciberseguranca",
+      "userId": "u-marta-gomes",
+      "status": "confirmada",
+      "registeredAt": "2027-01-23T18:00",
+      "attendance": null
+    },
+    {
+      "id": "r-palestra-ciberseguranca-martim-paiva",
+      "eventId": "palestra-ciberseguranca",
+      "userId": "u-martim-paiva",
+      "status": "confirmada",
+      "registeredAt": "2027-01-24T18:00",
+      "attendance": null
+    },
+    {
+      "id": "r-palestra-ciberseguranca-lucia-garcia",
+      "eventId": "palestra-ciberseguranca",
+      "userId": "u-lucia-garcia",
+      "status": "confirmada",
+      "registeredAt": "2027-01-25T18:00",
+      "attendance": null
+    },
+    {
+      "id": "r-palestra-ciberseguranca-matilde-barros",
+      "eventId": "palestra-ciberseguranca",
+      "userId": "u-matilde-barros",
+      "status": "confirmada",
+      "registeredAt": "2027-01-26T18:00",
+      "attendance": null
+    },
+    {
+      "id": "r-palestra-ciberseguranca-tomas-correia",
+      "eventId": "palestra-ciberseguranca",
+      "userId": "u-tomas-correia",
+      "status": "confirmada",
+      "registeredAt": "2027-01-27T18:00",
+      "attendance": null
+    },
+    {
+      "id": "r-palestra-ciberseguranca-henrique-sa",
+      "eventId": "palestra-ciberseguranca",
+      "userId": "u-henrique-sa",
+      "status": "confirmada",
+      "registeredAt": "2027-01-28T18:00",
+      "attendance": null
+    },
+    {
+      "id": "r-palestra-ciberseguranca-clara-antunes",
+      "eventId": "palestra-ciberseguranca",
+      "userId": "u-clara-antunes",
+      "status": "confirmada",
+      "registeredAt": "2027-01-29T18:00",
+      "attendance": null
+    },
+    {
+      "id": "r-palestra-ciberseguranca-sofia-pereira",
+      "eventId": "palestra-ciberseguranca",
+      "userId": "u-sofia-pereira",
+      "status": "confirmada",
+      "registeredAt": "2027-01-30T18:00",
+      "attendance": null
+    },
+    {
+      "id": "r-palestra-ciberseguranca-laura-vieira",
+      "eventId": "palestra-ciberseguranca",
+      "userId": "u-laura-vieira",
+      "status": "confirmada",
+      "registeredAt": "2027-01-31T18:00",
+      "attendance": null
+    },
+    {
+      "id": "r-palestra-ciberseguranca-ines-monteiro",
+      "eventId": "palestra-ciberseguranca",
+      "userId": "u-ines-monteiro",
+      "status": "confirmada",
+      "registeredAt": "2027-02-01T18:00",
+      "attendance": null
+    },
+    {
+      "id": "r-palestra-ciberseguranca-leonor-fonseca",
+      "eventId": "palestra-ciberseguranca",
+      "userId": "u-leonor-fonseca",
+      "status": "confirmada",
+      "registeredAt": "2027-02-02T18:00",
+      "attendance": null
+    },
+    {
+      "id": "r-palestra-ciberseguranca-carolina-dias",
+      "eventId": "palestra-ciberseguranca",
+      "userId": "u-carolina-dias",
+      "status": "confirmada",
+      "registeredAt": "2027-02-03T18:00",
+      "attendance": null
+    },
+    {
+      "id": "r-palestra-ciberseguranca-tiago-costa",
+      "eventId": "palestra-ciberseguranca",
+      "userId": "u-tiago-costa",
+      "status": "confirmada",
+      "registeredAt": "2027-02-04T18:00",
+      "attendance": null
+    },
+    {
+      "id": "r-palestra-ciberseguranca-lucas-ferreira",
+      "eventId": "palestra-ciberseguranca",
+      "userId": "u-lucas-ferreira",
+      "status": "confirmada",
+      "registeredAt": "2027-01-16T18:00",
+      "attendance": null
+    },
+    {
+      "id": "r-palestra-ciberseguranca-alice-seabra",
+      "eventId": "palestra-ciberseguranca",
+      "userId": "u-alice-seabra",
+      "status": "confirmada",
+      "registeredAt": "2027-01-17T18:00",
+      "attendance": null
+    },
+    {
+      "id": "r-palestra-ciberseguranca-miguel-rocha",
+      "eventId": "palestra-ciberseguranca",
+      "userId": "u-miguel-rocha",
+      "status": "confirmada",
+      "registeredAt": "2027-01-18T18:00",
+      "attendance": null
+    },
+    {
+      "id": "r-palestra-ciberseguranca-duarte-moreira",
+      "eventId": "palestra-ciberseguranca",
+      "userId": "u-duarte-moreira",
+      "status": "confirmada",
+      "registeredAt": "2027-01-19T18:00",
+      "attendance": null
+    },
+    {
+      "id": "r-palestra-ciberseguranca-rui-almeida",
+      "eventId": "palestra-ciberseguranca",
+      "userId": "u-rui-almeida",
+      "status": "confirmada",
+      "registeredAt": "2027-01-20T18:00",
+      "attendance": null
+    },
+    {
+      "id": "r-info-day-erasmus-lucia-garcia",
+      "eventId": "info-day-erasmus",
+      "userId": "u-lucia-garcia",
+      "status": "confirmada",
+      "registeredAt": "2027-01-23T10:00",
+      "attendance": null
+    },
+    {
+      "id": "r-info-day-erasmus-emma-schmidt",
+      "eventId": "info-day-erasmus",
+      "userId": "u-emma-schmidt",
+      "status": "confirmada",
+      "registeredAt": "2027-01-24T10:00",
+      "attendance": null
+    },
+    {
+      "id": "r-info-day-erasmus-carolina-dias",
+      "eventId": "info-day-erasmus",
+      "userId": "u-carolina-dias",
+      "status": "confirmada",
+      "registeredAt": "2027-01-25T10:00",
+      "attendance": null
+    },
+    {
+      "id": "r-info-day-erasmus-carla-dias",
+      "eventId": "info-day-erasmus",
+      "userId": "u-carla-dias",
+      "status": "confirmada",
+      "registeredAt": "2027-01-26T10:00",
+      "attendance": null
+    },
+    {
+      "id": "r-info-day-erasmus-clara-antunes",
+      "eventId": "info-day-erasmus",
+      "userId": "u-clara-antunes",
+      "status": "confirmada",
+      "registeredAt": "2027-01-27T10:00",
+      "attendance": null
+    },
+    {
+      "id": "r-info-day-erasmus-ana-costa",
+      "eventId": "info-day-erasmus",
+      "userId": "u-ana-costa",
+      "status": "confirmada",
+      "registeredAt": "2027-01-28T10:00",
+      "attendance": null
+    },
+    {
+      "id": "r-info-day-erasmus-rodrigo-cunha",
+      "eventId": "info-day-erasmus",
+      "userId": "u-rodrigo-cunha",
+      "status": "confirmada",
+      "registeredAt": "2027-01-29T10:00",
+      "attendance": null
+    },
+    {
+      "id": "r-info-day-erasmus-estudante",
+      "eventId": "info-day-erasmus",
+      "userId": "u-estudante",
+      "status": "confirmada",
+      "registeredAt": "2027-01-30T10:00",
+      "attendance": null
+    },
+    {
+      "id": "r-info-day-erasmus-beatriz-gaspar",
+      "eventId": "info-day-erasmus",
+      "userId": "u-beatriz-gaspar",
+      "status": "confirmada",
+      "registeredAt": "2027-01-31T10:00",
+      "attendance": null
+    },
+    {
+      "id": "r-info-day-erasmus-tiago-costa",
+      "eventId": "info-day-erasmus",
+      "userId": "u-tiago-costa",
+      "status": "confirmada",
+      "registeredAt": "2027-02-01T10:00",
+      "attendance": null
+    },
+    {
+      "id": "r-info-day-erasmus-ines-carvalho",
+      "eventId": "info-day-erasmus",
+      "userId": "u-ines-carvalho",
+      "status": "confirmada",
+      "registeredAt": "2027-02-02T10:00",
+      "attendance": null
+    },
+    {
+      "id": "r-info-day-erasmus-diana-matos",
+      "eventId": "info-day-erasmus",
+      "userId": "u-diana-matos",
+      "status": "confirmada",
+      "registeredAt": "2027-02-03T10:00",
+      "attendance": null
+    },
+    {
+      "id": "r-info-day-erasmus-martim-paiva",
+      "eventId": "info-day-erasmus",
+      "userId": "u-martim-paiva",
+      "status": "confirmada",
+      "registeredAt": "2027-02-04T10:00",
+      "attendance": null
+    },
+    {
+      "id": "r-info-day-erasmus-sofia-pereira",
+      "eventId": "info-day-erasmus",
+      "userId": "u-sofia-pereira",
+      "status": "confirmada",
+      "registeredAt": "2027-02-05T10:00",
+      "attendance": null
+    },
+    {
+      "id": "r-info-day-erasmus-beatriz-rocha",
+      "eventId": "info-day-erasmus",
+      "userId": "u-beatriz-rocha",
+      "status": "confirmada",
+      "registeredAt": "2027-02-06T10:00",
+      "attendance": null
+    },
+    {
+      "id": "r-info-day-erasmus-yusuf-demir",
+      "eventId": "info-day-erasmus",
+      "userId": "u-yusuf-demir",
+      "status": "confirmada",
+      "registeredAt": "2027-02-07T10:00",
+      "attendance": null
+    },
+    {
+      "id": "r-info-day-erasmus-miguel-sousa",
+      "eventId": "info-day-erasmus",
+      "userId": "u-miguel-sousa",
+      "status": "confirmada",
+      "registeredAt": "2027-02-08T10:00",
+      "attendance": null
+    },
+    {
+      "id": "r-info-day-erasmus-laura-vieira",
+      "eventId": "info-day-erasmus",
+      "userId": "u-laura-vieira",
+      "status": "confirmada",
+      "registeredAt": "2027-02-09T10:00",
+      "attendance": null
+    },
+    {
+      "id": "r-jornadas-gestao-2027-tiago-costa",
+      "eventId": "jornadas-gestao-2027",
+      "userId": "u-tiago-costa",
+      "status": "confirmada",
+      "registeredAt": "2027-03-21T09:30",
+      "attendance": null
+    },
+    {
+      "id": "r-jornadas-gestao-2027-martim-paiva",
+      "eventId": "jornadas-gestao-2027",
+      "userId": "u-martim-paiva",
+      "status": "confirmada",
+      "registeredAt": "2027-03-22T09:30",
+      "attendance": null
+    },
+    {
+      "id": "r-jornadas-gestao-2027-tiago-faria",
+      "eventId": "jornadas-gestao-2027",
+      "userId": "u-tiago-faria",
+      "status": "confirmada",
+      "registeredAt": "2027-03-23T09:30",
+      "attendance": null
+    },
+    {
+      "id": "r-jornadas-gestao-2027-kofi-mensah",
+      "eventId": "jornadas-gestao-2027",
+      "userId": "u-kofi-mensah",
+      "status": "confirmada",
+      "registeredAt": "2027-03-24T09:30",
+      "attendance": null
+    },
+    {
+      "id": "r-jornadas-gestao-2027-laura-vieira",
+      "eventId": "jornadas-gestao-2027",
+      "userId": "u-laura-vieira",
+      "status": "confirmada",
+      "registeredAt": "2027-03-25T09:30",
+      "attendance": null
+    },
+    {
+      "id": "r-jornadas-gestao-2027-diana-matos",
+      "eventId": "jornadas-gestao-2027",
+      "userId": "u-diana-matos",
+      "status": "confirmada",
+      "registeredAt": "2027-03-26T09:30",
+      "attendance": null
+    },
+    {
+      "id": "r-jornadas-gestao-2027-guilherme-neves",
+      "eventId": "jornadas-gestao-2027",
+      "userId": "u-guilherme-neves",
+      "status": "confirmada",
+      "registeredAt": "2027-03-27T09:30",
+      "attendance": null
+    },
+    {
+      "id": "r-jornadas-gestao-2027-lucia-garcia",
+      "eventId": "jornadas-gestao-2027",
+      "userId": "u-lucia-garcia",
+      "status": "confirmada",
+      "registeredAt": "2027-03-28T09:30",
+      "attendance": null
+    },
+    {
+      "id": "r-jornadas-gestao-2027-sofia-pereira",
+      "eventId": "jornadas-gestao-2027",
+      "userId": "u-sofia-pereira",
+      "status": "confirmada",
+      "registeredAt": "2027-03-29T09:30",
+      "attendance": null
+    },
+    {
+      "id": "r-jornadas-gestao-2027-rodrigo-cunha",
+      "eventId": "jornadas-gestao-2027",
+      "userId": "u-rodrigo-cunha",
+      "status": "confirmada",
+      "registeredAt": "2027-03-30T09:30",
+      "attendance": null
+    },
+    {
+      "id": "r-jornadas-gestao-2027-rui-almeida",
+      "eventId": "jornadas-gestao-2027",
+      "userId": "u-rui-almeida",
+      "status": "confirmada",
+      "registeredAt": "2027-03-31T09:30",
+      "attendance": null
+    },
+    {
+      "id": "r-jornadas-gestao-2027-marta-gomes",
+      "eventId": "jornadas-gestao-2027",
+      "userId": "u-marta-gomes",
+      "status": "confirmada",
+      "registeredAt": "2027-04-01T09:30",
+      "attendance": null
+    },
+    {
+      "id": "r-jornadas-gestao-2027-mariana-sousa",
+      "eventId": "jornadas-gestao-2027",
+      "userId": "u-mariana-sousa",
+      "status": "confirmada",
+      "registeredAt": "2027-04-02T09:30",
+      "attendance": null
+    },
+    {
+      "id": "r-jornadas-gestao-2027-goncalo-pinto",
+      "eventId": "jornadas-gestao-2027",
+      "userId": "u-goncalo-pinto",
+      "status": "confirmada",
+      "registeredAt": "2027-04-03T09:30",
+      "attendance": null
+    },
+    {
+      "id": "r-jornadas-gestao-2027-margarida-pacheco",
+      "eventId": "jornadas-gestao-2027",
+      "userId": "u-margarida-pacheco",
+      "status": "confirmada",
+      "registeredAt": "2027-04-04T09:30",
+      "attendance": null
+    },
+    {
+      "id": "r-jornadas-gestao-2027-joana-quintas",
+      "eventId": "jornadas-gestao-2027",
+      "userId": "u-joana-quintas",
+      "status": "confirmada",
+      "registeredAt": "2027-04-05T09:30",
+      "attendance": null
+    },
+    {
+      "id": "r-jornadas-gestao-2027-mateo-fernandez",
+      "eventId": "jornadas-gestao-2027",
+      "userId": "u-mateo-fernandez",
+      "status": "confirmada",
+      "registeredAt": "2027-04-06T09:30",
+      "attendance": null
+    },
+    {
+      "id": "r-jornadas-gestao-2027-emma-schmidt",
+      "eventId": "jornadas-gestao-2027",
+      "userId": "u-emma-schmidt",
+      "status": "confirmada",
+      "registeredAt": "2027-04-07T09:30",
+      "attendance": null
+    },
+    {
+      "id": "r-jornadas-gestao-2027-lucas-ferreira",
+      "eventId": "jornadas-gestao-2027",
+      "userId": "u-lucas-ferreira",
+      "status": "confirmada",
+      "registeredAt": "2027-04-08T09:30",
+      "attendance": null
+    },
+    {
+      "id": "r-jornadas-gestao-2027-ines-monteiro",
+      "eventId": "jornadas-gestao-2027",
+      "userId": "u-ines-monteiro",
+      "status": "confirmada",
+      "registeredAt": "2027-04-09T09:30",
+      "attendance": null
+    },
+    {
+      "id": "r-jornadas-gestao-2027-carla-dias",
+      "eventId": "jornadas-gestao-2027",
+      "userId": "u-carla-dias",
+      "status": "confirmada",
+      "registeredAt": "2027-03-21T09:30",
+      "attendance": null
+    },
+    {
+      "id": "r-jornadas-gestao-2027-pedro-santos",
+      "eventId": "jornadas-gestao-2027",
+      "userId": "u-pedro-santos",
+      "status": "confirmada",
+      "registeredAt": "2027-03-22T09:30",
+      "attendance": null
+    },
+    {
+      "id": "r-jornadas-gestao-2027-ines-carvalho",
+      "eventId": "jornadas-gestao-2027",
+      "userId": "u-ines-carvalho",
+      "status": "confirmada",
+      "registeredAt": "2027-03-23T09:30",
+      "attendance": null
+    },
+    {
+      "id": "r-jornadas-gestao-2027-ana-clara-souza",
+      "eventId": "jornadas-gestao-2027",
+      "userId": "u-ana-clara-souza",
+      "status": "confirmada",
+      "registeredAt": "2027-03-24T09:30",
+      "attendance": null
+    },
+    {
+      "id": "r-jornadas-gestao-2027-tomas-correia",
+      "eventId": "jornadas-gestao-2027",
+      "userId": "u-tomas-correia",
+      "status": "confirmada",
+      "registeredAt": "2027-03-25T09:30",
+      "attendance": null
+    },
+    {
+      "id": "r-jornadas-gestao-2027-luis-pereira",
+      "eventId": "jornadas-gestao-2027",
+      "userId": "u-luis-pereira",
+      "status": "confirmada",
+      "registeredAt": "2027-03-26T09:30",
+      "attendance": null
+    },
+    {
+      "id": "r-jornadas-gestao-2027-miguel-sousa",
+      "eventId": "jornadas-gestao-2027",
+      "userId": "u-miguel-sousa",
+      "status": "confirmada",
+      "registeredAt": "2027-03-27T09:30",
+      "attendance": null
+    },
+    {
+      "id": "r-jornadas-gestao-2027-catarina-brito",
+      "eventId": "jornadas-gestao-2027",
+      "userId": "u-catarina-brito",
+      "status": "confirmada",
+      "registeredAt": "2027-03-28T09:30",
+      "attendance": null
+    },
+    {
+      "id": "r-jornadas-gestao-2027-leonor-fonseca",
+      "eventId": "jornadas-gestao-2027",
+      "userId": "u-leonor-fonseca",
+      "status": "confirmada",
+      "registeredAt": "2027-03-29T09:30",
+      "attendance": null
+    },
+    {
+      "id": "r-jornadas-gestao-2027-afonso-ribeiro",
+      "eventId": "jornadas-gestao-2027",
+      "userId": "u-afonso-ribeiro",
+      "status": "confirmada",
+      "registeredAt": "2027-03-30T09:30",
+      "attendance": null
+    },
+    {
+      "id": "r-corrida-solidaria-2027-estudante",
+      "eventId": "corrida-solidaria-2027",
+      "userId": "u-estudante",
+      "status": "confirmada",
+      "registeredAt": "2027-04-13T09:00",
+      "attendance": null
+    },
+    {
+      "id": "r-corrida-solidaria-2027-carolina-dias",
+      "eventId": "corrida-solidaria-2027",
+      "userId": "u-carolina-dias",
+      "status": "confirmada",
+      "registeredAt": "2027-04-14T09:00",
+      "attendance": null
+    },
+    {
+      "id": "r-corrida-solidaria-2027-mariana-sousa",
+      "eventId": "corrida-solidaria-2027",
+      "userId": "u-mariana-sousa",
+      "status": "confirmada",
+      "registeredAt": "2027-04-15T09:00",
+      "attendance": null
+    },
+    {
+      "id": "r-corrida-solidaria-2027-kofi-mensah",
+      "eventId": "corrida-solidaria-2027",
+      "userId": "u-kofi-mensah",
+      "status": "confirmada",
+      "registeredAt": "2027-04-16T09:00",
+      "attendance": null
+    },
+    {
+      "id": "r-corrida-solidaria-2027-marta-gomes",
+      "eventId": "corrida-solidaria-2027",
+      "userId": "u-marta-gomes",
+      "status": "confirmada",
+      "registeredAt": "2027-04-17T09:00",
+      "attendance": null
+    },
+    {
+      "id": "r-corrida-solidaria-2027-tiago-faria",
+      "eventId": "corrida-solidaria-2027",
+      "userId": "u-tiago-faria",
+      "status": "confirmada",
+      "registeredAt": "2027-04-18T09:00",
+      "attendance": null
+    },
+    {
+      "id": "r-corrida-solidaria-2027-duarte-moreira",
+      "eventId": "corrida-solidaria-2027",
+      "userId": "u-duarte-moreira",
+      "status": "confirmada",
+      "registeredAt": "2027-04-19T09:00",
+      "attendance": null
+    },
+    {
+      "id": "r-corrida-solidaria-2027-rodrigo-cunha",
+      "eventId": "corrida-solidaria-2027",
+      "userId": "u-rodrigo-cunha",
+      "status": "confirmada",
+      "registeredAt": "2027-04-20T09:00",
+      "attendance": null
+    },
+    {
+      "id": "r-corrida-solidaria-2027-laura-vieira",
+      "eventId": "corrida-solidaria-2027",
+      "userId": "u-laura-vieira",
+      "status": "confirmada",
+      "registeredAt": "2027-04-21T09:00",
+      "attendance": null
+    },
+    {
+      "id": "r-corrida-solidaria-2027-mateo-fernandez",
+      "eventId": "corrida-solidaria-2027",
+      "userId": "u-mateo-fernandez",
+      "status": "confirmada",
+      "registeredAt": "2027-04-22T09:00",
+      "attendance": null
+    },
+    {
+      "id": "r-corrida-solidaria-2027-tiago-costa",
+      "eventId": "corrida-solidaria-2027",
+      "userId": "u-tiago-costa",
+      "status": "confirmada",
+      "registeredAt": "2027-04-23T09:00",
+      "attendance": null
+    },
+    {
+      "id": "r-corrida-solidaria-2027-matilde-barros",
+      "eventId": "corrida-solidaria-2027",
+      "userId": "u-matilde-barros",
+      "status": "confirmada",
+      "registeredAt": "2027-04-24T09:00",
+      "attendance": null
+    },
+    {
+      "id": "r-corrida-solidaria-2027-tomas-correia",
+      "eventId": "corrida-solidaria-2027",
+      "userId": "u-tomas-correia",
+      "status": "confirmada",
+      "registeredAt": "2027-04-25T09:00",
+      "attendance": null
+    },
+    {
+      "id": "r-corrida-solidaria-2027-lucia-garcia",
+      "eventId": "corrida-solidaria-2027",
+      "userId": "u-lucia-garcia",
+      "status": "confirmada",
+      "registeredAt": "2027-04-26T09:00",
+      "attendance": null
+    },
+    {
+      "id": "r-corrida-solidaria-2027-salvador-leite",
+      "eventId": "corrida-solidaria-2027",
+      "userId": "u-salvador-leite",
+      "status": "confirmada",
+      "registeredAt": "2027-04-27T09:00",
+      "attendance": null
+    },
+    {
+      "id": "r-corrida-solidaria-2027-sofia-pereira",
+      "eventId": "corrida-solidaria-2027",
+      "userId": "u-sofia-pereira",
+      "status": "confirmada",
+      "registeredAt": "2027-04-28T09:00",
+      "attendance": null
+    },
+    {
+      "id": "r-corrida-solidaria-2027-ines-carvalho",
+      "eventId": "corrida-solidaria-2027",
+      "userId": "u-ines-carvalho",
+      "status": "confirmada",
+      "registeredAt": "2027-04-29T09:00",
+      "attendance": null
+    },
+    {
+      "id": "r-corrida-solidaria-2027-henrique-sa",
+      "eventId": "corrida-solidaria-2027",
+      "userId": "u-henrique-sa",
+      "status": "confirmada",
+      "registeredAt": "2027-04-30T09:00",
+      "attendance": null
+    },
+    {
+      "id": "r-corrida-solidaria-2027-lucas-ferreira",
+      "eventId": "corrida-solidaria-2027",
+      "userId": "u-lucas-ferreira",
+      "status": "confirmada",
+      "registeredAt": "2027-05-01T09:00",
+      "attendance": null
+    },
+    {
+      "id": "r-corrida-solidaria-2027-alice-seabra",
+      "eventId": "corrida-solidaria-2027",
+      "userId": "u-alice-seabra",
+      "status": "confirmada",
+      "registeredAt": "2027-05-02T09:00",
+      "attendance": null
+    },
+    {
+      "id": "r-corrida-solidaria-2027-clara-antunes",
+      "eventId": "corrida-solidaria-2027",
+      "userId": "u-clara-antunes",
+      "status": "confirmada",
+      "registeredAt": "2027-04-13T09:00",
+      "attendance": null
+    },
+    {
+      "id": "r-corrida-solidaria-2027-daniel-pires",
+      "eventId": "corrida-solidaria-2027",
+      "userId": "u-daniel-pires",
+      "status": "confirmada",
+      "registeredAt": "2027-04-14T09:00",
+      "attendance": null
+    },
+    {
+      "id": "r-corrida-solidaria-2027-bruno-lima",
+      "eventId": "corrida-solidaria-2027",
+      "userId": "u-bruno-lima",
+      "status": "confirmada",
+      "registeredAt": "2027-04-15T09:00",
+      "attendance": null
+    },
+    {
+      "id": "r-corrida-solidaria-2027-margarida-pacheco",
+      "eventId": "corrida-solidaria-2027",
+      "userId": "u-margarida-pacheco",
+      "status": "confirmada",
+      "registeredAt": "2027-04-16T09:00",
+      "attendance": null
+    },
+    {
+      "id": "r-corrida-solidaria-2027-beatriz-gaspar",
+      "eventId": "corrida-solidaria-2027",
+      "userId": "u-beatriz-gaspar",
+      "status": "confirmada",
+      "registeredAt": "2027-04-17T09:00",
+      "attendance": null
+    },
+    {
+      "id": "r-corrida-solidaria-2027-ana-costa",
+      "eventId": "corrida-solidaria-2027",
+      "userId": "u-ana-costa",
+      "status": "confirmada",
+      "registeredAt": "2027-04-18T09:00",
+      "attendance": null
+    },
+    {
+      "id": "r-corrida-solidaria-2027-helena-ramos",
+      "eventId": "corrida-solidaria-2027",
+      "userId": "u-helena-ramos",
+      "status": "confirmada",
+      "registeredAt": "2027-04-19T09:00",
+      "attendance": null
+    },
+    {
+      "id": "r-corrida-solidaria-2027-carla-dias",
+      "eventId": "corrida-solidaria-2027",
+      "userId": "u-carla-dias",
+      "status": "confirmada",
+      "registeredAt": "2027-04-20T09:00",
+      "attendance": null
+    },
+    {
+      "id": "r-corrida-solidaria-2027-emma-schmidt",
+      "eventId": "corrida-solidaria-2027",
+      "userId": "u-emma-schmidt",
+      "status": "confirmada",
+      "registeredAt": "2027-04-21T09:00",
+      "attendance": null
+    },
+    {
+      "id": "r-corrida-solidaria-2027-diana-matos",
+      "eventId": "corrida-solidaria-2027",
+      "userId": "u-diana-matos",
+      "status": "confirmada",
+      "registeredAt": "2027-04-22T09:00",
+      "attendance": null
+    },
+    {
+      "id": "r-corrida-solidaria-2027-leonor-fonseca",
+      "eventId": "corrida-solidaria-2027",
+      "userId": "u-leonor-fonseca",
+      "status": "confirmada",
+      "registeredAt": "2027-04-23T09:00",
+      "attendance": null
+    },
+    {
+      "id": "r-corrida-solidaria-2027-afonso-ribeiro",
+      "eventId": "corrida-solidaria-2027",
+      "userId": "u-afonso-ribeiro",
+      "status": "confirmada",
+      "registeredAt": "2027-04-24T09:00",
+      "attendance": null
+    },
+    {
+      "id": "r-corrida-solidaria-2027-goncalo-pinto",
+      "eventId": "corrida-solidaria-2027",
+      "userId": "u-goncalo-pinto",
+      "status": "confirmada",
+      "registeredAt": "2027-04-25T09:00",
+      "attendance": null
+    },
+    {
+      "id": "r-corrida-solidaria-2027-miguel-sousa",
+      "eventId": "corrida-solidaria-2027",
+      "userId": "u-miguel-sousa",
+      "status": "confirmada",
+      "registeredAt": "2027-04-26T09:00",
+      "attendance": null
+    },
+    {
+      "id": "r-corrida-solidaria-2027-luis-pereira",
+      "eventId": "corrida-solidaria-2027",
+      "userId": "u-luis-pereira",
+      "status": "confirmada",
+      "registeredAt": "2027-04-27T09:00",
+      "attendance": null
+    },
+    {
+      "id": "r-corrida-solidaria-2027-guilherme-neves",
+      "eventId": "corrida-solidaria-2027",
+      "userId": "u-guilherme-neves",
+      "status": "confirmada",
+      "registeredAt": "2027-04-28T09:00",
+      "attendance": null
+    },
+    {
+      "id": "r-corrida-solidaria-2027-ines-monteiro",
+      "eventId": "corrida-solidaria-2027",
+      "userId": "u-ines-monteiro",
+      "status": "confirmada",
+      "registeredAt": "2027-04-29T09:00",
+      "attendance": null
+    },
+    {
+      "id": "r-corrida-solidaria-2027-pedro-santos",
+      "eventId": "corrida-solidaria-2027",
+      "userId": "u-pedro-santos",
+      "status": "confirmada",
+      "registeredAt": "2027-04-30T09:00",
+      "attendance": null
+    },
+    {
+      "id": "r-corrida-solidaria-2027-miguel-rocha",
+      "eventId": "corrida-solidaria-2027",
+      "userId": "u-miguel-rocha",
+      "status": "confirmada",
+      "registeredAt": "2027-05-01T09:00",
+      "attendance": null
+    },
+    {
+      "id": "r-corrida-solidaria-2027-catarina-brito",
+      "eventId": "corrida-solidaria-2027",
+      "userId": "u-catarina-brito",
+      "status": "confirmada",
+      "registeredAt": "2027-05-02T09:00",
+      "attendance": null
+    },
+    {
+      "id": "r-torneio-basquetebol-3x3-yusuf-demir",
+      "eventId": "torneio-basquetebol-3x3",
+      "userId": "u-yusuf-demir",
+      "status": "confirmada",
+      "registeredAt": "2027-02-12T10:00",
+      "attendance": null
+    },
+    {
+      "id": "r-torneio-basquetebol-3x3-miguel-rocha",
+      "eventId": "torneio-basquetebol-3x3",
+      "userId": "u-miguel-rocha",
+      "status": "confirmada",
+      "registeredAt": "2027-02-13T10:00",
+      "attendance": null
+    },
+    {
+      "id": "r-torneio-basquetebol-3x3-goncalo-pinto",
+      "eventId": "torneio-basquetebol-3x3",
+      "userId": "u-goncalo-pinto",
+      "status": "confirmada",
+      "registeredAt": "2027-02-14T10:00",
+      "attendance": null
+    },
+    {
+      "id": "r-torneio-basquetebol-3x3-guilherme-neves",
+      "eventId": "torneio-basquetebol-3x3",
+      "userId": "u-guilherme-neves",
+      "status": "confirmada",
+      "registeredAt": "2027-02-15T10:00",
+      "attendance": null
+    },
+    {
+      "id": "r-torneio-basquetebol-3x3-ana-costa",
+      "eventId": "torneio-basquetebol-3x3",
+      "userId": "u-ana-costa",
+      "status": "confirmada",
+      "registeredAt": "2027-02-16T10:00",
+      "attendance": null
+    },
+    {
+      "id": "r-torneio-basquetebol-3x3-duarte-moreira",
+      "eventId": "torneio-basquetebol-3x3",
+      "userId": "u-duarte-moreira",
+      "status": "confirmada",
+      "registeredAt": "2027-02-17T10:00",
+      "attendance": null
+    },
+    {
+      "id": "r-torneio-basquetebol-3x3-diana-matos",
+      "eventId": "torneio-basquetebol-3x3",
+      "userId": "u-diana-matos",
+      "status": "confirmada",
+      "registeredAt": "2027-02-18T10:00",
+      "attendance": null
+    },
+    {
+      "id": "r-torneio-basquetebol-3x3-rodrigo-cunha",
+      "eventId": "torneio-basquetebol-3x3",
+      "userId": "u-rodrigo-cunha",
+      "status": "pendente",
+      "registeredAt": "2027-02-19T10:00",
+      "attendance": null
+    },
+    {
+      "id": "r-torneio-basquetebol-3x3-tomas-correia",
+      "eventId": "torneio-basquetebol-3x3",
+      "userId": "u-tomas-correia",
+      "status": "pendente",
+      "registeredAt": "2027-02-20T10:00",
+      "attendance": null
+    },
+    {
+      "id": "r-torneio-basquetebol-3x3-salvador-leite",
+      "eventId": "torneio-basquetebol-3x3",
+      "userId": "u-salvador-leite",
+      "status": "pendente",
+      "registeredAt": "2027-02-21T10:00",
+      "attendance": null
+    },
+    {
+      "id": "r-visita-estudio-design-lucia-garcia",
+      "eventId": "visita-estudio-design",
+      "userId": "u-lucia-garcia",
+      "status": "confirmada",
+      "registeredAt": "2026-12-26T08:00",
+      "attendance": null
+    },
+    {
+      "id": "r-visita-estudio-design-tomas-correia",
+      "eventId": "visita-estudio-design",
+      "userId": "u-tomas-correia",
+      "status": "confirmada",
+      "registeredAt": "2026-12-27T08:00",
+      "attendance": null
+    },
+    {
+      "id": "r-visita-estudio-design-rodrigo-cunha",
+      "eventId": "visita-estudio-design",
+      "userId": "u-rodrigo-cunha",
+      "status": "confirmada",
+      "registeredAt": "2026-12-28T08:00",
+      "attendance": null
+    },
+    {
+      "id": "r-visita-estudio-design-catarina-brito",
+      "eventId": "visita-estudio-design",
+      "userId": "u-catarina-brito",
+      "status": "confirmada",
+      "registeredAt": "2026-12-29T08:00",
+      "attendance": null
+    },
+    {
+      "id": "r-visita-estudio-design-goncalo-pinto",
+      "eventId": "visita-estudio-design",
+      "userId": "u-goncalo-pinto",
+      "status": "confirmada",
+      "registeredAt": "2026-12-30T08:00",
+      "attendance": null
+    },
+    {
+      "id": "r-visita-estudio-design-carolina-dias",
+      "eventId": "visita-estudio-design",
+      "userId": "u-carolina-dias",
+      "status": "confirmada",
+      "registeredAt": "2026-12-31T08:00",
+      "attendance": null
+    },
+    {
+      "id": "r-visita-estudio-design-kofi-mensah",
+      "eventId": "visita-estudio-design",
+      "userId": "u-kofi-mensah",
+      "status": "confirmada",
+      "registeredAt": "2027-01-01T08:00",
+      "attendance": null
+    },
+    {
+      "id": "r-visita-estudio-design-beatriz-gaspar",
+      "eventId": "visita-estudio-design",
+      "userId": "u-beatriz-gaspar",
+      "status": "confirmada",
+      "registeredAt": "2027-01-02T08:00",
+      "attendance": null
+    },
+    {
+      "id": "r-visita-estudio-design-lucas-ferreira",
+      "eventId": "visita-estudio-design",
+      "userId": "u-lucas-ferreira",
+      "status": "confirmada",
+      "registeredAt": "2027-01-03T08:00",
+      "attendance": null
+    },
+    {
+      "id": "r-workshop-python-iniciacao-estudante",
+      "eventId": "workshop-python-iniciacao",
+      "userId": "u-estudante",
+      "status": "confirmada",
+      "registeredAt": "2026-10-29T14:00",
+      "attendance": "presente",
+      "certificate": {
+        "code": "UPB-2026-1112-1007",
+        "status": "valido",
+        "durationHours": 3
+      },
+      "checkInAt": "2026-11-12T14:00"
+    },
+    {
+      "id": "r-workshop-python-iniciacao-tomas-correia",
+      "eventId": "workshop-python-iniciacao",
+      "userId": "u-tomas-correia",
+      "status": "confirmada",
+      "registeredAt": "2026-10-30T14:00",
+      "attendance": "presente",
+      "certificate": {
+        "code": "UPB-2026-1112-1014",
+        "status": "valido",
+        "durationHours": 3
+      },
+      "checkInAt": "2026-11-12T14:00"
+    },
+    {
+      "id": "r-workshop-python-iniciacao-duarte-moreira",
+      "eventId": "workshop-python-iniciacao",
+      "userId": "u-duarte-moreira",
+      "status": "confirmada",
+      "registeredAt": "2026-10-31T14:00",
+      "attendance": "presente",
+      "certificate": {
+        "code": "UPB-2026-1112-1021",
+        "status": "valido",
+        "durationHours": 3
+      },
+      "checkInAt": "2026-11-12T14:00"
+    },
+    {
+      "id": "r-workshop-python-iniciacao-ines-monteiro",
+      "eventId": "workshop-python-iniciacao",
+      "userId": "u-ines-monteiro",
+      "status": "confirmada",
+      "registeredAt": "2026-11-01T14:00",
+      "attendance": "presente",
+      "certificate": {
+        "code": "UPB-2026-1112-1028",
+        "status": "valido",
+        "durationHours": 3
+      },
+      "checkInAt": "2026-11-12T14:00"
+    },
+    {
+      "id": "r-workshop-python-iniciacao-salvador-leite",
+      "eventId": "workshop-python-iniciacao",
+      "userId": "u-salvador-leite",
+      "status": "confirmada",
+      "registeredAt": "2026-11-02T14:00",
+      "attendance": "presente",
+      "certificate": {
+        "code": "UPB-2026-1112-1035",
+        "status": "valido",
+        "durationHours": 3
+      },
+      "checkInAt": "2026-11-12T14:00"
+    },
+    {
+      "id": "r-workshop-python-iniciacao-matilde-barros",
+      "eventId": "workshop-python-iniciacao",
+      "userId": "u-matilde-barros",
+      "status": "confirmada",
+      "registeredAt": "2026-11-03T14:00",
+      "attendance": "presente",
+      "certificate": {
+        "code": "UPB-2026-1112-1042",
+        "status": "valido",
+        "durationHours": 3
+      },
+      "checkInAt": "2026-11-12T14:00"
+    },
+    {
+      "id": "r-workshop-python-iniciacao-rui-almeida",
+      "eventId": "workshop-python-iniciacao",
+      "userId": "u-rui-almeida",
+      "status": "confirmada",
+      "registeredAt": "2026-11-04T14:00",
+      "attendance": "presente",
+      "certificate": {
+        "code": "UPB-2026-1112-1049",
+        "status": "valido",
+        "durationHours": 3
+      },
+      "checkInAt": "2026-11-12T14:00"
+    },
+    {
+      "id": "r-workshop-python-iniciacao-miguel-rocha",
+      "eventId": "workshop-python-iniciacao",
+      "userId": "u-miguel-rocha",
+      "status": "confirmada",
+      "registeredAt": "2026-11-05T14:00",
+      "attendance": "presente",
+      "certificate": {
+        "code": "UPB-2026-1112-1056",
+        "status": "valido",
+        "durationHours": 3
+      },
+      "checkInAt": "2026-11-12T14:00"
+    },
+    {
+      "id": "r-workshop-python-iniciacao-lucia-garcia",
+      "eventId": "workshop-python-iniciacao",
+      "userId": "u-lucia-garcia",
+      "status": "confirmada",
+      "registeredAt": "2026-11-06T14:00",
+      "attendance": "presente",
+      "certificate": {
+        "code": "UPB-2026-1112-1063",
+        "status": "valido",
+        "durationHours": 3
+      },
+      "checkInAt": "2026-11-12T14:00"
+    },
+    {
+      "id": "r-workshop-python-iniciacao-guilherme-neves",
+      "eventId": "workshop-python-iniciacao",
+      "userId": "u-guilherme-neves",
+      "status": "confirmada",
+      "registeredAt": "2026-11-07T14:00",
+      "attendance": "presente",
+      "certificate": {
+        "code": "UPB-2026-1112-1070",
+        "status": "valido",
+        "durationHours": 3
+      },
+      "checkInAt": "2026-11-12T14:00"
+    },
+    {
+      "id": "r-workshop-python-iniciacao-emma-schmidt",
+      "eventId": "workshop-python-iniciacao",
+      "userId": "u-emma-schmidt",
+      "status": "confirmada",
+      "registeredAt": "2026-10-29T14:00",
+      "attendance": "presente",
+      "certificate": {
+        "code": "UPB-2026-1112-1077",
+        "status": "valido",
+        "durationHours": 3
+      },
+      "checkInAt": "2026-11-12T14:00"
+    },
+    {
+      "id": "r-workshop-python-iniciacao-henrique-sa",
+      "eventId": "workshop-python-iniciacao",
+      "userId": "u-henrique-sa",
+      "status": "confirmada",
+      "registeredAt": "2026-10-30T14:00",
+      "attendance": "presente",
+      "certificate": {
+        "code": "UPB-2026-1112-1084",
+        "status": "valido",
+        "durationHours": 3
+      },
+      "checkInAt": "2026-11-12T14:00"
+    },
+    {
+      "id": "r-workshop-python-iniciacao-joana-quintas",
+      "eventId": "workshop-python-iniciacao",
+      "userId": "u-joana-quintas",
+      "status": "confirmada",
+      "registeredAt": "2026-10-31T14:00",
+      "attendance": "presente",
+      "certificate": {
+        "code": "UPB-2026-1112-1091",
+        "status": "valido",
+        "durationHours": 3
+      },
+      "checkInAt": "2026-11-12T14:00"
+    },
+    {
+      "id": "r-workshop-python-iniciacao-beatriz-rocha",
+      "eventId": "workshop-python-iniciacao",
+      "userId": "u-beatriz-rocha",
+      "status": "confirmada",
+      "registeredAt": "2026-11-01T14:00",
+      "attendance": "presente",
+      "certificate": {
+        "code": "UPB-2026-1112-1098",
+        "status": "valido",
+        "durationHours": 3
+      },
+      "checkInAt": "2026-11-12T14:00"
+    },
+    {
+      "id": "r-workshop-python-iniciacao-bruno-lima",
+      "eventId": "workshop-python-iniciacao",
+      "userId": "u-bruno-lima",
+      "status": "confirmada",
+      "registeredAt": "2026-11-02T14:00",
+      "attendance": "presente",
+      "certificate": {
+        "code": "UPB-2026-1112-1105",
+        "status": "valido",
+        "durationHours": 3
+      },
+      "checkInAt": "2026-11-12T14:00"
+    },
+    {
+      "id": "r-workshop-python-iniciacao-marta-gomes",
+      "eventId": "workshop-python-iniciacao",
+      "userId": "u-marta-gomes",
+      "status": "confirmada",
+      "registeredAt": "2026-11-03T14:00",
+      "attendance": "presente",
+      "certificate": {
+        "code": "UPB-2026-1112-1112",
+        "status": "valido",
+        "durationHours": 3
+      },
+      "checkInAt": "2026-11-12T14:00"
+    },
+    {
+      "id": "r-workshop-python-iniciacao-margarida-pacheco",
+      "eventId": "workshop-python-iniciacao",
+      "userId": "u-margarida-pacheco",
+      "status": "confirmada",
+      "registeredAt": "2026-11-04T14:00",
+      "attendance": "presente",
+      "certificate": {
+        "code": "UPB-2026-1112-1119",
+        "status": "valido",
+        "durationHours": 3
+      },
+      "checkInAt": "2026-11-12T14:00"
+    },
+    {
+      "id": "r-workshop-python-iniciacao-miguel-sousa",
+      "eventId": "workshop-python-iniciacao",
+      "userId": "u-miguel-sousa",
+      "status": "confirmada",
+      "registeredAt": "2026-11-05T14:00",
+      "attendance": "presente",
+      "certificate": {
+        "code": "UPB-2026-1112-1126",
+        "status": "valido",
+        "durationHours": 3
+      },
+      "checkInAt": "2026-11-12T14:00"
+    },
+    {
+      "id": "r-workshop-python-iniciacao-luis-pereira",
+      "eventId": "workshop-python-iniciacao",
+      "userId": "u-luis-pereira",
+      "status": "confirmada",
+      "registeredAt": "2026-11-06T14:00",
+      "attendance": "presente",
+      "checkInAt": "2026-11-12T14:00"
+    },
+    {
+      "id": "r-workshop-python-iniciacao-diana-matos",
+      "eventId": "workshop-python-iniciacao",
+      "userId": "u-diana-matos",
+      "status": "confirmada",
+      "registeredAt": "2026-11-07T14:00",
+      "attendance": "presente",
+      "checkInAt": "2026-11-12T14:00"
+    },
+    {
+      "id": "r-workshop-python-iniciacao-tiago-faria",
+      "eventId": "workshop-python-iniciacao",
+      "userId": "u-tiago-faria",
+      "status": "confirmada",
+      "registeredAt": "2026-10-29T14:00",
+      "attendance": "ausente"
+    },
+    {
+      "id": "r-workshop-python-iniciacao-goncalo-pinto",
+      "eventId": "workshop-python-iniciacao",
+      "userId": "u-goncalo-pinto",
+      "status": "confirmada",
+      "registeredAt": "2026-10-30T14:00",
+      "attendance": "ausente"
+    },
+    {
+      "id": "r-workshop-python-iniciacao-ana-clara-souza",
+      "eventId": "workshop-python-iniciacao",
+      "userId": "u-ana-clara-souza",
+      "status": "confirmada",
+      "registeredAt": "2026-10-31T14:00",
+      "attendance": "ausente"
+    },
+    {
+      "id": "r-workshop-python-iniciacao-clara-antunes",
+      "eventId": "workshop-python-iniciacao",
+      "userId": "u-clara-antunes",
+      "status": "confirmada",
+      "registeredAt": "2026-11-01T14:00",
+      "attendance": "ausente"
+    },
+    {
+      "id": "r-workshop-python-iniciacao-mateo-fernandez",
+      "eventId": "workshop-python-iniciacao",
+      "userId": "u-mateo-fernandez",
+      "status": "confirmada",
+      "registeredAt": "2026-11-02T14:00",
+      "attendance": "ausente"
+    },
+    {
+      "id": "r-workshop-python-iniciacao-rodrigo-cunha",
+      "eventId": "workshop-python-iniciacao",
+      "userId": "u-rodrigo-cunha",
+      "status": "confirmada",
+      "registeredAt": "2026-11-03T14:00",
+      "attendance": "ausente"
+    },
+    {
+      "id": "r-palestra-saude-mental-estudante",
+      "eventId": "palestra-saude-mental",
+      "userId": "u-estudante",
+      "status": "confirmada",
+      "registeredAt": "2026-10-12T18:00",
+      "attendance": "ausente"
+    },
+    {
+      "id": "r-palestra-saude-mental-afonso-ribeiro",
+      "eventId": "palestra-saude-mental",
+      "userId": "u-afonso-ribeiro",
+      "status": "confirmada",
+      "registeredAt": "2026-10-13T18:00",
+      "attendance": "presente",
+      "checkInAt": "2026-10-22T18:00"
+    },
+    {
+      "id": "r-palestra-saude-mental-rodrigo-cunha",
+      "eventId": "palestra-saude-mental",
+      "userId": "u-rodrigo-cunha",
+      "status": "confirmada",
+      "registeredAt": "2026-10-14T18:00",
+      "attendance": "presente",
+      "checkInAt": "2026-10-22T18:00"
+    },
+    {
+      "id": "r-palestra-saude-mental-leonor-fonseca",
+      "eventId": "palestra-saude-mental",
+      "userId": "u-leonor-fonseca",
+      "status": "confirmada",
+      "registeredAt": "2026-10-15T18:00",
+      "attendance": "presente",
+      "checkInAt": "2026-10-22T18:00"
+    },
+    {
+      "id": "r-palestra-saude-mental-tomas-correia",
+      "eventId": "palestra-saude-mental",
+      "userId": "u-tomas-correia",
+      "status": "confirmada",
+      "registeredAt": "2026-10-16T18:00",
+      "attendance": "presente",
+      "checkInAt": "2026-10-22T18:00"
+    },
+    {
+      "id": "r-palestra-saude-mental-beatriz-rocha",
+      "eventId": "palestra-saude-mental",
+      "userId": "u-beatriz-rocha",
+      "status": "confirmada",
+      "registeredAt": "2026-10-17T18:00",
+      "attendance": "ausente"
+    },
+    {
+      "id": "r-palestra-saude-mental-duarte-moreira",
+      "eventId": "palestra-saude-mental",
+      "userId": "u-duarte-moreira",
+      "status": "confirmada",
+      "registeredAt": "2026-10-18T18:00",
+      "attendance": "presente",
+      "checkInAt": "2026-10-22T18:00"
+    },
+    {
+      "id": "r-palestra-saude-mental-catarina-brito",
+      "eventId": "palestra-saude-mental",
+      "userId": "u-catarina-brito",
+      "status": "confirmada",
+      "registeredAt": "2026-10-19T18:00",
+      "attendance": "presente",
+      "checkInAt": "2026-10-22T18:00"
+    },
+    {
+      "id": "r-palestra-saude-mental-pedro-santos",
+      "eventId": "palestra-saude-mental",
+      "userId": "u-pedro-santos",
+      "status": "confirmada",
+      "registeredAt": "2026-10-20T18:00",
+      "attendance": "presente",
+      "checkInAt": "2026-10-22T18:00"
+    },
+    {
+      "id": "r-palestra-saude-mental-ana-costa",
+      "eventId": "palestra-saude-mental",
+      "userId": "u-ana-costa",
+      "status": "confirmada",
+      "registeredAt": "2026-10-12T18:00",
+      "attendance": "presente",
+      "checkInAt": "2026-10-22T18:00"
+    },
+    {
+      "id": "r-palestra-saude-mental-sofia-pereira",
+      "eventId": "palestra-saude-mental",
+      "userId": "u-sofia-pereira",
+      "status": "confirmada",
+      "registeredAt": "2026-10-13T18:00",
+      "attendance": "ausente"
+    },
+    {
+      "id": "r-palestra-saude-mental-miguel-rocha",
+      "eventId": "palestra-saude-mental",
+      "userId": "u-miguel-rocha",
+      "status": "confirmada",
+      "registeredAt": "2026-10-14T18:00",
+      "attendance": "presente",
+      "checkInAt": "2026-10-22T18:00"
+    },
+    {
+      "id": "r-palestra-saude-mental-ana-clara-souza",
+      "eventId": "palestra-saude-mental",
+      "userId": "u-ana-clara-souza",
+      "status": "confirmada",
+      "registeredAt": "2026-10-15T18:00",
+      "attendance": "presente",
+      "checkInAt": "2026-10-22T18:00"
+    },
+    {
+      "id": "r-palestra-saude-mental-joana-quintas",
+      "eventId": "palestra-saude-mental",
+      "userId": "u-joana-quintas",
+      "status": "confirmada",
+      "registeredAt": "2026-10-16T18:00",
+      "attendance": "presente",
+      "checkInAt": "2026-10-22T18:00"
+    },
+    {
+      "id": "r-palestra-saude-mental-ines-carvalho",
+      "eventId": "palestra-saude-mental",
+      "userId": "u-ines-carvalho",
+      "status": "confirmada",
+      "registeredAt": "2026-10-17T18:00",
+      "attendance": "presente",
+      "checkInAt": "2026-10-22T18:00"
+    },
+    {
+      "id": "r-palestra-saude-mental-alice-seabra",
+      "eventId": "palestra-saude-mental",
+      "userId": "u-alice-seabra",
+      "status": "confirmada",
+      "registeredAt": "2026-10-18T18:00",
+      "attendance": "ausente"
+    },
+    {
+      "id": "r-palestra-saude-mental-miguel-sousa",
+      "eventId": "palestra-saude-mental",
+      "userId": "u-miguel-sousa",
+      "status": "confirmada",
+      "registeredAt": "2026-10-19T18:00",
+      "attendance": "presente",
+      "checkInAt": "2026-10-22T18:00"
+    },
+    {
+      "id": "r-palestra-saude-mental-guilherme-neves",
+      "eventId": "palestra-saude-mental",
+      "userId": "u-guilherme-neves",
+      "status": "confirmada",
+      "registeredAt": "2026-10-20T18:00",
+      "attendance": "presente",
+      "checkInAt": "2026-10-22T18:00"
+    },
+    {
+      "id": "r-palestra-saude-mental-daniel-pires",
+      "eventId": "palestra-saude-mental",
+      "userId": "u-daniel-pires",
+      "status": "confirmada",
+      "registeredAt": "2026-10-12T18:00",
+      "attendance": "presente",
+      "checkInAt": "2026-10-22T18:00"
+    },
+    {
+      "id": "r-palestra-saude-mental-diana-matos",
+      "eventId": "palestra-saude-mental",
+      "userId": "u-diana-matos",
+      "status": "confirmada",
+      "registeredAt": "2026-10-13T18:00",
+      "attendance": "presente",
+      "checkInAt": "2026-10-22T18:00"
+    },
+    {
+      "id": "r-palestra-saude-mental-beatriz-gaspar",
+      "eventId": "palestra-saude-mental",
+      "userId": "u-beatriz-gaspar",
+      "status": "confirmada",
+      "registeredAt": "2026-10-14T18:00",
+      "attendance": "ausente"
+    },
+    {
+      "id": "r-palestra-saude-mental-henrique-sa",
+      "eventId": "palestra-saude-mental",
+      "userId": "u-henrique-sa",
+      "status": "confirmada",
+      "registeredAt": "2026-10-15T18:00",
+      "attendance": "presente",
+      "checkInAt": "2026-10-22T18:00"
+    },
+    {
+      "id": "r-palestra-saude-mental-goncalo-pinto",
+      "eventId": "palestra-saude-mental",
+      "userId": "u-goncalo-pinto",
+      "status": "confirmada",
+      "registeredAt": "2026-10-16T18:00",
+      "attendance": "presente",
+      "checkInAt": "2026-10-22T18:00"
+    },
+    {
+      "id": "r-palestra-saude-mental-marta-gomes",
+      "eventId": "palestra-saude-mental",
+      "userId": "u-marta-gomes",
+      "status": "confirmada",
+      "registeredAt": "2026-10-17T18:00",
+      "attendance": "presente",
+      "checkInAt": "2026-10-22T18:00"
+    },
+    {
+      "id": "r-palestra-saude-mental-kofi-mensah",
+      "eventId": "palestra-saude-mental",
+      "userId": "u-kofi-mensah",
+      "status": "confirmada",
+      "registeredAt": "2026-10-18T18:00",
+      "attendance": "presente",
+      "checkInAt": "2026-10-22T18:00"
+    },
+    {
+      "id": "r-palestra-saude-mental-clara-antunes",
+      "eventId": "palestra-saude-mental",
+      "userId": "u-clara-antunes",
+      "status": "confirmada",
+      "registeredAt": "2026-10-19T18:00",
+      "attendance": "ausente"
+    },
+    {
+      "id": "r-palestra-saude-mental-lucas-ferreira",
+      "eventId": "palestra-saude-mental",
+      "userId": "u-lucas-ferreira",
+      "status": "confirmada",
+      "registeredAt": "2026-10-20T18:00",
+      "attendance": "presente",
+      "checkInAt": "2026-10-22T18:00"
+    },
+    {
+      "id": "r-palestra-saude-mental-carolina-dias",
+      "eventId": "palestra-saude-mental",
+      "userId": "u-carolina-dias",
+      "status": "confirmada",
+      "registeredAt": "2026-10-12T18:00",
+      "attendance": "presente",
+      "checkInAt": "2026-10-22T18:00"
+    },
+    {
+      "id": "r-palestra-saude-mental-margarida-pacheco",
+      "eventId": "palestra-saude-mental",
+      "userId": "u-margarida-pacheco",
+      "status": "confirmada",
+      "registeredAt": "2026-10-13T18:00",
+      "attendance": "presente",
+      "checkInAt": "2026-10-22T18:00"
+    },
+    {
+      "id": "r-palestra-saude-mental-bruno-lima",
+      "eventId": "palestra-saude-mental",
+      "userId": "u-bruno-lima",
+      "status": "confirmada",
+      "registeredAt": "2026-10-14T18:00",
+      "attendance": "presente",
+      "checkInAt": "2026-10-22T18:00"
+    },
+    {
+      "id": "r-palestra-saude-mental-martim-paiva",
+      "eventId": "palestra-saude-mental",
+      "userId": "u-martim-paiva",
+      "status": "confirmada",
+      "registeredAt": "2026-10-15T18:00",
+      "attendance": "ausente"
+    },
+    {
+      "id": "r-palestra-saude-mental-mateo-fernandez",
+      "eventId": "palestra-saude-mental",
+      "userId": "u-mateo-fernandez",
+      "status": "confirmada",
+      "registeredAt": "2026-10-16T18:00",
+      "attendance": "presente",
+      "checkInAt": "2026-10-22T18:00"
+    },
+    {
+      "id": "r-palestra-saude-mental-tiago-faria",
+      "eventId": "palestra-saude-mental",
+      "userId": "u-tiago-faria",
+      "status": "confirmada",
+      "registeredAt": "2026-10-17T18:00",
+      "attendance": "presente",
+      "checkInAt": "2026-10-22T18:00"
+    },
+    {
+      "id": "r-palestra-saude-mental-matilde-barros",
+      "eventId": "palestra-saude-mental",
+      "userId": "u-matilde-barros",
+      "status": "confirmada",
+      "registeredAt": "2026-10-18T18:00",
+      "attendance": "presente",
+      "checkInAt": "2026-10-22T18:00"
+    },
+    {
+      "id": "r-palestra-saude-mental-lucia-garcia",
+      "eventId": "palestra-saude-mental",
+      "userId": "u-lucia-garcia",
+      "status": "confirmada",
+      "registeredAt": "2026-10-19T18:00",
+      "attendance": "presente",
+      "checkInAt": "2026-10-22T18:00"
+    },
+    {
+      "id": "r-torneio-futsal-outono-margarida-pacheco",
+      "eventId": "torneio-futsal-outono",
+      "userId": "u-margarida-pacheco",
+      "status": "confirmada",
+      "registeredAt": "2026-11-11T18:00",
+      "attendance": "presente",
+      "checkInAt": "2026-11-20T18:00"
+    },
+    {
+      "id": "r-torneio-futsal-outono-tiago-costa",
+      "eventId": "torneio-futsal-outono",
+      "userId": "u-tiago-costa",
+      "status": "confirmada",
+      "registeredAt": "2026-11-12T18:00",
+      "attendance": "presente",
+      "checkInAt": "2026-11-20T18:00"
+    },
+    {
+      "id": "r-torneio-futsal-outono-laura-vieira",
+      "eventId": "torneio-futsal-outono",
+      "userId": "u-laura-vieira",
+      "status": "confirmada",
+      "registeredAt": "2026-11-13T18:00",
+      "attendance": "presente",
+      "checkInAt": "2026-11-20T18:00"
+    },
+    {
+      "id": "r-torneio-futsal-outono-luis-pereira",
+      "eventId": "torneio-futsal-outono",
+      "userId": "u-luis-pereira",
+      "status": "confirmada",
+      "registeredAt": "2026-11-14T18:00",
+      "attendance": "presente",
+      "checkInAt": "2026-11-20T18:00"
+    },
+    {
+      "id": "r-torneio-futsal-outono-pedro-santos",
+      "eventId": "torneio-futsal-outono",
+      "userId": "u-pedro-santos",
+      "status": "confirmada",
+      "registeredAt": "2026-11-15T18:00",
+      "attendance": "presente",
+      "checkInAt": "2026-11-20T18:00"
+    },
+    {
+      "id": "r-torneio-futsal-outono-tomas-correia",
+      "eventId": "torneio-futsal-outono",
+      "userId": "u-tomas-correia",
+      "status": "confirmada",
+      "registeredAt": "2026-11-16T18:00",
+      "attendance": "presente",
+      "checkInAt": "2026-11-20T18:00"
+    },
+    {
+      "id": "r-torneio-futsal-outono-lucia-garcia",
+      "eventId": "torneio-futsal-outono",
+      "userId": "u-lucia-garcia",
+      "status": "confirmada",
+      "registeredAt": "2026-11-17T18:00",
+      "attendance": "presente",
+      "checkInAt": "2026-11-20T18:00"
+    },
+    {
+      "id": "r-torneio-futsal-outono-guilherme-neves",
+      "eventId": "torneio-futsal-outono",
+      "userId": "u-guilherme-neves",
+      "status": "confirmada",
+      "registeredAt": "2026-11-18T18:00",
+      "attendance": "presente",
+      "checkInAt": "2026-11-20T18:00"
+    },
+    {
+      "id": "r-concerto-natal-tuna-estudante",
+      "eventId": "concerto-natal-tuna",
+      "userId": "u-estudante",
+      "status": "cancelada",
+      "registeredAt": "2026-12-05T19:40",
+      "attendance": null
+    },
+    {
+      "id": "r-workshop-fotografia-movel-estudante",
+      "eventId": "workshop-fotografia-movel",
+      "userId": "u-estudante",
+      "status": "recusada",
+      "registeredAt": "2027-01-10T12:00",
+      "attendance": null
     }
   ],
   "groups": [
@@ -1301,7 +5399,10 @@
       "eventIds": [
         "workshop-inteligencia-artificial",
         "workshop-git-github",
-        "hackathon-upb-2027"
+        "hackathon-upb-2027",
+        "workshop-docker",
+        "workshop-python-iniciacao",
+        "workshop-testes-automatizados"
       ],
       "status": "ativo",
       "contactEmail": "nei@upb.pt",
@@ -1322,7 +5423,7 @@
       "membersCount": 1240,
       "access": "pedido",
       "accessLabel": "Adesão sujeita a aprovação",
-      "managerId": null,
+      "managerId": "u-pedro-nogueira",
       "memberIds": [
         "u-lucas-ferreira",
         "u-miguel-rocha",
@@ -1340,7 +5441,10 @@
       "joinRequests": [],
       "sessions": [],
       "eventIds": [
-        "torneio-futsal-inter-cursos"
+        "torneio-futsal-inter-cursos",
+        "concerto-natal-tuna",
+        "palestra-ciberseguranca",
+        "semana-ciencia-aberta"
       ],
       "status": "ativo"
     },
@@ -1446,7 +5550,8 @@
       "joinRequests": [],
       "sessions": [],
       "eventIds": [
-        "noite-cultural-internacional"
+        "noite-cultural-internacional",
+        "info-day-erasmus"
       ],
       "status": "ativo"
     },
@@ -1495,6 +5600,381 @@
       "status": "pendente",
       "submittedAt": "2026-11-30T18:05",
       "requestedBy": "u-lucas-ferreira"
+    },
+    {
+      "joinRequests": [
+        {
+          "userId": "u-estudante",
+          "requestedAt": "2026-12-03T10:00",
+          "status": "pendente"
+        },
+        {
+          "userId": "u-matilde-barros",
+          "requestedAt": "2026-12-04T11:00",
+          "status": "pendente"
+        },
+        {
+          "userId": "u-clara-antunes",
+          "requestedAt": "2026-12-05T12:00",
+          "status": "pendente"
+        }
+      ],
+      "sessions": [
+        {
+          "id": "s-portefolio",
+          "title": "Revisão de portefólios",
+          "date": "2027-01-14T17:00",
+          "location": "Edifício B · Laboratórios",
+          "capacity": 20,
+          "registered": 12
+        }
+      ],
+      "eventIds": [
+        "workshop-fotografia-movel",
+        "exposicao-design-interiores",
+        "visita-estudio-design",
+        "workshop-figma"
+      ],
+      "id": "nucleo-design",
+      "name": "Núcleo de Design",
+      "type": "nucleo",
+      "typeLabel": "Núcleo",
+      "interests": [
+        "Design",
+        "Cultura",
+        "Fotografia"
+      ],
+      "description": "Exposições, workshops e visitas de estudo para quem gosta de design.",
+      "membersCount": 48,
+      "access": "pedido",
+      "accessLabel": "Adesão sujeita a aprovação",
+      "managerId": "u-ricardo-moura",
+      "memberIds": [
+        "u-ana-costa",
+        "u-leonor-fonseca",
+        "u-lucas-ferreira",
+        "u-luis-pereira",
+        "u-tiago-costa",
+        "u-rui-almeida",
+        "u-afonso-ribeiro",
+        "u-emma-schmidt",
+        "u-ines-monteiro",
+        "u-carla-dias",
+        "u-diana-matos",
+        "u-tomas-correia",
+        "u-miguel-rocha",
+        "u-estudante"
+      ],
+      "status": "ativo",
+      "contactEmail": "design@upb.pt",
+      "headquartersId": "edificio-b",
+      "visibility": "publico",
+      "initials": "ND"
+    },
+    {
+      "joinRequests": [],
+      "sessions": [
+        {
+          "id": "s-treino-corrida",
+          "title": "Treino de corrida",
+          "date": "2026-12-15T18:30",
+          "location": "Pavilhão Desportivo",
+          "capacity": null,
+          "registered": 18
+        },
+        {
+          "id": "s-treino-basquete",
+          "title": "Treino aberto de basquetebol",
+          "date": "2027-01-12T19:00",
+          "location": "Pavilhão Desportivo",
+          "capacity": 24,
+          "registered": 24
+        }
+      ],
+      "eventIds": [
+        "torneio-basquetebol-3x3",
+        "corrida-solidaria-2027",
+        "torneio-futsal-outono",
+        "torneio-esports"
+      ],
+      "id": "clube-desporto-upb",
+      "name": "Clube de Desporto UPB",
+      "type": "clube",
+      "typeLabel": "Clube temático",
+      "interests": [
+        "Desporto",
+        "Saúde"
+      ],
+      "description": "Treinos abertos de futsal, basquetebol e corrida, e equipas para os torneios universitários.",
+      "membersCount": 120,
+      "access": "livre",
+      "accessLabel": "Acesso livre para estudantes UPB",
+      "managerId": "u-joana-teixeira",
+      "memberIds": [
+        "u-diana-matos",
+        "u-carla-dias",
+        "u-beatriz-rocha",
+        "u-leonor-fonseca",
+        "u-afonso-ribeiro",
+        "u-catarina-brito",
+        "u-daniel-pires",
+        "u-henrique-sa",
+        "u-ana-clara-souza",
+        "u-laura-vieira",
+        "u-salvador-leite",
+        "u-marta-gomes",
+        "u-miguel-rocha",
+        "u-tomas-correia",
+        "u-pedro-santos",
+        "u-yusuf-demir",
+        "u-joana-quintas",
+        "u-ana-costa",
+        "u-lucia-garcia",
+        "u-ines-carvalho",
+        "u-helena-ramos",
+        "u-mariana-sousa"
+      ],
+      "status": "ativo",
+      "meeting": {
+        "frequency": "semanal",
+        "weekday": 2,
+        "time": "18:30",
+        "locationId": "pavilhao-desportivo",
+        "location": "Pavilhão Desportivo",
+        "online": false
+      },
+      "headquartersId": "pavilhao-desportivo",
+      "visibility": "publico",
+      "initials": "CU"
+    },
+    {
+      "joinRequests": [],
+      "sessions": [
+        {
+          "id": "s-grafos",
+          "title": "Grafos e caminhos mais curtos",
+          "date": "2027-01-08T16:00",
+          "location": "Lab. Informática 2",
+          "capacity": 30,
+          "registered": 9,
+          "attendeeIds": [
+            "u-estudante"
+          ]
+        }
+      ],
+      "eventIds": [],
+      "id": "grupo-estudo-algoritmos",
+      "name": "Grupo de Estudo de Algoritmos",
+      "type": "grupo-estudo",
+      "typeLabel": "Grupo de estudo",
+      "interests": [
+        "Programação",
+        "Tecnologia"
+      ],
+      "description": "Preparação para o exame de Algoritmos e Estruturas de Dados, com exercícios semanais.",
+      "course": "Engenharia Informática",
+      "year": 2,
+      "access": "livre",
+      "accessLabel": "Acesso livre para estudantes UPB",
+      "managerId": "u-organizador",
+      "memberIds": [
+        "u-estudante",
+        "u-matilde-barros",
+        "u-joana-quintas",
+        "u-alice-seabra",
+        "u-guilherme-neves",
+        "u-rui-almeida",
+        "u-clara-antunes",
+        "u-goncalo-pinto",
+        "u-salvador-leite"
+      ],
+      "status": "ativo",
+      "meeting": {
+        "frequency": "semanal",
+        "weekday": 4,
+        "time": "16:00",
+        "locationId": "lab-informatica-2",
+        "location": "Lab. Informática 2",
+        "online": false
+      },
+      "memberLimit": 30,
+      "visibility": "publico",
+      "initials": "GA",
+      "membersCount": 9
+    },
+    {
+      "joinRequests": [],
+      "sessions": [
+        {
+          "id": "s-tandem-jan",
+          "title": "Tandem de janeiro",
+          "date": "2027-01-19T18:00",
+          "location": "Cantina Central",
+          "capacity": 40,
+          "registered": 16
+        }
+      ],
+      "eventIds": [],
+      "id": "grupo-linguas-tandem",
+      "name": "Tandem de Línguas",
+      "type": "grupo-estudo",
+      "typeLabel": "Grupo de estudo",
+      "interests": [
+        "Línguas",
+        "Internacional",
+        "Cultura"
+      ],
+      "description": "Conversa em pares: tu ajudas com o português, eles ajudam com espanhol, inglês ou alemão.",
+      "access": "livre",
+      "accessLabel": "Acesso livre para estudantes UPB",
+      "managerId": null,
+      "memberIds": [
+        "u-lucia-garcia",
+        "u-mateo-fernandez",
+        "u-emma-schmidt",
+        "u-kofi-mensah",
+        "u-beatriz-gaspar",
+        "u-bruno-lima",
+        "u-carolina-dias",
+        "u-tiago-faria",
+        "u-yusuf-demir",
+        "u-miguel-sousa"
+      ],
+      "status": "ativo",
+      "meeting": {
+        "frequency": "quinzenal",
+        "weekday": 2,
+        "time": "18:00",
+        "locationId": "cantina-central",
+        "location": "Cantina Central",
+        "online": false
+      },
+      "visibility": "publico",
+      "initials": "TL",
+      "membersCount": 10
+    },
+    {
+      "joinRequests": [
+        {
+          "userId": "u-leonor-fonseca",
+          "requestedAt": "2026-12-07T09:30",
+          "status": "pendente"
+        },
+        {
+          "userId": "u-duarte-moreira",
+          "requestedAt": "2026-12-07T09:30",
+          "status": "pendente"
+        }
+      ],
+      "sessions": [],
+      "eventIds": [
+        "corrida-solidaria-2027"
+      ],
+      "id": "voluntariado-upb",
+      "name": "Voluntariado UPB",
+      "type": "associacao",
+      "typeLabel": "Associação",
+      "interests": [
+        "Voluntariado",
+        "Saúde"
+      ],
+      "description": "Recolhas solidárias, apoio a instituições locais e ações de sensibilização.",
+      "membersCount": 64,
+      "access": "pedido",
+      "accessLabel": "Adesão sujeita a aprovação",
+      "managerId": "u-pedro-nogueira",
+      "memberIds": [
+        "u-carolina-dias",
+        "u-ana-clara-souza",
+        "u-rui-almeida",
+        "u-tomas-correia",
+        "u-francisco-lopes",
+        "u-tiago-costa",
+        "u-rodrigo-cunha",
+        "u-joana-quintas",
+        "u-lucia-garcia",
+        "u-martim-paiva",
+        "u-bruno-lima",
+        "u-ines-carvalho",
+        "u-miguel-rocha",
+        "u-mateo-fernandez",
+        "u-pedro-santos"
+      ],
+      "status": "ativo",
+      "visibility": "publico",
+      "initials": "VU"
+    },
+    {
+      "joinRequests": [],
+      "sessions": [],
+      "eventIds": [],
+      "id": "grupo-estudo-estatistica",
+      "name": "Grupo de Estudo de Estatística",
+      "type": "grupo-estudo",
+      "typeLabel": "Grupo de estudo",
+      "interests": [
+        "Gestão",
+        "Investigação"
+      ],
+      "description": "Grupo de 2025/26, arquivado no fim do ano letivo.",
+      "access": "livre",
+      "accessLabel": "Acesso livre para estudantes UPB",
+      "managerId": null,
+      "memberIds": [
+        "u-rodrigo-cunha",
+        "u-ana-clara-souza",
+        "u-matilde-barros",
+        "u-emma-schmidt",
+        "u-bruno-lima"
+      ],
+      "status": "arquivado",
+      "initials": "GE",
+      "membersCount": 5
+    },
+    {
+      "joinRequests": [],
+      "sessions": [],
+      "eventIds": [],
+      "id": "grupo-estudo-redes",
+      "name": "Grupo de Estudo de Redes",
+      "type": "grupo-estudo",
+      "typeLabel": "Grupo de estudo",
+      "interests": [
+        "Tecnologia"
+      ],
+      "description": "Rascunho: sessões de preparação para Redes de Computadores.",
+      "access": "livre",
+      "accessLabel": "Acesso livre para estudantes UPB",
+      "managerId": "u-organizador",
+      "requestedBy": "u-organizador",
+      "memberIds": [],
+      "status": "rascunho",
+      "course": "Engenharia Informática",
+      "year": 2,
+      "initials": "GR",
+      "membersCount": 0
+    },
+    {
+      "joinRequests": [],
+      "sessions": [],
+      "eventIds": [],
+      "id": "clube-cinema",
+      "name": "Clube de Cinema",
+      "type": "clube",
+      "typeLabel": "Clube temático",
+      "interests": [
+        "Cultura"
+      ],
+      "description": "Sessões de cinema e debate, uma vez por mês, no Auditório Principal.",
+      "access": "livre",
+      "accessLabel": "Acesso livre para estudantes UPB",
+      "managerId": "u-ricardo-moura",
+      "requestedBy": "u-ricardo-moura",
+      "memberIds": [],
+      "status": "pendente",
+      "submittedAt": "2026-12-09T18:10",
+      "initials": "CC",
+      "membersCount": 0
     }
   ],
   "opportunities": [
@@ -1605,6 +6085,354 @@
       "savedBy": [
         "u-estudante"
       ]
+    },
+    {
+      "id": "estagio-frontend-react",
+      "title": "Desenvolvimento Front-end (React)",
+      "type": "estagio",
+      "typeLabel": "Estágio",
+      "entity": "Tech Bragança",
+      "deadline": "2026-12-20",
+      "status": "ativa",
+      "interested": 42,
+      "tags": [
+        "Tecnologia",
+        "Programação"
+      ],
+      "summary": "Estágio de verão numa equipa de produto: componentes React, testes e acessibilidade.",
+      "details": {
+        "kind": "Estágio de verão",
+        "duration": "3 meses",
+        "location": "Bragança · presencial",
+        "start": "Junho 2027"
+      },
+      "requirements": [
+        "Estudante de Engenharia Informática",
+        "Conhecimentos de React e TypeScript"
+      ],
+      "howToApply": [
+        "Clica em \"Candidatar-me\" — abre o portal da entidade",
+        "Preenche o formulário e anexa os documentos pedidos",
+        "Recebes uma notificação quando houver resposta"
+      ],
+      "savedBy": [
+        "u-estudante",
+        "u-afonso-ribeiro"
+      ],
+      "applyUrl": "https://example.com/estagios/frontend"
+    },
+    {
+      "id": "estagio-gestao-projetos",
+      "title": "Gestão de Projetos",
+      "type": "estagio",
+      "typeLabel": "Estágio",
+      "entity": "Câmara Municipal de Bragança",
+      "deadline": "2027-02-28",
+      "status": "ativa",
+      "interested": 18,
+      "tags": [
+        "Gestão",
+        "Empreendedorismo"
+      ],
+      "summary": "Apoio à gestão de projetos municipais financiados por fundos europeus.",
+      "details": {
+        "kind": "Estágio profissional",
+        "duration": "9 meses",
+        "location": "Bragança",
+        "start": "Abril 2027"
+      },
+      "requirements": [
+        "Licenciatura em Gestão (ou a concluir)",
+        "Excel avançado"
+      ],
+      "howToApply": [
+        "Clica em \"Candidatar-me\" — abre o portal da entidade",
+        "Preenche o formulário e anexa os documentos pedidos",
+        "Recebes uma notificação quando houver resposta"
+      ],
+      "savedBy": []
+    },
+    {
+      "id": "estagio-engenharia-civil",
+      "title": "Obra e Fiscalização",
+      "type": "estagio",
+      "typeLabel": "Estágio",
+      "entity": "Construtora Nordeste",
+      "deadline": "2027-03-15",
+      "status": "ativa",
+      "interested": 11,
+      "tags": [
+        "Engenharia"
+      ],
+      "summary": "Acompanhamento de obra e fiscalização de empreitadas na região.",
+      "details": {
+        "kind": "Estágio curricular",
+        "duration": "6 meses",
+        "location": "Bragança e Mirandela",
+        "start": "Setembro 2027"
+      },
+      "requirements": [
+        "Estudante de Engenharia Civil (3.º ano)",
+        "Carta de condução"
+      ],
+      "howToApply": [
+        "Clica em \"Candidatar-me\" — abre o portal da entidade",
+        "Preenche o formulário e anexa os documentos pedidos",
+        "Recebes uma notificação quando houver resposta"
+      ],
+      "savedBy": []
+    },
+    {
+      "id": "voluntariado-banco-alimentar",
+      "title": "Campanha do Banco Alimentar",
+      "type": "voluntariado",
+      "typeLabel": "Voluntariado",
+      "entity": "Banco Alimentar de Bragança",
+      "deadline": "2026-12-14",
+      "status": "ativa",
+      "interested": 55,
+      "tags": [
+        "Voluntariado"
+      ],
+      "summary": "Recolha de alimentos nos supermercados da cidade no fim de semana de 14 e 15 de dezembro.",
+      "details": {
+        "kind": "Voluntariado pontual",
+        "duration": "1 fim de semana",
+        "location": "Bragança",
+        "start": "14 dez 2026"
+      },
+      "requirements": [
+        "Disponibilidade de 4 horas"
+      ],
+      "howToApply": [
+        "Clica em \"Candidatar-me\" — abre o portal da entidade",
+        "Preenche o formulário e anexa os documentos pedidos",
+        "Recebes uma notificação quando houver resposta"
+      ],
+      "savedBy": [
+        "u-estudante"
+      ],
+      "appliedBy": [
+        "u-estudante"
+      ]
+    },
+    {
+      "id": "voluntariado-explicacoes",
+      "title": "Explicações a crianças",
+      "type": "voluntariado",
+      "typeLabel": "Voluntariado",
+      "entity": "Associação Crescer",
+      "deadline": "2027-01-31",
+      "status": "ativa",
+      "interested": 23,
+      "tags": [
+        "Voluntariado",
+        "Ensino"
+      ],
+      "summary": "Apoio ao estudo de crianças do 1.º e 2.º ciclo, duas horas por semana.",
+      "details": {
+        "kind": "Voluntariado regular",
+        "duration": "Semestre",
+        "location": "Bragança",
+        "start": "Fevereiro 2027"
+      },
+      "requirements": [
+        "Disponibilidade semanal"
+      ],
+      "howToApply": [
+        "Clica em \"Candidatar-me\" — abre o portal da entidade",
+        "Preenche o formulário e anexa os documentos pedidos",
+        "Recebes uma notificação quando houver resposta"
+      ],
+      "savedBy": []
+    },
+    {
+      "id": "bolsa-investigacao-energia",
+      "title": "Bolsa de Investigação em Energia",
+      "type": "bolsa",
+      "typeLabel": "Bolsa",
+      "entity": "Centro de Investigação UPB",
+      "deadline": "2027-01-15",
+      "status": "ativa",
+      "interested": 31,
+      "tags": [
+        "Investigação",
+        "Engenharia"
+      ],
+      "summary": "Bolsa de iniciação científica no laboratório de energias renováveis.",
+      "details": {
+        "kind": "Bolsa de iniciação científica",
+        "duration": "12 meses",
+        "location": "Campus UPB",
+        "start": "Março 2027"
+      },
+      "requirements": [
+        "Média igual ou superior a 14",
+        "Estudante de Engenharia"
+      ],
+      "howToApply": [
+        "Clica em \"Candidatar-me\" — abre o portal da entidade",
+        "Preenche o formulário e anexa os documentos pedidos",
+        "Recebes uma notificação quando houver resposta"
+      ],
+      "savedBy": [
+        "u-estudante"
+      ]
+    },
+    {
+      "id": "investigacao-saude-digital",
+      "title": "Assistente de Investigação · Saúde Digital",
+      "type": "investigacao",
+      "typeLabel": "Investigação",
+      "entity": "Escola Superior de Saúde",
+      "deadline": "2027-02-10",
+      "status": "ativa",
+      "interested": 9,
+      "tags": [
+        "Saúde",
+        "Investigação",
+        "Tecnologia"
+      ],
+      "summary": "Projeto de monitorização remota de doentes crónicos: recolha e análise de dados.",
+      "details": {
+        "kind": "Projeto de investigação",
+        "duration": "6 meses",
+        "location": "Campus UPB",
+        "start": "Março 2027"
+      },
+      "requirements": [
+        "Estudante de Enfermagem ou Informática"
+      ],
+      "howToApply": [
+        "Clica em \"Candidatar-me\" — abre o portal da entidade",
+        "Preenche o formulário e anexa os documentos pedidos",
+        "Recebes uma notificação quando houver resposta"
+      ],
+      "savedBy": []
+    },
+    {
+      "id": "mobilidade-erasmus-berlim",
+      "title": "Erasmus+ · TU Berlin",
+      "type": "mobilidade",
+      "typeLabel": "Mobilidade",
+      "entity": "Gabinete de Relações Internacionais",
+      "deadline": "2027-02-20",
+      "status": "ativa",
+      "interested": 67,
+      "tags": [
+        "Internacional",
+        "Mobilidade",
+        "Línguas"
+      ],
+      "summary": "Um semestre de mobilidade na Technische Universität Berlin, com bolsa Erasmus+.",
+      "details": {
+        "kind": "Mobilidade de estudos",
+        "duration": "1 semestre",
+        "location": "Berlim, Alemanha",
+        "start": "Setembro 2027"
+      },
+      "requirements": [
+        "Inglês B2",
+        "Ter concluído o 1.º ano"
+      ],
+      "howToApply": [
+        "Clica em \"Candidatar-me\" — abre o portal da entidade",
+        "Preenche o formulário e anexa os documentos pedidos",
+        "Recebes uma notificação quando houver resposta"
+      ],
+      "savedBy": [
+        "u-estudante",
+        "u-lucia-garcia"
+      ]
+    },
+    {
+      "id": "estagio-marketing-digital",
+      "title": "Marketing Digital",
+      "type": "estagio",
+      "typeLabel": "Estágio",
+      "entity": "Agência Raia",
+      "deadline": "2026-11-30",
+      "status": "ativa",
+      "interested": 29,
+      "tags": [
+        "Empreendedorismo",
+        "Design"
+      ],
+      "summary": "Estágio em marketing digital: redes sociais, campanhas e análise de métricas.",
+      "details": {
+        "kind": "Estágio curricular",
+        "duration": "4 meses",
+        "location": "Bragança · híbrido",
+        "start": "Janeiro 2027"
+      },
+      "requirements": [
+        "Estudante de Gestão, Design ou Turismo"
+      ],
+      "howToApply": [
+        "Clica em \"Candidatar-me\" — abre o portal da entidade",
+        "Preenche o formulário e anexa os documentos pedidos",
+        "Recebes uma notificação quando houver resposta"
+      ],
+      "savedBy": []
+    },
+    {
+      "id": "bolsa-merito-2025-26",
+      "title": "Bolsa de Mérito 2025/26",
+      "type": "bolsa",
+      "typeLabel": "Bolsa",
+      "entity": "Serviços de Ação Social",
+      "deadline": "2026-06-30",
+      "status": "arquivada",
+      "interested": 120,
+      "tags": [
+        "Ensino superior"
+      ],
+      "summary": "Edição anterior da bolsa de mérito (arquivada).",
+      "details": {
+        "kind": "Bolsa de mérito",
+        "duration": "Ano letivo",
+        "location": "UPB",
+        "start": "Outubro 2025"
+      },
+      "requirements": [
+        "Média igual ou superior a 16"
+      ],
+      "howToApply": [
+        "Clica em \"Candidatar-me\" — abre o portal da entidade",
+        "Preenche o formulário e anexa os documentos pedidos",
+        "Recebes uma notificação quando houver resposta"
+      ],
+      "savedBy": []
+    },
+    {
+      "id": "investigacao-turismo-sustentavel",
+      "title": "Turismo Sustentável no Nordeste",
+      "type": "investigacao",
+      "typeLabel": "Investigação",
+      "entity": "Escola Superior de Turismo",
+      "deadline": "2027-03-31",
+      "status": "rascunho",
+      "interested": 0,
+      "tags": [
+        "Cultura",
+        "Investigação"
+      ],
+      "summary": "Rascunho: projeto de investigação sobre turismo de natureza no Nordeste Transmontano.",
+      "details": {
+        "kind": "Projeto de investigação",
+        "duration": "6 meses",
+        "location": "Bragança",
+        "start": "Abril 2027"
+      },
+      "requirements": [
+        "Estudante de Turismo"
+      ],
+      "howToApply": [
+        "Clica em \"Candidatar-me\" — abre o portal da entidade",
+        "Preenche o formulário e anexa os documentos pedidos",
+        "Recebes uma notificação quando houver resposta"
+      ],
+      "savedBy": []
     }
   ],
   "locations": [
@@ -1957,6 +6785,226 @@
         "width": 12.1,
         "height": 13.8
       }
+    },
+    {
+      "id": "lab-informatica-1",
+      "name": "Lab. Informática 1",
+      "category": "salas",
+      "categoryLabel": "Salas de aula",
+      "building": "ESTiG · 1.º piso · E1.04",
+      "hours": "Seg–Sex · 08:30 – 20:00",
+      "info": [
+        "35 computadores",
+        "Projetor"
+      ],
+      "x": 28.0,
+      "y": 56.0,
+      "area": {
+        "x": 26.8,
+        "y": 54.8,
+        "width": 2.4,
+        "height": 2.4
+      },
+      "parentId": "estig",
+      "code": "E1.04",
+      "floor": "1.º piso",
+      "capacity": 35,
+      "days": [
+        "Seg",
+        "Ter",
+        "Qua",
+        "Qui",
+        "Sex"
+      ],
+      "opens": "08:30",
+      "closes": "20:00",
+      "visible": true,
+      "eventVenue": true,
+      "studySuggestion": false,
+      "status": "publicado"
+    },
+    {
+      "id": "lab-informatica-2",
+      "name": "Lab. Informática 2",
+      "category": "salas",
+      "categoryLabel": "Salas de aula",
+      "building": "ESTiG · 1.º piso · E1.06",
+      "hours": "Seg–Sex · 08:30 – 20:00",
+      "info": [
+        "30 computadores"
+      ],
+      "x": 28.0,
+      "y": 62.5,
+      "area": {
+        "x": 26.8,
+        "y": 61.3,
+        "width": 2.4,
+        "height": 2.4
+      },
+      "parentId": "estig",
+      "code": "E1.06",
+      "floor": "1.º piso",
+      "capacity": 30,
+      "days": [
+        "Seg",
+        "Ter",
+        "Qua",
+        "Qui",
+        "Sex"
+      ],
+      "opens": "08:30",
+      "closes": "20:00",
+      "visible": true,
+      "eventVenue": true,
+      "studySuggestion": false,
+      "status": "publicado"
+    },
+    {
+      "id": "anfiteatro-e0-01",
+      "name": "Anfiteatro E0.01",
+      "category": "salas",
+      "categoryLabel": "Salas de aula",
+      "building": "ESTiG · Piso 0 · E0.01",
+      "hours": "Seg–Sex · 08:30 – 20:00",
+      "info": [
+        "140 lugares",
+        "Som e projetor"
+      ],
+      "x": 45.2,
+      "y": 62.0,
+      "area": {
+        "x": 44.0,
+        "y": 60.8,
+        "width": 2.4,
+        "height": 2.4
+      },
+      "parentId": "estig",
+      "code": "E0.01",
+      "floor": "Piso 0",
+      "capacity": 140,
+      "days": [
+        "Seg",
+        "Ter",
+        "Qua",
+        "Qui",
+        "Sex"
+      ],
+      "opens": "08:30",
+      "closes": "20:00",
+      "visible": true,
+      "eventVenue": true,
+      "studySuggestion": false,
+      "status": "publicado"
+    },
+    {
+      "id": "sala-estudo-estig",
+      "name": "Sala de estudo ESTiG",
+      "category": "estudo",
+      "categoryLabel": "Espaços de estudo",
+      "building": "ESTiG · Piso 0 · E0.12",
+      "hours": "Seg–Sex · 08:30 – 20:00",
+      "info": [
+        "Silêncio",
+        "Tomadas em todas as mesas"
+      ],
+      "x": 62.0,
+      "y": 55.8,
+      "area": {
+        "x": 60.8,
+        "y": 54.6,
+        "width": 2.4,
+        "height": 2.4
+      },
+      "parentId": "estig",
+      "code": "E0.12",
+      "floor": "Piso 0",
+      "capacity": 40,
+      "days": [
+        "Seg",
+        "Ter",
+        "Qua",
+        "Qui",
+        "Sex"
+      ],
+      "opens": "08:30",
+      "closes": "20:00",
+      "visible": true,
+      "eventVenue": false,
+      "studySuggestion": true,
+      "status": "publicado"
+    },
+    {
+      "id": "sala-a1-03",
+      "name": "Sala A1.03",
+      "category": "salas",
+      "categoryLabel": "Salas de aula",
+      "building": "Edifício A · 1.º piso · A1.03",
+      "hours": "Seg–Sex · 08:30 – 20:00",
+      "info": [
+        "45 lugares"
+      ],
+      "x": 57.5,
+      "y": 18.8,
+      "area": {
+        "x": 56.3,
+        "y": 17.6,
+        "width": 2.4,
+        "height": 2.4
+      },
+      "parentId": "edificio-a",
+      "code": "A1.03",
+      "floor": "1.º piso",
+      "capacity": 45,
+      "days": [
+        "Seg",
+        "Ter",
+        "Qua",
+        "Qui",
+        "Sex"
+      ],
+      "opens": "08:30",
+      "closes": "20:00",
+      "visible": true,
+      "eventVenue": true,
+      "studySuggestion": false,
+      "status": "publicado"
+    },
+    {
+      "id": "sala-a2-11",
+      "name": "Sala A2.11",
+      "category": "salas",
+      "categoryLabel": "Salas de aula",
+      "building": "Edifício A · 2.º piso · A2.11",
+      "hours": "Seg–Sex · 08:30 – 20:00",
+      "info": [
+        "30 lugares",
+        "Quadro interativo"
+      ],
+      "x": 64.0,
+      "y": 18.8,
+      "area": {
+        "x": 62.8,
+        "y": 17.6,
+        "width": 2.4,
+        "height": 2.4
+      },
+      "parentId": "edificio-a",
+      "code": "A2.11",
+      "floor": "2.º piso",
+      "capacity": 30,
+      "days": [
+        "Seg",
+        "Ter",
+        "Qua",
+        "Qui",
+        "Sex"
+      ],
+      "opens": "08:30",
+      "closes": "20:00",
+      "visible": true,
+      "eventVenue": true,
+      "studySuggestion": false,
+      "status": "publicado"
     }
   ],
   "campusMap": {
@@ -2130,6 +7178,253 @@
       "createdAt": "2026-11-30T09:00",
       "read": false,
       "link": null
+    },
+    {
+      "id": "n-seed-1",
+      "userId": "u-estudante",
+      "title": "Ficaste em lista de espera: Workshop de Docker",
+      "category": "inscricoes",
+      "categoryLabel": "Inscrições",
+      "createdAt": "2026-12-09T11:20",
+      "read": false,
+      "link": {
+        "type": "event",
+        "id": "workshop-docker"
+      }
+    },
+    {
+      "id": "n-seed-2",
+      "userId": "u-estudante",
+      "title": "Nova oportunidade: Desenvolvimento Front-end (React)",
+      "category": "oportunidade",
+      "categoryLabel": "Oportunidade",
+      "createdAt": "2026-12-08T09:00",
+      "read": false,
+      "link": {
+        "type": "opportunity",
+        "id": "estagio-frontend-react"
+      }
+    },
+    {
+      "id": "n-seed-3",
+      "userId": "u-estudante",
+      "title": "Certificado disponível: Workshop de Iniciação a Python",
+      "category": "evento",
+      "categoryLabel": "Alerta de evento",
+      "createdAt": "2026-11-14T10:00",
+      "read": true,
+      "link": {
+        "type": "event",
+        "id": "workshop-python-iniciacao"
+      }
+    },
+    {
+      "id": "n-seed-4",
+      "userId": "u-estudante",
+      "title": "Recomendação: Palestra de Cibersegurança",
+      "category": "recomendacao",
+      "categoryLabel": "Recomendação",
+      "createdAt": "2026-11-25T09:00",
+      "read": true,
+      "link": {
+        "type": "event",
+        "id": "palestra-ciberseguranca"
+      }
+    },
+    {
+      "id": "n-seed-5",
+      "userId": "u-estudante",
+      "title": "Prazo a terminar: Campanha do Banco Alimentar",
+      "category": "lembrete",
+      "categoryLabel": "Lembrete de inscrição",
+      "createdAt": "2026-12-10T08:00",
+      "read": false,
+      "link": {
+        "type": "opportunity",
+        "id": "voluntariado-banco-alimentar"
+      }
+    },
+    {
+      "id": "n-seed-6",
+      "userId": "u-estudante",
+      "title": "Sugestão: junta-te ao Grupo de Estudo de Algoritmos",
+      "category": "sugestao",
+      "categoryLabel": "Sugestão",
+      "createdAt": "2026-11-02T12:00",
+      "read": true,
+      "link": {
+        "type": "group",
+        "id": "grupo-estudo-algoritmos"
+      }
+    },
+    {
+      "id": "n-seed-7",
+      "userId": "u-organizador",
+      "title": "Workshop de Docker está cheio (30/30)",
+      "category": "alerta",
+      "categoryLabel": "Alerta do sistema",
+      "createdAt": "2026-12-09T11:21",
+      "read": false,
+      "link": {
+        "type": "event",
+        "id": "workshop-docker"
+      }
+    },
+    {
+      "id": "n-seed-8",
+      "userId": "u-organizador",
+      "title": "3 novas inscrições em Workshop de Docker",
+      "category": "inscricoes",
+      "categoryLabel": "Inscrições",
+      "createdAt": "2026-12-08T17:00",
+      "read": true,
+      "link": {
+        "type": "event",
+        "id": "workshop-docker"
+      }
+    },
+    {
+      "id": "n-seed-9",
+      "userId": "u-ricardo-moura",
+      "title": "6 inscrições por validar: Fotografia com o telemóvel",
+      "category": "inscricoes",
+      "categoryLabel": "Inscrições",
+      "createdAt": "2026-12-09T16:00",
+      "read": false,
+      "link": {
+        "type": "event",
+        "id": "workshop-fotografia-movel"
+      }
+    },
+    {
+      "id": "n-seed-10",
+      "userId": "u-ricardo-moura",
+      "title": "Pedido do Clube de Cinema enviado para aprovação",
+      "category": "aprovacoes",
+      "categoryLabel": "Aprovações",
+      "createdAt": "2026-12-09T18:10",
+      "read": false,
+      "link": {
+        "type": "group",
+        "id": "clube-cinema"
+      }
+    },
+    {
+      "id": "n-seed-11",
+      "userId": "u-ricardo-moura",
+      "title": "3 pedidos de adesão ao Núcleo de Design",
+      "category": "inscricoes",
+      "categoryLabel": "Inscrições",
+      "createdAt": "2026-12-06T10:00",
+      "read": true,
+      "link": {
+        "type": "group",
+        "id": "nucleo-design"
+      }
+    },
+    {
+      "id": "n-seed-12",
+      "userId": "u-joana-teixeira",
+      "title": "Torneio de eSports enviado para aprovação",
+      "category": "aprovacoes",
+      "categoryLabel": "Aprovações",
+      "createdAt": "2026-12-09T11:00",
+      "read": false,
+      "link": {
+        "type": "event",
+        "id": "torneio-esports"
+      }
+    },
+    {
+      "id": "n-seed-13",
+      "userId": "u-joana-teixeira",
+      "title": "3 equipas por validar no Torneio de Basquetebol 3x3",
+      "category": "inscricoes",
+      "categoryLabel": "Inscrições",
+      "createdAt": "2026-12-07T19:00",
+      "read": false,
+      "link": {
+        "type": "event",
+        "id": "torneio-basquetebol-3x3"
+      }
+    },
+    {
+      "id": "n-seed-14",
+      "userId": "u-pedro-nogueira",
+      "title": "Semana da Ciência Aberta enviada para aprovação",
+      "category": "aprovacoes",
+      "categoryLabel": "Aprovações",
+      "createdAt": "2026-12-08T15:30",
+      "read": true,
+      "link": {
+        "type": "event",
+        "id": "semana-ciencia-aberta"
+      }
+    },
+    {
+      "id": "n-seed-15",
+      "userId": "u-pedro-nogueira",
+      "title": "Concerto de Natal: 48 inscritos até agora",
+      "category": "inscricoes",
+      "categoryLabel": "Inscrições",
+      "createdAt": "2026-12-10T08:30",
+      "read": false,
+      "link": {
+        "type": "event",
+        "id": "concerto-natal-tuna"
+      }
+    },
+    {
+      "id": "n-seed-16",
+      "userId": "u-admin",
+      "title": "2 eventos novos a aguardar aprovação",
+      "category": "aprovacoes",
+      "categoryLabel": "Aprovações",
+      "createdAt": "2026-12-09T11:05",
+      "read": false,
+      "link": {
+        "type": "event",
+        "id": "torneio-esports"
+      }
+    },
+    {
+      "id": "n-seed-17",
+      "userId": "u-admin",
+      "title": "Novo pedido de grupo: Clube de Cinema",
+      "category": "aprovacoes",
+      "categoryLabel": "Aprovações",
+      "createdAt": "2026-12-09T18:12",
+      "read": false,
+      "link": {
+        "type": "group",
+        "id": "clube-cinema"
+      }
+    },
+    {
+      "id": "n-seed-18",
+      "userId": "u-carlos-mendes",
+      "title": "18 inscritos no Info Day Erasmus+",
+      "category": "inscricoes",
+      "categoryLabel": "Inscrições",
+      "createdAt": "2026-12-05T10:00",
+      "read": true,
+      "link": {
+        "type": "event",
+        "id": "info-day-erasmus"
+      }
+    },
+    {
+      "id": "n-seed-19",
+      "userId": "u-lucia-garcia",
+      "title": "Welcome to UPB Connect! Check the Erasmus+ Info Day",
+      "category": "evento",
+      "categoryLabel": "Alerta de evento",
+      "createdAt": "2026-12-01T09:00",
+      "read": false,
+      "link": {
+        "type": "event",
+        "id": "info-day-erasmus"
+      }
     }
   ],
   "broadcasts": [
@@ -2212,6 +7507,74 @@
         "type": "opportunity",
         "id": "bolsa-merito-2026-27"
       }
+    },
+    {
+      "id": "b-seed-1",
+      "title": "Info Day Erasmus+: inscrições abertas",
+      "type": "evento",
+      "typeLabel": "Alerta de evento",
+      "audience": "Interesse: Internacional",
+      "recipients": 10,
+      "channel": "app-email",
+      "channelLabel": "App + email",
+      "sendAt": "2026-12-01T09:00",
+      "status": "enviada",
+      "link": {
+        "type": "event",
+        "id": "info-day-erasmus"
+      },
+      "sentBy": "u-carlos-mendes"
+    },
+    {
+      "id": "b-seed-2",
+      "title": "Lembrete: Workshop CV e LinkedIn amanhã",
+      "type": "lembrete",
+      "typeLabel": "Lembrete de inscrição",
+      "audience": "Inscritos no evento",
+      "recipients": 37,
+      "channel": "app",
+      "channelLabel": "App",
+      "sendAt": "2026-12-15T10:00",
+      "status": "agendada",
+      "link": {
+        "type": "event",
+        "id": "workshop-cv-linkedin"
+      },
+      "sentBy": "u-admin"
+    },
+    {
+      "id": "b-seed-3",
+      "title": "Corrida Solidária: guarda a data!",
+      "type": "aviso",
+      "typeLabel": "Aviso geral",
+      "audience": "Todos os estudantes",
+      "recipients": 47,
+      "channel": "app",
+      "channelLabel": "App",
+      "sendAt": "2027-04-20T09:00",
+      "status": "agendada",
+      "link": {
+        "type": "event",
+        "id": "corrida-solidaria-2027"
+      },
+      "sentBy": "u-admin"
+    },
+    {
+      "id": "b-seed-4",
+      "title": "Biblioteca com horário alargado na época de exames",
+      "type": "aviso",
+      "typeLabel": "Aviso geral",
+      "audience": "Todos os estudantes",
+      "recipients": 47,
+      "channel": "app-email",
+      "channelLabel": "App + email",
+      "sendAt": "2026-12-02T12:00",
+      "status": "enviada",
+      "link": {
+        "type": "location",
+        "id": "biblioteca-central"
+      },
+      "sentBy": "u-admin"
     }
   ]
 }
