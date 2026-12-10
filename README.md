@@ -109,7 +109,7 @@ Para trocar de perfil, usa **Terminar sessão** no fundo do menu lateral.
 
 ### 5. Repor os dados de demonstração
 
-Para voltar ao estado inicial, termina a sessão e, no ecrã **Entrar**, carrega em **Repor dados de demonstração** e confirma. O `server/db.json` volta a ser uma cópia do `public/data.json`.
+Para voltar ao estado inicial, termina a sessão e, no ecrã **Entrar**, carrega em **Repor dados de demonstração** e confirma. Em desenvolvimento, o `server/db.json` volta a ser uma cópia do `public/data.json`; fora dele, o `localStorage` é limpo.
 
 ## Onde ficam os dados
 
