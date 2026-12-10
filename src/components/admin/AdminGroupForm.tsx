@@ -11,7 +11,9 @@ import Modal from '../ui/Modal'
 import Select from '../ui/Select'
 import Textarea from '../ui/Textarea'
 import { InterestsField } from './UserFormFields'
+import { useSavedSummary } from '../../context/useSavedSummary'
 import { useToast } from '../../context/useToast'
+import { resumoGrupo } from '../../data/resumos'
 import { GROUP_TYPE_LABELS, GROUP_TYPE_OPTIONS } from '../../data/formularioGrupo'
 import {
   CAMPOS_GRUPO_ADMIN,
@@ -73,6 +75,7 @@ function GroupPreview({ db, form, members }: { db: AppData; form: GrupoAdminForm
 function AdminGroupForm({ db, admin, group }: AdminGroupFormProps) {
   const navigate = useNavigate()
   const toast = useToast()
+  const saved = useSavedSummary()
   const editing = !!group
   const [form, setForm] = useState<GrupoAdminForm>(() => (group ? formularioDoGrupoAdmin(group) : formularioGrupoAdminVazio()))
   const [touched, setTouched] = useState<Partial<Record<CampoGrupoAdmin, boolean>>>({})
@@ -132,14 +135,16 @@ function AdminGroupForm({ db, admin, group }: AdminGroupFormProps) {
     setBusy(true)
     try {
       const result = await criarGrupoAdmin(admin.id, form, rascunho)
-      if (rascunho) toast.success(`Rascunho “${result.group.name}” guardado`)
-      else
-        toast.success(
-          result.notified > 0
-            ? `Grupo criado. ${result.notified === 1 ? '1 estudante foi avisado.' : `${numero(result.notified)} estudantes foram avisados.`}`
-            : `Grupo “${result.group.name}” criado`,
-        )
       navigate(`/admin/grupos?q=${encodeURIComponent(result.group.name)}`)
+      saved.show({
+        title: rascunho ? 'Rascunho guardado' : 'Grupo criado',
+        description: rascunho
+          ? 'Fica nos rascunhos até o publicares.'
+          : result.notified > 0
+            ? `Já está visível em Grupos e Comunidades. ${result.notified === 1 ? '1 estudante foi avisado.' : `${numero(result.notified)} estudantes foram avisados.`}`
+            : 'Já está visível em Grupos e Comunidades.',
+        summary: resumoGrupo(db, result.group),
+      })
     } catch (err) {
       toast.info(err instanceof Error ? err.message : 'Não foi possível guardar o grupo.')
       setBusy(false)
@@ -158,12 +163,16 @@ function AdminGroupForm({ db, admin, group }: AdminGroupFormProps) {
     setBusy(true)
     try {
       const result = await editarGrupoAdmin(admin.id, group.id, form)
-      toast.success(
-        result.notified > 0
-          ? `Alterações guardadas · ${result.notified === 1 ? '1 membro avisado' : `${numero(result.notified)} membros avisados`}`
-          : 'Alterações guardadas',
-      )
       navigate(`/admin/grupos?q=${encodeURIComponent(result.group.name)}`)
+      saved.show({
+        title: 'Alterações guardadas',
+        description:
+          result.notified > 0
+            ? `${result.group.name} · ${result.notified === 1 ? '1 membro avisado' : `${numero(result.notified)} membros avisados`}`
+            : result.group.name,
+        before: resumoGrupo(db, group),
+        summary: resumoGrupo(db, result.group),
+      })
     } catch (err) {
       setConfirming(false)
       toast.info(err instanceof Error ? err.message : 'Não foi possível guardar as alterações.')

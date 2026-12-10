@@ -13,6 +13,7 @@ import Textarea from '../../components/ui/Textarea'
 import Toggle from '../../components/ui/Toggle'
 import { EVENT_TYPE_TONE } from '../../components/ui/status'
 import { useSession } from '../../context/useSession'
+import { useSavedSummary } from '../../context/useSavedSummary'
 import { useToast } from '../../context/useToast'
 import {
   CAMPOS_EVENTO,
@@ -26,6 +27,7 @@ import {
 } from '../../data/formularioEvento'
 import type { CampoEvento, ErrosEvento, EventoForm } from '../../data/formularioEvento'
 import { atualizarRascunho, criarEvento, rascunhoDe } from '../../data/organizador'
+import { resumoEvento } from '../../data/resumos'
 import { useDb } from '../../data/useDb'
 import { EVENT_TYPE_LABELS } from '../../data/utils'
 import { useDocumentTitle } from '../../hooks/useDocumentTitle'
@@ -83,6 +85,7 @@ function EventPreview({ db, form, cover }: { db: AppData; form: EventoForm; cove
 function EventForm({ db, user, draft, initialLocation }: EventFormProps) {
   const navigate = useNavigate()
   const toast = useToast()
+  const confirmation = useSavedSummary()
   const [form, setForm] = useState<EventoForm>(() => (draft ? formularioDoEvento(draft) : formularioVazio(initialLocation)))
   const [touched, setTouched] = useState<Touched>({})
   const [submitted, setSubmitted] = useState<'rascunho' | 'submeter' | null>(null)
@@ -168,8 +171,13 @@ function EventForm({ db, user, draft, initialLocation }: EventFormProps) {
       if (mode === 'submeter') {
         navigate('/organizador/eventos', { state: { submetido: saved.id } })
       } else {
-        toast.success('Rascunho guardado')
         navigate('/organizador/eventos?separador=rascunhos')
+        confirmation.show({
+          title: 'Rascunho guardado',
+          description: 'Fica nos rascunhos até o submeteres para aprovação.',
+          before: draft ? resumoEvento(draft) : undefined,
+          summary: resumoEvento(saved),
+        })
       }
     } catch (err) {
       toast.info(err instanceof Error ? err.message : 'Não foi possível guardar o evento.')

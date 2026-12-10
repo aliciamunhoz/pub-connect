@@ -10,7 +10,9 @@ import Radio from '../../components/ui/Radio'
 import Select from '../../components/ui/Select'
 import Textarea from '../../components/ui/Textarea'
 import { useSession } from '../../context/useSession'
+import { useSavedSummary } from '../../context/useSavedSummary'
 import { useToast } from '../../context/useToast'
+import { resumoEvento } from '../../data/resumos'
 import {
   CAMPOS_NUCLEO,
   CAMPOS_RASCUNHO_NUCLEO,
@@ -24,7 +26,7 @@ import { EVENT_TYPE_OPTIONS, hojeLocal } from '../../data/formularioEvento'
 import { grupoGerido } from '../../data/nucleo'
 import { useDb } from '../../data/useDb'
 import { useDocumentTitle } from '../../hooks/useDocumentTitle'
-import { organizerGroupPath } from '../../routeTable'
+import { organizerEventPath, organizerGroupPath } from '../../routeTable'
 import type { AppData, Group, User } from '../../types'
 import { formatDate, joinMeta } from '../../utils/format'
 import NotFoundPage from '../NotFoundPage'
@@ -63,6 +65,7 @@ function focusFirst(errors: ErrosNucleo, fields: CampoNucleo[]) {
 function GroupEventForm({ db, user, group }: FormProps) {
   const navigate = useNavigate()
   const toast = useToast()
+  const saved = useSavedSummary()
   const [form, setForm] = useState<EventoNucleoForm>(formularioNucleoVazio)
   const [touched, setTouched] = useState<Touched>({})
   const [submitted, setSubmitted] = useState<'rascunho' | 'publicar' | null>(null)
@@ -101,12 +104,16 @@ function GroupEventForm({ db, user, group }: FormProps) {
     setBusy(true)
     try {
       const event = await criarEventoDoNucleo(user.id, group.id, next)
-      toast.success(
-        event.status === 'publicado'
-          ? `Evento “${event.title}” publicado na Agenda Académica`
-          : `Rascunho “${event.title}” guardado`,
-      )
       navigate(`${back}?separador=eventos`)
+      saved.show({
+        title: event.status === 'publicado' ? 'Evento publicado' : 'Rascunho guardado',
+        description:
+          event.status === 'publicado'
+            ? `Já está na Agenda Académica, no separador de eventos de ${group.name}.`
+            : 'Fica nos rascunhos do grupo até o publicares.',
+        summary: resumoEvento(event),
+        links: event.status === 'publicado' ? [{ label: 'Ver evento', to: organizerEventPath(event.id) }] : undefined,
+      })
     } catch (err) {
       toast.info(err instanceof Error ? err.message : 'Não foi possível guardar o evento.')
     } finally {

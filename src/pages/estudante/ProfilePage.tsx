@@ -9,10 +9,12 @@ import Input from '../../components/ui/Input'
 import Select from '../../components/ui/Select'
 import Toggle from '../../components/ui/Toggle'
 import { useSession } from '../../context/useSession'
+import { useSavedSummary } from '../../context/useSavedSummary'
 import { useToast } from '../../context/useToast'
 import { atualizarIdioma, atualizarPerfil } from '../../data/estudante'
 import type { PerfilEstudante } from '../../data/estudante'
 import { cursosDisponiveis, interessesDisponiveis, YEAR_OPTIONS } from '../../data/perfil'
+import { resumoPerfil } from '../../data/resumos'
 import { useDb } from '../../data/useDb'
 import { useDocumentTitle } from '../../hooks/useDocumentTitle'
 import type { AppData, Language, StudentUser } from '../../types'
@@ -48,6 +50,7 @@ function sameDraft(a: PerfilEstudante, b: PerfilEstudante) {
 
 function ProfileForm({ db, user }: { db: AppData; user: StudentUser }) {
   const toast = useToast()
+  const confirmation = useSavedSummary()
   const saved = toDraft(user)
   const [draft, setDraft] = useState<PerfilEstudante>(saved)
   const [nameError, setNameError] = useState<string | undefined>()
@@ -115,7 +118,11 @@ function ProfileForm({ db, user }: { db: AppData; user: StudentUser }) {
     try {
       const result = await atualizarPerfil(user.id, draft)
       setDraft(result)
-      toast.success('Perfil atualizado')
+      confirmation.show({
+        title: 'Perfil atualizado',
+        before: resumoPerfil(user),
+        summary: resumoPerfil({ ...user, ...result }),
+      })
     } catch (err) {
       toast.info(err instanceof Error ? err.message : 'Não foi possível guardar o perfil.')
     } finally {

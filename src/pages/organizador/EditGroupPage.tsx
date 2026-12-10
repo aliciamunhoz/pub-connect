@@ -9,7 +9,9 @@ import Select from '../../components/ui/Select'
 import Textarea from '../../components/ui/Textarea'
 import Toggle from '../../components/ui/Toggle'
 import { useSession } from '../../context/useSession'
+import { useSavedSummary } from '../../context/useSavedSummary'
 import { useToast } from '../../context/useToast'
+import { resumoGrupo } from '../../data/resumos'
 import { GROUP_TYPE_OPTIONS, iniciaisDoGrupo } from '../../data/formularioGrupo'
 import {
   DESCRICAO_MAX,
@@ -52,6 +54,7 @@ const fieldId = (field: CampoDefinicoes) => `definicoes-${field}`
 
 function GroupSettings({ db, user, group }: SettingsProps) {
   const toast = useToast()
+  const confirmation = useSavedSummary()
   const fileRef = useRef<HTMLInputElement>(null)
   const logoHintId = useId()
   const visibilityId = useId()
@@ -109,7 +112,13 @@ function GroupSettings({ db, user, group }: SettingsProps) {
       setForm(next)
       setSaved(next)
       setTried(false)
-      toast.success('Definições e dados do grupo guardados com sucesso.')
+      confirmation.show({
+        title: 'Alterações guardadas',
+        description: updated.name,
+        before: resumoGrupo(db, group),
+        summary: resumoGrupo(db, updated),
+        closeLabel: 'Continuar a editar',
+      })
     } catch (err) {
       toast.info(err instanceof Error ? err.message : 'Não foi possível guardar as definições.')
     } finally {

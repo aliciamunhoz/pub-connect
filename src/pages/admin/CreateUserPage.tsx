@@ -14,8 +14,10 @@ import Button from '../../components/ui/Button'
 import Card from '../../components/ui/Card'
 import Toggle from '../../components/ui/Toggle'
 import { useSession } from '../../context/useSession'
+import { useSavedSummary } from '../../context/useSavedSummary'
 import { useToast } from '../../context/useToast'
 import { ROLE_SUMMARY, criarUtilizador, formularioUtilizadorVazio, interessesDisponiveis } from '../../data/formularioUtilizador'
+import { resumoUtilizador } from '../../data/resumos'
 import { useDb } from '../../data/useDb'
 import { useDocumentTitle } from '../../hooks/useDocumentTitle'
 import type { AppData, User } from '../../types'
@@ -26,6 +28,7 @@ type FormProps = { db: AppData; admin: User }
 function CreateUserForm({ db, admin }: FormProps) {
   const navigate = useNavigate()
   const toast = useToast()
+  const saved = useSavedSummary()
   const { form, shown, update, blur, setRole, check } = useUserForm(db, formularioUtilizadorVazio)
   const [busy, setBusy] = useState(false)
   const [interestOptions] = useState(() => interessesDisponiveis(db))
@@ -39,8 +42,16 @@ function CreateUserForm({ db, admin }: FormProps) {
     setBusy(true)
     try {
       const user = await criarUtilizador(admin.id, form)
-      toast.success(`Utilizador ${user.name} criado${form.welcome && user.status === 'ativo' ? ' e avisado' : ''}`)
       navigate(`/admin/utilizadores?q=${encodeURIComponent(user.email)}`)
+      saved.show({
+        title: 'Utilizador criado',
+        description:
+          form.welcome && user.status === 'ativo'
+            ? `${user.name} recebeu um email de boas-vindas com as instruções de acesso.`
+            : `A conta de ${user.name} já existe na plataforma.`,
+        summary: resumoUtilizador(db, user),
+        links: [{ label: 'Editar utilizador', to: `/admin/utilizadores/${encodeURIComponent(user.id)}/editar` }],
+      })
     } catch (err) {
       toast.info(err instanceof Error ? err.message : 'Não foi possível criar o utilizador.')
       setBusy(false)

@@ -3,7 +3,9 @@ import { Link, useNavigate, useParams } from 'react-router-dom'
 import LocationForm from '../../components/admin/LocationForm'
 import Button from '../../components/ui/Button'
 import Modal from '../../components/ui/Modal'
+import SavedSummary from '../../components/ui/SavedSummary'
 import { useSession } from '../../context/useSession'
+import { resumoLocal } from '../../data/resumos'
 import { useDb } from '../../data/useDb'
 import { useDocumentTitle } from '../../hooks/useDocumentTitle'
 import type { CampusLocation } from '../../types'
@@ -56,7 +58,9 @@ function EditLocationPage() {
         title="Local publicado!"
         description={published ? `O local “${published.name}” já aparece no Mapa do Campus.` : undefined}
         actions={<Button onClick={openOnMap}>Ver no mapa</Button>}
-      />
+      >
+        {published && <SavedSummary summary={resumoLocal(db, published)} />}
+      </Modal>
     </div>
   )
 }

@@ -10,7 +10,9 @@ import Input from '../ui/Input'
 import Modal from '../ui/Modal'
 import Select from '../ui/Select'
 import Textarea from '../ui/Textarea'
+import { useSavedSummary } from '../../context/useSavedSummary'
 import { useToast } from '../../context/useToast'
+import { resumoOportunidade } from '../../data/resumos'
 import { publicarOportunidade } from '../../data/admin'
 import {
   CAMPOS_OPORTUNIDADE,
@@ -67,6 +69,7 @@ function OpportunityPreview({ form }: { form: OportunidadeForm }) {
 function AdminOpportunityForm({ db, admin, opportunity }: AdminOpportunityFormProps) {
   const navigate = useNavigate()
   const toast = useToast()
+  const saved = useSavedSummary()
   const editing = !!opportunity
   const [form, setForm] = useState<OportunidadeForm>(() =>
     opportunity ? formularioDaOportunidade(opportunity) : formularioOportunidadeVazio(),
@@ -97,14 +100,16 @@ function AdminOpportunityForm({ db, admin, opportunity }: AdminOpportunityFormPr
     setBusy(true)
     try {
       const { opportunity, notified } = await publicarOportunidade(admin.id, paraNovaOportunidade(form, rascunho))
-      if (rascunho) toast.success(`Rascunho “${opportunity.title}” guardado`)
-      else
-        toast.success(
-          notified > 0
-            ? `Oportunidade publicada. ${notified === 1 ? '1 estudante foi avisado.' : `${notified} estudantes foram avisados.`}`
-            : 'Oportunidade publicada no Centro de Oportunidades',
-        )
       navigate(`/admin/oportunidades?q=${encodeURIComponent(opportunity.title)}`)
+      saved.show({
+        title: rascunho ? 'Rascunho guardado' : 'Oportunidade publicada',
+        description: rascunho
+          ? 'Fica nos rascunhos até a publicares.'
+          : notified > 0
+            ? `Já está no Centro de Oportunidades. ${notified === 1 ? '1 estudante foi avisado.' : `${numero(notified)} estudantes foram avisados.`}`
+            : 'Já está no Centro de Oportunidades.',
+        summary: resumoOportunidade(opportunity),
+      })
     } catch (err) {
       toast.info(err instanceof Error ? err.message : 'Não foi possível guardar a oportunidade.')
       setBusy(false)
@@ -127,11 +132,16 @@ function AdminOpportunityForm({ db, admin, opportunity }: AdminOpportunityFormPr
     setBusy(true)
     try {
       const result = await editarOportunidade(admin.id, opportunity.id, form)
-      const parts = ['Alterações guardadas']
+      const parts = [result.opportunity.title]
       const avisados = result.alerted + result.notified
       if (avisados > 0) parts.push(avisados === 1 ? '1 interessado avisado' : `${numero(avisados)} interessados avisados`)
-      toast.success(parts.join(' · '))
       navigate(`/admin/oportunidades?q=${encodeURIComponent(result.opportunity.title)}`)
+      saved.show({
+        title: 'Alterações guardadas',
+        description: parts.join(' · '),
+        before: resumoOportunidade(opportunity),
+        summary: resumoOportunidade(result.opportunity),
+      })
     } catch (err) {
       setConfirming(false)
       toast.info(err instanceof Error ? err.message : 'Não foi possível guardar as alterações.')

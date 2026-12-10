@@ -12,7 +12,9 @@ import Modal from '../ui/Modal'
 import Select from '../ui/Select'
 import Textarea from '../ui/Textarea'
 import { EVENT_TYPE_TONE } from '../ui/status'
+import { useSavedSummary } from '../../context/useSavedSummary'
 import { useToast } from '../../context/useToast'
+import { resumoEvento } from '../../data/resumos'
 import { adminEventPath } from '../../data/eventosAdmin'
 import { EVENT_TYPE_OPTIONS } from '../../data/formularioEvento'
 import {
@@ -104,6 +106,7 @@ function Group({
 function AdminEventForm({ db, admin, event }: AdminEventFormProps) {
   const navigate = useNavigate()
   const toast = useToast()
+  const saved = useSavedSummary()
   const editing = !!event
   const [form, setForm] = useState<EventoAdminForm>(() =>
     event ? formularioDoEventoAdmin(event) : formularioEventoAdminVazio(),
@@ -156,14 +159,16 @@ function AdminEventForm({ db, admin, event }: AdminEventFormProps) {
     setBusy(true)
     try {
       const result = await criarEventoAdmin(admin.id, form, cover, rascunho)
-      if (rascunho) toast.success(`Rascunho “${result.event.title}” guardado`)
-      else
-        toast.success(
-          result.notified > 0
-            ? `Evento publicado na agenda. ${plural(result.notified, '1 estudante foi avisado.', '{n} estudantes foram avisados.')}`
-            : 'Evento publicado na agenda académica',
-        )
       navigate(adminEventPath(result.event.id))
+      saved.show({
+        title: rascunho ? 'Rascunho guardado' : 'Evento publicado',
+        description: rascunho
+          ? 'Fica nos rascunhos até o publicares na agenda.'
+          : result.notified > 0
+            ? `Já está na agenda académica. ${plural(result.notified, '1 estudante foi avisado.', '{n} estudantes foram avisados.')}`
+            : 'Já está na agenda académica.',
+        summary: resumoEvento(result.event),
+      })
     } catch (err) {
       toast.info(err instanceof Error ? err.message : 'Não foi possível guardar o evento.')
       setBusy(false)
@@ -182,11 +187,16 @@ function AdminEventForm({ db, admin, event }: AdminEventFormProps) {
     setBusy(true)
     try {
       const result = await editarEventoAdmin(admin.id, event.id, form, cover)
-      const parts = ['Alterações guardadas']
+      const parts = [result.event.title]
       if (result.alerted > 0) parts.push(plural(result.alerted, '1 inscrito avisado', '{n} inscritos avisados'))
       if (result.notified > 0) parts.push(plural(result.notified, '1 interessado avisado', '{n} interessados avisados'))
-      toast.success(parts.join(' · '))
       navigate(adminEventPath(event.id))
+      saved.show({
+        title: 'Alterações guardadas',
+        description: parts.join(' · '),
+        before: resumoEvento(event),
+        summary: resumoEvento(result.event),
+      })
     } catch (err) {
       setConfirming(false)
       toast.info(err instanceof Error ? err.message : 'Não foi possível guardar as alterações.')

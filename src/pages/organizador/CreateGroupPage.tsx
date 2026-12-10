@@ -8,11 +8,13 @@ import Checkbox from '../../components/ui/Checkbox'
 import Chip from '../../components/ui/Chip'
 import Input from '../../components/ui/Input'
 import Modal from '../../components/ui/Modal'
+import SavedSummary from '../../components/ui/SavedSummary'
 import SegmentedControl from '../../components/ui/SegmentedControl'
 import Select from '../../components/ui/Select'
 import Textarea from '../../components/ui/Textarea'
 import Toggle from '../../components/ui/Toggle'
 import { useSession } from '../../context/useSession'
+import { useSavedSummary } from '../../context/useSavedSummary'
 import { useToast } from '../../context/useToast'
 import {
   CAMPOS_GRUPO,
@@ -35,6 +37,7 @@ import {
 import type { CampoGrupo, ErrosGrupo, GrupoForm } from '../../data/formularioGrupo'
 import { atualizarRascunhoGrupo, criarGrupo, rascunhoGrupoDe } from '../../data/gruposOrganizador'
 import { cursosDisponiveis } from '../../data/perfil'
+import { resumoGrupo } from '../../data/resumos'
 import { useDb } from '../../data/useDb'
 import { useDocumentTitle } from '../../hooks/useDocumentTitle'
 import type { AppData, Group, User } from '../../types'
@@ -92,6 +95,7 @@ function GroupPreview({ db, form }: { db: AppData; form: GrupoForm }) {
 function GroupForm({ db, user, draft, submittedGroup }: GroupFormProps) {
   const navigate = useNavigate()
   const toast = useToast()
+  const confirmation = useSavedSummary()
   const tagInputId = useId()
   const searchId = useId()
   const visibilityLabelId = useId()
@@ -175,7 +179,13 @@ function GroupForm({ db, user, draft, submittedGroup }: GroupFormProps) {
         ? await atualizarRascunhoGrupo(user.id, draft.id, form, rascunho)
         : await criarGrupo(user.id, form, rascunho)
       if (rascunho) {
-        toast.success('Rascunho guardado')
+        confirmation.show({
+          title: 'Rascunho guardado',
+          description: 'Fica nos rascunhos até o submeteres para aprovação.',
+          before: draft ? resumoGrupo(db, draft) : undefined,
+          summary: resumoGrupo(db, saved),
+          closeLabel: 'Continuar a editar',
+        })
         if (!draft) navigate(`/organizador/grupos/novo?rascunho=${encodeURIComponent(saved.id)}`, { replace: true })
       } else {
         navigate('/organizador/grupos/novo', { replace: true, state: { submetido: saved.id } })
@@ -574,7 +584,9 @@ function GroupForm({ db, user, draft, submittedGroup }: GroupFormProps) {
             </Link>
           </>
         }
-      />
+      >
+        {submittedGroup && <SavedSummary summary={resumoGrupo(db, submittedGroup)} />}
+      </Modal>
     </div>
   )
 }

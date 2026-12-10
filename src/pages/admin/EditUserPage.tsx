@@ -20,6 +20,7 @@ import Select from '../../components/ui/Select'
 import Toggle from '../../components/ui/Toggle'
 import { ROLE_LABELS, USER_STATUS } from '../../components/ui/status'
 import { useSession } from '../../context/useSession'
+import { useSavedSummary } from '../../context/useSavedSummary'
 import { useToast } from '../../context/useToast'
 import {
   editarUtilizador,
@@ -30,6 +31,7 @@ import {
 import { aprovarPedido, pedidosAprovacao, recusarPedido } from '../../data/painelAdmin'
 import type { Recusa } from '../../data/painelAdmin'
 import { alterarEstadoConta, cursoOuServico } from '../../data/utilizadores'
+import { resumoUtilizador } from '../../data/resumos'
 import { useDb } from '../../data/useDb'
 import { useDocumentTitle } from '../../hooks/useDocumentTitle'
 import type { AppData, User } from '../../types'
@@ -49,6 +51,7 @@ type FormProps = { db: AppData; user: User; admin: User }
 
 function EditUserForm({ db, user, admin }: FormProps) {
   const toast = useToast()
+  const saved = useSavedSummary()
   const self = user.id === admin.id
   const firstName = user.name.split(' ')[0]
   const { form, shown, update, blur, setRole, check } = useUserForm(db, () => formularioDoUtilizador(user), user.id)
@@ -92,9 +95,15 @@ function EditUserForm({ db, user, admin }: FormProps) {
     }
     setBusy(true)
     try {
-      const { changes } = await editarUtilizador(admin.id, user.id, form, notify)
-      if (changes.length === 0) toast.info('Não há alterações para guardar.')
-      else toast.success(notify && !self ? 'Alterações guardadas e utilizador avisado' : 'Alterações guardadas')
+      const result = await editarUtilizador(admin.id, user.id, form, notify)
+      if (result.changes.length === 0) toast.info('Não há alterações para guardar.')
+      else
+        saved.show({
+          title: 'Alterações guardadas',
+          description: notify && !self ? `${result.user.name} · aviso enviado` : result.user.name,
+          before: resumoUtilizador(db, user),
+          summary: resumoUtilizador(db, result.user),
+        })
     } catch (err) {
       toast.info(err instanceof Error ? err.message : 'Não foi possível guardar as alterações.')
     } finally {

@@ -8,7 +8,9 @@ import Input from '../ui/Input'
 import Select from '../ui/Select'
 import Textarea from '../ui/Textarea'
 import Toggle from '../ui/Toggle'
+import { useSavedSummary } from '../../context/useSavedSummary'
 import { useToast } from '../../context/useToast'
+import { resumoPerfil } from '../../data/resumos'
 import { LOGO_ACCEPT, gerarLogo } from '../../data/nucleo'
 import {
   BIO_MAX,
@@ -51,6 +53,7 @@ function Avatar({ src, initials, size }: { src: string; initials: string; size: 
 
 function StaffProfileForm({ db, user, homePath }: StaffProfileFormProps) {
   const toast = useToast()
+  const confirmation = useSavedSummary()
   const navigate = useNavigate()
   const fileRef = useRef<HTMLInputElement>(null)
   const [form, setForm] = useState<PerfilStaffForm>(() => formularioDoPerfilStaff(user))
@@ -141,7 +144,11 @@ function StaffProfileForm({ db, user, homePath }: StaffProfileFormProps) {
       setForm(formularioDoPerfilStaff(saved))
       setSubmitted(false)
       setTouched({})
-      toast.success('Perfil guardado')
+      confirmation.show({
+        title: 'Perfil guardado',
+        before: resumoPerfil(user),
+        summary: resumoPerfil(saved),
+      })
     } catch (err) {
       toast.info(err instanceof Error ? err.message : 'Não foi possível guardar o perfil.')
     } finally {

@@ -1,6 +1,7 @@
 import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom'
 import Badge from '../../components/ui/Badge'
 import Modal from '../../components/ui/Modal'
+import SavedSummary from '../../components/ui/SavedSummary'
 import Table from '../../components/ui/Table'
 import type { TableColumn } from '../../components/ui/Table'
 import Tabs from '../../components/ui/Tabs'
@@ -13,6 +14,7 @@ import {
   meusEventosPorSeparador,
 } from '../../data/painelOrganizador'
 import type { SeparadorEventos } from '../../data/painelOrganizador'
+import { resumoEvento } from '../../data/resumos'
 import { useDb } from '../../data/useDb'
 import { useDocumentTitle } from '../../hooks/useDocumentTitle'
 import { organizerEventPath, organizerManagePath } from '../../routeTable'
@@ -196,7 +198,9 @@ function MyEventsPage() {
             </>
           )
         }
-      />
+      >
+        {submittedEvent && <SavedSummary summary={resumoEvento(submittedEvent)} />}
+      </Modal>
     </div>
   )
 }

@@ -13,6 +13,7 @@ import Textarea from '../../components/ui/Textarea'
 import Toggle from '../../components/ui/Toggle'
 import { EVENT_STATUS } from '../../components/ui/status'
 import { useSession } from '../../context/useSession'
+import { useSavedSummary } from '../../context/useSavedSummary'
 import { useToast } from '../../context/useToast'
 import {
   cancelarEvento,
@@ -25,6 +26,7 @@ import {
 } from '../../data/eventosNucleo'
 import type { CampoEdicao, EdicaoForm } from '../../data/eventosNucleo'
 import { isOwnEvent } from '../../data/organizador'
+import { resumoEvento } from '../../data/resumos'
 import { useDb } from '../../data/useDb'
 import { useDocumentTitle } from '../../hooks/useDocumentTitle'
 import { organizerEventPath, organizerGroupPath } from '../../routeTable'
@@ -48,6 +50,7 @@ function plural(count: number, one: string, many: string) {
 
 function EditEventForm({ db, user, event, group }: EditProps) {
   const toast = useToast()
+  const saved = useSavedSummary()
   const navigate = useNavigate()
   const [form, setForm] = useState<EdicaoForm>(() => formularioDeEdicao(event))
   const [tried, setTried] = useState(false)
@@ -99,11 +102,17 @@ function EditEventForm({ db, user, event, group }: EditProps) {
       const { event: updated, alerted } = await editarEvento(user.id, event.id, form, email)
       setForm(formularioDeEdicao(updated))
       setTried(false)
-      toast.success(
-        alerted > 0
-          ? `Alterações guardadas. ${plural(alerted, '1 inscrito foi avisado.', '{n} inscritos foram avisados.')}`
-          : 'Alterações guardadas',
-      )
+      saved.show({
+        title: 'Alterações guardadas',
+        description:
+          alerted > 0
+            ? `${updated.title} · ${plural(alerted, '1 inscrito foi avisado', '{n} inscritos foram avisados')}`
+            : updated.title,
+        before: resumoEvento(event),
+        summary: resumoEvento(updated),
+        links: [{ label: 'Ver evento', to: organizerEventPath(updated.id) }],
+        closeLabel: 'Continuar a editar',
+      })
     } catch (err) {
       toast.info(err instanceof Error ? err.message : 'Não foi possível guardar as alterações.')
     } finally {

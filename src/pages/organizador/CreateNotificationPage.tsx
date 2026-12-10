@@ -9,7 +9,9 @@ import Modal from '../../components/ui/Modal'
 import Select from '../../components/ui/Select'
 import Textarea from '../../components/ui/Textarea'
 import { useSession } from '../../context/useSession'
+import { useSavedSummary } from '../../context/useSavedSummary'
 import { useToast } from '../../context/useToast'
+import { resumoNotificacao } from '../../data/resumos'
 import { enviarNotificacao } from '../../data/admin'
 import { CANAIS, TITULO_MAX, dataEnvio, numero } from '../../data/notificacoesAdmin'
 import {
@@ -39,6 +41,7 @@ function plural(count: number, one: string, many: string) {
 function CreateNotificationForm({ db, sender }: { db: AppData; sender: User }) {
   const navigate = useNavigate()
   const toast = useToast()
+  const saved = useSavedSummary()
   const [params] = useSearchParams()
   const [form, setForm] = useState<NotificacaoOrgForm>(() => formularioParaDivulgar(db, sender, params.get('evento')))
   const [touched, setTouched] = useState<Partial<Record<CampoNotificacaoOrg, boolean>>>({})
@@ -99,12 +102,15 @@ function CreateNotificationForm({ db, sender }: { db: AppData; sender: User }) {
     try {
       const broadcast = await enviarNotificacao(sender.id, paraNotificacaoOrg(form))
       const count = plural(broadcast.recipients, '1 pessoa', '{n} pessoas')
-      toast.success(
-        broadcast.status === 'agendada'
-          ? `Notificação agendada para ${dataEnvio(broadcast.sendAt)} · ${count}`
-          : `Notificação enviada a ${count}`,
-      )
       navigate('/organizador/notificacoes')
+      saved.show({
+        title: broadcast.status === 'agendada' ? 'Notificação agendada' : 'Notificação enviada',
+        description:
+          broadcast.status === 'agendada'
+            ? `Vai ser enviada a ${dataEnvio(broadcast.sendAt)} para ${count}.`
+            : `Enviada a ${count}.`,
+        summary: resumoNotificacao(broadcast),
+      })
     } catch (err) {
       toast.info(err instanceof Error ? err.message : 'Não foi possível enviar a notificação.')
       setBusy(false)

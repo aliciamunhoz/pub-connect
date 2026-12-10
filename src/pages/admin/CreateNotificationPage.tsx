@@ -9,7 +9,9 @@ import Modal from '../../components/ui/Modal'
 import Select from '../../components/ui/Select'
 import Textarea from '../../components/ui/Textarea'
 import { useSession } from '../../context/useSession'
+import { useSavedSummary } from '../../context/useSavedSummary'
 import { useToast } from '../../context/useToast'
+import { resumoNotificacao } from '../../data/resumos'
 import { enviarNotificacao } from '../../data/admin'
 import {
   CAMPOS_NOTIFICACAO,
@@ -43,6 +45,7 @@ function plural(count: number, one: string, many: string) {
 function CreateNotificationForm({ db, admin }: FormProps) {
   const navigate = useNavigate()
   const toast = useToast()
+  const saved = useSavedSummary()
   const [form, setForm] = useState<NotificacaoForm>(formularioNotificacaoVazio)
   const [touched, setTouched] = useState<Partial<Record<CampoNotificacao, boolean>>>({})
   const [submitted, setSubmitted] = useState(false)
@@ -83,12 +86,15 @@ function CreateNotificationForm({ db, admin }: FormProps) {
     try {
       const broadcast = await enviarNotificacao(admin.id, paraNovaNotificacao(form))
       const count = plural(broadcast.recipients, '1 utilizador', '{n} utilizadores')
-      toast.success(
-        broadcast.status === 'agendada'
-          ? `Notificação agendada para ${dataEnvio(broadcast.sendAt)} · ${count}`
-          : `Notificação enviada a ${count}`,
-      )
       navigate(broadcast.status === 'agendada' ? '/admin/notificacoes?separador=agendadas' : '/admin/notificacoes')
+      saved.show({
+        title: broadcast.status === 'agendada' ? 'Notificação agendada' : 'Notificação enviada',
+        description:
+          broadcast.status === 'agendada'
+            ? `Vai ser enviada a ${dataEnvio(broadcast.sendAt)} para ${count}.`
+            : `Enviada a ${count}.`,
+        summary: resumoNotificacao(broadcast),
+      })
     } catch (err) {
       toast.info(err instanceof Error ? err.message : 'Não foi possível enviar a notificação.')
       setBusy(false)

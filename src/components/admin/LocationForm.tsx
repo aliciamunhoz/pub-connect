@@ -11,7 +11,9 @@ import Input from '../ui/Input'
 import Select from '../ui/Select'
 import Textarea from '../ui/Textarea'
 import Toggle from '../ui/Toggle'
+import { useSavedSummary } from '../../context/useSavedSummary'
 import { useToast } from '../../context/useToast'
+import { resumoLocal } from '../../data/resumos'
 import { adicionarLocal, editarLocal } from '../../data/admin'
 import { fotoParaDataUrl } from '../../data/fotoLocal'
 import { COVER_ACCEPT } from '../../data/imagemCapa'
@@ -57,6 +59,7 @@ export type LocationFormProps = {
 function LocationForm({ db, admin, location, onPublished }: LocationFormProps) {
   const navigate = useNavigate()
   const toast = useToast()
+  const confirmation = useSavedSummary()
   const editingId = location?.id
   const draft = !location || location.status === 'rascunho'
   const [form, setForm] = useState<LocalForm>(() => (location ? formularioDoLocal(location) : formularioLocalVazio()))
@@ -131,8 +134,13 @@ function LocationForm({ db, admin, location, onPublished }: LocationFormProps) {
       const input = paraNovoLocal(db, form, rascunho)
       const saved = location ? await editarLocal(admin.id, location.id, input) : await adicionarLocal(admin.id, input)
       if (rascunho || (location && location.status !== 'rascunho')) {
-        toast.success(rascunho ? `Rascunho “${saved.name}” guardado` : `Alterações a “${saved.name}” guardadas`)
         navigate(`/admin/mapa?local=${encodeURIComponent(saved.id)}`)
+        confirmation.show({
+          title: rascunho ? 'Rascunho guardado' : 'Alterações guardadas',
+          description: rascunho ? 'Fica nos rascunhos até o publicares no mapa.' : saved.name,
+          before: location ? resumoLocal(db, location) : undefined,
+          summary: resumoLocal(db, saved),
+        })
         return
       }
       onPublished(saved)
