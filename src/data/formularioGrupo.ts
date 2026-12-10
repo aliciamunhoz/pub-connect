@@ -1,6 +1,7 @@
 import type { AppData, Group, GroupFrequency, GroupType, GroupVisibility, StudentUser } from '../types'
 import { normalizeText } from './agenda'
 
+/** Formulário de criação/edição de grupo do organizador. Os campos são texto, tal como vêm dos inputs. */
 export type GrupoForm = {
   name: string
   type: GroupType | ''
@@ -22,6 +23,7 @@ export type GrupoForm = {
   rulesAccepted: boolean
 }
 
+/** Campos validados no formulário de grupo. */
 export type CampoGrupo =
   | 'name'
   | 'type'
@@ -35,8 +37,10 @@ export type CampoGrupo =
   | 'memberLimit'
   | 'rulesAccepted'
 
+/** Mensagem de erro por campo. */
 export type ErrosGrupo = Partial<Record<CampoGrupo, string>>
 
+/** Campos obrigatórios para submeter o grupo à aprovação. */
 export const CAMPOS_GRUPO: CampoGrupo[] = [
   'name',
   'type',
@@ -51,10 +55,13 @@ export const CAMPOS_GRUPO: CampoGrupo[] = [
   'rulesAccepted',
 ]
 
+/** Campos mínimos para guardar um rascunho. */
 export const CAMPOS_RASCUNHO_GRUPO: CampoGrupo[] = ['name', 'type']
 
+/** Comprimento máximo do nome do grupo. */
 export const NAME_MAX = 60
 
+/** Rótulo de cada tipo de grupo. */
 export const GROUP_TYPE_LABELS: Record<GroupType, string> = {
   'grupo-estudo': 'Grupo de estudo',
   nucleo: 'Núcleo de estudantes',
@@ -62,32 +69,41 @@ export const GROUP_TYPE_LABELS: Record<GroupType, string> = {
   clube: 'Clube temático',
 }
 
+/** Opções do select de tipo de grupo. */
 export const GROUP_TYPE_OPTIONS = (Object.keys(GROUP_TYPE_LABELS) as GroupType[]).map((value) => ({
   value,
   label: GROUP_TYPE_LABELS[value],
 }))
 
+/** Opções de frequência dos encontros. */
 export const FREQUENCY_OPTIONS: { value: GroupFrequency; label: string }[] = [
   { value: 'semanal', label: 'Semanal' },
   { value: 'quinzenal', label: 'Quinzenal' },
   { value: 'mensal', label: 'Mensal' },
 ]
 
+/** Dias da semana indexados como `Date.getDay()` (0 = domingo). */
 export const WEEKDAYS = ['Domingo', 'Segunda-feira', 'Terça-feira', 'Quarta-feira', 'Quinta-feira', 'Sexta-feira', 'Sábado']
 
+/** Dias no plural, para textos como "Terças às 18:00". */
 const WEEKDAY_PLURAL = ['Domingos', 'Segundas', 'Terças', 'Quartas', 'Quintas', 'Sextas', 'Sábados']
 
+/** Opções do select de dia, começando à segunda-feira. */
 export const WEEKDAY_OPTIONS = [1, 2, 3, 4, 5, 6, 0].map((value) => ({ value: String(value), label: WEEKDAYS[value] }))
 
+/** Opções de ano curricular. */
 export const YEAR_OPTIONS = [1, 2, 3, 4, 5].map((value) => ({ value: String(value), label: `${value}.º ano` }))
 
+/** Opções de visibilidade do grupo. */
 export const VISIBILITY_OPTIONS: { value: GroupVisibility; label: string }[] = [
   { value: 'publico', label: 'Público' },
   { value: 'convite', label: 'Só por convite' },
 ]
 
+/** Palavras ignoradas ao gerar as iniciais do grupo. */
 const STOPWORDS = new Set(['de', 'da', 'do', 'das', 'dos', 'e', 'a', 'o', 'em'])
 
+/** Formulário vazio para um novo grupo. */
 export function formularioGrupoVazio(): GrupoForm {
   return {
     name: '',
@@ -111,7 +127,9 @@ export function formularioGrupoVazio(): GrupoForm {
   }
 }
 
+/** Preenche o formulário a partir de um grupo existente. */
 export function formularioDoGrupo(group: Group): GrupoForm {
+  // Parte do formulário vazio para os campos que o grupo não guarda (ex.: aceitar regras).
   return {
     ...formularioGrupoVazio(),
     name: group.name,
@@ -134,24 +152,32 @@ export function formularioDoGrupo(group: Group): GrupoForm {
   }
 }
 
+/** Iniciais do grupo para o avatar, ignorando o prefixo "Grupo de estudo" e palavras como "de" ou "e". */
 export function iniciaisDoGrupo(name: string): string {
+  // "Grupo de estudo de Cálculo" → "Cálculo", para as iniciais serem do tema.
   const cleaned = name.replace(/^\s*grupo(\s+de\s+estudo)?\s*/i, '')
   const words = cleaned
     .split(/\s+/)
     .filter((word) => word && !STOPWORDS.has(word.toLowerCase()))
   const letters = words.slice(0, 2).map((word) => word[0].toUpperCase())
+  // Se não sobrar nenhuma palavra, usa as duas primeiras letras do nome.
   return letters.join('') || name.trim().slice(0, 2).toUpperCase()
 }
 
+/** Texto do horário, ex.: "Terças às 18:00"; `null` se faltar o dia ou a hora. */
 export function horarioLabel(form: Pick<GrupoForm, 'frequency' | 'weekday' | 'time'>): string | null {
   if (form.weekday === '' || !form.time) return null
+  // O dia vem do select como texto ("0" a "6").
   const day = WEEKDAY_PLURAL[Number(form.weekday)]
   const prefix = form.frequency === 'quinzenal' ? `${day} alternadas` : form.frequency === 'mensal' ? `Uma vez por mês, às ${day.toLowerCase()}` : day
   return `${prefix} às ${form.time}`
 }
 
+/** Outro grupo ativo que já usa a mesma sala no mesmo dia e hora. */
 export function conflitoDeSala(db: AppData, form: GrupoForm, ignoreId?: string): Group | null {
+  // Sem sala, dia e hora ainda não há como haver conflito.
   if (!form.locationId || form.weekday === '' || !form.time) return null
+  // Conflito: outro grupo ativo ou pendente na mesma sala, no mesmo dia e à mesma hora.
   return (
     db.groups.find(
       (group) =>
@@ -164,11 +190,13 @@ export function conflitoDeSala(db: AppData, form: GrupoForm, ignoreId?: string):
   )
 }
 
+/** Valida o formulário de grupo: nome único, tipo, descrição, horário, sala livre e limites. */
 export function validarGrupo(db: AppData, form: GrupoForm, ignoreId?: string): ErrosGrupo {
   const errors: ErrosGrupo = {}
   const name = form.name.trim()
 
   if (!name) errors.name = 'Erro: indica o nome do grupo'
+  // Grupos arquivados não contam, para o nome poder ser reutilizado.
   else if (name.length < 5) errors.name = 'Erro: o nome tem de ter pelo menos 5 caracteres'
   else if (name.length > NAME_MAX) errors.name = `Erro: o nome não pode ter mais de ${NAME_MAX} caracteres`
   else if (
@@ -188,17 +216,20 @@ export function validarGrupo(db: AppData, form: GrupoForm, ignoreId?: string): E
   if (form.weekday === '') errors.weekday = 'Erro: seleciona o dia'
   if (!form.time) errors.time = 'Erro: indica a hora'
 
+  // A sala é obrigatória e não pode estar ocupada no mesmo horário.
   if (!form.locationId) errors.locationId = 'Erro: seleciona o local'
   else {
     const conflict = conflitoDeSala(db, form, ignoreId)
     if (conflict) errors.locationId = `Erro: a sala já está ocupada a essa hora (${conflict.name})`
   }
 
+  // Encontros online exigem um link https válido.
   if (form.online) {
     if (!form.onlineUrl.trim()) errors.onlineUrl = 'Erro: indica o link da reunião online'
     else if (!/^https:\/\/\S+\.\S+/.test(form.onlineUrl.trim())) errors.onlineUrl = 'Erro: o link tem de começar por https://'
   }
 
+  // O limite é opcional, mas tem de caber pelo menos os convidados.
   if (form.memberLimit.trim()) {
     const limit = Number(form.memberLimit)
     if (!Number.isInteger(limit) || limit < 2) errors.memberLimit = 'Erro: o limite tem de ser um número inteiro maior que 1'
@@ -210,6 +241,7 @@ export function validarGrupo(db: AppData, form: GrupoForm, ignoreId?: string): E
   return errors
 }
 
+/** Lista de verificação mostrada ao lado do formulário. */
 export function checklistGrupo(errors: ErrosGrupo) {
   return [
     { id: 'nome', label: 'Nome e tema', done: !errors.name && !errors.type && !errors.topic },
@@ -223,8 +255,10 @@ export function checklistGrupo(errors: ErrosGrupo) {
   ]
 }
 
+/** Pesquisa estudantes por nome ou email para convidar, excluindo os de `exclude`. */
 export function pesquisarEstudantes(db: AppData, query: string, exclude: string[], limit = 5): StudentUser[] {
   const terms = normalizeText(query).split(/\s+/).filter(Boolean)
+  // Sem texto não mostra sugestões.
   if (terms.length === 0) return []
   return db.users
     .filter((user): user is StudentUser => user.role === 'estudante' && !exclude.includes(user.id))

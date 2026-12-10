@@ -27,6 +27,7 @@ import { formatDate, formatLongDate, formatTime, joinMeta } from '../../utils/fo
 import NotFoundPage from '../NotFoundPage'
 import './IssueCertificatesPage.css'
 
+/** Props do formulário de emissão. */
 type FormProps = {
   event: AcademicEvent
   locationName: string
@@ -35,10 +36,13 @@ type FormProps = {
   userId: string
 }
 
+/** Carga horária, ex.: "1 hora" ou "3 horas". */
 function hoursLabel(hours: number) {
+  // Vírgula decimal, ex.: "1,5 h".
   return hours === 1 ? '1 h' : `${String(hours).replace('.', ',')} h`
 }
 
+/** Escolha dos participantes presentes e da carga horária para emitir certificados. */
 function IssueForm({ event, locationName, elegiveis, comCertificado, userId }: FormProps) {
   const navigate = useNavigate()
   const toast = useToast()
@@ -48,7 +52,9 @@ function IssueForm({ event, locationName, elegiveis, comCertificado, userId }: F
   const [busy, setBusy] = useState(false)
 
   const back = organizerManagePath(event.id, 'participantes')
+  // Todos os elegíveis vêm selecionados; guarda-se só quem foi desmarcado.
   const selectedIds = elegiveis.map((row) => row.registration.id).filter((id) => !excluded.includes(id))
+  // Aceita vírgula ou ponto como separador decimal.
   const durationHours = Number(hours.replace(',', '.'))
   const hoursError =
     tried && (!hours.trim() || !Number.isFinite(durationHours) || durationHours <= 0)
@@ -60,6 +66,7 @@ function IssueForm({ event, locationName, elegiveis, comCertificado, userId }: F
 
   const issue = async () => {
     setTried(true)
+    // A carga horária é obrigatória e tem de ser positiva.
     if (!hours.trim() || !Number.isFinite(durationHours) || durationHours <= 0) return
     setBusy(true)
     try {
@@ -69,6 +76,7 @@ function IssueForm({ event, locationName, elegiveis, comCertificado, userId }: F
           ? '1 certificado emitido. O estudante foi notificado.'
           : `${count} certificados emitidos. Os estudantes foram notificados.`,
       )
+      // Volta às presenças, onde os certificados emitidos já aparecem.
       navigate(`${back}?separador=presencas`)
     } catch (err) {
       toast.info(err instanceof Error ? err.message : 'Não foi possível emitir os certificados.')
@@ -197,6 +205,7 @@ function IssueForm({ event, locationName, elegiveis, comCertificado, userId }: F
   )
 }
 
+/** Página de emissão de certificados de um evento. */
 function IssueCertificatesPage() {
   const { eventId = '' } = useParams()
   const { user: sessionUser } = useSession()
@@ -205,11 +214,14 @@ function IssueCertificatesPage() {
   const event = db && user ? eventoGerido(db, user, eventId) : null
   useDocumentTitle(event ? `Emitir certificados · ${event.title}` : 'Emitir certificados')
 
+  // Enquanto os dados não estão prontos, mostra o erro ou a mensagem de carregamento.
   if (error) return <p className="certificates__muted">Não foi possível carregar os dados: {error}</p>
   if (!db || !user) return <p className="certificates__muted">A carregar…</p>
+  // Só eventos geridos pelo utilizador e com certificado têm esta página.
   if (!event || !event.certificate) return <NotFoundPage />
 
   const { confirmados } = participantesDoEvento(db, event.id)
+  // Elegíveis: confirmados com presença e ainda sem certificado.
   const { elegiveis, comCertificado } = presencasDoEvento(confirmados)
 
   return (

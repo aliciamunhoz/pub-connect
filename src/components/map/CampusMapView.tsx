@@ -4,6 +4,7 @@ import type { CampusLocation, CampusMap } from '../../types'
 import MapFootprint from './MapFootprint'
 import './CampusMapView.css'
 
+/** `matches` são os locais que passam no filtro; os restantes ficam esbatidos. */
 export type CampusMapViewProps = {
   map: CampusMap
   locations: CampusLocation[]
@@ -13,15 +14,20 @@ export type CampusMapViewProps = {
   onSelect: (id: string) => void
 }
 
+/** Níveis de zoom dos botões + e −. */
 const ZOOM_STEPS = [1, 1.25, 1.5, 1.75, 2]
 
+/** Mapa do campus em SVG, com zoom, edifícios, pontos dos locais e caminho até ao local escolhido. */
 function CampusMapView({ map, locations, matches, selectedId, showRoute, onSelect }: CampusMapViewProps) {
   const [zoomIndex, setZoomIndex] = useState(0)
+  // O zoom alarga o SVG; o contentor tem scroll para navegar.
   const zoom = ZOOM_STEPS[zoomIndex]
+  // As posições estão em percentagem; estas funções convertem-nas para coordenadas do SVG.
   const px = (value: number) => (value / 100) * map.width
   const py = (value: number) => (value / 100) * map.height
   const selected = locations.find((item) => item.id === selectedId)
   const here = { x: px(map.youAreHere.x), y: py(map.youAreHere.y) }
+  // Edifícios primeiro e salas depois, para as salas ficarem por cima no desenho.
   const areas = locations.filter((item) => !item.parentId)
   const rooms = locations.filter((item) => item.parentId)
 
@@ -54,6 +60,7 @@ function CampusMapView({ map, locations, matches, selectedId, showRoute, onSelec
             ]
               .filter(Boolean)
               .join(' ')
+            // Largura aproximada da etiqueta com o nome, a partir do número de letras.
             const pillWidth = location.name.length * 7 + 24
             return (
               <g

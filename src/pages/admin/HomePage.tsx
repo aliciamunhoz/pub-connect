@@ -30,12 +30,14 @@ import { formatDate, formatTime, joinMeta } from '../../utils/format'
 import '../../components/home/Home.css'
 import './HomePage.css'
 
+/** Texto do toast depois de aprovar cada tipo de pedido. */
 const APPROVED: Record<PedidoAprovacao['kind'], (name: string) => string> = {
   evento: (name) => `Evento “${name}” aprovado e publicado`,
   grupo: (name) => `Grupo “${name}” aprovado`,
   permissao: (name) => `Permissão de organizador aprovada para ${name}`,
 }
 
+/** Painel do administrador: indicadores, pedidos por aprovar, próximos eventos, envios recentes e sugestões. */
 function AdminHomePage() {
   useDocumentTitle('Página inicial')
   const { user: sessionUser } = useSession()
@@ -46,15 +48,18 @@ function AdminHomePage() {
   const [dismissed, setDismissed] = useState<string[]>([])
   const [refusing, setRefusing] = useState<PedidoAprovacao | null>(null)
 
+  // Enquanto os dados não estão prontos, mostra o erro ou a mensagem de carregamento.
   if (error) return <p className="home__empty">Não foi possível carregar os dados: {error}</p>
   if (!db || !sessionUser) return <p className="home__empty">A carregar…</p>
 
+  // Usa os dados atuais do utilizador (o nome pode ter mudado no perfil).
   const user = db.users.find((item) => item.id === sessionUser.id) ?? sessionUser
   const firstName = user.name.split(' ')[0]
   const kpis = kpisAdmin(db)
   const events = proximosEventosAdmin(db)
   const sent = ultimasEnviadas(db)
   const requests = pedidosAprovacao(db)
+  // Esconde as sugestões dispensadas nesta visita.
   const suggestions = sugestoesAdmin(db).filter((item) => !dismissed.includes(item.id))
 
   const approve = async (request: PedidoAprovacao) => {
@@ -62,6 +67,7 @@ function AdminHomePage() {
     try {
       await aprovarPedido(user.id, request)
       toast.success(APPROVED[request.kind](request.name))
+      // Devolve o foco ao título da lista, porque o botão clicado desapareceu.
       requestsTitle.current?.focus()
     } catch (err) {
       toast.info(err instanceof Error ? err.message : 'Não foi possível aprovar o pedido.')
@@ -72,6 +78,7 @@ function AdminHomePage() {
 
   const confirmRefuse = async (recusa: Recusa) => {
     if (!refusing) return
+    // Guarda o pedido antes de fechar o modal.
     const request = refusing
     setBusy(request.id)
     try {

@@ -5,8 +5,10 @@ import type { Audiencia, NovaNotificacao } from './admin'
 import { TITULO_MAX, numero } from './notificacoesAdmin'
 import { now } from './utils'
 
+/** Tipos de notificação que o organizador pode enviar. */
 export type TipoNotificacaoOrg = 'lembrete' | 'alteracao' | 'aviso-grupo' | 'outro'
 
+/** Opções de tipo, com o tipo de envio correspondente. */
 export const TIPOS_NOTIFICACAO_ORG: { value: TipoNotificacaoOrg; label: string; type: BroadcastType }[] = [
   { value: 'lembrete', label: 'Lembrete', type: 'lembrete' },
   { value: 'alteracao', label: 'Alteração ao evento', type: 'evento' },
@@ -14,8 +16,10 @@ export const TIPOS_NOTIFICACAO_ORG: { value: TipoNotificacaoOrg; label: string; 
   { value: 'outro', label: 'Outro', type: 'aviso' },
 ]
 
+/** Que inscritos de um evento recebem a notificação. */
 export type FiltroInscritos = 'confirmados-espera' | 'confirmados' | 'lista-espera' | 'por-validar'
 
+/** Estados de inscrição incluídos em cada filtro. */
 const ESTADOS_POR_FILTRO: Record<FiltroInscritos, RegistrationStatus[]> = {
   'confirmados-espera': ['confirmada', 'lista-espera'],
   confirmados: ['confirmada'],
@@ -23,6 +27,7 @@ const ESTADOS_POR_FILTRO: Record<FiltroInscritos, RegistrationStatus[]> = {
   'por-validar': ['pendente'],
 }
 
+/** Opções do filtro de inscritos. */
 export const FILTROS_INSCRITOS: { value: FiltroInscritos; label: string }[] = [
   { value: 'confirmados-espera', label: 'Confirmados ou lista de espera' },
   { value: 'confirmados', label: 'Só confirmados' },
@@ -30,6 +35,7 @@ export const FILTROS_INSCRITOS: { value: FiltroInscritos; label: string }[] = [
   { value: 'por-validar', label: 'Inscrições por validar' },
 ]
 
+/** Formulário de notificação do organizador. */
 export type NotificacaoOrgForm = {
   type: TipoNotificacaoOrg | ''
   title: string
@@ -41,12 +47,16 @@ export type NotificacaoOrgForm = {
   channel: BroadcastChannel
 }
 
+/** Campos validados no formulário. */
 export type CampoNotificacaoOrg = 'type' | 'title' | 'message' | 'recipients' | 'sendAt'
 
+/** Mensagem de erro por campo. */
 export type ErrosNotificacaoOrg = Partial<Record<CampoNotificacaoOrg, string>>
 
+/** Ordem dos campos, usada para mostrar o primeiro erro. */
 export const CAMPOS_NOTIFICACAO_ORG: CampoNotificacaoOrg[] = ['type', 'title', 'message', 'recipients', 'sendAt']
 
+/** Opção de destinatários: inscritos de um evento, membros de um grupo ou interessados num tema. */
 export type DestinoOrg = {
   value: string
   label: string
@@ -56,6 +66,7 @@ export type DestinoOrg = {
   interest?: string
 }
 
+/** Formulário vazio para uma nova notificação. */
 export function formularioNotificacaoOrgVazio(): NotificacaoOrgForm {
   return {
     type: '',
@@ -69,30 +80,38 @@ export function formularioNotificacaoOrgVazio(): NotificacaoOrgForm {
   }
 }
 
+/** Públicos que o organizador pode usar. */
 type AudienciaOrg = Extract<Audiencia, { kind: 'inscritos' } | { kind: 'membros' } | { kind: 'interesse' }>
 
+/** Converte o valor do select (`evento:id`, `grupo:id` ou `interesse:id:tema`) num público. */
 function audienciaDe(recipients: string, filter: FiltroInscritos): AudienciaOrg | null {
+  // O valor do select tem a forma `tipo:id` ou `interesse:idDoEvento:tema`.
   const [kind, id, ...rest] = recipients.split(':')
   if (!id) return null
   if (kind === 'evento') return { kind: 'inscritos', eventId: id, statuses: ESTADOS_POR_FILTRO[filter] }
   if (kind === 'grupo') return { kind: 'membros', groupId: id }
+  // Volta a juntar o tema, caso tenha `:` no nome.
   const interest = rest.join(':')
   if (kind === 'interesse' && interest) return { kind: 'interesse', interest, eventId: id }
   return null
 }
 
+/** Valor do select para "interessados num tema que ainda não se inscreveram no evento". */
 function destinoDeInteresse(eventId: string, interest: string): string {
   return `interesse:${eventId}:${interest}`
 }
 
+/** Número de destinatários de um público; 0 se o organizador não tiver permissão. */
 function contar(db: AppData, sender: User, audience: Audiencia): number {
   try {
+    // Sem permissão para esse público, conta 0 em vez de mostrar erro.
     return resolveAudience(db, sender, audience).users.length
   } catch {
     return 0
   }
 }
 
+/** Eventos do organizador que ainda não terminaram. */
 function eventosDoOrganizador(db: AppData, sender: User, reference: string): AcademicEvent[] {
   return db.events
     .filter(
@@ -104,8 +123,10 @@ function eventosDoOrganizador(db: AppData, sender: User, reference: string): Aca
     .sort((a, b) => toTime(a.date) - toTime(b.date))
 }
 
+/** Opções de destinatários do organizador, com o número de pessoas em cada. */
 export function destinosDoOrganizador(db: AppData, sender: User, filter: FiltroInscritos, reference = now()): DestinoOrg[] {
   const ownEvents = eventosDoOrganizador(db, sender, reference)
+  // Uma opção por evento (inscritos), com o número de pessoas segundo o filtro.
   const events = ownEvents.map((event) => {
       const count = contar(db, sender, { kind: 'inscritos', eventId: event.id, statuses: ESTADOS_POR_FILTRO[filter] })
       return {
@@ -116,6 +137,7 @@ export function destinosDoOrganizador(db: AppData, sender: User, filter: FiltroI
         count,
       }
     })
+  // Uma opção por interesse de cada evento publicado, só se houver alguém por convidar.
   const interested = ownEvents
     .filter((event) => event.status === 'publicado')
     .flatMap((event) =>
@@ -132,6 +154,7 @@ export function destinosDoOrganizador(db: AppData, sender: User, filter: FiltroI
       }),
     )
     .filter((item) => item.count > 0)
+  // Uma opção por grupo ativo gerido pelo organizador.
   const groups = db.groups
     .filter((group) => group.managerId === sender.id && group.status === 'ativo')
     .sort((a, b) => a.name.localeCompare(b.name, 'pt'))
@@ -148,11 +171,13 @@ export function destinosDoOrganizador(db: AppData, sender: User, filter: FiltroI
   return [...events, ...interested, ...groups]
 }
 
+/** Quantas pessoas vão receber a notificação com as escolhas atuais. */
 export function alcanceOrg(db: AppData, sender: User, form: NotificacaoOrgForm): number {
   const audience = audienciaDe(form.recipients, form.filter)
   return audience ? contar(db, sender, audience) : 0
 }
 
+/** Valida o formulário: tipo, título, destinatários e data de envio no futuro. */
 export function validarNotificacaoOrg(form: NotificacaoOrgForm): ErrosNotificacaoOrg {
   const errors: ErrosNotificacaoOrg = {}
   const title = form.title.trim()
@@ -161,6 +186,7 @@ export function validarNotificacaoOrg(form: NotificacaoOrgForm): ErrosNotificaca
   else if (title.length > TITULO_MAX) errors.title = `Erro: o título não pode ter mais de ${TITULO_MAX} caracteres`
   if (!form.message.trim()) errors.message = 'Erro: escreve a mensagem'
   if (!audienciaDe(form.recipients, form.filter)) errors.recipients = 'Erro: escolhe os destinatários'
+  // A data só é obrigatória quando o envio é agendado.
   if (form.when === 'agendar') {
     if (!form.sendAt) errors.sendAt = 'Erro: indica a data e a hora do envio'
     else if (form.sendAt <= now()) errors.sendAt = 'Erro: a data de envio tem de ser no futuro'
@@ -168,8 +194,10 @@ export function validarNotificacaoOrg(form: NotificacaoOrgForm): ErrosNotificaca
   return errors
 }
 
+/** Converte o formulário nos dados esperados por `enviarNotificacao`. */
 export function paraNotificacaoOrg(form: NotificacaoOrgForm): NovaNotificacao {
   const audience = audienciaDe(form.recipients, form.filter)
+  // Converte o tipo do formulário no tipo de envio usado nos dados.
   const type = TIPOS_NOTIFICACAO_ORG.find((item) => item.value === form.type)?.type
   if (!type || !audience) throw new Error('Completa os campos obrigatórios.')
   return {
@@ -188,6 +216,7 @@ export function paraNotificacaoOrg(form: NotificacaoOrgForm): NovaNotificacao {
   }
 }
 
+/** Formulário já preenchido para divulgar um evento aos estudantes interessados que ainda não se inscreveram. */
 export function formularioParaDivulgar(
   db: AppData,
   sender: User,
@@ -196,12 +225,15 @@ export function formularioParaDivulgar(
 ): NotificacaoOrgForm {
   const form = formularioNotificacaoOrgVazio()
   const event = eventId ? eventosDoOrganizador(db, sender, reference).find((item) => item.id === eventId) : undefined
+  // Evento inexistente ou de outro organizador: formulário vazio.
   if (!event) return form
+  // Usa o primeiro interesse do evento que ainda tenha estudantes por convidar.
   const interest =
     event.status === 'publicado'
       ? event.interests?.find((item) => contar(db, sender, { kind: 'interesse', interest: item, eventId: event.id }) > 0)
       : undefined
   const when = joinMeta(formatDate(event.date), formatTime(event.date), event.location)
+  // Sem interessados por convidar, prepara um lembrete aos inscritos.
   return {
     ...form,
     type: 'outro',
@@ -213,6 +245,7 @@ export function formularioParaDivulgar(
   }
 }
 
+/** Corta a mensagem para a pré-visualização. */
 export function resumoDaMensagem(message: string, max = 70): string {
   const text = message.trim()
   return text.length > max ? `${text.slice(0, max).trimEnd()}…` : text

@@ -12,19 +12,23 @@ import { useDocumentTitle } from '../../hooks/useDocumentTitle'
 import type { LocationCategory } from '../../types'
 import './CampusMapPage.css'
 
+/** Filtros do mapa guardados no URL. */
 type MapParams = { tipo?: LocationCategory | null; q?: string; local?: string | null }
 
+/** Mapa do campus do estudante: pesquisa, filtros por categoria e detalhe do local escolhido. */
 function CampusMapPage() {
   useDocumentTitle('Mapa do Campus')
   const { db, error } = useDb()
   const [params, setParams] = useSearchParams()
   const [routeFor, setRouteFor] = useState<string | null>(null)
 
+  // Filtros e local selecionado vêm do URL, para o link e o botão "voltar" manterem o estado.
   const typeParam = params.get('tipo')
   const category = isLocationCategory(typeParam) ? typeParam : null
   const query = params.get('q') ?? ''
   const localParam = params.get('local')
 
+  // Enquanto os dados não estão prontos, mostra o erro ou a mensagem de carregamento.
   if (error) return <p className="campus-page__muted">Não foi possível carregar o mapa: {error}</p>
   if (!db) return <p className="campus-page__muted">A carregar…</p>
 
@@ -35,6 +39,7 @@ function CampusMapPage() {
 
   const update = (next: MapParams) => {
     const merged = new URLSearchParams(params)
+    // `undefined` mantém o valor atual; `null` limpa-o.
     const nextCategory = next.tipo === undefined ? category : next.tipo
     const nextQuery = next.q ?? query
     if (nextCategory) merged.set('tipo', nextCategory)
@@ -42,6 +47,7 @@ function CampusMapPage() {
     if (nextQuery) merged.set('q', nextQuery)
     else merged.delete('q')
     let nextLocal = next.local === undefined ? localParam : next.local
+    // Ao mudar a pesquisa, mantém o local escolhido se ainda aparecer; senão, seleciona o primeiro resultado.
     if (next.local === undefined && (next.tipo !== undefined || next.q !== undefined)) {
       const found = filtrarLocais(locations, nextCategory, nextQuery)
       const searching = !!nextCategory || nextQuery.trim() !== ''
@@ -53,11 +59,13 @@ function CampusMapPage() {
   }
 
   const select = (id: string) => {
+    // Escolher outro local esconde o percurso anterior.
     setRouteFor(null)
     update({ local: id })
   }
 
   const showRoute = !!selected && routeFor === selected.id
+  // Texto anunciado aos leitores de ecrã com o resultado da pesquisa.
   const status = filtering
     ? matches.length === 0
       ? 'Nenhum local encontrado.'

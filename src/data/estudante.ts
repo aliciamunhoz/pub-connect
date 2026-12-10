@@ -12,18 +12,24 @@ import type {
 import { loadDb, saveDb } from './store'
 import { findUser, now, pushNotification, requireText } from './utils'
 
+/** Estados que contam como inscrição ativa (impedem uma segunda inscrição). */
 const ACTIVE_STATUSES: RegistrationStatus[] = ['pendente', 'confirmada', 'lista-espera']
 
+/** Id previsível da inscrição, a partir do evento e do utilizador. */
 function registrationId(eventId: string, userId: string): string {
   return `r-${eventId}-${userId.replace(/^u-/, '')}`
 }
 
+/** Inscrição ativa do utilizador num evento, se existir. */
 function findActiveRegistration(db: AppData, userId: string, eventId: string) {
   return db.registrations.find(
     (r) => r.userId === userId && r.eventId === eventId && ACTIVE_STATUSES.includes(r.status),
   )
 }
 
+/**
+ * Inscreve o utilizador num evento publicado. Fica confirmada se houver vagas; caso contrário vai para a lista de espera.
+ */
 export async function inscrever(userId: string, eventId: string): Promise<Registration> {
   const db = await loadDb()
   findUser(db, userId)
@@ -33,9 +39,11 @@ export async function inscrever(userId: string, eventId: string): Promise<Regist
   if (event.registrationDeadline && now() > event.registrationDeadline) throw new Error('As inscrições para este evento já terminaram.')
   if (findActiveRegistration(db, userId, eventId)) throw new Error('Já estás inscrito neste evento.')
 
+  // Sem vagas, a inscrição vai para a lista de espera em vez de falhar.
   const isFull = event.capacity !== null && (event.registered ?? 0) >= event.capacity
   const status: RegistrationStatus = isFull ? 'lista-espera' : 'confirmada'
 
+  // Os contadores do evento são atualizados aqui, para não ser preciso contar as inscrições a cada ecrã.
   if (isFull) {
     event.waitlist += 1
   } else {
@@ -52,6 +60,7 @@ export async function inscrever(userId: string, eventId: string): Promise<Regist
     attendance: null,
   }
 
+  // O id é sempre o mesmo para evento + utilizador: uma inscrição cancelada é reaproveitada.
   const previous = db.registrations.findIndex((r) => r.id === id)
   if (previous >= 0) {
     db.registrations[previous] = registration
@@ -63,6 +72,7 @@ export async function inscrever(userId: string, eventId: string): Promise<Regist
   return registration
 }
 
+/** Cancela a inscrição ativa e liberta a vaga (ou o lugar na lista de espera). */
 export async function cancelarInscricao(userId: string, eventId: string): Promise<Registration> {
   const db = await loadDb()
   const registration = findActiveRegistration(db, userId, eventId)
@@ -70,6 +80,7 @@ export async function cancelarInscricao(userId: string, eventId: string): Promis
   const event = db.events.find((e) => e.id === eventId)
 
   if (event) {
+    // Liberta o lugar no contador certo: lista de espera ou vagas (e, se pendente, validações).
     if (registration.status === 'lista-espera') {
       event.waitlist = Math.max(0, event.waitlist - 1)
     } else {
@@ -85,11 +96,13 @@ export async function cancelarInscricao(userId: string, eventId: string): Promis
   return registration
 }
 
+/** `membro` se entrou logo no grupo; `pedido` se ficou à espera de aprovação. */
 export type AdesaoResultado = {
   group: Group
   result: 'membro' | 'pedido'
 }
 
+/** Adere a um grupo: entra logo se o acesso for livre, senão cria um pedido de adesão. */
 export async function aderirGrupo(userId: string, groupId: string): Promise<AdesaoResultado> {
   const db = await loadDb()
   findUser(db, userId)
@@ -98,6 +111,7 @@ export async function aderirGrupo(userId: string, groupId: string): Promise<Ades
   if (group.status !== 'ativo') throw new Error('Este grupo não está disponível.')
   if (group.memberIds.includes(userId)) throw new Error('Já és membro deste grupo.')
 
+  // Acesso livre: entra logo como membro.
   if (group.access === 'livre') {
     group.memberIds.push(userId)
     group.membersCount += 1
@@ -107,12 +121,14 @@ export async function aderirGrupo(userId: string, groupId: string): Promise<Ades
 
   const pending = group.joinRequests.find((j) => j.userId === userId && j.status === 'pendente')
   if (pending) throw new Error('Já tens um pedido de adesão pendente neste grupo.')
+  // Acesso por pedido: substitui um pedido antigo (ex.: recusado) por um novo pendente.
   group.joinRequests = group.joinRequests.filter((j) => j.userId !== userId)
   group.joinRequests.push({ userId, requestedAt: now(), status: 'pendente' })
   saveDb(db)
   return { group, result: 'pedido' }
 }
 
+/** Marca uma notificação do utilizador como lida. */
 export async function marcarNotificacaoLida(userId: string, notificationId: string): Promise<AppNotification> {
   const db = await loadDb()
   const notification = db.notifications.find((n) => n.id === notificationId)
@@ -124,6 +140,7 @@ export async function marcarNotificacaoLida(userId: string, notificationId: stri
   return notification
 }
 
+/** Marca como lidas todas as notificações por ler (ou só as de `ids`). Devolve quantas mudaram. */
 export async function marcarTodasLidas(userId: string, ids?: string[]): Promise<number> {
   const db = await loadDb()
   findUser(db, userId)
@@ -137,6 +154,7 @@ export async function marcarTodasLidas(userId: string, ids?: string[]): Promise<
   return targets.length
 }
 
+/** Guarda as preferências de notificação do utilizador. */
 export async function atualizarPreferenciasNotificacoes(
   userId: string,
   prefs: NotificationPrefs,
@@ -148,6 +166,7 @@ export async function atualizarPreferenciasNotificacoes(
   return user.notificationPrefs
 }
 
+/** Guarda os interesses do estudante, sem repetidos nem vazios. */
 export async function atualizarInteresses(userId: string, interests: string[]): Promise<string[]> {
   const db = await loadDb()
   const user = findUser(db, userId)
@@ -158,6 +177,7 @@ export async function atualizarInteresses(userId: string, interests: string[]): 
   return unique
 }
 
+/** O estudante confirma que vai ao evento. Só para inscrições confirmadas em eventos publicados. */
 export async function confirmarPresenca(userId: string, eventId: string): Promise<Registration> {
   const db = await loadDb()
   const registration = findActiveRegistration(db, userId, eventId)
@@ -172,6 +192,7 @@ export async function confirmarPresenca(userId: string, eventId: string): Promis
   return registration
 }
 
+/** Marca presença numa sessão de um grupo de que o estudante é membro, respeitando as vagas. */
 export async function participarSessao(userId: string, groupId: string, sessionId: string): Promise<GroupSession> {
   const db = await loadDb()
   findUser(db, userId)
@@ -189,12 +210,14 @@ export async function participarSessao(userId: string, groupId: string, sessionI
   return session
 }
 
+/** Oportunidade ainda ativa; erro se já não estiver disponível. */
 function findOpenOpportunity(db: AppData, opportunityId: string): Opportunity {
   const opportunity = db.opportunities.find((o) => o.id === opportunityId)
   if (!opportunity || opportunity.status !== 'ativa') throw new Error('Esta oportunidade já não está disponível.')
   return opportunity
 }
 
+/** Guarda ou deixa de guardar uma oportunidade. Devolve `true` se ficou guardada. */
 export async function alternarGuardada(userId: string, opportunityId: string): Promise<boolean> {
   const db = await loadDb()
   findUser(db, userId)
@@ -205,6 +228,7 @@ export async function alternarGuardada(userId: string, opportunityId: string): P
   return !saved
 }
 
+/** Regista a candidatura do estudante, dentro do prazo e sem candidaturas repetidas. */
 export async function candidatar(userId: string, opportunityId: string): Promise<Opportunity> {
   const db = await loadDb()
   findUser(db, userId)
@@ -225,6 +249,7 @@ export async function candidatar(userId: string, opportunityId: string): Promise
   return opportunity
 }
 
+/** Campos do perfil que o estudante pode editar. */
 export type PerfilEstudante = {
   name: string
   course: string
@@ -233,6 +258,7 @@ export type PerfilEstudante = {
   international: boolean
 }
 
+/** Iniciais para o avatar: primeira letra do primeiro e do último nome. */
 function initialsOf(name: string): string {
   const parts = name.split(/\s+/).filter(Boolean)
   const first = parts[0]?.[0] ?? ''
@@ -240,6 +266,7 @@ function initialsOf(name: string): string {
   return `${first}${last}`.toUpperCase()
 }
 
+/** Atualiza o perfil do estudante e recalcula as iniciais do avatar. */
 export async function atualizarPerfil(userId: string, perfil: PerfilEstudante): Promise<PerfilEstudante> {
   const db = await loadDb()
   const user = findUser(db, userId)
@@ -257,6 +284,7 @@ export async function atualizarPerfil(userId: string, perfil: PerfilEstudante): 
   return { name, course, year: user.year, interests: user.interests, international: user.international }
 }
 
+/** Guarda o idioma preferido do utilizador. */
 export async function atualizarIdioma(userId: string, language: Language): Promise<Language> {
   const db = await loadDb()
   const user = findUser(db, userId)

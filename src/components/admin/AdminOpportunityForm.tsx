@@ -37,11 +37,15 @@ import './UserForm.css'
 import '../../pages/estudante/OpportunitiesPage.css'
 import '../../pages/admin/CreateOpportunityPage.css'
 
+/** Id do input de cada campo, usado para focar o primeiro erro. */
 const fieldId = (field: CampoOportunidade) => `oportunidade-${field}`
 
+/** Sem `opportunity` o formulário cria uma oportunidade; com ela, edita-a. */
 export type AdminOpportunityFormProps = { db: AppData; admin: User; opportunity?: Opportunity }
 
+/** Pré-visualização do cartão da oportunidade. */
 function OpportunityPreview({ form }: { form: OportunidadeForm }) {
+  // Textos de exemplo enquanto os campos estão vazios.
   const meta = [
     form.entity.trim() || 'Entidade',
     form.deadline ? `Candidaturas até ${formatDate(form.deadline)}` : 'Prazo por definir',
@@ -66,6 +70,7 @@ function OpportunityPreview({ form }: { form: OportunidadeForm }) {
   )
 }
 
+/** Formulário de criação/edição de oportunidade do administrador. No fim abre o resumo do que foi gravado. */
 function AdminOpportunityForm({ db, admin, opportunity }: AdminOpportunityFormProps) {
   const navigate = useNavigate()
   const toast = useToast()
@@ -81,11 +86,13 @@ function AdminOpportunityForm({ db, admin, opportunity }: AdminOpportunityFormPr
   const [interestOptions] = useState(() => interessesDisponiveis(db))
 
   const draft = opportunity?.status === 'rascunho'
+  // O prazo original é aceite mesmo que já tenha passado, para poder editar o resto.
   const errors = validarOportunidade(form, submitted === 'rascunho' || draft, opportunity?.deadline)
   const shown = (field: CampoOportunidade) => (touched[field] || submitted ? errors[field] : undefined)
   const update = <K extends keyof OportunidadeForm>(key: K, value: OportunidadeForm[K]) =>
     setForm((current) => ({ ...current, [key]: value }))
   const blur = (field: CampoOportunidade) => () => setTouched((current) => ({ ...current, [field]: true }))
+  // Estudantes com o interesse escolhido, que podem ser avisados.
   const audienceCount = interessadosEm(db, form.interest)
 
   const save = async (rascunho: boolean) => {
@@ -99,6 +106,7 @@ function AdminOpportunityForm({ db, admin, opportunity }: AdminOpportunityFormPr
     }
     setBusy(true)
     try {
+      // Publica (ou guarda em rascunho) e abre a lista filtrada pelo título.
       const { opportunity, notified } = await publicarOportunidade(admin.id, paraNovaOportunidade(form, rascunho))
       navigate(`/admin/oportunidades?q=${encodeURIComponent(opportunity.title)}`)
       saved.show({
@@ -124,6 +132,7 @@ function AdminOpportunityForm({ db, admin, opportunity }: AdminOpportunityFormPr
       toast.info('Corrige os campos assinalados antes de guardar.')
       return
     }
+    // Na edição, pede confirmação antes de gravar (os interessados podem ser avisados).
     setConfirming(true)
   }
 
@@ -133,6 +142,7 @@ function AdminOpportunityForm({ db, admin, opportunity }: AdminOpportunityFormPr
     try {
       const result = await editarOportunidade(admin.id, opportunity.id, form)
       const parts = [result.opportunity.title]
+      // Total avisado: quem já a seguia mais os interessados novos.
       const avisados = result.alerted + result.notified
       if (avisados > 0) parts.push(avisados === 1 ? '1 interessado avisado' : `${numero(avisados)} interessados avisados`)
       navigate(`/admin/oportunidades?q=${encodeURIComponent(result.opportunity.title)}`)

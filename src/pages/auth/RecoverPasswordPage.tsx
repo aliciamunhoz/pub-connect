@@ -7,8 +7,10 @@ import { useToast } from '../../context/useToast'
 import { PUBLIC_ROUTES } from '../../routeTable'
 import AuthLayout from './AuthLayout'
 
+/** Validação simples do formato do email. */
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 
+/** Recuperação de palavra-passe. É só demonstração: valida o email e mostra a confirmação, sem enviar nada. */
 function RecoverPasswordPage() {
   const navigate = useNavigate()
   const toast = useToast()
@@ -30,6 +32,7 @@ function RecoverPasswordPage() {
       return
     }
     setError(undefined)
+    // Demonstração: não envia email; só mostra a confirmação com o endereço indicado.
     setSentTo(value)
     toast.success('Pedido de recuperação enviado')
   }

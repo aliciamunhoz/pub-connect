@@ -12,6 +12,7 @@ import type { CampusLocation } from '../../types'
 import '../../components/admin/UserForm.css'
 import './CreateLocationPage.css'
 
+/** Página de novo local do mapa. Depois de publicar, mostra o resumo do local criado. */
 function CreateLocationPage() {
   useDocumentTitle('Adicionar local')
   const navigate = useNavigate()
@@ -20,15 +21,18 @@ function CreateLocationPage() {
   const [published, setPublished] = useState<CampusLocation | null>(null)
   const [formKey, setFormKey] = useState(0)
 
+  // Enquanto os dados não estão prontos, mostra o erro ou a mensagem de carregamento.
   if (error) return <p className="user-form__muted">Não foi possível carregar o mapa: {error}</p>
   if (!db || !user) return <p className="user-form__muted">A carregar…</p>
 
   const addAnother = () => {
     setPublished(null)
+    // Mudar a `key` cria um formulário novo, vazio.
     setFormKey((value) => value + 1)
     window.scrollTo({ top: 0 })
   }
 
+  // Texto da confirmação depois de publicar.
   const description = published
     ? `${published.code ? `O ${published.name} (${published.code})` : `O local “${published.name}”`} já aparece no Mapa do Campus${
         published.eventVenue ? ' e pode ser escolhido como local de eventos' : ''

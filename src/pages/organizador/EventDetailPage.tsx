@@ -15,6 +15,7 @@ import { useDb } from '../../data/useDb'
 import { useDocumentTitle } from '../../hooks/useDocumentTitle'
 import NotFoundPage from '../NotFoundPage'
 
+/** Detalhe de um evento para o organizador, com atalhos de gestão nos seus eventos. */
 function OrganizerEventDetailPage() {
   const { eventId = '' } = useParams()
   const toast = useToast()
@@ -22,13 +23,16 @@ function OrganizerEventDetailPage() {
   const { db, error } = useDb()
   const [sending, setSending] = useState(false)
   const user = db && sessionUser ? (db.users.find((item) => item.id === sessionUser.id) ?? sessionUser) : null
+  // Eventos de outros só aparecem se forem públicos; os próprios em qualquer estado.
   const event = db && user ? eventoParaOrganizador(db, user, eventId) : null
   useDocumentTitle(event?.title ?? (db ? 'Página não encontrada' : 'Detalhe do evento'))
 
+  // Enquanto os dados não estão prontos, mostra o erro ou a mensagem de carregamento.
   if (error) return <p className="event-detail__muted">Não foi possível carregar o evento: {error}</p>
   if (!db || !user) return <p className="event-detail__muted">A carregar…</p>
   if (!event) return <NotFoundPage />
 
+  // Só o autor vê as ações de gestão (editar, participantes, lembrete).
   const own = isOwnEvent(user, event)
   const base = `/organizador/eventos/${encodeURIComponent(event.id)}`
   const status = EVENT_STATUS[event.status]
@@ -37,6 +41,7 @@ function OrganizerEventDetailPage() {
     setSending(true)
     try {
       const count = await enviarLembrete(user.id, event.id)
+      // O lembrete só vai para inscritos confirmados.
       if (count === 0) toast.info('Ainda não há inscritos confirmados para lembrar.')
       else toast.success(count === 1 ? 'Lembrete enviado a 1 inscrito' : `Lembrete enviado a ${count} inscritos`)
     } catch (err) {

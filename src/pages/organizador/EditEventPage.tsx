@@ -35,6 +35,7 @@ import NotFoundPage from '../NotFoundPage'
 import './EditGroupPage.css'
 import './EditEventPage.css'
 
+/** `group` existe quando o evento pertence a um grupo. */
 type EditProps = {
   db: AppData
   user: User
@@ -42,12 +43,16 @@ type EditProps = {
   group: Group | null
 }
 
+/** Id do input de cada campo, usado para focar o primeiro erro. */
 const fieldId = (field: CampoEdicao) => `editar-evento-${field}`
 
+/** Escolhe o texto no singular ou no plural. */
 function plural(count: number, one: string, many: string) {
+  // `{n}` é substituído pelo número no plural.
   return count === 1 ? one : many.replace('{n}', String(count))
 }
 
+/** Edição de um evento publicado: logística, aviso aos inscritos e cancelamento. */
 function EditEventForm({ db, user, event, group }: EditProps) {
   const toast = useToast()
   const saved = useSavedSummary()
@@ -58,6 +63,7 @@ function EditEventForm({ db, user, event, group }: EditProps) {
   const [email, setEmail] = useState(true)
   const [cancelOpen, setCancelOpen] = useState(false)
 
+  // Eventos de um grupo voltam à gestão do grupo; os outros, a "Os meus eventos".
   const back = group ? organizerGroupPath(group.id, 'gerir') : '/organizador/eventos'
   const backLabel = group ? group.name : 'Os meus eventos'
   const counts = contagemDoEvento(db, event.id)
@@ -65,13 +71,17 @@ function EditEventForm({ db, user, event, group }: EditProps) {
   const errors = validarEdicao(db, event, form)
   const shown = (field: CampoEdicao) => (tried ? errors[field] : undefined)
   const capacity = Number(form.capacity)
+  // Vagas que sobram com a nova capacidade; `null` se a capacidade for inválida.
   const free = Number.isInteger(capacity) && capacity > 0 ? Math.max(0, capacity - inscritos) : null
+  // Mudanças de data, hora ou local, que justificam avisar os inscritos.
   const logistic = mudancasLogisticas(event, form)
   const alertActive = event.status === 'publicado'
+  // Compara com o evento gravado para saber se há alterações.
   const dirty = JSON.stringify(form) !== JSON.stringify(formularioDeEdicao(event))
   const locationOptions = db.locations
     .filter((location) => ['edificios', 'salas', 'bibliotecas', 'estudo'].includes(location.category))
     .map((location) => ({ value: location.id, label: location.name }))
+  // Um evento em revisão não pode mudar de estado aqui.
   const statusOptions =
     event.status === 'pendente'
       ? [{ value: 'pendente', label: 'Em revisão pela administração' }]
@@ -93,6 +103,7 @@ function EditEventForm({ db, user, event, group }: EditProps) {
       toast.info('Corrige os campos assinalados antes de guardar.')
       return
     }
+    // Nada mudou: não grava nem avisa ninguém.
     if (!dirty) {
       toast.info('Não há alterações para guardar.')
       return
@@ -100,6 +111,7 @@ function EditEventForm({ db, user, event, group }: EditProps) {
     setBusy(true)
     try {
       const { event: updated, alerted } = await editarEvento(user.id, event.id, form, email)
+      // Recarrega o formulário com o evento gravado.
       setForm(formularioDeEdicao(updated))
       setTried(false)
       saved.show({
@@ -136,6 +148,7 @@ function EditEventForm({ db, user, event, group }: EditProps) {
           ? `Evento cancelado. ${plural(count, '1 inscrito foi avisado.', '{n} inscritos foram avisados.')}`
           : 'Evento cancelado',
       )
+      // Depois de cancelar, volta à lista onde o evento aparece agora.
       navigate(group ? `${back}?separador=eventos` : '/organizador/eventos?separador=terminados')
     } catch (err) {
       toast.info(err instanceof Error ? err.message : 'Não foi possível cancelar o evento.')
@@ -329,18 +342,22 @@ function EditEventForm({ db, user, event, group }: EditProps) {
   )
 }
 
+/** Página de edição de um evento do organizador. */
 function EditEventPage() {
   const { eventId = '' } = useParams()
   const { user: sessionUser } = useSession()
   const { db, error } = useDb()
   const user = db && sessionUser ? (db.users.find((item) => item.id === sessionUser.id) ?? sessionUser) : null
   const found = db?.events.find((item) => item.id === eventId)
+  // Só o autor pode editar; os outros veem 404.
   const event = found && user && isOwnEvent(user, found) ? found : null
   useDocumentTitle(event ? `Editar · ${event.title}` : 'Editar evento')
 
+  // Enquanto os dados não estão prontos, mostra o erro ou a mensagem de carregamento.
   if (error) return <p className="edit-event__muted">Não foi possível carregar o evento: {error}</p>
   if (!db || !user) return <p className="edit-event__muted">A carregar…</p>
   if (!event) return <NotFoundPage />
+  // Rascunhos continuam no formulário de criação.
   if (event.status === 'rascunho') {
     return <Navigate to={`/organizador/eventos/novo?rascunho=${encodeURIComponent(event.id)}`} replace />
   }

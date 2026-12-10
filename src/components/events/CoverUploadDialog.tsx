@@ -23,12 +23,14 @@ import type { EventCover } from '../../types'
 import { formatBytes } from '../../utils/format'
 import './CoverUploadDialog.css'
 
+/** Imagem original e recorte, para voltar a editar a capa sem novo upload. */
 export type CoverSource = {
   loaded: ImagemCarregada
   recorte: Recorte
   alt: string
 }
 
+/** `initialFiles` são ficheiros largados no formulário antes de abrir o diálogo. */
 export type CoverUploadDialogProps = {
   initial?: CoverSource | null
   initialFiles?: File[]
@@ -36,11 +38,14 @@ export type CoverUploadDialogProps = {
   onConfirm: (cover: EventCover, source: CoverSource) => void
 }
 
+/** Ficheiro recusado e o motivo. */
 type Rejected = { id: number; name: string; error: string }
 
+/** Diálogo para escolher, recortar e rodar a imagem de capa de um evento. */
 function CoverUploadDialog({ initial, initialFiles, onClose, onConfirm }: CoverUploadDialogProps) {
   const inputRef = useRef<HTMLInputElement>(null)
   const canvasRef = useRef<HTMLCanvasElement>(null)
+  // Ids para a lista de ficheiros recusados.
   const nextId = useRef(0)
   const zoomId = useId()
   const [loaded, setLoaded] = useState<ImagemCarregada | null>(initial?.loaded ?? null)
@@ -51,11 +56,13 @@ function CoverUploadDialog({ initial, initialFiles, onClose, onConfirm }: CoverU
   const [dragging, setDragging] = useState(false)
   const [tried, setTried] = useState(false)
 
+  // Redesenha a pré-visualização sempre que a imagem ou o recorte mudam.
   useEffect(() => {
     if (loaded && canvasRef.current) desenharRecorte(canvasRef.current, loaded.image, recorte)
   }, [loaded, recorte])
 
   const release = (image: ImagemCarregada | null) => {
+    // Liberta a memória da imagem, exceto a que veio de fora (ainda é usada por quem abriu o diálogo).
     if (image && image !== initial?.loaded) libertarImagem(image)
   }
 
@@ -65,6 +72,7 @@ function CoverUploadDialog({ initial, initialFiles, onClose, onConfirm }: CoverU
 
   const handleFiles = async (files: FileList | File[] | null) => {
     if (!files) return
+    // Processa os ficheiros por ordem: os inválidos vão para a lista de recusados e o último válido fica.
     for (const file of Array.from(files)) {
       const fileError = erroDoFicheiro(file)
       if (fileError) {
@@ -74,12 +82,14 @@ function CoverUploadDialog({ initial, initialFiles, onClose, onConfirm }: CoverU
       setReading(file.name)
       try {
         const image = await lerImagem(file)
+        // Só depois de ler a imagem se conhecem as dimensões.
         const sizeError = erroDeDimensoes(image)
         if (sizeError) {
           libertarImagem(image)
           reject(file.name, sizeError)
           continue
         }
+        // Troca a imagem e liberta a anterior; o recorte volta ao início.
         setLoaded((current) => {
           release(current)
           return image
@@ -95,6 +105,7 @@ function CoverUploadDialog({ initial, initialFiles, onClose, onConfirm }: CoverU
 
   const handled = useRef(false)
   useEffect(() => {
+    // Ficheiros largados antes de abrir o diálogo são lidos uma só vez (o StrictMode corre os efeitos duas vezes).
     if (handled.current || !initialFiles?.length) return
     handled.current = true
     handleFiles(initialFiles)
@@ -102,6 +113,7 @@ function CoverUploadDialog({ initial, initialFiles, onClose, onConfirm }: CoverU
 
   const pick = (event: ChangeEvent<HTMLInputElement>) => {
     handleFiles(event.target.files)
+    // Limpa o input para poder escolher o mesmo ficheiro outra vez.
     event.target.value = ''
   }
 
@@ -124,7 +136,9 @@ function CoverUploadDialog({ initial, initialFiles, onClose, onConfirm }: CoverU
 
   const confirm = () => {
     setTried(true)
+    // O texto alternativo é obrigatório.
     if (!loaded || !alt.trim()) return
+    // Devolve a capa final e o estado atual, para reabrir o diálogo onde ficou.
     onConfirm(gerarCapa(loaded, recorte, alt), { loaded, recorte, alt: alt.trim() })
   }
 

@@ -37,10 +37,13 @@ import '../../components/events/EventCard.css'
 import NotFoundPage from '../NotFoundPage'
 import './CreateEventPage.css'
 
+/** Campos que já perderam o foco (para mostrar os erros). */
 type Touched = Partial<Record<CampoEvento, boolean>>
 
+/** Capa escolhida e a imagem original, para voltar a recortar. */
 type CoverState = { value: EventCover; source: CoverSource | null }
 
+/** Com `draft` continua um rascunho; `initialLocation` vem do mapa. */
 type EventFormProps = {
   db: AppData
   user: User
@@ -48,17 +51,23 @@ type EventFormProps = {
   initialLocation: string
 }
 
+/** Diálogo de capa: novo upload, edição do recorte ou fechado. */
 type DialogState = { mode: 'novo'; files?: File[] } | { mode: 'editar' } | null
 
+/** Id do input de cada campo, usado para focar o primeiro erro. */
 const fieldId = (field: CampoEvento) => `evento-${field}`
 
+/** Foca o primeiro campo da lista que tenha erro. */
 function focusFirst(errors: ErrosEvento, fields: CampoEvento[]) {
   const first = fields.find((field) => errors[field])
+  // Leva o foco ao primeiro campo com erro, pela ordem do formulário.
   if (first) document.getElementById(fieldId(first))?.focus()
 }
 
+/** Pré-visualização do cartão do evento. */
 function EventPreview({ db, form, cover }: { db: AppData; form: EventoForm; cover: EventCover | null }) {
   const location = db.locations.find((item) => item.id === form.locationId)
+  // Texto de exemplo enquanto a data não está escolhida.
   const when = form.date ? joinMeta(formatDate(`${form.date}T00:00`), form.start || null) : 'Data · hora'
 
   return (
@@ -82,6 +91,7 @@ function EventPreview({ db, form, cover }: { db: AppData; form: EventoForm; cove
   )
 }
 
+/** Formulário de evento do organizador: guarda rascunho ou submete à aprovação. */
 function EventForm({ db, user, draft, initialLocation }: EventFormProps) {
   const navigate = useNavigate()
   const toast = useToast()
@@ -95,21 +105,26 @@ function EventForm({ db, user, draft, initialLocation }: EventFormProps) {
   const [dropping, setDropping] = useState(false)
 
   const errors = validarEvento(db, form)
+  // Campos cujos erros aparecem depois de tentar gravar: todos ao submeter, só os mínimos num rascunho.
   const visibleFields = submitted === 'submeter' ? CAMPOS_EVENTO : submitted === 'rascunho' ? CAMPOS_RASCUNHO : []
   const shown = (field: CampoEvento) =>
     touched[field] || visibleFields.includes(field) ? errors[field] : undefined
   const checklist = checklistEvento(errors, !!cover)
+  // Só edifícios e salas podem receber eventos.
   const locationOptions = db.locations
     .filter((location) => ['edificios', 'salas'].includes(location.category))
     .map((location) => ({ value: location.id, label: location.name }))
+  // Com local e data válidos, a dica do campo confirma que o local está disponível.
   const locationReady = form.locationId && form.date && !errors.locationId
 
   const update = <K extends keyof EventoForm>(key: K, value: EventoForm[K]) => {
     setForm((current) => ({ ...current, [key]: value }))
+    // Escolhas em listas e datas contam logo como tocadas.
     if (key === 'date' || key === 'type' || key === 'locationId') setTouched((current) => ({ ...current, [key]: true }))
   }
 
   const applyCover = (value: EventCover, source: CoverSource) => {
+    // Guarda a capa anterior para o "Desfazer" do toast.
     const previous = cover
     setCover({ value, source })
     setDialog(null)
@@ -133,6 +148,7 @@ function EventForm({ db, user, draft, initialLocation }: EventFormProps) {
   const dropCover = (event: DragEvent<HTMLButtonElement>) => {
     event.preventDefault()
     setDropping(false)
+    // Largar ficheiros na área da capa abre o diálogo já com eles.
     const files = Array.from(event.dataTransfer.files)
     if (files.length > 0) setDialog({ mode: 'novo', files })
   }
@@ -142,6 +158,7 @@ function EventForm({ db, user, draft, initialLocation }: EventFormProps) {
   const save = async (mode: 'rascunho' | 'submeter') => {
     setSubmitted(mode)
     const required = mode === 'submeter' ? CAMPOS_EVENTO : CAMPOS_RASCUNHO
+    // Rascunho exige só os campos mínimos; submeter exige todos.
     if (required.some((field) => errors[field])) {
       focusFirst(errors, required)
       toast.info(mode === 'submeter' ? 'Corrige os campos assinalados antes de submeter.' : 'Para guardar o rascunho indica pelo menos o título, o tipo e a data.')
@@ -149,6 +166,7 @@ function EventForm({ db, user, draft, initialLocation }: EventFormProps) {
     }
     if (!form.type) return
     const location = db.locations.find((item) => item.id === form.locationId)
+    // Capacidade vazia = entrada livre.
     const capacity = form.capacity.trim() ? Number(form.capacity) : null
     setBusy(true)
     try {
@@ -167,7 +185,9 @@ function EventForm({ db, user, draft, initialLocation }: EventFormProps) {
         cover: cover?.value ?? null,
         rascunho: mode === 'rascunho',
       }
+      // Continua o rascunho aberto ou cria um evento novo.
       const saved = draft ? await atualizarRascunho(user.id, draft.id, input) : await criarEvento(user.id, input)
+      // Ao submeter, a lista de eventos mostra a confirmação (id no estado da navegação).
       if (mode === 'submeter') {
         navigate('/organizador/eventos', { state: { submetido: saved.id } })
       } else {
@@ -427,15 +447,18 @@ function EventForm({ db, user, draft, initialLocation }: EventFormProps) {
   )
 }
 
+/** Página de novo evento ou de continuação de um rascunho (`?rascunho=id`). */
 function CreateEventPage() {
   const [params] = useSearchParams()
   const { user: sessionUser } = useSession()
   const { db, error } = useDb()
+  // `?rascunho=id` abre um rascunho do próprio organizador para continuar.
   const draftId = params.get('rascunho')
   const user = db && sessionUser ? (db.users.find((item) => item.id === sessionUser.id) ?? sessionUser) : null
   const draft = db && user && draftId ? rascunhoDe(db, user, draftId) : null
   useDocumentTitle(draft ? 'Continuar rascunho' : 'Criar evento')
 
+  // Enquanto os dados não estão prontos, mostra o erro ou a mensagem de carregamento.
   if (error) return <p className="create-event__muted">Não foi possível carregar os dados: {error}</p>
   if (!db || !user) return <p className="create-event__muted">A carregar…</p>
   if (draftId && !draft) return <NotFoundPage />

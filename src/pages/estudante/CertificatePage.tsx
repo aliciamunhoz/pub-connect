@@ -11,18 +11,22 @@ import { formatDate, formatLongDate } from '../../utils/format'
 import NotFoundPage from '../NotFoundPage'
 import './CertificatePage.css'
 
+/** Carga horária, ex.: "1 hora" ou "3 horas". */
 function hoursLabel(hours: number) {
   return hours === 1 ? '1 hora' : `${hours} horas`
 }
 
+/** Certificado de participação, pronto a imprimir ou guardar em PDF. */
 function CertificatePage() {
   const { registrationId = '' } = useParams()
   const toast = useToast()
   const { user: sessionUser } = useSession()
   const { db, error } = useDb()
+  // Só encontra certificados do próprio utilizador; os de outros dão 404.
   const data = db && sessionUser ? certificadoDe(db, sessionUser.id, registrationId) : null
   useDocumentTitle(data ? `Certificado · ${data.event.title}` : db ? 'Página não encontrada' : 'Certificado')
 
+  // Enquanto os dados não estão prontos, mostra o erro ou a mensagem de carregamento.
   if (error) return <p className="certificate-page__muted">Não foi possível carregar o certificado: {error}</p>
   if (!db || !sessionUser) return <p className="certificate-page__muted">A carregar…</p>
   if (!data) return <NotFoundPage />
@@ -30,6 +34,7 @@ function CertificatePage() {
   const { event, certificate } = data
   const user = db.users.find((item) => item.id === sessionUser.id) ?? sessionUser
   const valid = certificate.status === 'valido'
+  // Frase do certificado: estudantes com ano e curso; staff só com o nome.
   const who =
     user.role === 'estudante' ? `estudante do ${user.year}.º ano de ${user.course}, participou em` : 'participou em'
   const locationName = event.location ?? db.locations.find((item) => item.id === event.locationId)?.name
@@ -37,6 +42,7 @@ function CertificatePage() {
   const duration = certificate.durationHours ? `, com a duração de ${hoursLabel(certificate.durationHours)}` : ''
 
   const download = () => {
+    // Usa a impressão do browser ("Guardar como PDF"); o CSS de impressão mostra só o certificado.
     window.print()
     toast.success('Certificado descarregado (PDF)')
   }

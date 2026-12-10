@@ -6,12 +6,15 @@ import { useDocumentTitle } from '../hooks/useDocumentTitle'
 import { PUBLIC_ROUTES } from '../routeTable'
 import './NotFoundPage.css'
 
+/** Página 404. `standalone` mostra-a em ecrã inteiro, fora do layout da app. */
 function NotFoundPage({ standalone = false }: { standalone?: boolean }) {
   const navigate = useNavigate()
   const { user } = useSession()
   useDocumentTitle('Página não encontrada')
 
+  // Sem sessão, o "início" é o login.
   const home = user ? ROLE_HOME[user.role] : PUBLIC_ROUTES.login
+  // O React Router guarda a posição no histórico em `idx`; 0 significa que não há página anterior na app.
   const canGoBack = window.history.state?.idx > 0
 
   const content = (
@@ -48,6 +51,7 @@ function NotFoundPage({ standalone = false }: { standalone?: boolean }) {
     </section>
   )
 
+  // Fora do layout precisa do seu próprio `<main>`.
   return standalone ? <main className="not-found-page">{content}</main> : content
 }
 

@@ -4,12 +4,14 @@ import type { Language, Role } from '../../types'
 import { ROLE_LABELS } from '../ui/status'
 import './Topbar.css'
 
+/** Dados do utilizador mostrados na barra superior. */
 export type TopbarUser = {
   name: string
   initials: string
   role: Role
 }
 
+/** Props da barra superior. */
 export type TopbarProps = {
   user: TopbarUser
   unreadCount?: number
@@ -21,11 +23,13 @@ export type TopbarProps = {
   className?: string
 }
 
+/** Idiomas do seletor. */
 const languages: { value: Language; label: string; name: string }[] = [
   { value: 'pt', label: 'PT', name: 'Português' },
   { value: 'en', label: 'EN', name: 'English' },
 ]
 
+/** Barra superior: título, notificações, idioma e utilizador. */
 function Topbar({
   user,
   unreadCount = 0,
@@ -38,6 +42,7 @@ function Topbar({
 }: TopbarProps) {
   const [query, setQuery] = useState('')
   const classes = ['topbar', className].filter(Boolean).join(' ')
+  // Acima de 99 mostra "99+" para o contador não alargar.
   const countLabel = unreadCount > 99 ? '99+' : String(unreadCount)
 
   return (
@@ -46,6 +51,7 @@ function Topbar({
         className="topbar__search"
         role="search"
         onSubmit={(event) => {
+          // Evita recarregar a página e entrega a pesquisa ao layout.
           event.preventDefault()
           onSearch?.(query.trim())
         }}

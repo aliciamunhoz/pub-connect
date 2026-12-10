@@ -7,13 +7,17 @@ import { criarEvento, isOwnEvent } from './organizador'
 import { loadDb, saveDb } from './store'
 import { pushNotification, requireRole } from './utils'
 
+/** Estados de evento que ocupam o local (contam para conflitos de reserva). */
 const BOOKING_STATUS: EventStatus[] = ['publicado', 'pendente']
+/** Estados de inscrição que contam como ativos. */
 const ACTIVE: Registration['status'][] = ['pendente', 'confirmada', 'lista-espera']
 
+/** Nome do local a partir do id. */
 export function localDoEvento(db: AppData, locationId: string): string {
   return db.locations.find((item) => item.id === locationId)?.name ?? ''
 }
 
+/** Outro evento publicado ou pendente no mesmo local e no mesmo dia, se existir. */
 export function conflitoNoDia(db: AppData, locationId: string, date: string, ignoreId?: string): AcademicEvent | null {
   if (!locationId || !date) return null
   return (
@@ -27,12 +31,14 @@ export function conflitoNoDia(db: AppData, locationId: string, date: string, ign
   )
 }
 
+/** Grupo gerido pelo utilizador ao qual o evento pertence, se existir. */
 export function grupoDoEvento(db: AppData, user: User, eventId: string): Group | null {
   return (
     db.groups.find((group) => group.eventIds.includes(eventId) && grupoGerido(db, user, group.id) !== null) ?? null
   )
 }
 
+/** Formulário de evento criado dentro de um grupo (núcleo). `publicar` decide se fica publicado ou em rascunho. */
 export type EventoNucleoForm = {
   title: string
   type: EventType
@@ -44,14 +50,19 @@ export type EventoNucleoForm = {
   publicar: boolean
 }
 
+/** Campos validados no formulário de evento do grupo. */
 export type CampoNucleo = 'title' | 'date' | 'start' | 'capacity' | 'locationId' | 'description'
 
+/** Mensagem de erro por campo. */
 export type ErrosNucleo = Partial<Record<CampoNucleo, string>>
 
+/** Campos obrigatórios para publicar. */
 export const CAMPOS_NUCLEO: CampoNucleo[] = ['title', 'date', 'start', 'capacity', 'locationId', 'description']
 
+/** Campos mínimos para guardar um rascunho. */
 export const CAMPOS_RASCUNHO_NUCLEO: CampoNucleo[] = ['title', 'date']
 
+/** Formulário vazio para um novo evento de grupo. */
 export function formularioNucleoVazio(): EventoNucleoForm {
   return {
     title: '',
@@ -65,6 +76,7 @@ export function formularioNucleoVazio(): EventoNucleoForm {
   }
 }
 
+/** Valida o formulário: título, data no futuro, capacidade, local livre nesse dia e descrição. */
 export function validarEventoNucleo(db: AppData, form: EventoNucleoForm, reference = new Date()): ErrosNucleo {
   const errors: ErrosNucleo = {}
   const today = hojeLocal(reference)
@@ -97,6 +109,7 @@ export function validarEventoNucleo(db: AppData, form: EventoNucleoForm, referen
   return errors
 }
 
+/** Cria um evento associado a um grupo gerido pelo utilizador, publicado ou em rascunho. */
 export async function criarEventoDoNucleo(userId: string, groupId: string, form: EventoNucleoForm): Promise<AcademicEvent> {
   const db = await loadDb()
   const user = requireRole(db, userId, ['organizador', 'admin'])
@@ -132,6 +145,7 @@ export async function criarEventoDoNucleo(userId: string, groupId: string, form:
   return event
 }
 
+/** Formulário de edição de um evento do organizador. */
 export type EdicaoForm = {
   title: string
   status: EventStatus
@@ -143,10 +157,13 @@ export type EdicaoForm = {
   description: string
 }
 
+/** Campos validados na edição. */
 export type CampoEdicao = 'title' | 'status' | 'date' | 'start' | 'end' | 'capacity' | 'locationId'
 
+/** Mensagem de erro por campo da edição. */
 export type ErrosEdicao = Partial<Record<CampoEdicao, string>>
 
+/** Preenche o formulário de edição a partir do evento. */
 export function formularioDeEdicao(event: AcademicEvent): EdicaoForm {
   return {
     title: event.title,
@@ -160,6 +177,7 @@ export function formularioDeEdicao(event: AcademicEvent): EdicaoForm {
   }
 }
 
+/** Contagem de inscrições do evento por estado. */
 export function contagemDoEvento(db: AppData, eventId: string) {
   const rows = db.registrations.filter((item) => item.eventId === eventId)
   return {
@@ -170,6 +188,7 @@ export function contagemDoEvento(db: AppData, eventId: string) {
   }
 }
 
+/** Indica se a edição mexe na data, hora, local ou capacidade (alterações que justificam avisar os inscritos). */
 export function mudancasLogisticas(event: AcademicEvent, form: EdicaoForm): boolean {
   const before = formularioDeEdicao(event)
   return (
@@ -180,6 +199,7 @@ export function mudancasLogisticas(event: AcademicEvent, form: EdicaoForm): bool
   )
 }
 
+/** Valida a edição, incluindo não baixar a capacidade abaixo das inscrições já ocupadas. */
 export function validarEdicao(db: AppData, event: AcademicEvent, form: EdicaoForm, reference = new Date()): ErrosEdicao {
   const errors: ErrosEdicao = {}
   const today = hojeLocal(reference)
@@ -216,6 +236,7 @@ export function validarEdicao(db: AppData, event: AcademicEvent, form: EdicaoFor
   return errors
 }
 
+/** Evento que o utilizador pode gerir; erro se não for dele. */
 function eventoGerivel(db: AppData, userId: string, eventId: string) {
   const user = requireRole(db, userId, ['organizador', 'admin'])
   const event = db.events.find((item) => item.id === eventId)
@@ -223,6 +244,7 @@ function eventoGerivel(db: AppData, userId: string, eventId: string) {
   return event
 }
 
+/** Ids dos utilizadores com inscrição ativa no evento, sem repetidos. */
 function destinatarios(db: AppData, eventId: string): string[] {
   return [
     ...new Set(
@@ -231,6 +253,9 @@ function destinatarios(db: AppData, eventId: string): string[] {
   ]
 }
 
+/**
+ * Guarda a edição de um evento do organizador e, se a logística mudou, avisa os inscritos. Devolve quantos foram avisados.
+ */
 export async function editarEvento(
   userId: string,
   eventId: string,
@@ -243,6 +268,7 @@ export async function editarEvento(
   const first = Object.values(validarEdicao(db, event, form))[0]
   if (first) throw new Error(first.replace(/^Erro: /, ''))
 
+  // Calculado antes de alterar o evento, para comparar com os valores antigos.
   const logistic = mudancasLogisticas(event, form)
   const locationName = localDoEvento(db, form.locationId)
   event.title = form.title.trim()
@@ -252,9 +278,11 @@ export async function editarEvento(
   event.locationId = form.locationId
   event.location = locationName || event.location
   event.description = form.description.trim()
+  // Um evento à espera de aprovação não pode mudar de estado aqui.
   if (event.status !== 'pendente') event.status = form.status
 
   let alerted = 0
+  // Só avisa os inscritos quando muda a data, hora, local ou capacidade.
   if (logistic && event.status === 'publicado') {
     const recipients = destinatarios(db, event.id)
     const channel = email ? ' (app + email)' : ''
@@ -275,6 +303,7 @@ export async function editarEvento(
   return { event, alerted }
 }
 
+/** Cancela um evento e, se pedido, avisa os inscritos (com ou sem o motivo). Devolve quantos foram avisados. */
 export async function cancelarEvento(
   userId: string,
   eventId: string,
@@ -300,8 +329,10 @@ export async function cancelarEvento(
   return recipients.length
 }
 
+/** Filtros da lista de inscritos. */
 export type FiltroInscritos = 'todos' | 'confirmados' | 'check-in' | 'lista-espera'
 
+/** Rótulos dos filtros da lista de inscritos. */
 export const FILTROS_INSCRITOS: { value: FiltroInscritos; label: string }[] = [
   { value: 'todos', label: 'Todos' },
   { value: 'confirmados', label: 'Confirmados' },
@@ -309,16 +340,21 @@ export const FILTROS_INSCRITOS: { value: FiltroInscritos; label: string }[] = [
   { value: 'lista-espera', label: 'Lista de espera' },
 ]
 
+/** Valida o filtro lido do URL. */
 export function isFiltroInscritos(value: string | null): value is FiltroInscritos {
   return FILTROS_INSCRITOS.some((item) => item.value === value)
 }
 
+/** Linha da lista de inscritos: inscrição, utilizador e estado resumido. */
 export type Inscrito = {
   registration: Registration
   user: StudentUser
   estado: 'confirmado' | 'check-in' | 'lista-espera' | 'pendente'
 }
 
+/**
+ * Inscrições ativas do evento com o utilizador e o estado para mostrar (confirmado, check-in, lista de espera, …).
+ */
 export function inscritosDoEvento(db: AppData, eventId: string): Inscrito[] {
   return db.registrations
     .filter((item) => item.eventId === eventId && ACTIVE.includes(item.status))
@@ -338,6 +374,7 @@ export function inscritosDoEvento(db: AppData, eventId: string): Inscrito[] {
     .sort((a, b) => toTime(a.registration.registeredAt) - toTime(b.registration.registeredAt))
 }
 
+/** Filtra a lista de inscritos por estado e por pesquisa no nome, email ou id do utilizador. */
 export function filtrarInscritos(rows: Inscrito[], filtro: FiltroInscritos, query: string): Inscrito[] {
   const terms = normalizeText(query).split(/\s+/).filter(Boolean)
   return rows.filter((row) => {
@@ -350,6 +387,7 @@ export function filtrarInscritos(rows: Inscrito[], filtro: FiltroInscritos, quer
   })
 }
 
+/** Contagem de inscritos em cada filtro. */
 export function contarFiltros(rows: Inscrito[]): Record<FiltroInscritos, number> {
   return {
     todos: rows.length,
@@ -359,6 +397,7 @@ export function contarFiltros(rows: Inscrito[]): Record<FiltroInscritos, number>
   }
 }
 
+/** Remove um inscrito e liberta a vaga. Não é possível remover quem já tem certificado válido. */
 export async function removerInscricao(userId: string, registrationId: string): Promise<Registration> {
   const db = await loadDb()
   const registration = db.registrations.find((item) => item.id === registrationId)
@@ -366,6 +405,7 @@ export async function removerInscricao(userId: string, registrationId: string): 
   const event = eventoGerivel(db, userId, registration.eventId)
   if (registration.certificate?.status === 'valido') throw new Error('Não podes remover quem já tem certificado emitido.')
 
+  // Liberta o lugar no contador certo.
   if (registration.status === 'lista-espera') event.waitlist = Math.max(0, event.waitlist - 1)
   else {
     event.registered = Math.max(0, (event.registered ?? 0) - 1)
@@ -382,11 +422,13 @@ export async function removerInscricao(userId: string, registrationId: string): 
   return registration
 }
 
+/** Passa uma inscrição da lista de espera para confirmada, se houver vaga. */
 export async function promoverInscricao(userId: string, registrationId: string): Promise<Registration> {
   const db = await loadDb()
   const registration = db.registrations.find((item) => item.id === registrationId)
   if (!registration || registration.status !== 'lista-espera') throw new Error('Esta inscrição já não está em lista de espera.')
   const event = eventoGerivel(db, userId, registration.eventId)
+  // Conta as vagas ocupadas a partir das inscrições, para não depender de contadores desatualizados.
   const taken = db.registrations.filter(
     (item) => item.eventId === event.id && (item.status === 'confirmada' || item.status === 'pendente'),
   ).length
@@ -403,6 +445,7 @@ export async function promoverInscricao(userId: string, registrationId: string):
   return registration
 }
 
+/** Texto do estado em cada linha do CSV. */
 const ESTADO_CSV: Record<Inscrito['estado'], string> = {
   confirmado: 'Confirmado',
   'check-in': 'Check-in feito',
@@ -410,6 +453,7 @@ const ESTADO_CSV: Record<Inscrito['estado'], string> = {
   pendente: 'Por validar',
 }
 
+/** CSV da lista de inscritos (separado por `;`). */
 export function inscritosCsv(rows: Inscrito[]): string {
   const escape = (value: string) => (/[";\n]/.test(value) ? `"${value.replace(/"/g, '""')}"` : value)
   const header = ['Nome', 'Email', 'Curso', 'Ano', 'Inscrição', 'Estado']

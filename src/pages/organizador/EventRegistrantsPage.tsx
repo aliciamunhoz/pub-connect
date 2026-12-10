@@ -36,6 +36,7 @@ import NotFoundPage from '../NotFoundPage'
 import './EditGroupPage.css'
 import './EventRegistrantsPage.css'
 
+/** Rótulo e cor de cada estado na lista de inscritos. */
 const ESTADOS: Record<Inscrito['estado'], { label: string; tone: BadgeTone }> = {
   confirmado: { label: 'Confirmado', tone: 'success' },
   'check-in': { label: 'Check-in feito', tone: 'info' },
@@ -43,6 +44,7 @@ const ESTADOS: Record<Inscrito['estado'], { label: string; tone: BadgeTone }> = 
   pendente: { label: 'Por validar', tone: 'warning' },
 }
 
+/** Inscritos de um evento de grupo: filtros, pesquisa, remoção, promoção da lista de espera e CSV. */
 function EventRegistrantsPage() {
   const { groupId = '', eventId = '' } = useParams()
   const [params, setParams] = useSearchParams()
@@ -52,13 +54,16 @@ function EventRegistrantsPage() {
   const [busy, setBusy] = useState<string | null>(null)
   const user = db && sessionUser ? (db.users.find((item) => item.id === sessionUser.id) ?? sessionUser) : null
   const group = db && user ? grupoGerido(db, user, groupId) : null
+  // O evento tem de pertencer a um grupo gerido pelo utilizador.
   const event = group && db && group.eventIds.includes(eventId) ? (db.events.find((item) => item.id === eventId) ?? null) : null
   useDocumentTitle(event ? `Inscritos · ${event.title}` : 'Inscritos do evento')
 
+  // Enquanto os dados não estão prontos, mostra o erro ou a mensagem de carregamento.
   if (error) return <p className="registrants__muted">Não foi possível carregar os inscritos: {error}</p>
   if (!db || !user) return <p className="registrants__muted">A carregar…</p>
   if (!group || !event || event.status === 'rascunho') return <NotFoundPage />
 
+  // Filtro e pesquisa vêm do URL.
   const filterParam = params.get('filtro')
   const filter: FiltroInscritos = isFiltroInscritos(filterParam) ? filterParam : 'todos'
   const query = params.get('q') ?? ''
@@ -67,8 +72,10 @@ function EventRegistrantsPage() {
   const counts = contarFiltros(all)
   const totals = contagemDoEvento(db, event.id)
   const taken = totals.confirmados + totals.pendentes
+  // Vagas livres contam confirmados e pendentes; `null` = sem limite.
   const free = event.capacity === null ? null : Math.max(0, event.capacity - taken)
   const back = organizerGroupPath(group.id, 'gerir')
+  // Só eventos publicados ou concluídos permitem mexer nas inscrições.
   const editable = event.status === 'publicado' || event.status === 'concluido'
 
   const updateParams = (next: { filtro?: FiltroInscritos; q?: string }) => {
@@ -86,6 +93,7 @@ function EventRegistrantsPage() {
     setBusy(row.registration.id)
     try {
       await action()
+      // Ações reversíveis mostram um toast com "Desfazer".
       if (undo) {
         toast.show(message, {
           tone: 'success',
@@ -110,6 +118,7 @@ function EventRegistrantsPage() {
   }
 
   const exportCsv = () => {
+    // Exporta todos os inscritos (ignora o filtro) para CSV.
     const blob = new Blob([inscritosCsv(all)], { type: 'text/csv;charset=utf-8' })
     const url = URL.createObjectURL(blob)
     const link = document.createElement('a')
@@ -123,6 +132,7 @@ function EventRegistrantsPage() {
   const renderActions = (row: Inscrito) => {
     const id = row.registration.id
     const name = row.user.name
+    // Bloqueia as ações da linha enquanto uma está a decorrer.
     const disabled = busy === id || !editable
     const remove = (
       <button
@@ -136,6 +146,7 @@ function EventRegistrantsPage() {
       </button>
     )
 
+    // As ações disponíveis dependem do estado da inscrição.
     if (row.estado === 'check-in') {
       return (
         <button

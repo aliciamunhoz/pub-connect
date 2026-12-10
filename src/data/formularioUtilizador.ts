@@ -4,6 +4,7 @@ import { toTime } from '../utils/format'
 import { loadDb, saveDb } from './store'
 import { now, pushNotification, requireRole, uniqueId } from './utils'
 
+/** Permissões agrupadas por área, como aparecem no formulário. */
 export const PERMISSION_GROUPS: { title: string; items: { value: Permission; label: string }[] }[] = [
   {
     title: 'Eventos',
@@ -29,14 +30,17 @@ export const PERMISSION_GROUPS: { title: string; items: { value: Permission; lab
   },
 ]
 
+/** Todas as permissões, usadas como predefinição do administrador. */
 const ALL_PERMISSIONS = PERMISSION_GROUPS.flatMap((group) => group.items.map((item) => item.value))
 
+/** Permissões atribuídas por defeito a cada perfil. */
 export const DEFAULT_PERMISSIONS: Record<Role, Permission[]> = {
   estudante: [],
   organizador: ['criar-eventos', 'validar-inscricoes', 'criar-grupos', 'moderar-grupos', 'notificar-membros'],
   admin: ALL_PERMISSIONS,
 }
 
+/** Descrição curta de cada perfil, mostrada ao escolher o papel. */
 export const ROLE_SUMMARY: Record<Role, string> = {
   estudante:
     'Estudante: inscreve-se em eventos, adere a grupos, guarda oportunidades e recebe notificações. Não tem permissões de gestão.',
@@ -46,21 +50,26 @@ export const ROLE_SUMMARY: Record<Role, string> = {
     'Administrador: gere utilizadores, aprova eventos e grupos, publica oportunidades e envia notificações para toda a plataforma.',
 }
 
+/** Opções do seletor de papel. */
 export const ROLE_OPTIONS: { value: Role; label: string }[] = [
   { value: 'estudante', label: 'Estudante' },
   { value: 'organizador', label: 'Organizador' },
   { value: 'admin', label: 'Administrador' },
 ]
 
+/** Opções de curso para estudantes. */
 export const COURSE_OPTIONS = ['Engenharia Informática', 'Engenharia Civil', 'Design', 'Gestão'].map((value) => ({
   value,
   label: value,
 }))
 
+/** Opções de ano curricular. */
 export const YEAR_OPTIONS = [1, 2, 3, 4, 5].map((value) => ({ value: String(value), label: `${value}.º ano` }))
 
+/** Só são aceites emails institucionais `@upb.pt`. */
 const EMAIL_PATTERN = /^[a-z0-9._%+-]+@upb\.pt$/i
 
+/** Formulário de criação/edição de utilizador pelo administrador. */
 export type UtilizadorForm = {
   name: string
   email: string
@@ -77,12 +86,16 @@ export type UtilizadorForm = {
   welcome: boolean
 }
 
+/** Campos validados no formulário. */
 export type CampoUtilizador = 'name' | 'email' | 'course' | 'year' | 'entity' | 'validUntil'
 
+/** Mensagem de erro por campo. */
 export type ErrosUtilizador = Partial<Record<CampoUtilizador, string>>
 
+/** Ordem dos campos, usada para mostrar o primeiro erro. */
 export const CAMPOS_UTILIZADOR: CampoUtilizador[] = ['name', 'email', 'course', 'year', 'entity', 'validUntil']
 
+/** Formulário vazio para um novo utilizador. */
 export function formularioUtilizadorVazio(): UtilizadorForm {
   return {
     name: '',
@@ -101,6 +114,7 @@ export function formularioUtilizadorVazio(): UtilizadorForm {
   }
 }
 
+/** Preenche o formulário a partir de um utilizador existente. */
 export function formularioDoUtilizador(user: User): UtilizadorForm {
   return {
     name: user.name,
@@ -119,32 +133,39 @@ export function formularioDoUtilizador(user: User): UtilizadorForm {
   }
 }
 
+/** Muda o papel e repõe as permissões por defeito desse papel. */
 export function comPapel(form: UtilizadorForm, role: Role): UtilizadorForm {
   return { ...form, role, permissions: [...DEFAULT_PERMISSIONS[role]] }
 }
 
+/** Interesses conhecidos (de utilizadores, eventos, …), para sugerir no formulário. */
 export function interessesDisponiveis(db: AppData, selected: string[] = []): string[] {
   const all = new Set<string>()
   for (const user of db.users) for (const interest of user.interests ?? []) all.add(interest)
   for (const event of db.events) for (const interest of event.interests ?? []) all.add(interest)
+  // Inclui os já escolhidos, mesmo que sejam novos e ainda não existam nos dados.
   for (const interest of selected) all.add(interest)
   return [...all].sort((a, b) => a.localeCompare(b, 'pt'))
 }
 
+/** Valida o formulário: nome, email institucional único e campos próprios do papel. */
 export function validarUtilizador(db: AppData, form: UtilizadorForm, ignoreId?: string): ErrosUtilizador {
   const errors: ErrosUtilizador = {}
   const name = form.name.trim()
   const email = form.email.trim().toLowerCase()
 
   if (!name) errors.name = 'Erro: indica o nome completo'
+  // Exige pelo menos nome e apelido.
   else if (name.split(/\s+/).length < 2) errors.name = 'Erro: indica o nome e o apelido'
 
   if (!email) errors.email = 'Erro: indica o email institucional'
   else if (!EMAIL_PATTERN.test(email)) errors.email = 'Erro: use um email @upb.pt'
+  // O email identifica a conta no login, por isso não pode repetir (exceto a própria conta, ao editar).
   else if (db.users.some((user) => user.id !== ignoreId && user.email.toLowerCase() === email)) {
     errors.email = 'Erro: já existe uma conta com este email'
   }
 
+  // Os campos obrigatórios dependem do papel: curso e ano no estudante, entidade no staff.
   if (form.role === 'estudante') {
     if (!form.course) errors.course = 'Erro: escolhe o curso'
     if (!form.year) errors.year = 'Erro: escolhe o ano'
@@ -152,21 +173,26 @@ export function validarUtilizador(db: AppData, form: UtilizadorForm, ignoreId?: 
     errors.entity = 'Erro: indica o serviço ou entidade'
   }
 
+  // Comparação de texto `AAAA-MM-DD` funciona como comparação de datas.
   if (form.validUntil && form.validUntil < now().slice(0, 10)) errors.validUntil = 'Erro: a data tem de ser futura'
   return errors
 }
 
+/** Iniciais para o avatar. */
 function initialsOf(name: string) {
   const parts = name.trim().split(/\s+/)
   const first = parts[0]?.[0] ?? ''
+  // Primeira letra do primeiro e do último nome.
   const last = parts.length > 1 ? parts[parts.length - 1][0] : ''
   return `${first}${last}`.toUpperCase()
 }
 
+/** Mantém o rótulo personalizado do papel se o papel não mudou. */
 function roleLabelFor(previous: User | null, role: Role) {
   return previous && previous.role === role ? previous.roleLabel : ROLE_LABELS[role]
 }
 
+/** Constrói o objeto `User` a partir do formulário, conforme o papel. */
 function construir(previous: User | null, id: string, form: UtilizadorForm): User {
   const name = form.name.trim()
   const base = {
@@ -186,6 +212,7 @@ function construir(previous: User | null, id: string, form: UtilizadorForm): Use
     history: [...(previous?.history ?? [])],
   }
 
+  // O tipo de utilizador muda com o papel: estudante e staff têm campos diferentes.
   if (form.role === 'estudante') {
     const student: StudentUser = {
       ...base,
@@ -209,6 +236,7 @@ function construir(previous: User | null, id: string, form: UtilizadorForm): Use
   return staff
 }
 
+/** Acrescenta uma entrada ao histórico da conta. */
 export function registarHistorico(user: User, title: string, by: string) {
   const entry: UserHistoryEntry = {
     id: `h-${Date.now().toString(36)}-${(user.history?.length ?? 0) + 1}`,
@@ -216,9 +244,11 @@ export function registarHistorico(user: User, title: string, by: string) {
     by,
     at: now(),
   }
+  // Cria um array novo em vez de alterar o anterior.
   user.history = [...(user.history ?? []), entry]
 }
 
+/** Cria uma conta nova e regista-a no histórico. Só para administradores. */
 export async function criarUtilizador(adminId: string, form: UtilizadorForm): Promise<User> {
   const db = await loadDb()
   const admin = requireRole(db, adminId, ['admin'])
@@ -226,11 +256,13 @@ export async function criarUtilizador(adminId: string, form: UtilizadorForm): Pr
   const first = Object.values(errors)[0]
   if (first) throw new Error(first.replace(/^Erro: /, ''))
 
+  // O id é gerado a partir do nome, ex.: `u-ana-silva`.
   const user = construir(null, uniqueId(`u ${form.name}`, db.users), form)
   user.createdAt = now()
   registarHistorico(user, `Conta criada como ${ROLE_LABELS[form.role]}`, admin.name)
   db.users.push(user)
 
+  // Mensagem de boas-vindas opcional, só para contas ativas.
   if (form.welcome && user.status === 'ativo') {
     pushNotification(db, user.id, `Boas-vindas à UPB Connect, ${user.name.split(' ')[0]}!`, 'aviso', 'Conta', null)
   }
@@ -239,17 +271,21 @@ export async function criarUtilizador(adminId: string, form: UtilizadorForm): Pr
   return user
 }
 
+/** Compara duas listas ignorando a ordem. */
 const sameList = (a: string[], b: string[]) => a.length === b.length && [...a].sort().join('|') === [...b].sort().join('|')
 
+/** Lista legível do que mudou entre o utilizador e o formulário, para o histórico e para o aviso. */
 export function alteracoes(user: User, form: UtilizadorForm): string[] {
   const current = formularioDoUtilizador(user)
   const changes: string[] = []
+  // Uma mudança de papel já inclui as permissões; só se comparam permissões quando o papel se mantém.
   if (current.role !== form.role) changes.push(`Papel alterado para ${ROLE_LABELS[form.role]}`)
   else if (form.role !== 'admin' && !sameList(current.permissions, form.permissions)) changes.push('Permissões atualizadas')
   if (form.role !== 'estudante' && (current.scopeGroupId !== form.scopeGroupId || current.validUntil !== form.validUntil)) {
     changes.push('Âmbito e validade atualizados')
   }
   if (!sameList(current.interests, form.interests)) changes.push('Interesses atualizados')
+  // Os campos de dados a comparar dependem do papel.
   const data = form.role === 'estudante'
     ? [current.course !== form.course, current.year !== form.year, current.international !== form.international]
     : [current.entity !== form.entity.trim()]
@@ -263,6 +299,7 @@ export function alteracoes(user: User, form: UtilizadorForm): string[] {
   return changes
 }
 
+/** Guarda a edição de um utilizador, regista o histórico e, se pedido, avisa-o. */
 export async function editarUtilizador(
   adminId: string,
   userId: string,
@@ -274,6 +311,7 @@ export async function editarUtilizador(
   const index = db.users.findIndex((item) => item.id === userId)
   if (index === -1) throw new Error('Utilizador não encontrado.')
   const previous = db.users[index]
+  // Impede o administrador de perder o acesso por engano.
   if (previous.id === admin.id && form.role !== 'admin') throw new Error('Não podes alterar o teu próprio papel.')
 
   const errors = validarUtilizador(db, form, userId)
@@ -281,12 +319,15 @@ export async function editarUtilizador(
   if (first) throw new Error(first.replace(/^Erro: /, ''))
 
   const changes = alteracoes(previous, form)
+  // Sem alterações não grava nem regista histórico.
   if (changes.length === 0) return { user: previous, changes }
 
+  // Reconstrói o utilizador (o tipo pode mudar com o papel), mantendo o id.
   const user = construir(previous, previous.id, form)
   for (const change of changes) registarHistorico(user, change, admin.name)
   db.users[index] = user
 
+  // Avisa o utilizador das alterações, se pedido (nunca o próprio administrador).
   if (avisar && user.id !== admin.id) {
     pushNotification(db, user.id, `A administração atualizou a tua conta: ${changes.join(' · ')}`, 'aviso', 'Conta', null)
   }
@@ -295,12 +336,17 @@ export async function editarUtilizador(
   return { user, changes }
 }
 
+/**
+ * Histórico da conta, completado com entradas derivadas (ex.: pedidos de criação de grupo), do mais recente para o mais antigo.
+ */
 export function historicoDoUtilizador(db: AppData, user: User): UserHistoryEntry[] {
   const entries: UserHistoryEntry[] = [...(user.history ?? [])]
+  // Acrescenta o pedido de permissão em curso, que não fica guardado no histórico da conta.
   for (const group of db.groups) {
     if (group.status === 'pendente' && group.requestedBy === user.id && user.status === 'pedido-pendente' && group.submittedAt) {
       entries.push({ id: `pedido-${group.id}`, title: 'Pedido de permissão de organizador', by: user.name, at: group.submittedAt })
     }
   }
+  // Mais recentes primeiro; o `reverse` mantém a ordem de inserção quando as datas são iguais.
   return entries.reverse().sort((a, b) => toTime(b.at) - toTime(a.at))
 }

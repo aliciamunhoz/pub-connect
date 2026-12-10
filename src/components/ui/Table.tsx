@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react'
 import './Table.css'
 
+/** Coluna da tabela: cabeçalho e como mostrar o valor de cada linha. */
 export type TableColumn<T> = {
   key: string
   header: ReactNode
@@ -9,6 +10,7 @@ export type TableColumn<T> = {
   emphasis?: boolean
 }
 
+/** Props da tabela. `actions` acrescenta uma coluna de ações no fim. */
 export type TableProps<T> = {
   caption: string
   columns: TableColumn<T>[]
@@ -20,6 +22,7 @@ export type TableProps<T> = {
   className?: string
 }
 
+/** Tabela genérica com legenda acessível e mensagem quando não há linhas. */
 function Table<T>({
   caption,
   columns,
@@ -31,11 +34,13 @@ function Table<T>({
   className,
 }: TableProps<T>) {
   const classes = ['table-card', className].filter(Boolean).join(' ')
+  // Número de colunas, para a mensagem de tabela vazia ocupar a linha toda.
   const columnCount = columns.length + (actions ? 1 : 0)
 
   return (
     <div className={classes}>
       <table className="table">
+        {/* A legenda descreve a tabela aos leitores de ecrã (pode estar escondida visualmente). */}
         <caption className="table__caption">{caption}</caption>
         <thead>
           <tr>

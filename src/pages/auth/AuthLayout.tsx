@@ -4,18 +4,22 @@ import { Calendar, MapPin, Users } from 'lucide-react'
 import type { Language } from '../../types'
 import './Auth.css'
 
+/** Destaques mostrados no painel lateral do login. */
 const features = [
   { icon: Calendar, label: 'Eventos, workshops e feiras de emprego' },
   { icon: Users, label: 'Grupos de estudo e associações' },
   { icon: MapPin, label: 'Mapa interativo do campus' },
 ]
 
+/** Idiomas do seletor. */
 const languages: { value: Language; label: string; name: string }[] = [
   { value: 'pt', label: 'PT', name: 'Português' },
   { value: 'en', label: 'EN', name: 'English' },
 ]
 
+/** Layout dos ecrãs de autenticação: painel de apresentação à esquerda e formulário à direita. */
 function AuthLayout({ children, footer }: { children: ReactNode; footer?: ReactNode }) {
+  // Antes do login o idioma escolhido só vive nesta página (ainda não há utilizador onde o guardar).
   const [language, setLanguage] = useState<Language>('pt')
 
   return (

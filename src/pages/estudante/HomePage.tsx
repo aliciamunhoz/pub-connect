@@ -19,6 +19,7 @@ import { studentEventPath } from '../../routeTable'
 import { formatDate, formatShortDate, formatTime, joinMeta } from '../../utils/format'
 import '../../components/home/Home.css'
 
+/** Página inicial do estudante: próximos eventos, sugestões e últimas notificações. */
 function HomePage() {
   useDocumentTitle('Página inicial')
   const navigate = useNavigate()
@@ -28,13 +29,16 @@ function HomePage() {
   const [busy, setBusy] = useState<string | null>(null)
   const registrationFlow = useEventRegistration(sessionUser?.id)
 
+  // Enquanto os dados não estão prontos, mostra o erro ou a mensagem de carregamento.
   if (error) return <p className="home__empty">Não foi possível carregar os dados: {error}</p>
   if (!db || !sessionUser) return <p className="home__empty">A carregar…</p>
 
   const userId = sessionUser.id
+  // Usa os dados atuais do utilizador (o perfil pode ter mudado).
   const user = db.users.find((item) => item.id === userId) ?? sessionUser
   const firstName = user.name.split(' ')[0]
   const subtitle = user.role === 'estudante' ? joinMeta(user.course, `${user.year}.º ano`) : user.roleLabel
+  // Eventos em que está inscrito primeiro, completados com sugestões.
   const upcoming = proximosEventos(db, userId)
   const suggestions = sugestoesPara(db, userId)
   const hasInterests = (user.interests?.length ?? 0) > 0
@@ -43,6 +47,7 @@ function HomePage() {
   const run = async (key: string, action: () => Promise<string>) => {
     setBusy(key)
     try {
+      // Corre uma ação com o cartão ocupado e mostra a mensagem que ela devolve.
       toast.success(await action())
     } catch (err) {
       toast.info(err instanceof Error ? err.message : 'Não foi possível concluir a ação.')

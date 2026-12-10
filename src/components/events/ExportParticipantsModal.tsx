@@ -6,6 +6,7 @@ import { COLUNAS_EXPORTACAO, FORMATOS_EXPORTACAO, validarExportacao } from '../.
 import type { ColunaExportacao, FormatoExportacao } from '../../data/exportarParticipantes'
 import './ExportParticipantsModal.css'
 
+/** `summary` descreve quantos participantes vão ser exportados. */
 export type ExportParticipantsModalProps = {
   open: boolean
   summary: string
@@ -13,8 +14,10 @@ export type ExportParticipantsModalProps = {
   onExport: (formato: FormatoExportacao, colunas: ColunaExportacao[]) => void
 }
 
+/** Por defeito, todas as colunas estão escolhidas. */
 const TODAS = COLUNAS_EXPORTACAO.map((coluna) => coluna.value)
 
+/** Modal para escolher o formato e as colunas da exportação de participantes. */
 function ExportParticipantsModal({ open, summary, onClose, onExport }: ExportParticipantsModalProps) {
   const formatId = useId()
   const columnsId = useId()
@@ -24,6 +27,7 @@ function ExportParticipantsModal({ open, summary, onClose, onExport }: ExportPar
   const [tried, setTried] = useState(false)
   const [shown, setShown] = useState(open)
 
+  // Ao reabrir, volta ao formato e às colunas por defeito.
   if (open !== shown) {
     setShown(open)
     if (open) {
@@ -33,15 +37,18 @@ function ExportParticipantsModal({ open, summary, onClose, onExport }: ExportPar
     }
   }
 
+  // O erro só aparece depois de tentar exportar.
   const error = tried ? validarExportacao(colunas) : undefined
 
   const toggle = (coluna: ColunaExportacao) =>
     setColunas((current) =>
+      // Liga ou desliga a coluna.
       current.includes(coluna) ? current.filter((item) => item !== coluna) : [...current, coluna],
     )
 
   const submit = () => {
     setTried(true)
+    // Sem colunas escolhidas, leva o foco à primeira caixa.
     if (validarExportacao(colunas)) {
       document.getElementById(`${columnsId}-first`)?.focus()
       return

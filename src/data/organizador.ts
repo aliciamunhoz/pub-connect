@@ -2,6 +2,7 @@ import type { AcademicEvent, AppData, CapacityUnit, Certificate, EventCover, Eve
 import { loadDb, saveDb } from './store'
 import { EVENT_TYPE_LABELS, now, pushNotification, requireRole, requireText, uniqueId } from './utils'
 
+/** Dados para criar um evento ou rascunho do organizador. */
 export type NovoEvento = {
   title: string
   type: EventType
@@ -23,12 +24,14 @@ export type NovoEvento = {
   publicar?: boolean
 }
 
+/** O administrador gere todos; o organizador só os que criou ou os da sua entidade. */
 export function isOwnEvent(user: User, event: AcademicEvent): boolean {
   if (user.role === 'admin') return true
   if (event.createdBy === user.id) return true
   return user.role === 'organizador' && event.organizer === user.entity
 }
 
+/** Valida os dados do evento (num rascunho, o local é opcional). */
 function validarNovoEvento(db: AppData, input: NovoEvento) {
   const title = requireText(input.title, 'Título')
   const location = input.rascunho ? input.location?.trim() || null : requireText(input.location, 'Local')
@@ -42,6 +45,7 @@ function validarNovoEvento(db: AppData, input: NovoEvento) {
   return { title, location }
 }
 
+/** Converte os dados validados nos campos do evento. */
 function camposDoEvento(input: NovoEvento, title: string, location: string | null) {
   return {
     title,
@@ -63,6 +67,7 @@ function camposDoEvento(input: NovoEvento, title: string, location: string | nul
   } satisfies Partial<AcademicEvent>
 }
 
+/** Quando o evento fica pendente, avisa os administradores para o aprovarem. */
 function avisarSubmissao(db: AppData, user: User, event: AcademicEvent) {
   if (event.status !== 'pendente') return
   const link = { type: 'event' as const, id: event.id }
@@ -72,6 +77,7 @@ function avisarSubmissao(db: AppData, user: User, event: AcademicEvent) {
   pushNotification(db, user.id, `Evento "${event.title}" em revisão pela administração`, 'aprovacoes', 'Aprovações', link)
 }
 
+/** Cria um evento em rascunho ou submete-o à aprovação. */
 export async function criarEvento(userId: string, input: NovoEvento): Promise<AcademicEvent> {
   const db = await loadDb()
   const user = requireRole(db, userId, ['organizador', 'admin'])
@@ -96,11 +102,13 @@ export async function criarEvento(userId: string, input: NovoEvento): Promise<Ac
   return event
 }
 
+/** Rascunho de evento do utilizador, se existir. */
 export function rascunhoDe(db: AppData, user: User, eventId: string): AcademicEvent | null {
   const event = db.events.find((item) => item.id === eventId)
   return event && event.status === 'rascunho' && isOwnEvent(user, event) ? event : null
 }
 
+/** Atualiza um rascunho e, se pedido, submete-o à aprovação. */
 export async function atualizarRascunho(userId: string, eventId: string, input: NovoEvento): Promise<AcademicEvent> {
   const db = await loadDb()
   const user = requireRole(db, userId, ['organizador', 'admin'])
@@ -118,6 +126,7 @@ export async function atualizarRascunho(userId: string, eventId: string, input: 
   return event
 }
 
+/** Decisão sobre inscrições por validar, guardada para a poder anular. */
 export type DecisaoInscricoes = {
   eventId: string
   registrationIds: string[]
@@ -125,6 +134,7 @@ export type DecisaoInscricoes = {
   notificationIds: string[]
 }
 
+/** Inscrições pendentes escolhidas, todas do mesmo evento do organizador. */
 function inscricoesPorValidar(db: AppData, userId: string, registrationIds: string[]) {
   const user = requireRole(db, userId, ['organizador', 'admin'])
   if (registrationIds.length === 0) throw new Error('Seleciona pelo menos uma inscrição.')
@@ -142,11 +152,13 @@ function inscricoesPorValidar(db: AppData, userId: string, registrationIds: stri
   return { registrations, event }
 }
 
+/** Confirma inscrições pendentes e avisa cada estudante. */
 export async function validarInscricoes(userId: string, registrationIds: string[]): Promise<DecisaoInscricoes> {
   const db = await loadDb()
   const { registrations, event } = inscricoesPorValidar(db, userId, registrationIds)
   const link = { type: 'event' as const, id: event.id }
 
+  // Guarda os ids das notificações enviadas, para o "Anular" as poder remover.
   const notificationIds = registrations.map((registration) => {
     registration.status = 'confirmada'
     return pushNotification(db, registration.userId, `Inscrição confirmada: ${event.title}`, 'inscricoes', 'Inscrições', link).id
@@ -157,6 +169,7 @@ export async function validarInscricoes(userId: string, registrationIds: string[
   return { eventId: event.id, registrationIds, status: 'confirmada', notificationIds }
 }
 
+/** Recusa inscrições pendentes, liberta as vagas e avisa cada estudante (com o motivo, se houver). */
 export async function recusarInscricoes(
   userId: string,
   registrationIds: string[],
@@ -178,12 +191,14 @@ export async function recusarInscricoes(
   return { eventId: event.id, registrationIds, status: 'recusada', notificationIds }
 }
 
+/** Anula uma validação ou recusa: as inscrições voltam a pendentes e as notificações são removidas. */
 export async function desfazerDecisao(userId: string, decisao: DecisaoInscricoes): Promise<void> {
   const db = await loadDb()
   const user = requireRole(db, userId, ['organizador', 'admin'])
   const event = db.events.find((e) => e.id === decisao.eventId)
   if (!event || !isOwnEvent(user, event)) throw new Error('Só podes gerir inscrições dos teus eventos.')
   const registrations = db.registrations.filter(
+    // Só anula as inscrições que ainda estão no estado da decisão (ninguém mexeu entretanto).
     (r) => decisao.registrationIds.includes(r.id) && r.eventId === event.id && r.status === decisao.status,
   )
   if (registrations.length === 0) throw new Error('Já não é possível desfazer esta ação.')
@@ -192,12 +207,15 @@ export async function desfazerDecisao(userId: string, decisao: DecisaoInscricoes
     registration.status = 'pendente'
   })
   event.pendingValidation += registrations.length
+  // A recusa tinha libertado vagas: volta a ocupá-las.
   if (decisao.status === 'recusada') event.registered = (event.registered ?? 0) + registrations.length
+  // Remove as notificações da decisão anulada, para o estudante não ver uma mensagem errada.
   db.notifications = db.notifications.filter((n) => !decisao.notificationIds.includes(n.id))
 
   saveDb(db)
 }
 
+/** Evento do organizador; erro se não existir ou não for dele. */
 function eventoProprio(db: AppData, userId: string, eventId: string) {
   const user = requireRole(db, userId, ['organizador', 'admin'])
   const event = db.events.find((e) => e.id === eventId)
@@ -206,6 +224,7 @@ function eventoProprio(db: AppData, userId: string, eventId: string) {
   return event
 }
 
+/** Marca presença (ou falta) nas inscrições confirmadas escolhidas. */
 export async function registarPresencas(
   userId: string,
   eventId: string,
@@ -219,6 +238,7 @@ export async function registarPresencas(
     (r) => registrationIds.includes(r.id) && r.eventId === event.id && r.status === 'confirmada',
   )
   if (registrations.length === 0) throw new Error('Só podes registar presenças de inscrições confirmadas.')
+  // Um certificado emitido prova a presença, por isso esta não pode ser retirada.
   if (!presente && registrations.some((r) => r.certificate?.status === 'valido')) {
     throw new Error('Não podes anular a presença de quem já tem certificado emitido.')
   }
@@ -226,6 +246,7 @@ export async function registarPresencas(
   const checkIn = now()
   registrations.forEach((registration) => {
     if (presente) {
+      // Mantém a hora do primeiro check-in se a presença já estava marcada.
       if (registration.attendance !== 'presente') registration.checkInAt = checkIn
       registration.attendance = 'presente'
     } else {
@@ -238,6 +259,7 @@ export async function registarPresencas(
   return registrations.length
 }
 
+/** Gera um código de certificado único, ex.: `UPB-2027-0315-0012`. */
 function codigoCertificado(db: AppData, date: string) {
   const used = new Set(db.registrations.map((r) => r.certificate?.code).filter(Boolean))
   const prefix = `UPB-${date.slice(0, 4)}-${date.slice(5, 7)}${date.slice(8, 10)}`
@@ -250,6 +272,7 @@ function codigoCertificado(db: AppData, date: string) {
   return code
 }
 
+/** Emite certificados para quem esteve presente e avisa cada participante. */
 export async function emitirCertificados(
   userId: string,
   eventId: string,
@@ -267,6 +290,7 @@ export async function emitirCertificados(
       r.eventId === event.id &&
       r.status === 'confirmada' &&
       r.attendance === 'presente' &&
+      // Só presentes confirmados e sem certificado; quem já tem não recebe outro.
       r.certificate?.status !== 'valido',
   )
   if (registrations.length === 0) throw new Error('Só recebem certificado os participantes com presença confirmada.')
@@ -282,6 +306,7 @@ export async function emitirCertificados(
   return registrations.length
 }
 
+/** Envia um lembrete do evento aos inscritos confirmados. */
 export async function enviarLembrete(userId: string, eventId: string): Promise<number> {
   const db = await loadDb()
   const user = requireRole(db, userId, ['organizador', 'admin'])

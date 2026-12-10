@@ -4,6 +4,7 @@ import { localComCodigo } from './admin'
 import type { NovoLocal } from './admin'
 import { normalizeText } from './agenda'
 
+/** Opções do select de tipo de local. */
 export const TIPOS_LOCAL: { value: LocationCategory; label: string }[] = [
   { value: 'edificios', label: 'Edifício' },
   { value: 'salas', label: 'Sala de aula / laboratório' },
@@ -13,6 +14,7 @@ export const TIPOS_LOCAL: { value: LocationCategory; label: string }[] = [
   { value: 'estudo', label: 'Espaço de estudo' },
 ]
 
+/** Rótulo curto de cada tipo, usado nas listas. */
 export const TIPO_CURTO: Record<LocationCategory, string> = {
   edificios: 'Edifício',
   salas: 'Sala / laboratório',
@@ -22,18 +24,24 @@ export const TIPO_CURTO: Record<LocationCategory, string> = {
   estudo: 'Espaço de estudo',
 }
 
+/** Opções de piso. */
 export const PISOS = ['Piso 0', '1.º piso', '2.º piso', '3.º piso'].map((value) => ({ value, label: value }))
 
+/** Dias da semana, pela ordem do horário de funcionamento. */
 export const DIAS = ['Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb', 'Dom']
 
+/** Opções de acessibilidade e equipamentos do local. */
 export const ACESSIBILIDADE = ['Acesso a cadeira de rodas', 'Elevador', 'Wi-Fi eduroam', 'Tomadas']
 
+/** Opção que marca o local como acessível no mapa. */
 const ACESSIVEL = 'Acesso a cadeira de rodas'
 
+/** Locais publicados e visíveis no mapa dos utilizadores. */
 export function locaisVisiveis(db: AppData): CampusLocation[] {
   return db.locations.filter((item) => item.status !== 'rascunho' && item.visible !== false)
 }
 
+/** Todos os locais para o administrador: rascunhos primeiro, depois por nome. */
 export function locaisDoAdmin(db: AppData): CampusLocation[] {
   return [...db.locations].sort((a, b) => {
     if ((a.status === 'rascunho') !== (b.status === 'rascunho')) return a.status === 'rascunho' ? -1 : 1
@@ -41,28 +49,33 @@ export function locaisDoAdmin(db: AppData): CampusLocation[] {
   })
 }
 
+/** Edifícios publicados, que podem conter salas. */
 export function edificios(db: AppData): CampusLocation[] {
   return db.locations
     .filter((item) => !item.parentId && item.status !== 'rascunho')
     .sort((a, b) => a.name.localeCompare(b.name, 'pt'))
 }
 
+/** Nome sem a descrição depois de ` · ` (ex.: "ESTiG"). */
 export function nomeCurto(location: CampusLocation): string {
   return location.name.split(' · ')[0]
 }
 
+/** Salas e espaços dentro de um edifício, ordenados pelo código. */
 export function salasDoEdificio(db: AppData, parentId: string): CampusLocation[] {
   return db.locations
     .filter((item) => item.parentId === parentId)
     .sort((a, b) => (a.code ?? a.name).localeCompare(b.code ?? b.name, 'pt'))
 }
 
+/** Nome de uma sala com o código à frente, ex.: "B1.02 · Laboratório". */
 export function nomeNoEdificio(room: CampusLocation): string {
   if (!room.code) return room.name
   const name = room.name.replace(room.code, '').trim() || room.name
   return `${room.code} · ${name}`
 }
 
+/** Entradas sugeridas para um local, conforme o edifício onde está. */
 export function entradas(parent: CampusLocation | undefined): { value: string; label: string }[] {
   if (!parent) return [{ value: 'Entrada principal do campus', label: 'Entrada principal do campus' }]
   const name = nomeCurto(parent)
@@ -72,10 +85,12 @@ export function entradas(parent: CampusLocation | undefined): { value: string; l
   }))
 }
 
+/** Coordenadas GPS aproximadas a partir da posição no mapa (só para mostrar). */
 export function coordenadas(x: number, y: number): { latitude: string; longitude: string } {
   return { latitude: (41.8 - y * 0.00008).toFixed(4), longitude: (-6.77 + x * 0.0001).toFixed(4) }
 }
 
+/** Resume os dias de abertura, ex.: "Seg–Sex", "Seg, Qua" ou "Todos os dias". */
 export function resumoDias(days: string[]): string {
   const sorted = DIAS.filter((day) => days.includes(day))
   if (sorted.length === 0) return ''
@@ -86,6 +101,7 @@ export function resumoDias(days: string[]): string {
   return sorted.join(', ')
 }
 
+/** Filtra a lista do administrador por tipo e por pesquisa. */
 export function filtrarLocaisAdmin(
   locations: CampusLocation[],
   category: LocationCategory | null,
@@ -104,10 +120,12 @@ export function filtrarLocaisAdmin(
   })
 }
 
+/** Linha secundária de um local na lista. */
 export function metaDoLocal(location: CampusLocation): string {
   return joinMeta(TIPO_CURTO[location.category], location.building ?? location.hours)
 }
 
+/** Formulário de local do mapa. */
 export type LocalForm = {
   name: string
   category: LocationCategory | ''
@@ -130,12 +148,16 @@ export type LocalForm = {
   studySuggestion: boolean
 }
 
+/** Campos validados no formulário. */
 export type CampoLocal = 'name' | 'category' | 'parentId' | 'floor' | 'code' | 'position' | 'capacity' | 'closes' | 'contact'
 
+/** Mensagem de erro por campo. */
 export type ErrosLocal = Partial<Record<CampoLocal, string>>
 
+/** Ordem dos campos, usada para mostrar o primeiro erro. */
 export const CAMPOS_LOCAL: CampoLocal[] = ['name', 'category', 'parentId', 'floor', 'code', 'position', 'capacity', 'closes', 'contact']
 
+/** Formulário vazio para um novo local. */
 export function formularioLocalVazio(): LocalForm {
   return {
     name: '',
@@ -160,10 +182,12 @@ export function formularioLocalVazio(): LocalForm {
   }
 }
 
+/** Todos os tipos exceto edifícios ficam dentro de um edifício. */
 export function precisaDeEdificio(form: LocalForm): boolean {
   return form.category !== '' && form.category !== 'edificios'
 }
 
+/** Preenche o formulário a partir de um local existente. */
 export function formularioDoLocal(location: CampusLocation): LocalForm {
   return {
     name: location.name,
@@ -188,6 +212,7 @@ export function formularioDoLocal(location: CampusLocation): LocalForm {
   }
 }
 
+/** Indica se o código já está a ser usado por outro local. */
 export function estadoDoCodigo(
   db: AppData,
   form: LocalForm,
@@ -197,6 +222,7 @@ export function estadoDoCodigo(
   return { taken, available: !!form.code.trim() && !taken }
 }
 
+/** Valida o formulário: nome, tipo, edifício, código único, posição, capacidade, horário e contacto. */
 export function validarLocal(db: AppData, form: LocalForm, rascunho = false, ignoreId?: string): ErrosLocal {
   const errors: ErrosLocal = {}
   const name = form.name.trim()
@@ -223,8 +249,10 @@ export function validarLocal(db: AppData, form: LocalForm, rascunho = false, ign
   return errors
 }
 
+/** Linha da lista de verificação do formulário. */
 export type ItemChecklist = { label: string; done: boolean }
 
+/** Lista de verificação mostrada ao lado do formulário. */
 export function checklist(db: AppData, form: LocalForm, ignoreId?: string): ItemChecklist[] {
   const { available, taken } = estadoDoCodigo(db, form, ignoreId)
   return [
@@ -236,8 +264,10 @@ export function checklist(db: AppData, form: LocalForm, ignoreId?: string): Item
   ]
 }
 
+/** Textos do local mostrados na pré-visualização e no mapa. */
 export type LinhasLocal = { building: string | null; hours: string | null; capacity: string | null; info: string[] }
 
+/** Calcula os textos do local (edifício, horário, capacidade e informações) a partir do formulário. */
 export function linhasDoLocal(db: AppData, form: LocalForm): LinhasLocal {
   const parent = db.locations.find((item) => item.id === form.parentId)
   const building = precisaDeEdificio(form)
@@ -258,6 +288,7 @@ export function linhasDoLocal(db: AppData, form: LocalForm): LinhasLocal {
   return { building, hours, capacity: capacityLine, info }
 }
 
+/** Converte o formulário nos dados esperados por `adicionarLocal`/`editarLocal`. */
 export function paraNovoLocal(db: AppData, form: LocalForm, rascunho: boolean): NovoLocal {
   if (!form.category) throw new Error('Escolhe o tipo de local.')
   const parent = db.locations.find((item) => item.id === form.parentId)
@@ -293,11 +324,14 @@ export function paraNovoLocal(db: AppData, form: LocalForm, rascunho: boolean): 
   }
 }
 
+/** Mantém o ponto dentro do mapa e, numa sala, dentro do retângulo do edifício. */
 export function posicaoDentro(parent: CampusLocation | undefined, x: number, y: number): { x: number; y: number } {
+  // Limita o valor e arredonda a uma casa decimal.
   const clamp = (value: number, min: number, max: number) => Math.round(Math.min(Math.max(value, min), max) * 10) / 10
   if (!parent) return { x: clamp(x, 0, 100), y: clamp(y, 0, 100) }
   const { area } = parent
   return {
+    // Uma sala fica dentro do edifício, com 1% de margem para o ponto não ficar na parede.
     x: clamp(x, area.x + 1, area.x + area.width - 1),
     y: clamp(y, area.y + 1, area.y + area.height - 1),
   }

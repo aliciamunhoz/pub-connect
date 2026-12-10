@@ -9,15 +9,18 @@ import type { AcademicEvent } from '../../types'
 import { formatDate, formatTime, joinMeta } from '../../utils/format'
 import './EventCard.css'
 
+/** `action` é um botão opcional (ex.: Inscrever). */
 export type EventCardProps = {
   event: AcademicEvent
   href: string
   action?: ReactNode
 }
 
+/** Cartão de evento da agenda: data, título, local, vagas e ação. */
 function EventCard({ event, href, action }: EventCardProps) {
   return (
     <Card as="article" className="event-card">
+      {/* Sem capa, mostra um espaço reservado decorativo. */}
       {event.cover ? (
         <img className="event-card__image event-card__image--cover" src={event.cover.src} alt={event.cover.alt} />
       ) : (

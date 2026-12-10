@@ -8,8 +8,10 @@ import { MOTIVOS_RECUSA } from '../../data/painelAdmin'
 import type { Recusa } from '../../data/painelAdmin'
 import './AdminModals.css'
 
+/** Recusa de um pedido de aprovação (evento/grupo) ou de um pedido de permissão. */
 export type RefuseRequestVariant = 'pedido' | 'permissao'
 
+/** Textos do modal para cada variante. */
 const COPY: Record<
   RefuseRequestVariant,
   { title: string; description: string; message: string; placeholder: string; notify: string }
@@ -32,6 +34,7 @@ const COPY: Record<
   },
 }
 
+/** `target` é o nome do que se recusa; `null` fecha o modal. */
 export type RefuseRequestModalProps = {
   target: string | null
   variant?: RefuseRequestVariant
@@ -40,6 +43,7 @@ export type RefuseRequestModalProps = {
   onConfirm: (recusa: Recusa) => void
 }
 
+/** Props do conteúdo do modal. */
 type BodyProps = {
   target: string
   variant: RefuseRequestVariant
@@ -47,6 +51,7 @@ type BodyProps = {
   recusa: Recusa
 }
 
+/** Campos da recusa: motivo, mensagem e se o requerente é avisado. */
 function RefuseRequestBody({ target, variant, recusa, onChange }: BodyProps) {
   const copy = COPY[variant]
   return (
@@ -75,12 +80,15 @@ function RefuseRequestBody({ target, variant, recusa, onChange }: BodyProps) {
   )
 }
 
+/** Estado inicial: primeiro motivo, sem mensagem e com aviso ligado. */
 const initial = (): Recusa => ({ motivo: MOTIVOS_RECUSA[0].value, mensagem: '', notificar: true })
 
+/** Modal para recusar um pedido com motivo e mensagem opcional. */
 function RefuseRequestModal({ target, variant = 'pedido', busy, onClose, onConfirm }: RefuseRequestModalProps) {
   const [recusa, setRecusa] = useState<Recusa>(initial)
   const [shown, setShown] = useState<string | null>(null)
 
+  // Ao abrir para outro pedido, repõe o motivo e a mensagem por defeito.
   if (target !== shown) {
     setShown(target)
     setRecusa(initial())

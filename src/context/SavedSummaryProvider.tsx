@@ -7,9 +7,14 @@ import { alteracoes } from '../data/resumos'
 import { SavedSummaryContext } from './savedSummaryContext'
 import type { Confirmacao, SavedSummaryApi } from './savedSummaryContext'
 
+/**
+ * Mostra o modal "O que foi gravado" depois de criar ou editar.
+ * Fica acima das páginas, por isso o modal continua aberto mesmo depois de a página navegar para outro ecrã.
+ */
 function SavedSummaryProvider({ children }: { children: ReactNode }) {
   const [current, setCurrent] = useState<Confirmacao | null>(null)
   const close = useCallback(() => setCurrent(null), [])
+  // A API é estável (só expõe `setCurrent`), para não voltar a renderizar quem a usa.
   const api = useMemo<SavedSummaryApi>(() => ({ show: setCurrent }), [])
 
   return (

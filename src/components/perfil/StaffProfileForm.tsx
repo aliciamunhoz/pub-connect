@@ -33,16 +33,20 @@ import type { AppData, Language, StaffUser } from '../../types'
 import '../admin/UserForm.css'
 import './StaffProfileForm.css'
 
+/** `homePath` é para onde volta o botão Cancelar. */
 export type StaffProfileFormProps = {
   db: AppData
   user: StaffUser
   homePath: string
 }
 
+/** Id do input de cada campo, usado para focar o primeiro erro. */
 const fieldId = (field: CampoPerfilStaff) => `perfil-staff-${field}`
 
+/** Fotografia de perfil ou, sem fotografia, as iniciais. */
 function Avatar({ src, initials, size }: { src: string; initials: string; size: 'lg' | 'md' }) {
   const className = `staff-profile__avatar staff-profile__avatar--${size}`
+  // Com fotografia mostra a imagem; sem ela, as iniciais.
   if (src) return <img className={className} src={src} alt="" />
   return (
     <span className={className} aria-hidden="true">
@@ -51,6 +55,7 @@ function Avatar({ src, initials, size }: { src: string; initials: string; size: 
   )
 }
 
+/** Perfil do organizador ou administrador: dados pessoais, contactos, privacidade e preferências. */
 function StaffProfileForm({ db, user, homePath }: StaffProfileFormProps) {
   const toast = useToast()
   const confirmation = useSavedSummary()
@@ -65,10 +70,13 @@ function StaffProfileForm({ db, user, homePath }: StaffProfileFormProps) {
   const [interestError, setInterestError] = useState<string | undefined>()
   const [busy, setBusy] = useState(false)
 
+  // Rótulos dos campos mudam com o papel (serviço no admin, entidade no organizador).
   const labels = rotulosDoPerfil(user)
   const errors = validarPerfilStaff(form)
   const errorOf = (field: CampoPerfilStaff) => (submitted || touched[field] ? errors[field] : undefined)
+  // Iniciais do nome escrito, para a pré-visualização.
   const initials = iniciais(form.name, user.initials)
+  // Opções de interesses: os do utilizador mais os escolhidos no formulário.
   const interests = interessesDoPerfil(user, form)
   const role = papelDoPerfil(user)
   const roleLabel = user.roleLabel || role
@@ -99,12 +107,14 @@ function StaffProfileForm({ db, user, homePath }: StaffProfileFormProps) {
       setInterestError('Erro: usa no máximo 30 caracteres')
       return
     }
+    // Se já existe (ignorando maiúsculas), usa o existente.
     const existing = interests.find((item) => item.toLowerCase() === value.toLowerCase()) ?? value
     if (!form.interests.includes(existing)) update('interests', [...form.interests, existing])
     closeAdd()
   }
 
   const handleInterestKey = (event: KeyboardEvent<HTMLInputElement>) => {
+    // Enter adiciona sem submeter o formulário; Esc cancela.
     if (event.key === 'Enter') {
       event.preventDefault()
       addInterest()
@@ -114,6 +124,7 @@ function StaffProfileForm({ db, user, homePath }: StaffProfileFormProps) {
 
   const choosePhoto = async (event: ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0]
+    // Limpa o input para poder escolher o mesmo ficheiro outra vez.
     event.target.value = ''
     if (!file) return
     const error = erroDaFoto(file)
@@ -122,6 +133,7 @@ function StaffProfileForm({ db, user, homePath }: StaffProfileFormProps) {
       return
     }
     try {
+      // Reduz a imagem a um quadrado pequeno antes de a guardar.
       update('avatar', await gerarLogo(file))
       setPhotoError(null)
     } catch {
@@ -141,6 +153,7 @@ function StaffProfileForm({ db, user, homePath }: StaffProfileFormProps) {
     setBusy(true)
     try {
       const saved = await atualizarPerfilStaff(user.id, form)
+      // Recarrega o formulário com o que foi gravado e limpa os erros.
       setForm(formularioDoPerfilStaff(saved))
       setSubmitted(false)
       setTouched({})
@@ -156,6 +169,7 @@ function StaffProfileForm({ db, user, homePath }: StaffProfileFormProps) {
     }
   }
 
+  // A pré-visualização mostra só os três primeiros interesses.
   const previewInterests = form.interests.slice(0, 3)
 
   return (

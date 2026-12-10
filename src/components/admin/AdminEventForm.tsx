@@ -43,20 +43,25 @@ import '../../pages/admin/CreateOpportunityPage.css'
 import './UserForm.css'
 import './AdminEventForm.css'
 
+/** Sem `event` o formulário cria um evento; com `event` edita-o. */
 export type AdminEventFormProps = {
   db: AppData
   admin: User
   event?: AcademicEvent
 }
 
+/** Id do input de cada campo, usado para focar o primeiro erro. */
 const fieldId = (field: CampoEventoAdmin) => `evento-admin-${field}`
 
+/** Diálogo de capa aberto (com os ficheiros largados, se houver) ou fechado. */
 type Dialog = { files?: File[] } | null
 
+/** Escolhe o texto no singular ou no plural. */
 function plural(count: number, one: string, many: string) {
   return count === 1 ? one : many.replace('{n}', numero(count))
 }
 
+/** Pré-visualização do evento ao lado do formulário, atualizada enquanto se escreve. */
 function EventPreview({ db, form, registered }: { db: AppData; form: EventoAdminForm; registered: number }) {
   return (
     <Card as="article" className="opportunity-card opportunity-preview__card">
@@ -74,6 +79,7 @@ function EventPreview({ db, form, registered }: { db: AppData; form: EventoAdmin
   )
 }
 
+/** Grupo de campos na mesma linha (ex.: data e horas), com legenda e erro partilhados. */
 function Group({
   legend,
   required,
@@ -103,6 +109,10 @@ function Group({
   )
 }
 
+/**
+ * Formulário de criação/edição de evento do administrador.
+ * Valida enquanto se escreve, mostra os erros depois de o campo perder o foco ou de submeter, e no fim abre o resumo do que foi gravado.
+ */
 function AdminEventForm({ db, admin, event }: AdminEventFormProps) {
   const navigate = useNavigate()
   const toast = useToast()
@@ -122,7 +132,9 @@ function AdminEventForm({ db, admin, event }: AdminEventFormProps) {
   const [locations] = useState(() => locaisParaEventos(db))
 
   const errors = validarEventoAdmin(db, form, event)
+  // Depois de tentar submeter, mostra os erros de todos os campos obrigatórios dessa ação.
   const visible = submitted === 'publicar' ? CAMPOS_EVENTO_ADMIN : submitted === 'rascunho' ? CAMPOS_RASCUNHO_ADMIN : []
+  // Um erro só aparece depois de o campo perder o foco ou de submeter, para não assustar enquanto se escreve.
   const shown = (field: CampoEventoAdmin) => (touched[field] || visible.includes(field) ? errors[field] : undefined)
   const interest = interesseDoEvento(form, event)
   const interested = contagemInteressados(db, interest)
@@ -133,6 +145,7 @@ function AdminEventForm({ db, admin, event }: AdminEventFormProps) {
 
   const update = <K extends keyof EventoAdminForm>(key: K, value: EventoAdminForm[K]) => {
     setForm((current) => ({ ...current, [key]: value }))
+    // Selects e datas validam logo ao mudar, porque não há "escrever a meio".
     if (['type', 'organizer', 'locationId', 'date', 'deadlineDate'].includes(key)) {
       const field = (key === 'deadlineDate' ? 'deadline' : key) as CampoEventoAdmin
       setTouched((current) => ({ ...current, [field]: true }))
@@ -159,6 +172,7 @@ function AdminEventForm({ db, admin, event }: AdminEventFormProps) {
     setBusy(true)
     try {
       const result = await criarEventoAdmin(admin.id, form, cover, rascunho)
+      // Vai para o evento e abre o resumo do que foi gravado (o modal sobrevive à navegação).
       navigate(adminEventPath(result.event.id))
       saved.show({
         title: rascunho ? 'Rascunho guardado' : 'Evento publicado',
@@ -179,6 +193,7 @@ function AdminEventForm({ db, admin, event }: AdminEventFormProps) {
     setSubmitted('publicar')
     const required = event?.status === 'rascunho' ? CAMPOS_RASCUNHO_ADMIN : CAMPOS_EVENTO_ADMIN
     if (fail(errors, required, 'Corrige os campos assinalados antes de guardar.')) return
+    // Num evento existente, pede confirmação antes de guardar (os inscritos vão ser avisados).
     setConfirming(true)
   }
 

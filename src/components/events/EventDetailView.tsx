@@ -9,6 +9,7 @@ import type { AcademicEvent, AppData } from '../../types'
 import { formatDate, formatTime, joinMeta } from '../../utils/format'
 import './EventDetailView.css'
 
+/** Partes que mudam entre perfis: link de voltar, badge de estado, coluna lateral e conteúdo extra. */
 export type EventDetailViewProps = {
   db: AppData
   event: AcademicEvent
@@ -19,8 +20,10 @@ export type EventDetailViewProps = {
   children?: ReactNode
 }
 
+/** Página de detalhe de um evento, partilhada por estudante, organizador e administrador. */
 function EventDetailView({ db, event, back, mapBase, statusBadge, aside, children }: EventDetailViewProps) {
   const locationName = eventLocationName(db, event)
+  // Com local associado, o mapa abre já com esse local selecionado.
   const mapHref = event.locationId ? `${mapBase}?local=${encodeURIComponent(event.locationId)}` : mapBase
 
   return (

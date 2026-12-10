@@ -6,12 +6,15 @@ import type { AcademicEvent } from '../../types'
 import { formatDate, formatTime } from '../../utils/format'
 import './EventDetailView.css'
 
+/** Props do cartão de partilha. */
 export type ShareEventCardProps = {
   event: AcademicEvent
 }
 
+/** Cartão para partilhar o evento: copiar o link, enviar por email ou por WhatsApp. */
 function ShareEventCard({ event }: ShareEventCardProps) {
   const toast = useToast()
+  // O link partilhado abre sempre a página de estudante do evento.
   const shareUrl = `${window.location.origin}${studentEventPath(event.id)}`
   const shareText = `${event.title} · ${formatDate(event.date)} às ${formatTime(event.date)}`
 
@@ -20,6 +23,7 @@ function ShareEventCard({ event }: ShareEventCardProps) {
       await navigator.clipboard.writeText(shareUrl)
       toast.success('Link copiado')
     } catch {
+      // Sem acesso à área de transferência, mostra o link para copiar à mão.
       toast.info(`Copia este link: ${shareUrl}`)
     }
   }
@@ -30,6 +34,7 @@ function ShareEventCard({ event }: ShareEventCardProps) {
         Partilhar
       </h2>
       <div className="event-detail__share">
+        {/* Email e WhatsApp usam links com o texto já preenchido. */}
         <Chip onClick={copyLink}>Copiar link</Chip>
         <a
           className="chip chip--neutral chip--interactive"

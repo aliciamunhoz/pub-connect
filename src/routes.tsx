@@ -62,8 +62,10 @@ import StudentProfilePage from './pages/estudante/ProfilePage'
 import { PUBLIC_ROUTES, ROLE_ROUTES, studentEventPath } from './routeTable'
 import type { Role } from './types'
 
+// Perfis com rotas definidas em ROLE_ROUTES.
 const roles = Object.keys(ROLE_ROUTES) as Role[]
 
+/** Componente de cada ecrã, indexado por `perfil:caminho`. Um ecrã sem entrada aqui mostra a `EmptyPage`. */
 const PAGES: Partial<Record<`${Role}:${string}`, ReactElement>> = {
   'estudante:': <StudentHomePage />,
   'estudante:agenda': <StudentAgendaPage />,
@@ -122,10 +124,12 @@ const PAGES: Partial<Record<`${Role}:${string}`, ReactElement>> = {
   'organizador:grupos/:groupId/eventos/:eventId/inscritos': <OrganizerEventRegistrantsPage />,
 }
 
+/** Guia de estilos interno, disponível em `/guia` para rever os componentes de UI. */
 function StyleGuidePage() {
   const [eventCount, setEventCount] = useState<number | null>(null)
   const [error, setError] = useState<string | null>(null)
 
+  // Mostra quantos eventos foram carregados, para confirmar que a camada de dados funciona.
   useEffect(() => {
     let active = true
     loadDb()
@@ -150,13 +154,16 @@ function StyleGuidePage() {
   )
 }
 
+/** Mantém a funcionar links antigos de eventos do estudante, redirecionando para o caminho atual. */
 function LegacyStudentEventRedirect() {
   const { eventId = '' } = useParams()
   return <Navigate to={studentEventPath(eventId)} replace />
 }
 
+/** Rota desconhecida: mostra a página 404 dentro do layout do perfil ou, sem sessão, em ecrã inteiro. */
 function UnknownRoute() {
   const { user, status } = useSession()
+  // Enquanto a sessão é verificada ainda não se sabe que layout usar.
   if (status === 'loading') return <p className="db-status">A carregar sessão…</p>
   if (!user) return <NotFoundPage standalone />
   return (
@@ -166,8 +173,10 @@ function UnknownRoute() {
   )
 }
 
+/** Monta as rotas públicas e, para cada perfil, as rotas protegidas dentro do `RoleLayout`. */
 function AppRoutes() {
   const { pathname } = useLocation()
+  // O guia de estilos fica fora das rotas, sem layout nem sessão.
   if (pathname.replace(/\/$/, '') === PUBLIC_ROUTES.styleGuide) return <StyleGuidePage />
 
   return (

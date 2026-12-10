@@ -34,14 +34,17 @@ import './CreateEventPage.css'
 import './EditGroupPage.css'
 import './CreateGroupEventPage.css'
 
+/** Campos que já perderam o foco (para mostrar os erros). */
 type Touched = Partial<Record<CampoNucleo, boolean>>
 
+/** Props do formulário. */
 type FormProps = {
   db: AppData
   user: User
   group: Group
 }
 
+/** Opções de publicar já ou guardar como rascunho. */
 const PUBLISH_OPTIONS = [
   {
     value: false,
@@ -55,13 +58,17 @@ const PUBLISH_OPTIONS = [
   },
 ]
 
+/** Id do input de cada campo, usado para focar o primeiro erro. */
 const fieldId = (field: CampoNucleo) => `evento-nucleo-${field}`
 
+/** Foca o primeiro campo da lista que tenha erro. */
 function focusFirst(errors: ErrosNucleo, fields: CampoNucleo[]) {
   const first = fields.find((field) => errors[field])
+  // Leva o foco ao primeiro campo com erro, pela ordem do formulário.
   if (first) document.getElementById(fieldId(first))?.focus()
 }
 
+/** Formulário de evento dentro de um grupo gerido pelo organizador. */
 function GroupEventForm({ db, user, group }: FormProps) {
   const navigate = useNavigate()
   const toast = useToast()
@@ -73,11 +80,13 @@ function GroupEventForm({ db, user, group }: FormProps) {
 
   const back = organizerGroupPath(group.id, 'gerir')
   const errors = validarEventoNucleo(db, form)
+  // Erros visíveis depois de tentar gravar: todos ao publicar, só os mínimos num rascunho.
   const visible = submitted === 'publicar' ? CAMPOS_NUCLEO : submitted === 'rascunho' ? CAMPOS_RASCUNHO_NUCLEO : []
   const shown = (field: CampoNucleo) => (touched[field] || visible.includes(field) ? errors[field] : undefined)
   const locationOptions = db.locations
     .filter((location) => ['edificios', 'salas', 'bibliotecas', 'estudo'].includes(location.category))
     .map((location) => ({ value: location.id, label: location.name }))
+  // Com local e data válidos, a dica do campo confirma que o local está disponível.
   const locationReady = form.locationId && form.date && !errors.locationId
   const location = localDoEvento(db, form.locationId)
   const capacity = form.capacity.trim()
@@ -92,6 +101,7 @@ function GroupEventForm({ db, user, group }: FormProps) {
   const save = async (publicar: boolean) => {
     const mode = publicar ? 'publicar' : 'rascunho'
     setSubmitted(mode)
+    // Valida com a opção escolhida no botão, que pode ser diferente da do formulário.
     const next = { ...form, publicar }
     const currentErrors = validarEventoNucleo(db, next)
     const required = publicar ? CAMPOS_NUCLEO : CAMPOS_RASCUNHO_NUCLEO
@@ -123,6 +133,7 @@ function GroupEventForm({ db, user, group }: FormProps) {
 
   const submit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
+    // Enter segue a opção de publicação escolhida no formulário.
     save(form.publicar)
   }
 
@@ -297,14 +308,17 @@ function GroupEventForm({ db, user, group }: FormProps) {
   )
 }
 
+/** Página de novo evento de um grupo. */
 function CreateGroupEventPage() {
   const { groupId = '' } = useParams()
   const { user: sessionUser } = useSession()
   const { db, error } = useDb()
   const user = db && sessionUser ? (db.users.find((item) => item.id === sessionUser.id) ?? sessionUser) : null
+  // Só quem gere o grupo pode criar eventos nele.
   const group = db && user ? grupoGerido(db, user, groupId) : null
   useDocumentTitle(group ? `Criar evento · ${group.name}` : 'Criar evento do núcleo')
 
+  // Enquanto os dados não estão prontos, mostra o erro ou a mensagem de carregamento.
   if (error) return <p className="create-event__muted">Não foi possível carregar o grupo: {error}</p>
   if (!db || !user) return <p className="create-event__muted">A carregar…</p>
   if (!group) return <NotFoundPage />

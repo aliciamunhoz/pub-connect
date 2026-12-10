@@ -14,30 +14,37 @@ import type { LocationCategory } from '../../types'
 import '../estudante/CampusMapPage.css'
 import './CampusMapPage.css'
 
+/** Filtros do mapa guardados no URL. */
 type MapParams = { tipo?: LocationCategory | null; q?: string; local?: string | null }
 
+/** Mapa do campus do administrador: lista de locais, filtros e acesso à edição. */
 function AdminCampusMapPage() {
   useDocumentTitle('Mapa do Campus')
   const { db, error } = useDb()
   const [params, setParams] = useSearchParams()
 
+  // Filtros e local selecionado vêm do URL, para o link e o botão "voltar" manterem o estado.
   const typeParam = params.get('tipo')
   const category = isLocationCategory(typeParam) ? typeParam : null
   const query = params.get('q') ?? ''
   const localParam = params.get('local')
 
+  // Enquanto os dados não estão prontos, mostra o erro ou a mensagem de carregamento.
   if (error) return <p className="campus-page__muted">Não foi possível carregar o mapa: {error}</p>
   if (!db) return <p className="campus-page__muted">A carregar…</p>
 
+  // A lista mostra todos os locais (incluindo rascunhos e escondidos); o mapa só os visíveis.
   const all = locaisDoAdmin(db)
   const listed = filtrarLocaisAdmin(all, category, query)
   const onMap = locaisVisiveis(db)
   const filtering = !!category || query.trim() !== ''
+  // Locais em destaque no mapa: os filtrados ou, sem filtro, todos os visíveis.
   const matches = new Set((filtering ? listed : onMap).map((item) => item.id))
   const selected = all.find((item) => item.id === localParam) ?? null
 
   const update = (next: MapParams) => {
     const merged = new URLSearchParams(params)
+    // `undefined` mantém o valor atual; `null` limpa-o.
     const nextCategory = next.tipo === undefined ? category : next.tipo
     const nextQuery = next.q ?? query
     if (nextCategory) merged.set('tipo', nextCategory)

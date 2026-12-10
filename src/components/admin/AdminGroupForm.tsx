@@ -39,16 +39,20 @@ import '../../pages/admin/CreateOpportunityPage.css'
 import './UserForm.css'
 import './AdminEventForm.css'
 
+/** Sem `group` o formulário cria um grupo; com `group` edita-o. */
 export type AdminGroupFormProps = {
   db: AppData
   admin: User
   group?: Group
 }
 
+/** Id do input de cada campo, usado para focar o primeiro erro. */
 const fieldId = (field: CampoGrupoAdmin) => `grupo-admin-${field}`
 
+/** Pré-visualização do cartão do grupo, atualizada enquanto se escreve. */
 function GroupPreview({ db, form, members }: { db: AppData; form: GrupoAdminForm; members: number }) {
   const manager = nomeDoResponsavel(db, form.managerId)
+  // Versão curta do rótulo de privacidade, para a pré-visualização.
   const privacy = PRIVACIDADE_OPTIONS.find((item) => item.value === form.visibility)?.short ?? 'Aberto'
   return (
     <Card as="article" className="opportunity-card opportunity-preview__card">
@@ -72,6 +76,7 @@ function GroupPreview({ db, form, members }: { db: AppData; form: GrupoAdminForm
   )
 }
 
+/** Formulário de criação/edição de grupo do administrador. No fim abre o resumo do que foi gravado. */
 function AdminGroupForm({ db, admin, group }: AdminGroupFormProps) {
   const navigate = useNavigate()
   const toast = useToast()
@@ -84,25 +89,30 @@ function AdminGroupForm({ db, admin, group }: AdminGroupFormProps) {
   const [confirming, setConfirming] = useState(false)
   const [logoError, setLogoError] = useState<string | null>(null)
   const [dropping, setDropping] = useState(false)
+  // Listas calculadas uma vez ao abrir, para não mudarem enquanto se preenche o formulário.
   const [managers] = useState(() => responsaveisDisponiveis(db))
   const [courses] = useState(() => cursosDosGrupos(db))
   const [interestOptions] = useState(() => interessesDosGrupos(db))
 
   const errors = validarGrupoAdmin(db, form, group)
+  // Campos cujos erros aparecem depois de tentar gravar: todos ao publicar, só os mínimos num rascunho.
   const visible = submitted === 'publicar' ? CAMPOS_GRUPO_ADMIN : submitted === 'rascunho' ? CAMPOS_RASCUNHO_GRUPO_ADMIN : []
   const shown = (field: CampoGrupoAdmin) => (touched[field] || visible.includes(field) ? errors[field] : undefined)
   const members = group?.membersCount ?? 0
+  // Quantos estudantes têm interesses que coincidem com o grupo.
   const recommendation = interessadosNoGrupo(db, form)
   const draft = group?.status === 'rascunho'
 
   const update = <K extends keyof GrupoAdminForm>(key: K, value: GrupoAdminForm[K]) => {
     setForm((current) => ({ ...current, [key]: value }))
+    // Escolhas em listas contam logo como tocadas (não têm `blur` útil).
     if (key === 'type' || key === 'managerId') setTouched((current) => ({ ...current, [key]: true }))
   }
 
   const blur = (field: CampoGrupoAdmin) => () => setTouched((current) => ({ ...current, [field]: true }))
 
   const fail = (current: ErrosGrupoAdmin, required: CampoGrupoAdmin[], message: string) => {
+    // Devolve `true` se houver erros, depois de focar o primeiro e mostrar a mensagem.
     const first = required.find((field) => current[field])
     if (!first) return false
     document.getElementById(fieldId(first))?.focus()
@@ -112,6 +122,7 @@ function AdminGroupForm({ db, admin, group }: AdminGroupFormProps) {
 
   const loadLogo = async (file: File | undefined) => {
     if (!file) return
+    // Valida o tipo e o tamanho antes de ler a imagem.
     const problem = erroDoLogo(file)
     if (problem) {
       setLogoError(problem)
@@ -134,6 +145,7 @@ function AdminGroupForm({ db, admin, group }: AdminGroupFormProps) {
     if (fail(errors, required, message)) return
     setBusy(true)
     try {
+      // Depois de criar, abre a lista filtrada pelo nome do grupo e mostra o resumo.
       const result = await criarGrupoAdmin(admin.id, form, rascunho)
       navigate(`/admin/grupos?q=${encodeURIComponent(result.group.name)}`)
       saved.show({
@@ -155,6 +167,7 @@ function AdminGroupForm({ db, admin, group }: AdminGroupFormProps) {
     setSubmitted('publicar')
     const required = draft ? CAMPOS_RASCUNHO_GRUPO_ADMIN : CAMPOS_GRUPO_ADMIN
     if (fail(errors, required, 'Corrige os campos assinalados antes de guardar.')) return
+    // Na edição, pede confirmação antes de gravar (os membros podem ser avisados).
     setConfirming(true)
   }
 
@@ -182,6 +195,7 @@ function AdminGroupForm({ db, admin, group }: AdminGroupFormProps) {
 
   const submit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
+    // Enter no formulário: edita com confirmação ou publica um grupo novo.
     if (editing) requestSave()
     else create(false)
   }

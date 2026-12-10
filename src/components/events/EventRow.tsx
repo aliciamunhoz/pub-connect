@@ -3,6 +3,7 @@ import type { ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 import './EventRow.css'
 
+/** `children` são as ações à direita da linha. */
 export type EventRowProps = {
   title: string
   href: string
@@ -10,6 +11,7 @@ export type EventRowProps = {
   children?: ReactNode
 }
 
+/** Linha compacta de evento, usada nos painéis. */
 function EventRow({ title, href, meta, children }: EventRowProps) {
   return (
     <li className="event-row">
@@ -22,6 +24,7 @@ function EventRow({ title, href, meta, children }: EventRowProps) {
         </Link>
         <span className="event-row__meta">{meta}</span>
       </div>
+      {/* As ações (botões) são opcionais. */}
       {children && <div className="event-row__actions">{children}</div>}
     </li>
   )

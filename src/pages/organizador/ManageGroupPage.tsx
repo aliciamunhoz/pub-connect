@@ -32,8 +32,10 @@ import { dateParts, formatTime, joinMeta } from '../../utils/format'
 import NotFoundPage from '../NotFoundPage'
 import './ManageGroupPage.css'
 
+/** Logótipo do grupo ou, sem logótipo, as iniciais. */
 function GroupAvatar({ group, size = 'lg' }: { group: Group; size?: 'lg' | 'md' }) {
   const className = `manage-group__avatar manage-group__avatar--${size}`
+  // Com logótipo mostra a imagem; sem ele, as iniciais.
   if (group.logo) return <img className={className} src={group.logo} alt="" />
   return (
     <span className={className} aria-hidden="true">
@@ -42,12 +44,15 @@ function GroupAvatar({ group, size = 'lg' }: { group: Group; size?: 'lg' | 'md' 
   )
 }
 
+/** Rascunhos abrem no formulário de criação; os outros na edição. */
 function editEventPath(event: AcademicEvent) {
+  // Rascunhos continuam no formulário de criação; os restantes abrem a edição.
   return event.status === 'rascunho'
     ? `/organizador/eventos/novo?rascunho=${encodeURIComponent(event.id)}`
     : organizerManagePath(event.id, 'editar')
 }
 
+/** Gestão de um grupo: pedidos de adesão (com anular) e eventos do grupo. */
 function ManageGroupPage() {
   const { groupId = '' } = useParams()
   const [params, setParams] = useSearchParams()
@@ -59,6 +64,7 @@ function ManageGroupPage() {
   const group = db && user ? grupoGerido(db, user, groupId) : null
   useDocumentTitle(group ? `Gerir · ${group.name}` : 'Gerir grupo')
 
+  // Enquanto os dados não estão prontos, mostra o erro ou a mensagem de carregamento.
   if (error) return <p className="manage-group__muted">Não foi possível carregar o grupo: {error}</p>
   if (!db || !user) return <p className="manage-group__muted">A carregar…</p>
   if (!group) return <NotFoundPage />
@@ -67,11 +73,14 @@ function ManageGroupPage() {
   const membros = membrosConhecidos(db, group)
   const eventos = eventosDoNucleo(db, user, group)
   const tabParam = params.get('separador')
+  // O separador vem do URL; por defeito, os pedidos.
   const tab: SeparadorNucleo = isSeparadorNucleo(tabParam) ? tabParam : 'pedidos'
+  // Membros contados no grupo mas sem perfil na lista.
   const others = Math.max(0, group.membersCount - membros.length)
 
   const changeTab = (value: string) => {
     const next = new URLSearchParams(params)
+    // O separador por defeito não fica no URL.
     if (value === 'pedidos') next.delete('separador')
     else next.set('separador', value)
     setParams(next, { replace: true })
@@ -90,6 +99,7 @@ function ManageGroupPage() {
     setBusy(studentId)
     try {
       const decisao = await decidirPedido(user.id, group.id, studentId, status)
+      // Toast com "Desfazer" durante alguns segundos.
       toast.show(status === 'aceite' ? `Pedido de ${name} aceite` : `Pedido de ${name} recusado`, {
         tone: status === 'aceite' ? 'success' : 'info',
         duration: 6000,

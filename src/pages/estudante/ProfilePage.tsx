@@ -20,13 +20,16 @@ import { useDocumentTitle } from '../../hooks/useDocumentTitle'
 import type { AppData, Language, StudentUser } from '../../types'
 import './ProfilePage.css'
 
+/** Id do formulário, para o botão Guardar fora dele. */
 const FORM_ID = 'perfil-form'
 
+/** Idiomas do seletor. */
 const LANGUAGES: { value: Language; label: string }[] = [
   { value: 'pt', label: 'Português' },
   { value: 'en', label: 'English' },
 ]
 
+/** Campos editáveis do perfil a partir do utilizador. */
 function toDraft(user: StudentUser): PerfilEstudante {
   return {
     name: user.name,
@@ -37,6 +40,7 @@ function toDraft(user: StudentUser): PerfilEstudante {
   }
 }
 
+/** Indica se o rascunho é igual ao guardado (para ativar o botão Guardar). */
 function sameDraft(a: PerfilEstudante, b: PerfilEstudante) {
   return (
     a.name.trim() === b.name.trim() &&
@@ -44,10 +48,12 @@ function sameDraft(a: PerfilEstudante, b: PerfilEstudante) {
     a.year === b.year &&
     a.international === b.international &&
     a.interests.length === b.interests.length &&
+    // Interesses comparados sem ligar à ordem.
     a.interests.every((item) => b.interests.includes(item))
   )
 }
 
+/** Formulário do perfil do estudante: dados, interesses, idioma e notificações. */
 function ProfileForm({ db, user }: { db: AppData; user: StudentUser }) {
   const toast = useToast()
   const confirmation = useSavedSummary()
@@ -59,7 +65,9 @@ function ProfileForm({ db, user }: { db: AppData; user: StudentUser }) {
   const [interestError, setInterestError] = useState<string | undefined>()
   const [busy, setBusy] = useState(false)
 
+  // Há alterações por gravar? (ativa o botão Guardar)
   const dirty = !sameDraft(draft, saved)
+  // Interesses sugeridos mais os já escolhidos, sem repetidos e por ordem alfabética.
   const available = [...new Set([...interessesDisponiveis(db, user), ...draft.interests])].sort((a, b) =>
     a.localeCompare(b, 'pt'),
   )
@@ -85,6 +93,7 @@ function ProfileForm({ db, user }: { db: AppData; user: StudentUser }) {
       setInterestError('Erro: usa no máximo 30 caracteres')
       return
     }
+    // Se já existe (ignorando maiúsculas), usa o existente em vez de criar um repetido.
     const existing = available.find((item) => item.toLowerCase() === value.toLowerCase())
     const interest = existing ?? value
     if (!draft.interests.includes(interest)) update({ interests: [...draft.interests, interest] })
@@ -94,6 +103,7 @@ function ProfileForm({ db, user }: { db: AppData; user: StudentUser }) {
   }
 
   const handleInterestKey = (event: KeyboardEvent<HTMLInputElement>) => {
+    // Enter adiciona sem submeter o formulário; Esc cancela.
     if (event.key === 'Enter') {
       event.preventDefault()
       addInterest()
@@ -117,6 +127,7 @@ function ProfileForm({ db, user }: { db: AppData; user: StudentUser }) {
     setBusy(true)
     try {
       const result = await atualizarPerfil(user.id, draft)
+      // Atualiza o rascunho com o que foi gravado (ex.: nome sem espaços a mais).
       setDraft(result)
       confirmation.show({
         title: 'Perfil atualizado',
@@ -131,6 +142,7 @@ function ProfileForm({ db, user }: { db: AppData; user: StudentUser }) {
   }
 
   const changeLanguage = async (value: Language) => {
+    // O idioma grava logo, sem esperar pelo botão Guardar.
     if (value === language) return
     try {
       await atualizarIdioma(user.id, value)
@@ -289,11 +301,13 @@ function ProfileForm({ db, user }: { db: AppData; user: StudentUser }) {
   )
 }
 
+/** Perfil do estudante. */
 function ProfilePage() {
   useDocumentTitle('Perfil')
   const { user: sessionUser } = useSession()
   const { db, error } = useDb()
 
+  // Enquanto os dados não estão prontos, mostra o erro ou a mensagem de carregamento.
   if (error) return <p className="profile__muted">Não foi possível carregar o perfil: {error}</p>
   if (!db || !sessionUser) return <p className="profile__muted">A carregar…</p>
 

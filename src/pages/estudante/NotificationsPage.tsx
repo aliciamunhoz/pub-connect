@@ -24,6 +24,9 @@ import type { AppNotification } from '../../types'
 import { formatRelative, joinMeta } from '../../utils/format'
 import './NotificationsPage.css'
 
+/**
+ * Notificações agrupadas por semana, com separadores, marcar como lidas e preferências. Também é usada pelo organizador (o administrador tem a sua página de envios).
+ */
 function NotificationsPage() {
   useDocumentTitle('Notificações')
   const navigate = useNavigate()
@@ -33,15 +36,18 @@ function NotificationsPage() {
   const [params, setParams] = useSearchParams()
   const [busy, setBusy] = useState(false)
 
+  // Enquanto os dados não estão prontos, mostra o erro ou a mensagem de carregamento.
   if (error) return <p className="notifications__muted">Não foi possível carregar as notificações: {error}</p>
   if (!db || !sessionUser) return <p className="notifications__muted">A carregar…</p>
 
   const user = db.users.find((item) => item.id === sessionUser.id) ?? sessionUser
+  // Estudante e organizador têm separadores e preferências diferentes.
   const config = configuracaoNotificacoes(user.role)
   const tabParam = params.get('separador')
   const tab: NotificationTab = isNotificationTab(config, tabParam) ? tabParam : 'todas'
   const all = notificacoesDe(db, user.id)
   const visible = porSeparador(config, all, tab)
+  // Divide em "Esta semana" e "Anteriores".
   const groups = agruparPorSemana(visible)
   const unreadVisible = visible.filter((item) => !item.read)
   const prefs = preferenciasDe(user)
@@ -62,6 +68,7 @@ function NotificationsPage() {
   }
 
   const open = async (notification: AppNotification) => {
+    // Abrir marca como lida e segue o link, se houver.
     if (!notification.read) await markRead(notification)
     if (notification.link) navigate(linkTargetPath(user.role, notification.link))
   }
@@ -69,6 +76,7 @@ function NotificationsPage() {
   const markAll = async () => {
     setBusy(true)
     try {
+      // Em "Todas" marca tudo; num separador, só as visíveis nesse separador.
       const count = await marcarTodasLidas(
         user.id,
         tab === 'todas' ? undefined : unreadVisible.map((item) => item.id),

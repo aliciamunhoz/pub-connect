@@ -27,6 +27,7 @@ import '../../components/admin/UserForm.css'
 import './UsersPage.css'
 import './EventParticipantsPage.css'
 
+/** Colunas da tabela de participantes. */
 const columns: TableColumn<Participante>[] = [
   { key: 'nome', header: 'Nome', emphasis: true, render: ({ user }) => user.name },
   { key: 'curso', header: 'Curso', render: ({ user }) => cursoCurto(user) },
@@ -43,6 +44,7 @@ const columns: TableColumn<Participante>[] = [
   },
 ]
 
+/** Mensagem de lista vazia em cada separador. */
 const EMPTY: Record<SeparadorAdminParticipantes, string> = {
   inscritos: 'Ainda não há inscrições confirmadas.',
   'por-validar': 'Não há inscrições por validar.',
@@ -50,6 +52,7 @@ const EMPTY: Record<SeparadorAdminParticipantes, string> = {
   cancelados: 'Não há inscrições canceladas.',
 }
 
+/** Participantes de um evento para o administrador: separadores por estado, pesquisa e paginação. */
 function EventParticipantsPage() {
   const { eventId = '' } = useParams()
   const { db, error } = useDb()
@@ -57,12 +60,14 @@ function EventParticipantsPage() {
   const event = db?.events.find((item) => item.id === eventId) ?? null
   useDocumentTitle(event ? `Participantes · ${event.title}` : 'Participantes do evento')
 
+  // Enquanto os dados não estão prontos, mostra o erro ou a mensagem de carregamento.
   if (error) return <p className="user-form__muted">Não foi possível carregar os dados: {error}</p>
   if (!db) return <p className="user-form__muted">A carregar…</p>
   if (!event) return <NotFoundPage />
 
   const groups = participantesAdmin(db, event.id)
   const tabParam = params.get('separador')
+  // Sem separador no URL, abre "Por validar" se houver inscrições à espera.
   const tab: SeparadorAdminParticipantes = isSeparadorAdminParticipantes(tabParam)
     ? tabParam
     : groups['por-validar'].length > 0
@@ -70,12 +75,14 @@ function EventParticipantsPage() {
       : 'inscritos'
   const query = params.get('q') ?? ''
   const filtered = pesquisarParticipantes(groups[tab], query)
+  // Página inválida conta como a primeira.
   const page = paginar(filtered, Number(params.get('pagina')) || 1, POR_PAGINA_PARTICIPANTES)
   const pageList = paginasVisiveis(page.page, page.pages)
 
   const updateParams = (next: { separador?: SeparadorAdminParticipantes; q?: string; pagina?: number }) => {
     const merged = new URLSearchParams(params)
     if (next.separador) merged.set('separador', next.separador)
+    // Só mexe na pesquisa quando ela muda; mudar de separador ou pesquisar volta à primeira página.
     if (next.q !== undefined) {
       if (next.q) merged.set('q', next.q)
       else merged.delete('q')
@@ -85,6 +92,7 @@ function EventParticipantsPage() {
     setParams(merged, { replace: true })
   }
 
+  // Sem limite de vagas mostra só o número de inscritos.
   const occupied = event.capacity === null ? `${event.registered ?? 0}` : `${event.registered ?? 0}/${event.capacity}`
   const summary =
     page.total === 0 ? 'Sem participantes' : `A mostrar ${page.from}–${page.to} de ${page.total}`

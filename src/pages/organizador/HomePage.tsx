@@ -12,20 +12,25 @@ import type { AcademicEvent } from '../../types'
 import { formatDate, formatTime, joinMeta } from '../../utils/format'
 import '../../components/home/Home.css'
 
+/** Texto das vagas de um evento no painel. */
 function capacityMeta(event: AcademicEvent) {
+  // Sem limite de vagas não há contagem a mostrar.
   if (event.capacity === null) return 'entrada livre'
   const unit = event.capacityUnit === 'equipas' ? ' equipas' : ''
   return `${event.registered ?? 0}/${event.capacity}${unit} inscritos`
 }
 
+/** Painel do organizador: indicadores, próximos eventos e sugestões. */
 function OrganizerHomePage() {
   useDocumentTitle('Página inicial')
   const { user: sessionUser } = useSession()
   const { db, error } = useDb()
 
+  // Enquanto os dados não estão prontos, mostra o erro ou a mensagem de carregamento.
   if (error) return <p className="home__empty">Não foi possível carregar os dados: {error}</p>
   if (!db || !sessionUser) return <p className="home__empty">A carregar…</p>
 
+  // Usa os dados atuais do utilizador (o perfil pode ter mudado noutro separador).
   const user = db.users.find((item) => item.id === sessionUser.id) ?? sessionUser
   const firstName = user.name.split(' ')[0]
   const subtitle = user.role === 'estudante' ? user.roleLabel : joinMeta(user.entity, user.roleLabel)

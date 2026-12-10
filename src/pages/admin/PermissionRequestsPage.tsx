@@ -22,6 +22,7 @@ import { useDb } from '../../data/useDb'
 import { useDocumentTitle } from '../../hooks/useDocumentTitle'
 import './UsersPage.css'
 
+/** Pedidos de permissão de organizador: pesquisa, aprovação, recusa e exportação CSV. */
 function PermissionRequestsPage() {
   useDocumentTitle('Pedidos de permissão')
   const { user: sessionUser } = useSession()
@@ -31,6 +32,7 @@ function PermissionRequestsPage() {
   const [busy, setBusy] = useState<string | null>(null)
   const [refusing, setRefusing] = useState<PedidoPermissao | null>(null)
 
+  // Filtros e página vêm do URL, para o link e o botão "voltar" manterem o estado.
   const query = params.get('q') ?? ''
   const pageParam = Number(params.get('pagina'))
   const requestedPage = Number.isInteger(pageParam) && pageParam > 0 ? pageParam : 1
@@ -39,6 +41,7 @@ function PermissionRequestsPage() {
     const merged = new URLSearchParams(params)
     const nextQuery = next.q ?? query
     const nextPage = next.pagina ?? 1
+    // Valores por defeito saem do URL; mudar de página cria uma entrada no histórico, os filtros substituem a atual.
     if (nextQuery) merged.set('q', nextQuery)
     else merged.delete('q')
     if (nextPage > 1) merged.set('pagina', String(nextPage))
@@ -46,6 +49,7 @@ function PermissionRequestsPage() {
     setParams(merged, { replace: next.pagina === undefined })
   }
 
+  // Enquanto os dados não estão prontos, mostra o erro ou a mensagem de carregamento.
   if (error) return <p className="users__muted">Não foi possível carregar os pedidos: {error}</p>
   if (!db || !sessionUser) return <p className="users__muted">A carregar…</p>
 
@@ -71,6 +75,7 @@ function PermissionRequestsPage() {
     if (!refusing) return
     setBusy(refusing.pedido.id)
     try {
+      // A ação diz se o requerente foi avisado, para o toast o indicar.
       const notified = await recusarPedido(sessionUser.id, refusing.pedido, recusa)
       toast.success(notified ? `Pedido de ${refusing.user.name} recusado · aviso enviado` : `Pedido de ${refusing.user.name} recusado`)
       setRefusing(null)
@@ -82,6 +87,7 @@ function PermissionRequestsPage() {
   }
 
   const exportCsv = () => {
+    // Gera o CSV da lista filtrada e descarrega-o com um link temporário.
     const blob = new Blob([pedidosPermissaoCsv(filtered)], { type: 'text/csv;charset=utf-8' })
     const url = URL.createObjectURL(blob)
     const link = document.createElement('a')

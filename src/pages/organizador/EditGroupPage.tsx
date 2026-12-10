@@ -31,12 +31,14 @@ import type { AppData, Group, GroupAccess, User } from '../../types'
 import NotFoundPage from '../NotFoundPage'
 import './EditGroupPage.css'
 
+/** Props das definições. */
 type SettingsProps = {
   db: AppData
   user: User
   group: Group
 }
 
+/** Opções de acesso ao grupo com explicação. */
 const ACCESS_OPTIONS: { value: GroupAccess; title: string; description: string }[] = [
   {
     value: 'pedido',
@@ -50,8 +52,10 @@ const ACCESS_OPTIONS: { value: GroupAccess; title: string; description: string }
   },
 ]
 
+/** Id do input de cada campo, usado para focar o primeiro erro. */
 const fieldId = (field: CampoDefinicoes) => `definicoes-${field}`
 
+/** Definições do grupo: nome, descrição, contacto, logótipo e acesso. */
 function GroupSettings({ db, user, group }: SettingsProps) {
   const toast = useToast()
   const confirmation = useSavedSummary()
@@ -66,7 +70,9 @@ function GroupSettings({ db, user, group }: SettingsProps) {
 
   const back = organizerGroupPath(group.id, 'gerir')
   const errors = validarDefinicoes(db, group, form)
+  // A descrição mostra o erro logo (contador de carateres); os restantes só depois de tentar gravar.
   const shown = (field: CampoDefinicoes) => (tried || field === 'description' ? errors[field] : undefined)
+  // Compara com o último estado gravado para saber se há alterações.
   const dirty = JSON.stringify(form) !== JSON.stringify(saved)
   const headquartersOptions = db.locations
     .filter((location) => ['edificios', 'salas', 'bibliotecas', 'servicos', 'estudo'].includes(location.category))
@@ -77,8 +83,10 @@ function GroupSettings({ db, user, group }: SettingsProps) {
 
   const pickLogo = async (event: ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0]
+    // Limpa o input para poder escolher o mesmo ficheiro outra vez.
     event.target.value = ''
     if (!file) return
+    // Valida o tipo e o tamanho antes de ler a imagem.
     const problem = erroDoLogo(file)
     if (problem) {
       setLogoError(problem)
@@ -101,6 +109,7 @@ function GroupSettings({ db, user, group }: SettingsProps) {
       toast.info('Corrige os campos assinalados antes de guardar.')
       return
     }
+    // Nada mudou: não grava.
     if (!dirty) {
       toast.info('Não há alterações para guardar.')
       return
@@ -108,6 +117,7 @@ function GroupSettings({ db, user, group }: SettingsProps) {
     setBusy(true)
     try {
       const updated = await guardarDefinicoes(user.id, group.id, form)
+      // O gravado passa a ser a nova referência para detetar alterações.
       const next = definicoesDoGrupo(updated)
       setForm(next)
       setSaved(next)
@@ -126,6 +136,7 @@ function GroupSettings({ db, user, group }: SettingsProps) {
     }
   }
 
+  // Iniciais calculadas do nome escrito, para a pré-visualização.
   const initials = form.name.trim() ? iniciaisDoGrupo(form.name) : group.initials
 
   return (
@@ -301,6 +312,7 @@ function GroupSettings({ db, user, group }: SettingsProps) {
   )
 }
 
+/** Página de definições de um grupo gerido. */
 function EditGroupPage() {
   const { groupId = '' } = useParams()
   const { user: sessionUser } = useSession()
@@ -309,6 +321,7 @@ function EditGroupPage() {
   const group = db && user ? grupoGerido(db, user, groupId) : null
   useDocumentTitle(group ? `Editar · ${group.name}` : 'Editar grupo e definições')
 
+  // Enquanto os dados não estão prontos, mostra o erro ou a mensagem de carregamento.
   if (error) return <p className="group-settings__muted">Não foi possível carregar o grupo: {error}</p>
   if (!db || !user) return <p className="group-settings__muted">A carregar…</p>
   if (!group) return <NotFoundPage />

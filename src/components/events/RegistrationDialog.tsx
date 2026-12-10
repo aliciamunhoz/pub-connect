@@ -5,14 +5,17 @@ import Modal from '../ui/Modal'
 import { formatDate, formatTime } from '../../utils/format'
 import type { RegistrationResult } from './useEventRegistration'
 
+/** `result` a `null` fecha o diálogo. */
 export type RegistrationDialogProps = {
   result: RegistrationResult | null
   onClose: () => void
 }
 
+/** Destinos dos botões do diálogo. */
 const AGENDA_PATH = '/estudante/agenda'
 const PARTICIPATIONS_PATH = '/estudante/participacoes'
 
+/** Confirma a inscrição (ou a entrada na lista de espera) e sugere os próximos passos. */
 function RegistrationDialog({ result, onClose }: RegistrationDialogProps) {
   const navigate = useNavigate()
   const { pathname } = useLocation()
@@ -23,6 +26,7 @@ function RegistrationDialog({ result, onClose }: RegistrationDialogProps) {
 
   const goTo = (path: string) => {
     onClose()
+    // Se já está nessa página, basta fechar o modal.
     if (pathname !== path) navigate(path)
   }
 

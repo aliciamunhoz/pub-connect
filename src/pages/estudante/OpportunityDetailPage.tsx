@@ -13,6 +13,7 @@ import { formatDate } from '../../utils/format'
 import NotFoundPage from '../NotFoundPage'
 import './OpportunityDetailPage.css'
 
+/** Detalhe de uma oportunidade, com guardar e candidatar. */
 function OpportunityDetailPage() {
   const { opportunityId = '' } = useParams()
   const { user } = useSession()
@@ -21,6 +22,7 @@ function OpportunityDetailPage() {
   const opportunity = db ? oportunidadeParaEstudante(db, opportunityId) : null
   useDocumentTitle(opportunity?.title ?? (db ? 'Página não encontrada' : 'Detalhe da oportunidade'))
 
+  // Enquanto os dados não estão prontos, mostra o erro ou a mensagem de carregamento.
   if (error) return <p className="opportunity-detail__muted">Não foi possível carregar a oportunidade: {error}</p>
   if (!db || !user) return <p className="opportunity-detail__muted">A carregar…</p>
   if (!opportunity) return <NotFoundPage />
@@ -28,8 +30,10 @@ function OpportunityDetailPage() {
   const isSaved = opportunity.savedBy.includes(user.id)
   const applied = opportunity.appliedBy?.includes(user.id)
   const open = isOpen(opportunity)
+  // Aviso de prazo próximo; `null` quando ainda falta muito.
   const urgency = deadlineLabel(opportunity)
   const { details } = opportunity
+  // Linhas do resumo; as que não têm valor ficam de fora.
   const summary = [
     { label: 'Tipo', value: details.kind ?? opportunity.typeLabel },
     { label: 'Duração', value: details.duration },

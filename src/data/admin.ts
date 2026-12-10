@@ -28,6 +28,7 @@ import {
   uniqueId,
 } from './utils'
 
+/** Aprova um evento pendente: publica-o na agenda e avisa quem o criou. Só para administradores. */
 export async function aprovarEvento(userId: string, eventId: string): Promise<AcademicEvent> {
   const db = await loadDb()
   requireRole(db, userId, ['admin'])
@@ -44,6 +45,7 @@ export async function aprovarEvento(userId: string, eventId: string): Promise<Ac
   return event
 }
 
+/** Dados do formulário de nova oportunidade. `notificarInteresse` avisa os estudantes com esse interesse. */
 export type NovaOportunidade = {
   title: string
   type: OpportunityType
@@ -60,8 +62,10 @@ export type NovaOportunidade = {
   rascunho?: boolean
 }
 
+/** Resultado de publicar: a oportunidade criada e quantos estudantes foram avisados. */
 export type OportunidadePublicada = { opportunity: Opportunity; notified: number }
 
+/** Cria uma oportunidade (ou rascunho) e, se publicada, avisa os estudantes ativos com o interesse escolhido. */
 export async function publicarOportunidade(userId: string, input: NovaOportunidade): Promise<OportunidadePublicada> {
   const db = await loadDb()
   requireRole(db, userId, ['admin'])
@@ -111,6 +115,9 @@ export async function publicarOportunidade(userId: string, input: NovaOportunida
   return { opportunity, notified }
 }
 
+/**
+ * Público de uma notificação em massa: todos, só estudantes, um curso, um perfil, inscritos de um evento, membros de um grupo ou interessados num tema.
+ */
 export type Audiencia =
   | { kind: 'todos' }
   | { kind: 'estudantes' }
@@ -120,6 +127,7 @@ export type Audiencia =
   | { kind: 'curso'; course: string }
   | { kind: 'papel'; role: Role }
 
+/** Dados de uma notificação em massa. Sem `sendAt`, é enviada de imediato. */
 export type NovaNotificacao = {
   title: string
   message?: string
@@ -130,14 +138,17 @@ export type NovaNotificacao = {
   link?: LinkTarget | null
 }
 
+/** Rótulos no plural, usados para descrever o público nas notificações. */
 const ROLE_PLURAL: Record<Role, string> = {
   estudante: 'Estudantes',
   organizador: 'Organizadores',
   admin: 'Administradores',
 }
 
+/** Estados que contam como inscrição ativa num evento. */
 const INSCRICAO_ATIVA: RegistrationStatus[] = ['pendente', 'confirmada', 'lista-espera']
 
+/** Estudantes ativos com um interesse que ainda não estão inscritos no evento. Usado para divulgar eventos. */
 export function interessadosPorConvidar(db: AppData, event: AcademicEvent, interest: string): User[] {
   const registered = new Set(
     db.registrations
@@ -149,7 +160,12 @@ export function interessadosPorConvidar(db: AppData, event: AcademicEvent, inter
   )
 }
 
+/**
+ * Converte um público na lista de destinatários e num rótulo legível.
+ * Organizadores só podem notificar inscritos e interessados dos seus eventos e membros dos seus grupos; o administrador pode notificar qualquer público.
+ */
 export function resolveAudience(db: AppData, sender: User, audience: Audiencia): { users: User[]; label: string } {
+  // Um organizador só pode notificar quem está ligado aos seus eventos ou grupos.
   if (sender.role === 'organizador') {
     const denied = 'Só podes enviar notificações aos inscritos dos teus eventos e aos membros dos teus grupos.'
     if (audience.kind === 'inscritos') {
@@ -158,6 +174,7 @@ export function resolveAudience(db: AppData, sender: User, audience: Audiencia):
     } else if (audience.kind === 'membros') {
       const group = db.groups.find((g) => g.id === audience.groupId)
       if (!group || group.managerId !== sender.id) throw new Error(denied)
+    // Divulgação: o interesse tem de ser um dos interesses do próprio evento.
     } else if (audience.kind === 'interesse' && audience.eventId) {
       const event = db.events.find((e) => e.id === audience.eventId)
       if (!event || event.createdBy !== sender.id || !event.interests?.includes(audience.interest)) throw new Error(denied)
@@ -166,6 +183,7 @@ export function resolveAudience(db: AppData, sender: User, audience: Audiencia):
     }
   }
 
+  // Converte o público na lista de destinatários (só contas ativas).
   switch (audience.kind) {
     case 'todos':
       return { users: db.users.filter((u) => u.status === 'ativo'), label: 'Todos' }
@@ -173,6 +191,7 @@ export function resolveAudience(db: AppData, sender: User, audience: Audiencia):
       return { users: db.users.filter((u) => u.role === 'estudante' && u.status === 'ativo'), label: 'Todos os estudantes' }
     case 'inscritos': {
       if (!db.events.some((e) => e.id === audience.eventId)) throw new Error('Evento não encontrado.')
+      // Por defeito, notifica os confirmados e os pendentes.
       const statuses: RegistrationStatus[] = audience.statuses ?? ['confirmada', 'pendente']
       const ids = new Set(
         db.registrations
@@ -191,6 +210,7 @@ export function resolveAudience(db: AppData, sender: User, audience: Audiencia):
       if (audience.eventId) {
         const event = db.events.find((e) => e.id === audience.eventId)
         if (!event) throw new Error('Evento não encontrado.')
+        // Divulgação de um evento: só os interessados que ainda não se inscreveram.
         return { users: interessadosPorConvidar(db, event, audience.interest), label: `Interesse: ${audience.interest}` }
       }
       return {
@@ -211,6 +231,9 @@ export function resolveAudience(db: AppData, sender: User, audience: Audiencia):
   }
 }
 
+/**
+ * Cria um envio em massa e entrega uma notificação a cada destinatário. Se `sendAt` for no futuro, fica agendado.
+ */
 export async function enviarNotificacao(userId: string, input: NovaNotificacao): Promise<Broadcast> {
   const db = await loadDb()
   const sender = requireRole(db, userId, ['admin', 'organizador'])
@@ -221,6 +244,7 @@ export async function enviarNotificacao(userId: string, input: NovaNotificacao):
   if (users.length === 0) throw new Error('Não há destinatários para esta notificação.')
 
   const sendAt = input.sendAt ?? now()
+  // Com data futura fica agendado; as notificações só são criadas quando for enviado.
   const scheduled = sendAt > now()
   const typeLabel = BROADCAST_TYPE_LABELS[input.type]
 
@@ -241,6 +265,7 @@ export async function enviarNotificacao(userId: string, input: NovaNotificacao):
   }
 
   db.broadcasts.push(broadcast)
+  // Envio imediato: cria uma notificação para cada destinatário.
   if (!scheduled) {
     for (const user of users) {
       const notification = pushNotification(db, user.id, title, input.type, typeLabel, broadcast.link)
@@ -252,6 +277,7 @@ export async function enviarNotificacao(userId: string, input: NovaNotificacao):
   return broadcast
 }
 
+/** Dados do formulário de local do mapa. `x` e `y` são a posição do ponto em percentagem. */
 export type NovoLocal = {
   name: string
   category: LocationCategory
@@ -279,16 +305,19 @@ export type NovoLocal = {
   rascunho?: boolean
 }
 
+/** Coordenadas do mapa têm de estar entre 0 e 100 (percentagem). */
 function inRange(value: number) {
   return Number.isFinite(value) && value >= 0 && value <= 100
 }
 
+/** Procura outro local com o mesmo código (ex.: B1.02), para impedir códigos repetidos. */
 export function localComCodigo(db: AppData, code: string, ignoreId?: string): CampusLocation | undefined {
   const normalized = code.trim().toLowerCase()
   if (!normalized) return undefined
   return db.locations.find((item) => item.id !== ignoreId && item.code?.toLowerCase() === normalized)
 }
 
+/** Adiciona um local ao mapa do campus. Só para administradores; valida nome e código únicos. */
 export async function adicionarLocal(userId: string, input: NovoLocal): Promise<CampusLocation> {
   const db = await loadDb()
   requireRole(db, userId, ['admin'])
@@ -346,6 +375,7 @@ export async function adicionarLocal(userId: string, input: NovoLocal): Promise<
   return location
 }
 
+/** Edita um local. Se o ponto mudar de sítio, o retângulo e as partes do edifício (`shape`) deslocam-se com ele. */
 export async function editarLocal(userId: string, locationId: string, input: NovoLocal): Promise<CampusLocation> {
   const db = await loadDb()
   requireRole(db, userId, ['admin'])
@@ -365,8 +395,10 @@ export async function editarLocal(userId: string, locationId: string, input: Nov
   if (input.parentId && !parent) throw new Error('Edifício não encontrado.')
   if (parent?.id === locationId) throw new Error('Um local não pode estar dentro de si próprio.')
 
+  // Quanto o ponto se moveu: o desenho do edifício acompanha o ponto.
   const dx = input.x - location.x
   const dy = input.y - location.y
+  // Mantém cada retângulo dentro dos limites do mapa (0–100%).
   const clamp = (value: number, size: number) => Math.min(Math.max(value, 0), 100 - size)
   const shift = (area: MapArea): MapArea => ({
     ...area,
@@ -379,6 +411,7 @@ export async function editarLocal(userId: string, locationId: string, input: Nov
     name,
     category: input.category,
     categoryLabel: LOCATION_CATEGORY_LABELS[input.category],
+    // Campos de texto vazios mantêm o valor anterior, em vez de apagar a informação.
     building: input.building?.trim() || (parent ? null : location.building),
     hours: input.hours?.trim() || location.hours,
     info: input.info?.length ? input.info : location.info,

@@ -32,12 +32,18 @@ import type { AppData, BroadcastChannel, User } from '../../types'
 import '../../components/admin/UserForm.css'
 import '../admin/NotificationsPage.css'
 
+/** Id do input de cada campo, usado para focar o primeiro erro. */
 const fieldId = (field: CampoNotificacaoOrg) => `notificacao-org-${field}`
 
+/** Escolhe o texto no singular ou no plural. */
 function plural(count: number, one: string, many: string) {
+  // `{n}` é substituído pelo número formatado.
   return count === 1 ? one : many.replace('{n}', numero(count))
 }
 
+/**
+ * Formulário de notificação do organizador para inscritos, membros ou interessados. Pode chegar pré-preenchido com `?evento=` para divulgar um evento.
+ */
 function CreateNotificationForm({ db, sender }: { db: AppData; sender: User }) {
   const navigate = useNavigate()
   const toast = useToast()
@@ -55,16 +61,20 @@ function CreateNotificationForm({ db, sender }: { db: AppData; sender: User }) {
     setForm((current) => ({ ...current, [key]: value }))
   const blur = (field: CampoNotificacaoOrg) => () => setTouched((current) => ({ ...current, [field]: true }))
 
+  // Públicos possíveis: os grupos que gere, os inscritos dos seus eventos e os interessados.
   const destinations = destinosDoOrganizador(db, sender, form.filter)
   const destination = destinations.find((item) => item.value === form.recipients)
   const isGroup = destination?.kind === 'grupo'
   const isInterest = destination?.kind === 'interesse'
+  // Quantas pessoas vão receber, atualizado a cada alteração.
   const reach = alcanceOrg(db, sender, form)
   const scheduled = form.when === 'agendar' && !!form.sendAt
   const channelLabel = CANAIS.find((item) => item.value === form.channel)?.label.toLowerCase() ?? ''
   const titleLength = form.title.trim().length
+  // Nome mostrado como remetente.
   const source = sender.role === 'estudante' ? sender.name : sender.entity
 
+  // Frase do público para o modal de confirmação.
   const audienceText = !destination
     ? plural(reach, '1 utilizador', '{n} utilizadores')
     : isGroup
@@ -90,10 +100,12 @@ function CreateNotificationForm({ db, sender }: { db: AppData; sender: User }) {
       toast.info('Corrige os campos assinalados antes de enviar.')
       return
     }
+    // Não deixa enviar para um público vazio.
     if (reach === 0) {
       toast.info('Não há destinatários com este filtro. Escolhe outro público.')
       return
     }
+    // Tudo certo: pede confirmação antes de enviar.
     setConfirming(true)
   }
 
@@ -301,11 +313,13 @@ function CreateNotificationForm({ db, sender }: { db: AppData; sender: User }) {
   )
 }
 
+/** Página de nova notificação do organizador. */
 function CreateNotificationPage() {
   useDocumentTitle('Nova notificação')
   const { user } = useSession()
   const { db, error } = useDb()
 
+  // Enquanto os dados não estão prontos, mostra o erro ou a mensagem de carregamento.
   if (error) return <p className="user-form__muted">Não foi possível carregar os dados: {error}</p>
   if (!db || !user) return <p className="user-form__muted">A carregar…</p>
 

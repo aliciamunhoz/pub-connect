@@ -8,18 +8,22 @@ import type { AppData, AppNotification, User } from '../../types'
 import { formatRelative, joinMeta } from '../../utils/format'
 import './Home.css'
 
+/** Props do cartão de notificações. */
 export type LatestNotificationsCardProps = {
   db: AppData
   user: User
 }
 
+/** Cartão da página inicial com as últimas notificações e o link para as ver todas. */
 function LatestNotificationsCard({ db, user }: LatestNotificationsCardProps) {
   const navigate = useNavigate()
   const notifications = ultimasNotificacoes(db, user.id)
   const listPath = `/${user.role}/notificacoes`
 
   const open = (notification: AppNotification) => {
+    // Marca como lida em segundo plano; uma falha aqui não impede a navegação.
     if (!notification.read) marcarNotificacaoLida(user.id, notification.id).catch(() => undefined)
+    // Abre o destino da notificação ou, sem destino, a lista completa.
     navigate(notification.link ? linkTargetPath(user.role, notification.link) : listPath)
   }
 

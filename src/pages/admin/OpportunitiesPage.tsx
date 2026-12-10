@@ -22,6 +22,7 @@ import type { Opportunity } from '../../types'
 import { formatDate } from '../../utils/format'
 import './EventsPage.css'
 
+/** Lista de oportunidades do administrador, com arquivo e reativação. */
 function AdminOpportunitiesPage() {
   useDocumentTitle('Oportunidades')
   const { user } = useSession()
@@ -30,6 +31,7 @@ function AdminOpportunitiesPage() {
   const [params, setParams] = useSearchParams()
   const [busy, setBusy] = useState<string | null>(null)
 
+  // Filtros vêm do URL, para o link e o botão "voltar" manterem o estado.
   const typeParam = params.get('tipo')
   const type: OpportunityFilter = isOpportunityFilter(typeParam) ? typeParam : 'todas'
   const query = params.get('q') ?? ''
@@ -38,6 +40,7 @@ function AdminOpportunitiesPage() {
     const merged = new URLSearchParams(params)
     const nextType = next.tipo ?? type
     const nextQuery = next.q ?? query
+    // Valores por defeito saem do URL; os filtros substituem a entrada do histórico em vez de criar uma nova.
     if (nextType === 'todas') merged.delete('tipo')
     else merged.set('tipo', nextType)
     if (nextQuery) merged.set('q', nextQuery)
@@ -45,9 +48,11 @@ function AdminOpportunitiesPage() {
     setParams(merged, { replace: true })
   }
 
+  // Enquanto os dados não estão prontos, mostra o erro ou a mensagem de carregamento.
   if (error) return <p className="admin-events__muted">Não foi possível carregar as oportunidades: {error}</p>
   if (!db || !user) return <p className="admin-events__muted">A carregar…</p>
 
+  // Atuais primeiro (por prazo), arquivadas no fim.
   const rows = filtrarOportunidades(oportunidadesDoAdmin(db), type, query)
 
   const changeStatus = async (item: Opportunity, status: 'ativa' | 'arquivada') => {

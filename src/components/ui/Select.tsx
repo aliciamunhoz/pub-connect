@@ -4,16 +4,20 @@ import Field from './Field'
 import { controlAria } from './fieldProps'
 import type { FieldBaseProps } from './fieldProps'
 
+/** Opção do select. */
 export type SelectOption = { value: string; label: string }
 
+/** Props do select com rótulo, dica e erro. */
 export type SelectProps = Omit<SelectHTMLAttributes<HTMLSelectElement>, 'children'> &
   FieldBaseProps & {
     options: SelectOption[]
     placeholder?: string
   }
 
+/** Select com rótulo, dica e mensagem de erro acessíveis. */
 function Select({ label, error, hint, id, className, required, options, placeholder, ...rest }: SelectProps) {
   const autoId = useId()
+  // Sem `id` usa um gerado pelo React, para o label ficar sempre ligado ao select.
   const fieldId = id ?? autoId
 
   return (

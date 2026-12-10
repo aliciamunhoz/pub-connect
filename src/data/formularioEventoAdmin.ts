@@ -6,6 +6,9 @@ import { loadDb, saveDb } from './store'
 import { EVENT_TYPE_LABELS, pushNotification, requireRole, uniqueId } from './utils'
 import { formatDate, formatTime } from '../utils/format'
 
+/**
+ * Formulário de evento do administrador (mais completo do que o do organizador: organizador, público-alvo, prazo de inscrição, …).
+ */
 export type EventoAdminForm = {
   type: EventType | ''
   organizer: string
@@ -23,6 +26,7 @@ export type EventoAdminForm = {
   notify: boolean
 }
 
+/** Campos validados no formulário do administrador. */
 export type CampoEventoAdmin =
   | 'type'
   | 'organizer'
@@ -35,8 +39,10 @@ export type CampoEventoAdmin =
   | 'capacity'
   | 'deadline'
 
+/** Mensagem de erro por campo. */
 export type ErrosEventoAdmin = Partial<Record<CampoEventoAdmin, string>>
 
+/** Campos obrigatórios para publicar. */
 export const CAMPOS_EVENTO_ADMIN: CampoEventoAdmin[] = [
   'type',
   'organizer',
@@ -50,14 +56,19 @@ export const CAMPOS_EVENTO_ADMIN: CampoEventoAdmin[] = [
   'deadline',
 ]
 
+/** Campos validados ao guardar um rascunho. */
 export const CAMPOS_RASCUNHO_ADMIN: CampoEventoAdmin[] = ['type', 'organizer', 'title', 'date', 'start', 'end', 'deadline']
 
+/** Opção do público-alvo que substitui a escolha de cursos individuais. */
 export const TODOS_OS_CURSOS_EVENTO = 'Todos os cursos'
 
+/** Cursos que podem ser escolhidos individualmente no público-alvo. */
 const CURSOS_EVENTO = ['Eng. Informática', 'Gestão']
 
+/** Chips do público-alvo. */
 export const PUBLICO_EVENTO = [TODOS_OS_CURSOS_EVENTO, ...CURSOS_EVENTO, 'Estudantes internacionais', 'Docentes']
 
+/** Interesse associado a cada tipo, usado para avisar estudantes interessados. */
 const INTERESSE_POR_TIPO: Record<EventType, string> = {
   workshop: 'Tecnologia',
   palestra: 'Empreendedorismo',
@@ -67,10 +78,13 @@ const INTERESSE_POR_TIPO: Record<EventType, string> = {
   desportiva: 'Desporto',
 }
 
+/** Categorias de local que podem receber eventos. */
 const LOCAL_CATEGORIES = ['edificios', 'salas', 'bibliotecas', 'estudo', 'cantinas']
 
+/** Estados de inscrição que contam como ativos. */
 const ACTIVE: Registration['status'][] = ['pendente', 'confirmada', 'lista-espera']
 
+/** Formulário vazio para um novo evento. */
 export function formularioEventoAdminVazio(): EventoAdminForm {
   return {
     type: '',
@@ -90,6 +104,7 @@ export function formularioEventoAdminVazio(): EventoAdminForm {
   }
 }
 
+/** Preenche o formulário a partir de um evento existente. */
 export function formularioDoEventoAdmin(event: AcademicEvent): EventoAdminForm {
   return {
     type: event.type,
@@ -109,6 +124,7 @@ export function formularioDoEventoAdmin(event: AcademicEvent): EventoAdminForm {
   }
 }
 
+/** Liga ou desliga um chip do público-alvo. "Todos os cursos" e os cursos individuais excluem-se mutuamente. */
 export function alternarPublicoEvento(current: string[], option: string): string[] {
   if (current.includes(option)) return current.filter((item) => item !== option)
   if (option === TODOS_OS_CURSOS_EVENTO) return [...current.filter((item) => !CURSOS_EVENTO.includes(item)), option]
@@ -116,6 +132,7 @@ export function alternarPublicoEvento(current: string[], option: string): string
   return [...current, option]
 }
 
+/** Entidades que podem organizar eventos, ordenadas alfabeticamente. */
 export function organizadoresDisponiveis(db: AppData): string[] {
   const names = new Set<string>()
   for (const user of db.users) if (user.role === 'organizador' && user.status === 'ativo') names.add(user.entity)
@@ -124,21 +141,27 @@ export function organizadoresDisponiveis(db: AppData): string[] {
   return [...names].filter(Boolean).sort((a, b) => a.localeCompare(b, 'pt'))
 }
 
+/** Locais do mapa que podem receber eventos, para o select. */
 export function locaisParaEventos(db: AppData): { value: string; label: string }[] {
   return db.locations
     .filter((location) => LOCAL_CATEGORIES.includes(location.category))
     .map((location) => ({ value: location.id, label: location.name }))
 }
 
+/** Interesse usado para avisar estudantes: o do evento, se existir, senão o associado ao tipo. */
 export function interesseDoEvento(form: EventoAdminForm, event?: AcademicEvent): string {
   if (event?.interests?.length && (!form.type || form.type === event.type)) return event.interests[0]
   return form.type ? INTERESSE_POR_TIPO[form.type] : ''
 }
 
+/** Quantos estudantes têm esse interesse. */
 export function contagemInteressados(db: AppData, interest: string): number {
   return interessadosEm(db, interest)
 }
 
+/**
+ * Valida o formulário do administrador, incluindo datas no futuro, prazo de inscrição antes do evento e local livre.
+ */
 export function validarEventoAdmin(
   db: AppData,
   form: EventoAdminForm,
@@ -190,6 +213,7 @@ export function validarEventoAdmin(
   return errors
 }
 
+/** Linha de resumo da pré-visualização (data, hora, local e vagas). */
 export function metaDoEventoAdmin(db: AppData, form: EventoAdminForm, registered = 0): string {
   const capacity = form.capacity.trim()
   return [
@@ -200,6 +224,7 @@ export function metaDoEventoAdmin(db: AppData, form: EventoAdminForm, registered
   ].join(' · ')
 }
 
+/** Converte o formulário (texto) nos campos do evento. */
 function camposDoFormulario(db: AppData, form: EventoAdminForm, interest: string) {
   if (!form.type) throw new Error('Escolhe o tipo de evento.')
   const capacity = Number(form.capacity)
@@ -221,6 +246,7 @@ function camposDoFormulario(db: AppData, form: EventoAdminForm, interest: string
   }
 }
 
+/** Envia uma recomendação aos estudantes com o interesse, exceto os de `skip`. Devolve quantos foram avisados. */
 function avisarInteressados(db: AppData, event: AcademicEvent, interest: string, skip: Set<string>): number {
   let notified = 0
   for (const user of db.users) {
@@ -235,12 +261,15 @@ function avisarInteressados(db: AppData, event: AcademicEvent, interest: string,
   return notified
 }
 
+/** Garante que quem faz a ação é administrador. */
 function exigirAdmin(db: AppData, userId: string): User {
   return requireRole(db, userId, ['admin'])
 }
 
+/** Resultado de criar ou editar: o evento, inscritos avisados e interessados avisados. */
 export type ResultadoEventoAdmin = { event: AcademicEvent; alerted: number; notified: number }
 
+/** Cria um evento (publicado ou rascunho). Se publicado, avisa os estudantes interessados. */
 export async function criarEventoAdmin(
   adminId: string,
   form: EventoAdminForm,
@@ -250,8 +279,10 @@ export async function criarEventoAdmin(
   const db = await loadDb()
   const admin = exigirAdmin(db, adminId)
   const errors = validarEventoAdmin(db, form)
+  // Um rascunho exige menos campos do que um evento publicado.
   const required = rascunho ? CAMPOS_RASCUNHO_ADMIN : CAMPOS_EVENTO_ADMIN
   const first = required.map((field) => errors[field]).find(Boolean)
+  // Mostra só o primeiro erro, sem o prefixo "Erro:" usado nos campos.
   if (first) throw new Error(first.replace(/^Erro: /, ''))
 
   const interest = interesseDoEvento(form)
@@ -260,6 +291,7 @@ export async function criarEventoAdmin(
     id: uniqueId(form.title, db.events),
     createdBy: admin.id,
     status: rascunho ? 'rascunho' : 'publicado',
+    // Valores iniciais de um evento novo: sem inscritos, gratuito e com certificado.
     registered: 0,
     capacityUnit: 'vagas',
     pendingValidation: 0,
@@ -270,15 +302,18 @@ export async function criarEventoAdmin(
     reminder24h: true,
   }
   if (cover) event.cover = cover
+  // Remove campos opcionais vazios, para não guardar `undefined` no JSON.
   if (!event.endTime) delete event.endTime
   if (!event.registrationDeadline) delete event.registrationDeadline
 
   db.events.push(event)
+  // Só avisa interessados quando publica e se o administrador o pediu.
   const notified = !rascunho && form.notify && interest ? avisarInteressados(db, event, interest, new Set()) : 0
   saveDb(db)
   return { event, alerted: 0, notified }
 }
 
+/** Ids dos utilizadores com inscrição ativa, para avisar de alterações. */
 export function inscritosAAvisar(db: AppData, eventId: string): string[] {
   return [
     ...new Set(
@@ -287,6 +322,7 @@ export function inscritosAAvisar(db: AppData, eventId: string): string[] {
   ]
 }
 
+/** Guarda a edição de um evento pelo administrador e avisa os inscritos e, se pedido no formulário, os interessados. */
 export async function editarEventoAdmin(
   adminId: string,
   eventId: string,
@@ -297,6 +333,7 @@ export async function editarEventoAdmin(
   exigirAdmin(db, adminId)
   const event = db.events.find((item) => item.id === eventId)
   if (!event) throw new Error('Evento não encontrado.')
+  // Eventos que já terminaram ou foram cancelados ficam só de leitura.
   if (['cancelado', 'concluido'].includes(event.status)) throw new Error('Este evento já não pode ser editado.')
   const errors = validarEventoAdmin(db, form, event)
   const required = event.status === 'rascunho' ? CAMPOS_RASCUNHO_ADMIN : CAMPOS_EVENTO_ADMIN
@@ -312,6 +349,7 @@ export async function editarEventoAdmin(
 
   let alerted = 0
   let notified = 0
+  // Num evento publicado, os inscritos são sempre avisados da alteração.
   if (event.status === 'publicado') {
     const recipients = inscritosAAvisar(db, event.id)
     const when = `${formatDate(event.date)} às ${formatTime(event.date)}`
@@ -326,6 +364,7 @@ export async function editarEventoAdmin(
       )
     }
     alerted = recipients.length
+    // Os interessados avisados excluem quem já está inscrito, para ninguém receber duas notificações.
     if (form.notify && interest) notified = avisarInteressados(db, event, interest, new Set(recipients))
   }
 

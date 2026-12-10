@@ -5,6 +5,7 @@ import Modal from '../ui/Modal'
 import type { User } from '../../types'
 import './AdminModals.css'
 
+/** `user` a `null` fecha o modal. */
 export type DeactivateUserModalProps = {
   user: User | null
   busy: boolean
@@ -12,10 +13,12 @@ export type DeactivateUserModalProps = {
   onConfirm: (user: User) => void
 }
 
+/** Pede confirmação antes de desativar uma conta. */
 function DeactivateUserModal({ user, busy, onClose, onConfirm }: DeactivateUserModalProps) {
   const [notify, setNotify] = useState(true)
   const [shown, setShown] = useState<string | null>(null)
 
+  // Ao abrir para outro utilizador, volta a ativar o aviso.
   if ((user?.id ?? null) !== shown) {
     setShown(user?.id ?? null)
     setNotify(true)

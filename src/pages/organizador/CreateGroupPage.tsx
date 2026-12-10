@@ -47,8 +47,10 @@ import NotFoundPage from '../NotFoundPage'
 import './CreateEventPage.css'
 import './CreateGroupPage.css'
 
+/** Campos que já perderam o foco (para mostrar os erros). */
 type Touched = Partial<Record<CampoGrupo, boolean>>
 
+/** Com `draft` continua um rascunho; `submittedGroup` mostra a confirmação de submissão. */
 type GroupFormProps = {
   db: AppData
   user: User
@@ -56,21 +58,28 @@ type GroupFormProps = {
   submittedGroup: Group | null
 }
 
+/** Página dos grupos do organizador. */
 const GROUPS_PATH = '/organizador/grupos'
 
+/** Id do input de cada campo, usado para focar o primeiro erro. */
 const fieldId = (field: CampoGrupo) => `grupo-${field}`
 
+/** Foca o primeiro campo da lista que tenha erro. */
 function focusFirst(errors: ErrosGrupo, fields: CampoGrupo[]) {
   const first = fields.find((field) => errors[field])
+  // Leva o foco ao primeiro campo com erro, pela ordem do formulário.
   if (first) document.getElementById(fieldId(first))?.focus()
 }
 
+/** Texto dos membros na pré-visualização, ex.: "3 de 20 membros". */
 function membersPreview(count: number, limit: string) {
   const max = Number(limit)
+  // Com limite válido mostra "N de M membros".
   if (limit.trim() && Number.isInteger(max) && max > 0) return `${count} de ${max} membros`
   return count === 1 ? '1 membro' : `${count} membros`
 }
 
+/** Pré-visualização do cartão do grupo. */
 function GroupPreview({ db, form }: { db: AppData; form: GrupoForm }) {
   const name = form.name.trim()
   const location = db.locations.find((item) => item.id === form.locationId)
@@ -92,6 +101,7 @@ function GroupPreview({ db, form }: { db: AppData; form: GrupoForm }) {
   )
 }
 
+/** Formulário de novo grupo: dados, horário, sala, convites e regras de adesão. */
 function GroupForm({ db, user, draft, submittedGroup }: GroupFormProps) {
   const navigate = useNavigate()
   const toast = useToast()
@@ -108,6 +118,7 @@ function GroupForm({ db, user, draft, submittedGroup }: GroupFormProps) {
   const [query, setQuery] = useState('')
 
   const errors = validarGrupo(db, form, draft?.id ?? submittedGroup?.id)
+  // Erros visíveis depois de tentar gravar: todos ao submeter, só os mínimos num rascunho.
   const visibleFields = submitted === 'submeter' ? CAMPOS_GRUPO : submitted === 'rascunho' ? CAMPOS_RASCUNHO_GRUPO : []
   const shown = (field: CampoGrupo) => (touched[field] || visibleFields.includes(field) ? errors[field] : undefined)
   const checklist = checklistGrupo(errors)
@@ -117,11 +128,13 @@ function GroupForm({ db, user, draft, submittedGroup }: GroupFormProps) {
     .filter((location) => ['bibliotecas', 'salas', 'edificios', 'estudo'].includes(location.category))
     .map((location) => ({ value: location.id, label: location.name }))
   const schedule = horarioLabel(form)
+  // Com local e horário válidos, a dica confirma a disponibilidade da sala.
   const locationHint =
     form.locationId && schedule && !errors.locationId
       ? `Sala disponível às ${schedule.charAt(0).toLowerCase()}${schedule.slice(1)}`
       : 'Locais do mapa do campus'
 
+  // Convidados como utilizadores (ignora ids que já não existem).
   const invited = form.invitedIds
     .map((id) => db.users.find((item) => item.id === id))
     .filter((item): item is User => !!item)
@@ -129,6 +142,7 @@ function GroupForm({ db, user, draft, submittedGroup }: GroupFormProps) {
 
   const update = <K extends keyof GrupoForm>(key: K, value: GrupoForm[K]) => {
     setForm((current) => ({ ...current, [key]: value }))
+    // Escolhas em listas e caixas contam logo como tocadas.
     if (['type', 'frequency', 'weekday', 'locationId', 'rulesAccepted'].includes(key)) {
       setTouched((current) => ({ ...current, [key]: true }))
     }
@@ -138,12 +152,14 @@ function GroupForm({ db, user, draft, submittedGroup }: GroupFormProps) {
 
   const addTag = () => {
     const tag = tagDraft.trim()
+    // Ignora etiquetas vazias ou repetidas (sem ligar a maiúsculas).
     if (tag && !form.tags.some((item) => item.toLowerCase() === tag.toLowerCase())) update('tags', [...form.tags, tag])
     setTagDraft('')
     setAddingTag(false)
   }
 
   const tagKeyDown = (event: KeyboardEvent<HTMLInputElement>) => {
+    // Enter adiciona sem submeter o formulário; Esc cancela.
     if (event.key === 'Enter') {
       event.preventDefault()
       addTag()
@@ -157,6 +173,7 @@ function GroupForm({ db, user, draft, submittedGroup }: GroupFormProps) {
   const invite = (id: string) => {
     update('invitedIds', [...form.invitedIds, id])
     setQuery('')
+    // Limpa a pesquisa e volta ao campo, para convidar o próximo.
     document.getElementById(searchId)?.focus()
   }
 
@@ -175,6 +192,7 @@ function GroupForm({ db, user, draft, submittedGroup }: GroupFormProps) {
     setBusy(true)
     try {
       const rascunho = mode === 'rascunho'
+      // Continua o rascunho aberto ou cria um grupo novo.
       const saved = draft
         ? await atualizarRascunhoGrupo(user.id, draft.id, form, rascunho)
         : await criarGrupo(user.id, form, rascunho)
@@ -186,8 +204,10 @@ function GroupForm({ db, user, draft, submittedGroup }: GroupFormProps) {
           summary: resumoGrupo(db, saved),
           closeLabel: 'Continuar a editar',
         })
+        // Um rascunho novo passa a ter URL próprio, para continuar mais tarde.
         if (!draft) navigate(`/organizador/grupos/novo?rascunho=${encodeURIComponent(saved.id)}`, { replace: true })
       } else {
+        // Ao submeter, a página mostra a confirmação (id no estado da navegação).
         navigate('/organizador/grupos/novo', { replace: true, state: { submetido: saved.id } })
       }
     } catch (err) {
@@ -591,11 +611,13 @@ function GroupForm({ db, user, draft, submittedGroup }: GroupFormProps) {
   )
 }
 
+/** Página de novo grupo ou de continuação de um rascunho. */
 function CreateGroupPage() {
   const [params] = useSearchParams()
   const location = useLocation()
   const { user: sessionUser } = useSession()
   const { db, error } = useDb()
+  // `?rascunho=id` abre um rascunho do próprio organizador para continuar.
   const draftId = params.get('rascunho')
   const user = db && sessionUser ? (db.users.find((item) => item.id === sessionUser.id) ?? sessionUser) : null
   const draft = db && user && draftId ? rascunhoGrupoDe(db, user, draftId) : null
@@ -603,10 +625,12 @@ function CreateGroupPage() {
   const submittedGroup = db && submittedId ? (db.groups.find((item) => item.id === submittedId) ?? null) : null
   useDocumentTitle('Criar grupo de estudo')
 
+  // Enquanto os dados não estão prontos, mostra o erro ou a mensagem de carregamento.
   if (error) return <p className="create-event__muted">Não foi possível carregar os dados: {error}</p>
   if (!db || !user) return <p className="create-event__muted">A carregar…</p>
   if (draftId && !draft) return <NotFoundPage />
 
+  // A `key` reinicia o formulário ao trocar de rascunho.
   return <GroupForm key={draft?.id ?? 'novo'} db={db} user={user} draft={draft} submittedGroup={submittedGroup} />
 }
 

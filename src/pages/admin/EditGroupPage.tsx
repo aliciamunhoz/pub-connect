@@ -5,6 +5,7 @@ import { useDb } from '../../data/useDb'
 import { useDocumentTitle } from '../../hooks/useDocumentTitle'
 import NotFoundPage from '../NotFoundPage'
 
+/** Página de edição de um grupo pelo administrador. */
 function EditGroupPage() {
   const { groupId = '' } = useParams()
   const { user } = useSession()
@@ -12,6 +13,7 @@ function EditGroupPage() {
   const group = db?.groups.find((item) => item.id === groupId) ?? null
   useDocumentTitle(group ? `Editar · ${group.name}` : 'Editar grupo')
 
+  // Enquanto os dados não estão prontos, mostra o erro ou a mensagem de carregamento.
   if (error) return <p className="user-form__muted">Não foi possível carregar os dados: {error}</p>
   if (!db || !user) return <p className="user-form__muted">A carregar…</p>
   if (!group) return <NotFoundPage />

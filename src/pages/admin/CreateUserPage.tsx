@@ -23,8 +23,10 @@ import { useDocumentTitle } from '../../hooks/useDocumentTitle'
 import type { AppData, User } from '../../types'
 import '../../components/admin/UserForm.css'
 
+/** Props do formulário. */
 type FormProps = { db: AppData; admin: User }
 
+/** Formulário de nova conta: dados, papel, permissões e interesses. */
 function CreateUserForm({ db, admin }: FormProps) {
   const navigate = useNavigate()
   const toast = useToast()
@@ -41,6 +43,7 @@ function CreateUserForm({ db, admin }: FormProps) {
     }
     setBusy(true)
     try {
+      // Depois de criar, abre a lista filtrada pelo email da nova conta.
       const user = await criarUtilizador(admin.id, form)
       navigate(`/admin/utilizadores?q=${encodeURIComponent(user.email)}`)
       saved.show({
@@ -120,11 +123,13 @@ function CreateUserForm({ db, admin }: FormProps) {
   )
 }
 
+/** Página de novo utilizador. */
 function CreateUserPage() {
   useDocumentTitle('Novo utilizador')
   const { user: sessionUser } = useSession()
   const { db, error } = useDb()
 
+  // Enquanto os dados não estão prontos, mostra o erro ou a mensagem de carregamento.
   if (error) return <p className="user-form__muted">Não foi possível carregar os dados: {error}</p>
   if (!db || !sessionUser) return <p className="user-form__muted">A carregar…</p>
 

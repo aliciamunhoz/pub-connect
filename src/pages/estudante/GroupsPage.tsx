@@ -17,6 +17,7 @@ import { linkTargetPath, organizerGroupPath } from '../../routeTable'
 import type { Group } from '../../types'
 import './GroupsPage.css'
 
+/** Lista de grupos com pesquisa, filtros e adesão. */
 function GroupsPage() {
   useDocumentTitle('Grupos e Comunidades')
   const toast = useToast()
@@ -25,9 +26,11 @@ function GroupsPage() {
   const [params, setParams] = useSearchParams()
   const [busy, setBusy] = useState<string | null>(null)
 
+  // Filtros vêm do URL, para o link e o botão "voltar" manterem o estado.
   const typeParam = params.get('tipo')
   const type: GroupFilter = isGroupFilter(typeParam) ? typeParam : 'todos'
   const query = params.get('q') ?? ''
+  // A mesma página serve organizadores e administradores, com o separador "Os meus grupos".
   const staff = user?.role === 'organizador' || user?.role === 'admin'
   const mine = staff && params.get('separador') === 'meus'
 
@@ -35,6 +38,7 @@ function GroupsPage() {
     const merged = new URLSearchParams(params)
     const nextType = next.tipo ?? type
     const nextQuery = next.q ?? query
+    // Escolher um tipo sai de "Os meus grupos".
     const nextMine = next.meus ?? (next.tipo ? false : mine)
     if (nextType === 'todos') merged.delete('tipo')
     else merged.set('tipo', nextType)
@@ -45,14 +49,17 @@ function GroupsPage() {
     setParams(merged, { replace: true })
   }
 
+  // Enquanto os dados não estão prontos, mostra o erro ou a mensagem de carregamento.
   if (error) return <p className="groups__empty">Não foi possível carregar os grupos: {error}</p>
   if (!db || !user) return <p className="groups__empty">A carregar…</p>
 
+  // Grupos geridos ou pedidos pelo utilizador, incluindo pendentes e rascunhos.
   const ownGroups = staff
     ? db.groups.filter((group) => ['ativo', 'pendente', 'rascunho'].includes(group.status) && isOwnGroup(user, group))
     : []
   const groups = filtrarGrupos(mine ? ownGroups : gruposVisiveis(db), mine ? 'todos' : type, query)
   const groupHref = (group: Group) => {
+    // Um rascunho abre o formulário de criação para continuar; um pendente não tem link.
     if (group.status === 'rascunho') return `/organizador/grupos/novo?rascunho=${encodeURIComponent(group.id)}`
     if (group.status !== 'ativo') return undefined
     return linkTargetPath(user.role, { type: 'group', id: group.id })
@@ -96,6 +103,7 @@ function GroupsPage() {
   }
 
   const renderAction = (group: Group) => {
+    // Staff vê ações de gestão; estudantes veem o estado de adesão ou o botão para aderir.
     if (staff) return renderStaffAction(group)
     const membership = estadoNoGrupo(group, user.id)
     if (membership === 'membro') return <Badge tone="success">Membro</Badge>

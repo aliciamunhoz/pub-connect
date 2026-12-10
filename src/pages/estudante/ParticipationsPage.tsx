@@ -18,20 +18,26 @@ import { studentEventPath } from '../../routeTable'
 import { formatDate, formatTime, joinMeta } from '../../utils/format'
 import './ParticipationsPage.css'
 
+/** Separadores da página de participações. */
 type TabValue = 'proximas' | 'historico' | 'certificados'
 
+/** Valores válidos do separador no URL. */
 const TAB_VALUES: TabValue[] = ['proximas', 'historico', 'certificados']
 
+/** Valida o separador lido do URL. */
 function isTab(value: string | null): value is TabValue {
   return TAB_VALUES.includes(value as TabValue)
 }
 
+/** Caminho da página de um certificado. */
 function certificatePath(registrationId: string) {
   return `/estudante/participacoes/${encodeURIComponent(registrationId)}/certificado`
 }
 
+/** Linha secundária de uma participação passada. */
 function historyMeta({ registration, event }: Participacao) {
   const date = formatDate(event.date)
+  // O motivo mais importante ganha: inscrição cancelada ou recusada, evento cancelado, presença.
   if (registration.status === 'cancelada') return joinMeta(date, 'Inscrição cancelada')
   if (registration.status === 'recusada') return joinMeta(date, 'Inscrição recusada')
   if (event.status === 'cancelado') return joinMeta(date, 'Evento cancelado')
@@ -39,6 +45,7 @@ function historyMeta({ registration, event }: Participacao) {
   return joinMeta(date, 'Sem presença registada')
 }
 
+/** Participações do estudante: próximas, histórico e certificados. */
 function ParticipationsPage() {
   useDocumentTitle('As Minhas Participações')
   const navigate = useNavigate()
@@ -52,16 +59,19 @@ function ParticipationsPage() {
   const tabParam = params.get('separador')
   const tab: TabValue = isTab(tabParam) ? tabParam : 'proximas'
 
+  // Enquanto os dados não estão prontos, mostra o erro ou a mensagem de carregamento.
   if (error) return <p className="participations__empty">Não foi possível carregar as participações: {error}</p>
   if (!db || !user) return <p className="participations__empty">A carregar…</p>
 
   const { proximas, historico, certificados } = participacoesDe(db, user.id)
+  // Próximo evento confirmado em que o estudante ainda não confirmou que vai.
   const nextToConfirm = proximas.find(
     ({ registration }) => registration.status === 'confirmada' && !registration.presenceConfirmedAt,
   )
 
   const changeTab = (value: string) => {
     const next = new URLSearchParams(params)
+    // O separador por defeito não fica no URL.
     if (value === 'proximas') next.delete('separador')
     else next.set('separador', value)
     setParams(next, { replace: true })
@@ -84,6 +94,7 @@ function ParticipationsPage() {
     const { event } = toCancel
     setBusy(event.id)
     try {
+      // Cancelar liberta a vaga, ou o lugar na lista de espera.
       await cancelarInscricao(user.id, event.id)
       setToCancel(null)
       toast.success('Inscrição cancelada — a vaga foi libertada')

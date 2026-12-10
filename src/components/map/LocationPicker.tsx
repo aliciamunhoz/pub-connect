@@ -5,6 +5,7 @@ import MapFootprint from './MapFootprint'
 import './CampusMapView.css'
 import './LocationPicker.css'
 
+/** Props do seletor de posição. Com `parentId`, o ponto fica limitado ao edifício. */
 export type LocationPickerProps = {
   id: string
   map: CampusMap
@@ -18,6 +19,7 @@ export type LocationPickerProps = {
   onChange: (x: number, y: number) => void
 }
 
+/** Escolha da posição de um local clicando no mapa ou com as setas do teclado. */
 function LocationPicker({ id, map, areas, parentId, label, x, y, invalid, describedBy, onChange }: LocationPickerProps) {
   const svgRef = useRef<SVGSVGElement>(null)
   const [dragging, setDragging] = useState(false)
@@ -25,6 +27,7 @@ function LocationPicker({ id, map, areas, parentId, label, x, y, invalid, descri
   const py = (value: number) => (value / 100) * map.height
 
   const toPercent = (event: PointerEvent<SVGSVGElement>) => {
+    // Converte a posição do rato em percentagem do mapa, seja qual for o tamanho do ecrã.
     const box = svgRef.current?.getBoundingClientRect()
     if (!box) return null
     return {
@@ -39,6 +42,7 @@ function LocationPicker({ id, map, areas, parentId, label, x, y, invalid, descri
   }
 
   const handleKey = (event: KeyboardEvent<HTMLDivElement>) => {
+    // Setas movem 1%; com Shift movem 5%.
     const step = event.shiftKey ? 5 : 1
     const moves: Record<string, [number, number]> = {
       ArrowLeft: [-step, 0],
@@ -49,6 +53,7 @@ function LocationPicker({ id, map, areas, parentId, label, x, y, invalid, descri
     const move = moves[event.key]
     if (!move) return
     event.preventDefault()
+    // Sem ponto escolhido, começa no centro do mapa.
     onChange((x ?? 50) + move[0], (y ?? 50) + move[1])
   }
 

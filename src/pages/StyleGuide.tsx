@@ -28,8 +28,10 @@ import { loadDb } from '../data/store'
 import type { AppNotification, Language, Role, User } from '../types'
 import './StyleGuide.css'
 
+/** Cor do design system: token CSS e valor. */
 type Swatch = { token: string; hex: string }
 
+/** Paleta de cores agrupada como no Figma. */
 const colorGroups: { title: string; swatches: Swatch[] }[] = [
   {
     title: 'Principais',
@@ -75,6 +77,7 @@ const colorGroups: { title: string; swatches: Swatch[] }[] = [
   },
 ]
 
+/** Exemplos da escala tipográfica. */
 const typeSamples = [
   { el: 'h1', text: 'Olá, João', spec: 'Poppins Bold 28 · #111827', figma: 'Poppins|700|28|#111827' },
   { el: 'h2', text: 'Inscrição confirmada!', spec: 'Poppins Bold 22 · #111827', figma: 'Poppins|700|22|#111827' },
@@ -88,6 +91,7 @@ const typeSamples = [
   { el: 'p', cls: 'sg-text-link', text: 'Ver agenda', spec: 'Inter Medium 12 · #7A1535', figma: 'Inter|500|12|#7A1535' },
 ] as const
 
+/** Dados de exemplo usados nas demonstrações de componentes abaixo. */
 const badgeSamples: { label: string; tone: BadgeTone; figma: string }[] = [
   { label: 'Publicado', tone: 'success', figma: 'Inter|600|11|#16A34A|#E8F6EE' },
   { label: 'Rascunho', tone: 'warning', figma: 'Inter|600|11|#B45309|#FEF4E4' },
@@ -96,6 +100,7 @@ const badgeSamples: { label: string; tone: BadgeTone; figma: string }[] = [
   { label: 'Check-in feito', tone: 'info', figma: 'Inter|600|11|#2563EB|#EAF1FE' },
 ]
 
+// Estados de inscrição reais, com os mesmos rótulos e cores usados na app.
 const registrationSamples = (['confirmada', 'pendente', 'cancelada'] as const).map((status) => ({
   status,
   ...REGISTRATION_STATUS[status],
@@ -175,11 +180,13 @@ const roleTabs: { value: 'todos' | Role; label: string }[] = [
   { value: 'admin', label: 'Administradores' },
 ]
 
+/** Demonstração da tabela com separadores e pesquisa. */
 function UsersTableDemo() {
   const toast = useToast()
   const [users, setUsers] = useState<User[] | null>(null)
   const [roleTab, setRoleTab] = useState('todos')
 
+  // Carrega os utilizadores uma vez; `active` evita atualizar o estado depois de sair da página.
   useEffect(() => {
     let active = true
     loadDb().then((db) => {
@@ -192,6 +199,7 @@ function UsersTableDemo() {
 
   if (!users) return <p className="sg-spec">A carregar utilizadores…</p>
 
+  // Filtra pelo separador escolhido.
   const visible = roleTab === 'todos' ? users : users.filter((user) => user.role === roleTab)
   const tabItems = roleTabs.map((tab) => ({
     ...tab,
@@ -200,6 +208,7 @@ function UsersTableDemo() {
 
   const toggleStatus = (target: User) => {
     const status = target.status === 'inativo' ? 'ativo' : 'inativo'
+    // Demonstração: altera só o estado local, sem gravar nos dados.
     setUsers(users.map((user) => (user.id === target.id ? { ...user, status } : user)))
     toast.info(`${target.name} ${status === 'ativo' ? 'reativado' : 'desativado'}`)
   }
@@ -227,6 +236,7 @@ function UsersTableDemo() {
   )
 }
 
+/** Demonstração da barra superior. */
 function TopbarDemo() {
   const toast = useToast()
   const [user, setUser] = useState<User | null>(null)
@@ -237,6 +247,7 @@ function TopbarDemo() {
     let active = true
     loadDb().then((db) => {
       if (!active) return
+      // Usa a conta de estudante de exemplo do seed.
       const student = db.users.find((item) => item.id === 'u-estudante') ?? null
       setUser(student)
       setNotifications(db.notifications.filter((item) => item.userId === 'u-estudante'))
@@ -271,12 +282,14 @@ function TopbarDemo() {
   )
 }
 
+/** Contas de demonstração usadas para testar o login. */
 const demoAccounts: { label: string; email: string }[] = [
   { label: 'João · Estudante', email: 'joao.martins@upb.pt' },
   { label: 'Marta · Organizadora', email: 'marta.lopes@upb.pt' },
   { label: 'Ana · Administradora', email: 'ana.ribeiro@upb.pt' },
 ]
 
+/** Demonstração do login e logout com as contas de demonstração. */
 function SessionDemo() {
   const navigate = useNavigate()
   const toast = useToast()
@@ -289,6 +302,7 @@ function SessionDemo() {
     setBusy(true)
     setError(undefined)
     try {
+      // Inicia sessão a sério e abre a página inicial do perfil da conta.
       const account = await login(value)
       toast.success(`Sessão iniciada como ${account.name}`)
       navigate(ROLE_HOME[account.role])
@@ -359,6 +373,7 @@ function SessionDemo() {
 
 const sidebarRoles: Role[] = ['estudante', 'organizador', 'admin']
 
+/** Guia de estilos: tokens (cores, tipografia, espaçamentos) e todos os componentes de UI com as suas variantes. */
 function StyleGuide() {
   const toast = useToast()
   const [filter, setFilter] = useState('Todos')
@@ -368,6 +383,7 @@ function StyleGuide() {
   const [format, setFormat] = useState('Excel (.xlsx)')
   const [modalOpen, setModalOpen] = useState(false)
   const [modalResult, setModalResult] = useState('Nenhuma ação ainda')
+  // Exemplo de validação ao vivo para o campo de email.
   const emailError = email.trim().toLowerCase().endsWith('@upb.pt') ? undefined : 'Erro: use um email @upb.pt'
 
   return (

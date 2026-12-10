@@ -5,6 +5,7 @@ import Modal from '../../components/ui/Modal'
 import { useToast } from '../../context/useToast'
 import { resetDb } from '../../data/store'
 
+/** Botão do login que repõe os dados de demonstração, com confirmação. */
 function ResetDemoData() {
   const toast = useToast()
   const [open, setOpen] = useState(false)
@@ -13,6 +14,7 @@ function ResetDemoData() {
   const confirm = async () => {
     setBusy(true)
     try {
+      // Repõe os dados iniciais do seed (no ficheiro do servidor ou no localStorage).
       await resetDb()
       setOpen(false)
       toast.success('Dados de demonstração repostos')

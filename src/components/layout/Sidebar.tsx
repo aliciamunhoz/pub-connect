@@ -4,15 +4,18 @@ import Chip from '../ui/Chip'
 import { NAV, PROFILE_LABELS, ROLE_HOME } from './nav'
 import './Sidebar.css'
 
+/** Props do menu lateral. */
 export type SidebarProps = {
   role: Role
   onLogout?: () => void
   className?: string
 }
 
+/** Menu lateral com as entradas do perfil e o botão de terminar sessão. */
 function Sidebar({ role, onLogout, className }: SidebarProps) {
   const classes = ['sidebar', className].filter(Boolean).join(' ')
   const { pathname } = useLocation()
+  // Marca o item como ativo também em sub-rotas que não estão debaixo do seu caminho (ex.: detalhe do evento).
   const matchesAlso = (paths?: string[]) =>
     paths?.some((path) => pathname === path || pathname.startsWith(`${path}/`)) ?? false
 

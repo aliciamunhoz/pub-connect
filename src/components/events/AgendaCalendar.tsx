@@ -11,6 +11,7 @@ import type { AcademicEvent } from '../../types'
 import { formatTime } from '../../utils/format'
 import './AgendaCalendar.css'
 
+/** `eventHref` dá o link de cada evento; `onMonthChange` recebe a chave `AAAA-MM`. */
 export type AgendaCalendarProps = {
   year: number
   month: number
@@ -19,7 +20,9 @@ export type AgendaCalendarProps = {
   onMonthChange: (month: string) => void
 }
 
+/** Vista de calendário mensal da agenda, com os eventos de cada dia. */
 function AgendaCalendar({ year, month, events, eventHref, onMonthChange }: AgendaCalendarProps) {
+  // Grelha de semanas completas, com os eventos de cada dia.
   const weeks = semanasDoMes(year, month, events)
   const title = nomeDoMes(year, month)
   const count = contarEventosDoMes(year, month, events)

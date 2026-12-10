@@ -13,6 +13,7 @@ import AgendaCalendar from './AgendaCalendar'
 import EventCard from './EventCard'
 import './AgendaView.css'
 
+/** Props da agenda partilhada entre perfis. */
 export type AgendaViewProps = {
   db: AppData
   subtitle: string
@@ -24,6 +25,7 @@ export type AgendaViewProps = {
   children?: ReactNode
 }
 
+/** Agenda académica com pesquisa, filtros por tipo e vista em lista ou calendário. O estado fica no URL. */
 function AgendaView({
   db,
   subtitle,
@@ -36,10 +38,12 @@ function AgendaView({
 }: AgendaViewProps) {
   const [params, setParams] = useSearchParams()
 
+  // Filtros e vista vêm do URL, para o link e o botão "voltar" manterem o estado.
   const typeParam = params.get('tipo')
   const type: EventFilter = isEventFilter(typeParam) ? typeParam : 'todos'
   const query = params.get('q') ?? ''
   const viewParam = params.get('vista')
+  // A vista de calendário só existe quando `calendar` está ativo.
   const view: VistaAgenda = calendar && isVistaAgenda(viewParam) ? viewParam : 'lista'
 
   const updateParams = (next: { tipo?: EventFilter; q?: string; vista?: VistaAgenda; mes?: string }) => {
@@ -47,10 +51,12 @@ function AgendaView({
     const nextType = next.tipo ?? type
     const nextQuery = next.q ?? query
     const nextView = next.vista ?? view
+    // Valores por defeito saem do URL, para o manter limpo.
     if (nextType === 'todos') merged.delete('tipo')
     else merged.set('tipo', nextType)
     if (nextQuery) merged.set('q', nextQuery)
     else merged.delete('q')
+    // Voltar à lista esquece o mês do calendário.
     if (nextView === 'lista') {
       merged.delete('vista')
       merged.delete('mes')
@@ -58,12 +64,14 @@ function AgendaView({
       merged.set('vista', nextView)
     }
     if (next.mes) merged.set('mes', next.mes)
+    // Pesquisa e filtros substituem a entrada do histórico; mudar de mês ou de vista cria uma nova.
     setParams(merged, { replace: next.mes === undefined && next.vista === undefined })
   }
 
   const events = filtrarEventos(eventosDaAgenda(db), type, query)
   const activeFilter = EVENT_FILTERS.find((item) => item.value === type)
   const shownSubtitle = contextualSubtitle ? subtituloDaAgenda(type, query, events.length, subtitle) : subtitle
+  // Mês do URL ou, se não houver, o do primeiro evento filtrado.
   const month = mesDoCalendario(params.get('mes'), events)
 
   return (

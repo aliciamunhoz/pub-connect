@@ -44,11 +44,14 @@ import type { AppData, CampusLocation, LocationCategory, User } from '../../type
 import './UserForm.css'
 import '../../pages/admin/CreateLocationPage.css'
 
+/** Id do input de cada campo, usado para focar o primeiro erro. */
 const fieldId = (field: CampoLocal) => `local-${field}`
 
+/** Acrescenta ou remove um valor de uma lista (checkboxes). */
 const toggle = (list: string[], value: string) =>
   list.includes(value) ? list.filter((item) => item !== value) : [...list, value]
 
+/** Sem `location` o formulário cria um local; com ele, edita-o. `onPublished` é chamado depois de gravar. */
 export type LocationFormProps = {
   db: AppData
   admin: User
@@ -56,11 +59,13 @@ export type LocationFormProps = {
   onPublished: (location: CampusLocation) => void
 }
 
+/** Formulário de local do mapa, com seletor da posição no mapa e pré-visualização. */
 function LocationForm({ db, admin, location, onPublished }: LocationFormProps) {
   const navigate = useNavigate()
   const toast = useToast()
   const confirmation = useSavedSummary()
   const editingId = location?.id
+  // Um local novo ou em rascunho ainda pode ser guardado como rascunho.
   const draft = !location || location.status === 'rascunho'
   const [form, setForm] = useState<LocalForm>(() => (location ? formularioDoLocal(location) : formularioLocalVazio()))
   const [touched, setTouched] = useState<Partial<Record<CampoLocal, boolean>>>({})
@@ -69,6 +74,7 @@ function LocationForm({ db, admin, location, onPublished }: LocationFormProps) {
   const [photoError, setPhotoError] = useState<string | null>(null)
   const [dragOver, setDragOver] = useState(false)
 
+  // Num rascunho só se exigem o nome e o tipo.
   const errors = validarLocal(db, form, submitted === 'rascunho', editingId)
   const shown = (field: CampoLocal) => (touched[field] || submitted ? errors[field] : undefined)
   const update = <K extends keyof LocalForm>(key: K, value: LocalForm[K]) =>
@@ -79,17 +85,20 @@ function LocationForm({ db, admin, location, onPublished }: LocationFormProps) {
   const parent = buildings.find((item) => item.id === form.parentId)
   const inBuilding = precisaDeEdificio(form)
   const code = estadoDoCodigo(db, form, editingId)
+  // O código repetido é avisado logo, sem esperar que o campo perca o foco.
   const codeError = form.code.trim() && code.taken ? errors.code : shown('code')
   const items = checklist(db, form, editingId)
   const lines = linhasDoLocal(db, form)
   const rooms = parent ? salasDoEdificio(db, parent.id) : []
   const coords = form.x !== null && form.y !== null ? coordenadas(form.x, form.y) : null
+  // Salas são posicionadas dentro do edifício escolhido.
   const pickerParent = inBuilding ? parent : undefined
 
   const setCategory = (category: LocationCategory) =>
     setForm((current) => ({ ...current, category }))
 
   const setParent = (parentId: string) => {
+    // Ao escolher o edifício, a sala é posta no centro dele e a entrada escolhida é limpa.
     const next = buildings.find((item) => item.id === parentId)
     setForm((current) => ({
       ...current,
@@ -101,6 +110,7 @@ function LocationForm({ db, admin, location, onPublished }: LocationFormProps) {
   }
 
   const setPosition = (x: number, y: number) => {
+    // Garante que o ponto escolhido fica dentro do edifício (no caso das salas).
     const point = posicaoDentro(pickerParent, x, y)
     setForm((current) => ({ ...current, x: point.x, y: point.y }))
     setTouched((current) => ({ ...current, position: true }))
@@ -119,6 +129,7 @@ function LocationForm({ db, admin, location, onPublished }: LocationFormProps) {
   const save = async (rascunho: boolean) => {
     setSubmitted(rascunho ? 'rascunho' : 'publicar')
     const current = validarLocal(db, form, rascunho, editingId)
+    // Leva o foco ao primeiro campo com erro; o tipo é um grupo de botões, sem id próprio.
     const first = CAMPOS_LOCAL.find((field) => current[field])
     if (first) {
       const target =
@@ -132,7 +143,9 @@ function LocationForm({ db, admin, location, onPublished }: LocationFormProps) {
     setBusy(true)
     try {
       const input = paraNovoLocal(db, form, rascunho)
+      // Edita o local existente ou cria um novo.
       const saved = location ? await editarLocal(admin.id, location.id, input) : await adicionarLocal(admin.id, input)
+      // Rascunhos e edições voltam ao mapa com o resumo; uma publicação nova é tratada pela página.
       if (rascunho || (location && location.status !== 'rascunho')) {
         navigate(`/admin/mapa?local=${encodeURIComponent(saved.id)}`)
         confirmation.show({
@@ -157,6 +170,7 @@ function LocationForm({ db, admin, location, onPublished }: LocationFormProps) {
   }
 
   const onDrop = (event: DragEvent<HTMLLabelElement>) => {
+    // Impede o browser de abrir o ficheiro largado.
     event.preventDefault()
     setDragOver(false)
     loadPhoto(event.dataTransfer.files[0])

@@ -5,6 +5,7 @@ import type { ToastTone } from '../components/ui/Toast'
 import { ToastContext } from './toastContext'
 import type { ToastAction, ToastApi, ToastOptions } from './toastContext'
 
+/** Toast visível. `leaving` ativa a animação de saída antes de ser removido. */
 type ToastItem = {
   id: number
   message: string
@@ -13,10 +14,12 @@ type ToastItem = {
   action?: ToastAction
 }
 
+/** Tempos em milissegundos e número máximo de toasts visíveis em simultâneo. */
 const DEFAULT_DURATION = 3000
 const EXIT_DURATION = 200
 const MAX_TOASTS = 3
 
+/** Mostra mensagens curtas (toasts) no canto do ecrã e remove-as automaticamente. */
 function ToastProvider({ children }: { children: ReactNode }) {
   const [toasts, setToasts] = useState<ToastItem[]>([])
   const nextId = useRef(0)
@@ -25,6 +28,7 @@ function ToastProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     const active = timers.current
     return () => {
+      // Ao desmontar, cancela os temporizadores pendentes.
       active.forEach((timer) => window.clearTimeout(timer))
       active.clear()
     }
@@ -41,11 +45,14 @@ function ToastProvider({ children }: { children: ReactNode }) {
   const show = useCallback(
     (message: string, { tone = 'success', duration = DEFAULT_DURATION, action }: ToastOptions = {}) => {
       const id = nextId.current++
+      // Mostra no máximo MAX_TOASTS; os mais antigos saem.
       setToasts((current) => [...current, { id, message, tone, leaving: false, action }].slice(-MAX_TOASTS))
       schedule(() => {
+        // Pouco antes do fim, ativa a animação de saída…
         setToasts((current) => current.map((toast) => (toast.id === id ? { ...toast, leaving: true } : toast)))
       }, Math.max(duration - EXIT_DURATION, 0))
       schedule(() => {
+        // …e no fim remove o toast.
         setToasts((current) => current.filter((toast) => toast.id !== id))
       }, duration)
     },

@@ -36,14 +36,17 @@ import { formatDate, formatTime, joinMeta } from '../../utils/format'
 import NotFoundPage from '../NotFoundPage'
 import './ParticipantsPage.css'
 
+/** Validação ou recusa em lote à espera de confirmação. */
 type Decision = { action: 'validar' | 'recusar'; ids: string[] }
 
+/** Badge do estado da inscrição. */
 const STATUS_BADGE: Partial<Record<RegistrationStatus, { label: string; tone: BadgeTone }>> = {
   pendente: { label: 'Pendente', tone: 'warning' },
   confirmada: { label: 'Confirmado', tone: 'success' },
   'lista-espera': { label: 'Lista de espera', tone: 'info' },
 }
 
+/** Mensagem de lista vazia em cada separador. */
 const EMPTY: Record<SeparadorParticipantes, string> = {
   'por-validar': 'Não há inscrições por validar.',
   confirmados: 'Ainda não há inscrições confirmadas.',
@@ -51,6 +54,7 @@ const EMPTY: Record<SeparadorParticipantes, string> = {
   'lista-espera': 'A lista de espera está vazia.',
 }
 
+/** Colunas comuns a todos os separadores. */
 const baseColumns: TableColumn<Participante>[] = [
   { key: 'nome', header: 'Nome', emphasis: true, render: ({ user }) => user.name },
   { key: 'curso', header: 'Curso', render: ({ user }) => cursoLabel(user) },
@@ -73,6 +77,7 @@ const baseColumns: TableColumn<Participante>[] = [
   },
 ]
 
+/** Colunas do separador de presenças. */
 const presenceColumns: TableColumn<Participante>[] = [
   baseColumns[0],
   baseColumns[1],
@@ -102,10 +107,13 @@ const presenceColumns: TableColumn<Participante>[] = [
   },
 ]
 
+/** Escolhe o texto no singular ou no plural. */
 function plural(count: number, one: string, many: string) {
+  // `{n}` é substituído pelo número no plural.
   return count === 1 ? one : many.replace('{n}', String(count))
 }
 
+/** Gestão de participantes: validar ou recusar inscrições, registar presenças e exportar. */
 function ParticipantsPage() {
   const { eventId = '' } = useParams()
   const [params, setParams] = useSearchParams()
@@ -122,16 +130,19 @@ function ParticipantsPage() {
   const event = db && user ? eventoGerido(db, user, eventId) : null
   useDocumentTitle(event ? `Gerir participantes · ${event.title}` : 'Gerir participantes')
 
+  // Enquanto os dados não estão prontos, mostra o erro ou a mensagem de carregamento.
   if (error) return <p className="participants__muted">Não foi possível carregar os participantes: {error}</p>
   if (!db || !user) return <p className="participants__muted">A carregar…</p>
   if (!event) return <NotFoundPage />
 
   const { porValidar, confirmados, listaEspera } = participantesDoEvento(db, event.id)
   const pendingIds = porValidar.map((row) => row.registration.id)
+  // A exportação inclui todas as inscrições ativas, não só o separador aberto.
   const exportRows = [...porValidar, ...confirmados, ...listaEspera]
 
   const exportList = (formato: FormatoExportacao, colunas: ColunaExportacao[]) => {
     try {
+      // Gera o ficheiro no formato e com as colunas escolhidas e descarrega-o.
       const { blob, filename } = ficheiroExportacao(event, exportRows, formato, colunas)
       downloadBlob(blob, filename)
       setExporting(false)
@@ -146,10 +157,12 @@ function ParticipantsPage() {
   const presentCount = confirmados.filter((row) => row.registration.attendance === 'presente').length
   const tabParam = params.get('separador')
   const tab: SeparadorParticipantes = isSeparadorParticipantes(tabParam) ? tabParam : 'por-validar'
+  // Nas presenças só se podem selecionar os confirmados ainda sem presença registada.
   const unmarkedIds = confirmados
     .filter((row) => row.registration.attendance !== 'presente')
     .map((row) => row.registration.id)
   const selectableIds = tab === 'por-validar' ? pendingIds : tab === 'presencas' ? unmarkedIds : []
+  // Ignora seleções que deixaram de estar visíveis (ex.: já validadas).
   const selection = selected.filter((id) => selectableIds.includes(id))
   const allSelected = selectableIds.length > 0 && selection.length === selectableIds.length
   const counts: Partial<Record<SeparadorParticipantes, number>> = {
@@ -169,6 +182,7 @@ function ParticipantsPage() {
     if (value === 'por-validar') next.delete('separador')
     else next.set('separador', value)
     setParams(next, { replace: true })
+    // Mudar de separador limpa a seleção.
     setSelected([])
   }
 
@@ -182,6 +196,7 @@ function ParticipantsPage() {
 
   const undo = async (result: DecisaoInscricoes) => {
     try {
+      // Repõe as inscrições como estavam antes de validar ou recusar.
       await desfazerDecisao(user.id, result)
       toast.info('Ação desfeita. As inscrições voltaram a "Por validar".')
     } catch (err) {
@@ -191,6 +206,7 @@ function ParticipantsPage() {
 
   const confirm = async () => {
     if (!decision) return
+    // Nomes guardados antes da ação, para a mensagem do toast.
     const names = nomesSelecionados(porValidar, decision.ids)
     setBusy(true)
     try {
@@ -209,6 +225,7 @@ function ParticipantsPage() {
             )
       setSelected((current) => current.filter((id) => !decision.ids.includes(id)))
       setDecision(null)
+      // Toast com "Desfazer" durante 6 segundos.
       toast.show(message, { tone: 'success', duration: 6000, action: { label: 'Desfazer', onClick: () => undo(result) } })
     } catch (err) {
       setDecision(null)
@@ -224,6 +241,7 @@ function ParticipantsPage() {
     try {
       const count = await registarPresencas(user.id, event.id, ids, presente)
       setSelected((current) => current.filter((id) => !ids.includes(id)))
+      // Registar presença permite desfazer; anular é só informativo.
       if (presente) {
         toast.show(plural(count, `Presença de ${names[0]} registada.`, '{n} presenças registadas.'), {
           tone: 'success',
@@ -254,6 +272,7 @@ function ParticipantsPage() {
       ) : null,
   }
 
+  // A coluna de seleção só aparece nos separadores com ações em lote.
   const columns =
     tab === 'por-validar'
       ? [selectionColumn, ...baseColumns]

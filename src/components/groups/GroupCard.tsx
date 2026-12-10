@@ -6,12 +6,14 @@ import { membersLabel } from '../../data/grupos'
 import type { Group } from '../../types'
 import './GroupCard.css'
 
+/** `action` é um botão opcional (ex.: Aderir). */
 export type GroupCardProps = {
   group: Group
   href?: string
   action?: ReactNode
 }
 
+/** Cartão de grupo: iniciais, nome, tipo, membros e ação. */
 function GroupCard({ group, href, action }: GroupCardProps) {
   return (
     <Card as="article" className="group-card">
@@ -21,6 +23,7 @@ function GroupCard({ group, href, action }: GroupCardProps) {
         </span>
         <Chip tone="accent">{group.typeLabel}</Chip>
       </div>
+      {/* Com `href` o nome é um link para o detalhe do grupo. */}
       <h2 className="group-card__title">
         {href ? <Link to={href}>{group.name}</Link> : group.name}
       </h2>

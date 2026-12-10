@@ -6,8 +6,10 @@ import type { Role, User } from '../types'
 import { SESSION_KEY, SessionContext } from './sessionContext'
 import type { SessionApi, SessionStatus } from './sessionContext'
 
+/** Sessão guardada no `localStorage`: só o id do utilizador e quando entrou. */
 type StoredSession = { userId: string; startedAt: string }
 
+/** Lê o id do utilizador da sessão guardada; ignora valores corrompidos. */
 function readStoredUserId(): string | null {
   try {
     const raw = localStorage.getItem(SESSION_KEY)
@@ -19,6 +21,7 @@ function readStoredUserId(): string | null {
   }
 }
 
+/** Guarda a sessão depois de um login com sucesso. */
 function writeStoredSession(userId: string) {
   const session: StoredSession = { userId, startedAt: new Date().toISOString() }
   try {
@@ -28,6 +31,7 @@ function writeStoredSession(userId: string) {
   }
 }
 
+/** Apaga a sessão ao terminar sessão. */
 function clearStoredSession() {
   try {
     localStorage.removeItem(SESSION_KEY)
@@ -36,6 +40,10 @@ function clearStoredSession() {
   }
 }
 
+/**
+ * Gere a sessão: restaura-a ao abrir a app, faz login e logout e acompanha mudanças feitas noutros separadores.
+ * O login é simulado: procura o email nos utilizadores e não valida a palavra-passe.
+ */
 function SessionProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<User | null>(null)
   const [status, setStatus] = useState<SessionStatus>('loading')
@@ -49,18 +57,22 @@ function SessionProvider({ children }: { children: ReactNode }) {
       if (userId) {
         try {
           const db = await loadDb()
+          // Só restaura se a conta ainda existir e estiver ativa.
           restored = db.users.find((item) => item.id === userId && item.status === 'ativo') ?? null
         } catch {
           restored = null
         }
+        // Sessão inválida (conta apagada ou desativada): limpa-a.
         if (!restored) clearStoredSession()
       }
+      // O componente foi desmontado entretanto: não atualiza o estado.
       if (!active) return
       setUser(restored)
       setStatus(restored ? 'authenticated' : 'anonymous')
     }
 
     const handleStorage = (event: StorageEvent) => {
+      // Login ou logout noutro separador: atualiza este também.
       if (event.key === SESSION_KEY) restore()
     }
 
@@ -76,9 +88,11 @@ function SessionProvider({ children }: { children: ReactNode }) {
     const normalized = email.trim().toLowerCase()
     if (!normalized) throw new Error('Indica o teu email institucional.')
     const db = await loadDb()
+    // Login simulado: basta o email existir; a palavra-passe não é verificada (SSO fica para o back-end).
     const found = db.users.find((item) => item.email.toLowerCase() === normalized)
     if (!found) throw new Error('Não existe nenhuma conta com este email.')
     if (found.status !== 'ativo') throw new Error('Esta conta não está ativa. Contacta os Serviços Académicos.')
+    // Quando o login é feito para um perfil específico, a conta tem de ter esse perfil.
     if (role && found.role !== role) throw new Error(`Esta conta não tem o perfil ${ROLE_LABELS[role]}.`)
     writeStoredSession(found.id)
     setUser(found)

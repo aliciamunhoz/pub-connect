@@ -5,6 +5,7 @@ import { interessadosEm } from './formularioOportunidade'
 import { loadDb, saveDb } from './store'
 import { now, pushNotification, requireRole, uniqueId } from './utils'
 
+/** Formulário de grupo do administrador, que escolhe também o responsável. */
 export type GrupoAdminForm = {
   type: GroupType | ''
   managerId: string
@@ -20,24 +21,31 @@ export type GrupoAdminForm = {
   notify: boolean
 }
 
+/** Campos validados no formulário do administrador. */
 export type CampoGrupoAdmin = 'type' | 'managerId' | 'name' | 'description' | 'memberLimit' | 'contact'
 
+/** Mensagem de erro por campo. */
 export type ErrosGrupoAdmin = Partial<Record<CampoGrupoAdmin, string>>
 
+/** Campos obrigatórios para publicar. */
 export const CAMPOS_GRUPO_ADMIN: CampoGrupoAdmin[] = ['type', 'managerId', 'name', 'description', 'memberLimit', 'contact']
 
+/** Campos validados ao guardar um rascunho. */
 export const CAMPOS_RASCUNHO_GRUPO_ADMIN: CampoGrupoAdmin[] = ['type', 'managerId', 'name', 'memberLimit', 'contact']
 
+/** Opções de privacidade (público ou por convite). */
 export const PRIVACIDADE_OPTIONS: { value: GroupVisibility; label: string; short: string }[] = [
   { value: 'publico', label: 'Aberto — qualquer pessoa pode entrar', short: 'Aberto' },
   { value: 'convite', label: 'Privado — só por convite', short: 'Privado' },
 ]
 
+/** Rótulo do tipo de acesso. */
 const ACCESS_LABELS = {
   livre: 'Acesso livre para estudantes UPB',
   pedido: 'Adesão sujeita a aprovação',
 } as const
 
+/** Formulário vazio para um novo grupo. */
 export function formularioGrupoAdminVazio(): GrupoAdminForm {
   return {
     type: '',
@@ -55,6 +63,7 @@ export function formularioGrupoAdminVazio(): GrupoAdminForm {
   }
 }
 
+/** Preenche o formulário a partir de um grupo existente. */
 export function formularioDoGrupoAdmin(group: Group): GrupoAdminForm {
   return {
     type: group.type,
@@ -72,17 +81,21 @@ export function formularioDoGrupoAdmin(group: Group): GrupoAdminForm {
   }
 }
 
+/** Utilizadores ativos que podem ser responsáveis, por ordem alfabética. */
 export function responsaveisDisponiveis(db: AppData): { value: string; label: string }[] {
+  // Qualquer conta ativa pode ser responsável por um grupo.
   return db.users
     .filter((user) => user.status === 'ativo')
     .sort((a, b) => a.name.localeCompare(b.name, 'pt'))
     .map((user) => ({ value: user.id, label: user.name }))
 }
 
+/** Cursos conhecidos (dos estudantes e dos grupos), para o select de curso. */
 export function cursosDosGrupos(db: AppData): { value: string; label: string }[] {
   const courses = new Set<string>()
   for (const user of db.users) if (user.role === 'estudante') courses.add(user.course)
   for (const group of db.groups) if (group.course) courses.add(group.course)
+  // A primeira opção (valor vazio) significa grupo aberto a todos os cursos.
   return [
     { value: '', label: 'Todos os cursos' },
     ...[...courses]
@@ -91,6 +104,7 @@ export function cursosDosGrupos(db: AppData): { value: string; label: string }[]
   ]
 }
 
+/** Interesses conhecidos (dos grupos e dos utilizadores), para sugerir no formulário. */
 export function interessesDosGrupos(db: AppData): string[] {
   const all = new Set<string>()
   for (const group of db.groups) for (const interest of group.interests ?? []) all.add(interest)
@@ -98,15 +112,19 @@ export function interessesDosGrupos(db: AppData): string[] {
   return [...all].sort((a, b) => a.localeCompare(b, 'pt'))
 }
 
+/** Primeiro interesse do grupo e quantos estudantes o têm. */
 export function interessadosNoGrupo(db: AppData, form: GrupoAdminForm): { interest: string; count: number } | null {
+  // O primeiro interesse é o tema principal, usado para avisar estudantes.
   const interest = form.interests[0]
   return interest ? { interest, count: interessadosEm(db, interest) } : null
 }
 
+/** Valida o formulário do administrador. */
 export function validarGrupoAdmin(db: AppData, form: GrupoAdminForm, group?: Group): ErrosGrupoAdmin {
   const errors: ErrosGrupoAdmin = {}
   if (!form.type) errors.type = 'Erro: escolhe o tipo de grupo'
   if (!form.managerId) errors.managerId = 'Erro: escolhe o responsável'
+  // O responsável pode ter sido desativado depois de escolhido.
   else if (!db.users.some((user) => user.id === form.managerId && user.status === 'ativo')) {
     errors.managerId = 'Erro: o responsável tem de ter uma conta ativa'
   }
@@ -115,6 +133,7 @@ export function validarGrupoAdmin(db: AppData, form: GrupoAdminForm, group?: Gro
   if (!name) errors.name = 'Erro: indica o nome do grupo'
   else if (name.length < 3) errors.name = 'Erro: o nome tem de ter pelo menos 3 caracteres'
   else if (name.length > NAME_MAX) errors.name = `Erro: o nome pode ter no máximo ${NAME_MAX} caracteres`
+  // Nomes iguais ignorando maiúsculas e acentos contam como repetidos.
   else if (db.groups.some((item) => item.id !== group?.id && normalizeText(item.name) === normalizeText(name))) {
     errors.name = 'Erro: já existe um grupo com este nome'
   }
@@ -122,9 +141,11 @@ export function validarGrupoAdmin(db: AppData, form: GrupoAdminForm, group?: Gro
   if (!form.description.trim()) errors.description = 'Erro: descreve o grupo'
 
   const limit = form.memberLimit.trim()
+  // O limite de membros é opcional; vazio significa sem limite.
   if (limit) {
     const value = Number(limit)
     if (!Number.isInteger(value) || value <= 0) errors.memberLimit = 'Erro: indica um número inteiro positivo ou deixa vazio'
+    // Ao editar, o limite não pode ficar abaixo dos membros atuais.
     else if (group && value < group.membersCount) {
       errors.memberLimit = `Erro: o grupo já tem ${group.membersCount} membros; o máximo não pode ser menor`
     }
@@ -135,13 +156,16 @@ export function validarGrupoAdmin(db: AppData, form: GrupoAdminForm, group?: Gro
   return errors
 }
 
+/** Nome do responsável a partir do id. */
 export function nomeDoResponsavel(db: AppData, managerId: string): string {
   return db.users.find((user) => user.id === managerId)?.name ?? ''
 }
 
+/** Converte o formulário nos campos do grupo. */
 function camposDoGrupoAdmin(form: GrupoAdminForm) {
   if (!form.type) throw new Error('Escolhe o tipo de grupo.')
   const name = form.name.trim()
+  // "Requer aprovação" no formulário corresponde ao acesso por pedido.
   const access = form.requiresApproval ? 'pedido' : 'livre'
   const limit = form.memberLimit.trim()
   return {
@@ -162,6 +186,7 @@ function camposDoGrupoAdmin(form: GrupoAdminForm) {
   } satisfies Partial<Group>
 }
 
+/** Lança o primeiro erro dos campos obrigatórios (menos campos num rascunho). */
 function exigirValido(db: AppData, form: GrupoAdminForm, rascunho: boolean, group?: Group) {
   const errors = validarGrupoAdmin(db, form, group)
   const required = rascunho ? CAMPOS_RASCUNHO_GRUPO_ADMIN : CAMPOS_GRUPO_ADMIN
@@ -169,7 +194,9 @@ function exigirValido(db: AppData, form: GrupoAdminForm, rascunho: boolean, grou
   if (first) throw new Error(first.replace(/^Erro: /, ''))
 }
 
+/** Avisa o novo responsável, exceto se for o próprio administrador. */
 function avisarResponsavel(db: AppData, admin: User, group: Group) {
+  // Não faz sentido o administrador avisar-se a si próprio.
   if (!group.managerId || group.managerId === admin.id) return
   pushNotification(db, group.managerId, `Passaste a ser responsável pelo grupo "${group.name}"`, 'aviso', 'Grupos', {
     type: 'group',
@@ -177,8 +204,10 @@ function avisarResponsavel(db: AppData, admin: User, group: Group) {
   })
 }
 
+/** Resultado de criar ou editar: o grupo e quantos estudantes foram avisados. */
 export type ResultadoGrupoAdmin = { group: Group; notified: number }
 
+/** Cria um grupo (ativo ou rascunho), avisa o responsável e, se pedido, os estudantes interessados. */
 export async function criarGrupoAdmin(adminId: string, form: GrupoAdminForm, rascunho: boolean): Promise<ResultadoGrupoAdmin> {
   const db = await loadDb()
   const admin = requireRole(db, adminId, ['admin'])
@@ -197,17 +226,20 @@ export async function criarGrupoAdmin(adminId: string, form: GrupoAdminForm, ras
     requestedBy: admin.id,
     submittedAt: now(),
   }
+  // Remove campos opcionais vazios, para não guardar `undefined` no JSON.
   if (!group.course) delete group.course
   if (!group.contactEmail) delete group.contactEmail
   if (!group.logo) delete group.logo
 
   db.groups.push(group)
   let notified = 0
+  // Rascunhos não avisam ninguém; só um grupo publicado avisa o responsável e os interessados.
   if (!rascunho) {
     avisarResponsavel(db, admin, group)
     const interest = form.interests[0]
     if (form.notify && interest) {
       for (const user of db.users) {
+        // O responsável já recebeu o seu próprio aviso.
         if (user.role !== 'estudante' || user.status !== 'ativo' || user.id === group.managerId) continue
         if (!(user.interests ?? []).includes(interest)) continue
         pushNotification(db, user.id, `Novo grupo para ti: ${group.name}`, 'recomendacao', 'Recomendação', {
@@ -222,6 +254,7 @@ export async function criarGrupoAdmin(adminId: string, form: GrupoAdminForm, ras
   return { group, notified }
 }
 
+/** Guarda a edição de um grupo pelo administrador e avisa o responsável se mudou e, se pedido, os membros. */
 export async function editarGrupoAdmin(adminId: string, groupId: string, form: GrupoAdminForm): Promise<ResultadoGrupoAdmin> {
   const db = await loadDb()
   const admin = requireRole(db, adminId, ['admin'])
@@ -230,6 +263,7 @@ export async function editarGrupoAdmin(adminId: string, groupId: string, form: G
   if (group.status === 'arquivado') throw new Error('Este grupo está arquivado.')
   exigirValido(db, form, group.status === 'rascunho', group)
 
+  // Guarda o responsável anterior para saber se mudou.
   const previousManager = group.managerId
   Object.assign(group, camposDoGrupoAdmin(form))
   if (!group.course) delete group.course
@@ -238,6 +272,7 @@ export async function editarGrupoAdmin(adminId: string, groupId: string, form: G
   if (group.managerId !== previousManager) avisarResponsavel(db, admin, group)
 
   let notified = 0
+  // Avisa os membros só se pedido e se o grupo estiver ativo.
   if (form.notify && group.status === 'ativo') {
     for (const memberId of group.memberIds) {
       if (memberId === admin.id) continue

@@ -12,18 +12,26 @@ import type { Role } from '../../types'
 import AuthLayout from './AuthLayout'
 import ResetDemoData from './ResetDemoData'
 
+/** Email preenchido no login para facilitar a demonstração. */
 const DEMO_EMAIL = 'joao.martins@upb.pt'
 
+/** Validação simples do formato do email. */
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 
+/** Mensagens de erro dos campos. */
 type Errors = { email?: string; password?: string }
 
+/**
+ * Depois do login volta à página pedida, se for do perfil do utilizador; senão vai para a página inicial do perfil.
+ */
 function redirectTarget(from: unknown, role: Role) {
   const home = ROLE_HOME[role]
+  // Só volta à página pedida se for da área do perfil que entrou; caso contrário, vai para o início.
   if (typeof from === 'string' && (from === home || from.startsWith(`${home}/`))) return from
   return home
 }
 
+/** Ecrã de login. A autenticação é simulada (ver `SessionProvider`); o SSO fica para o back-end. */
 function LoginPage() {
   const navigate = useNavigate()
   const location = useLocation()
@@ -34,9 +42,11 @@ function LoginPage() {
   const [remember, setRemember] = useState(true)
   const [errors, setErrors] = useState<Errors>({})
   const [submitting, setSubmitting] = useState(false)
+  // Página que o utilizador tentou abrir antes do login (guardada pelo RoleLayout).
   const from: unknown = location.state?.from
 
   if (status === 'loading') return <p className="db-status">A carregar sessão…</p>
+  // Quem já tem sessão não vê o login.
   if (user && !submitting) return <Navigate to={redirectTarget(from, user.role)} replace />
 
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
@@ -47,6 +57,7 @@ function LoginPage() {
     else if (!EMAIL_PATTERN.test(value)) nextErrors.email = 'Erro: indica um email válido, por exemplo nome.apelido@upb.pt'
     if (!password) nextErrors.password = 'Erro: indica a tua palavra-passe'
     setErrors(nextErrors)
+    // Leva o foco ao primeiro campo com erro.
     if (nextErrors.email || nextErrors.password) {
       document.getElementById(nextErrors.email ? 'login-email' : 'login-password')?.focus()
       return
@@ -54,10 +65,12 @@ function LoginPage() {
 
     setSubmitting(true)
     try {
+      // Demonstração: entra pelo email; a palavra-passe só é verificada como preenchida.
       const signedIn = await login(email)
       toast.success(`Bem-vindo(a), ${signedIn.name.split(' ')[0]}!`)
       navigate(redirectTarget(from, signedIn.role), { replace: true })
     } catch (err) {
+      // Mostra o erro da sessão como erro do campo de email, no formato "Erro: …".
       const message = (err instanceof Error ? err.message : 'Não foi possível entrar.').replace(/\.$/, '')
       setErrors({ email: `Erro: ${message.charAt(0).toLowerCase()}${message.slice(1)}` })
       setSubmitting(false)

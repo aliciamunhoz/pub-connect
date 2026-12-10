@@ -39,19 +39,25 @@ import { formatRelative, joinMeta, toTime } from '../../utils/format'
 import NotFoundPage from '../NotFoundPage'
 import '../../components/admin/UserForm.css'
 
+/** Meses abreviados para "desde jan. 2025". */
 const MONTHS = ['jan.', 'fev.', 'mar.', 'abr.', 'mai.', 'jun.', 'jul.', 'ago.', 'set.', 'out.', 'nov.', 'dez.']
 
+/** Texto "desde <mês> <ano>" a partir de uma data. */
 function since(value: string | undefined) {
   if (!value) return null
+  // Ex.: "desde set. 2026".
   const date = new Date(toTime(value))
   return `desde ${MONTHS[date.getMonth()]} ${date.getFullYear()}`
 }
 
+/** Props do formulário. */
 type FormProps = { db: AppData; user: User; admin: User }
 
+/** Edição de uma conta: dados, papel, permissões, estado e histórico de alterações. */
 function EditUserForm({ db, user, admin }: FormProps) {
   const toast = useToast()
   const saved = useSavedSummary()
+  // Ao editar a própria conta há opções bloqueadas (papel, desativar).
   const self = user.id === admin.id
   const firstName = user.name.split(' ')[0]
   const { form, shown, update, blur, setRole, check } = useUserForm(db, () => formularioDoUtilizador(user), user.id)
@@ -61,11 +67,13 @@ function EditUserForm({ db, user, admin }: FormProps) {
   const [refusing, setRefusing] = useState(false)
   const [deactivating, setDeactivating] = useState(false)
 
+  // Pedido de permissão pendente deste utilizador (criação de grupo), para aprovar ou recusar aqui.
   const request = pedidosAprovacao(db).find(
     (item) => item.kind === 'permissao' && db.groups.find((group) => group.id === item.targetId)?.requestedBy === user.id,
   )
   const requestGroup = request ? db.groups.find((group) => group.id === request.targetId) : undefined
   const history = historicoDoUtilizador(db, user)
+  // Âmbito: toda a plataforma ou um grupo ativo/pendente (mantém o atual, mesmo que esteja arquivado).
   const scopeOptions = [
     { value: '', label: 'Toda a plataforma' },
     ...db.groups
@@ -76,6 +84,7 @@ function EditUserForm({ db, user, admin }: FormProps) {
   const run = async (action: () => Promise<unknown>, success: string, failure: string) => {
     setBusy(true)
     try {
+      // Corre uma ação com estado de ocupado e toast; devolve se correu bem.
       await action()
       toast.success(success)
       return true
@@ -95,6 +104,7 @@ function EditUserForm({ db, user, admin }: FormProps) {
     }
     setBusy(true)
     try {
+      // Só mostra o resumo quando há alterações; com `before`, o modal mostra só os campos alterados.
       const result = await editarUtilizador(admin.id, user.id, form, notify)
       if (result.changes.length === 0) toast.info('Não há alterações para guardar.')
       else
@@ -127,6 +137,7 @@ function EditUserForm({ db, user, admin }: FormProps) {
   }
 
   const toggleActive = (checked: boolean) => {
+    // Reativar é imediato; desativar pede confirmação primeiro.
     if (checked) {
       run(() => alterarEstadoConta(admin.id, user.id, true), `Conta de ${user.name} reativada`, 'Não foi possível reativar a conta.')
     } else {
@@ -320,6 +331,7 @@ function EditUserForm({ db, user, admin }: FormProps) {
   )
 }
 
+/** Página de edição de um utilizador. */
 function EditUserPage() {
   const { userId = '' } = useParams()
   const { user: sessionUser } = useSession()
@@ -327,10 +339,12 @@ function EditUserPage() {
   const user = db?.users.find((item) => item.id === userId) ?? null
   useDocumentTitle(user ? `Editar · ${user.name}` : 'Editar utilizador')
 
+  // Enquanto os dados não estão prontos, mostra o erro ou a mensagem de carregamento.
   if (error) return <p className="user-form__muted">Não foi possível carregar o utilizador: {error}</p>
   if (!db || !sessionUser) return <p className="user-form__muted">A carregar…</p>
   if (!user) return <NotFoundPage />
 
+  // A `key` reinicia o formulário se o utilizador ou o papel mudarem noutro separador.
   return <EditUserForm key={`${user.id}:${user.role}`} db={db} user={user} admin={sessionUser} />
 }
 

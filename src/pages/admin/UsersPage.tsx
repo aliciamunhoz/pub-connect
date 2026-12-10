@@ -30,6 +30,7 @@ import { useDocumentTitle } from '../../hooks/useDocumentTitle'
 import type { User } from '../../types'
 import './UsersPage.css'
 
+/** Gestão de utilizadores: filtros por perfil, pesquisa, paginação, desativação e exportação CSV. */
 function UsersPage() {
   useDocumentTitle('Utilizadores')
   const { user: sessionUser } = useSession()
@@ -39,10 +40,12 @@ function UsersPage() {
   const [busy, setBusy] = useState<string | null>(null)
   const [deactivating, setDeactivating] = useState<User | null>(null)
 
+  // Filtros e página vêm do URL, para o link e o botão "voltar" manterem o estado.
   const perfilParam = params.get('perfil')
   const perfil: FiltroPerfil = isFiltroPerfil(perfilParam) ? perfilParam : 'todos'
   const query = params.get('q') ?? ''
   const pageParam = Number(params.get('pagina'))
+  // Página inválida ou ausente no URL conta como a primeira.
   const requestedPage = Number.isInteger(pageParam) && pageParam > 0 ? pageParam : 1
 
   const updateParams = (next: { perfil?: FiltroPerfil; q?: string; pagina?: number }) => {
@@ -50,6 +53,7 @@ function UsersPage() {
     const nextPerfil = next.perfil ?? perfil
     const nextQuery = next.q ?? query
     const nextPage = next.pagina ?? 1
+    // Valores por defeito saem do URL; mudar de página cria uma entrada no histórico, os filtros substituem a atual.
     if (nextPerfil === 'todos') merged.delete('perfil')
     else merged.set('perfil', nextPerfil)
     if (nextQuery) merged.set('q', nextQuery)
@@ -59,12 +63,14 @@ function UsersPage() {
     setParams(merged, { replace: next.pagina === undefined })
   }
 
+  // Enquanto os dados não estão prontos, mostra o erro ou a mensagem de carregamento.
   if (error) return <p className="users__muted">Não foi possível carregar os utilizadores: {error}</p>
   if (!db || !sessionUser) return <p className="users__muted">A carregar…</p>
 
   const counts = contarPerfis(db.users)
   const requests = pedidosDePermissao(db).length
   const filtered = filtrarUtilizadores(db.users, perfil, query)
+  // Divide a lista filtrada em páginas e escolhe os números de página a mostrar.
   const page = paginar(filtered, requestedPage)
   const pageList = paginasVisiveis(page.page, page.pages)
 
@@ -73,6 +79,7 @@ function UsersPage() {
     try {
       await alterarEstadoConta(sessionUser.id, target.id, ativo)
       setDeactivating(null)
+      // Desativar deixa um toast com "Desfazer" durante 6 segundos.
       if (ativo) {
         toast.success(`Conta de ${target.name} reativada`)
       } else {
@@ -97,6 +104,7 @@ function UsersPage() {
   }
 
   const exportCsv = () => {
+    // Gera o CSV da lista filtrada e descarrega-o com um link temporário.
     const blob = new Blob([utilizadoresCsv(filtered)], { type: 'text/csv;charset=utf-8' })
     const url = URL.createObjectURL(blob)
     const link = document.createElement('a')
@@ -120,6 +128,7 @@ function UsersPage() {
   ]
 
   const renderActions = (user: User) => {
+    // O administrador não pode desativar a própria conta.
     const self = user.id === sessionUser.id
     return (
       <>

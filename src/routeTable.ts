@@ -1,18 +1,22 @@
 import type { LinkTarget, Role } from './types'
 
+/** Um ecrã da app: caminho relativo ao perfil, título e se aparece no menu lateral. */
 export type PageRoute = {
   path: string
   title: string
   screen: string
 }
 
+/** Rotas acessíveis sem sessão iniciada. */
 export const PUBLIC_ROUTES = {
   login: '/entrar',
   recoverPassword: '/recuperar-palavra-passe',
   styleGuide: '/guia',
 } as const
 
+/** Lista de ecrãs de cada perfil. Serve para montar as rotas e o menu lateral. */
 export const ROLE_ROUTES: Record<Role, PageRoute[]> = {
+  // `screen` é a referência do ecrã no Figma.
   estudante: [
     { path: '', title: 'Página inicial', screen: 'EST-01' },
     { path: 'agenda', title: 'Agenda Académica', screen: 'EST-02' },
@@ -76,6 +80,7 @@ export const ROLE_ROUTES: Record<Role, PageRoute[]> = {
   ],
 }
 
+/** Como transformar o destino de uma notificação (evento, grupo, …) num caminho, por perfil. */
 const LINK_SEGMENTS: Record<LinkTarget['type'], (role: Role, id: string) => string> = {
   event: (role, id) => (role === 'organizador' ? `agenda/${id}` : `eventos/${id}`),
   group: (role, id) => (role === 'admin' ? `grupos/${id}/editar` : `grupos/${id}`),
@@ -83,45 +88,58 @@ const LINK_SEGMENTS: Record<LinkTarget['type'], (role: Role, id: string) => stri
   location: (_role, id) => `mapa?local=${id}`,
 }
 
+/** Prefixo de URL de cada perfil. */
 const ROLE_BASE: Record<Role, string> = {
   estudante: '/estudante',
   organizador: '/organizador',
   admin: '/admin',
 }
 
+/** Caminho para abrir o destino de uma notificação no perfil indicado. */
 export function linkTargetPath(role: Role, link: LinkTarget): string {
+  // O mesmo destino abre páginas diferentes consoante o perfil (ex.: evento na agenda do organizador).
   return `${ROLE_BASE[role]}/${LINK_SEGMENTS[link.type](role, encodeURIComponent(link.id))}`
 }
 
+/** Página de detalhe de um evento para o estudante. */
 export function studentEventPath(eventId: string): string {
   return `${ROLE_BASE.estudante}/eventos/${encodeURIComponent(eventId)}`
 }
 
+/** Página de detalhe de um grupo para o estudante. */
 export function studentGroupPath(groupId: string): string {
   return `${ROLE_BASE.estudante}/grupos/${encodeURIComponent(groupId)}`
 }
 
+/** Página de detalhe de uma oportunidade para o estudante. */
 export function studentOpportunityPath(opportunityId: string): string {
   return `${ROLE_BASE.estudante}/oportunidades/${encodeURIComponent(opportunityId)}`
 }
 
+/** Página de detalhe de um evento para o organizador. */
 export function organizerEventPath(eventId: string): string {
   return `${ROLE_BASE.organizador}/agenda/${encodeURIComponent(eventId)}`
 }
 
+/** Secções de gestão de um evento do organizador (participantes, edição, certificados). */
 export function organizerManagePath(eventId: string, section: 'participantes' | 'editar' | 'certificados'): string {
   return `${ROLE_BASE.organizador}/eventos/${encodeURIComponent(eventId)}/${section}`
 }
 
+/** Página de um grupo do organizador; `section` abre a gestão ou a edição. */
 export function organizerGroupPath(groupId: string, section?: 'gerir' | 'editar'): string {
   const base = `${ROLE_BASE.organizador}/grupos/${encodeURIComponent(groupId)}`
+  // Sem secção abre o detalhe do grupo.
   return section ? `${base}/${section}` : base
 }
 
+/** Evento criado dentro de um grupo gerido pelo organizador. */
 export function organizerGroupEventPath(groupId: string, eventId: string): string {
   return `${ROLE_BASE.organizador}/grupos/${encodeURIComponent(groupId)}/eventos/${encodeURIComponent(eventId)}/inscritos`
 }
 
+/** Junta o prefixo do perfil a um caminho relativo. */
 export function rolePath(role: Role, path = ''): string {
+  // Caminho vazio é a página inicial do perfil.
   return path ? `${ROLE_BASE[role]}/${path}` : ROLE_BASE[role]
 }

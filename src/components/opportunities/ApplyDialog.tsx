@@ -2,6 +2,7 @@ import Button from '../ui/Button'
 import Modal from '../ui/Modal'
 import type { Opportunity } from '../../types'
 
+/** `opportunity` a `null` fecha o diálogo. */
 export type ApplyDialogProps = {
   opportunity: Opportunity | null
   busy: boolean
@@ -9,6 +10,7 @@ export type ApplyDialogProps = {
   onConfirm: () => void
 }
 
+/** Confirmação antes de enviar uma candidatura. */
 function ApplyDialog({ opportunity, busy, onCancel, onConfirm }: ApplyDialogProps) {
   return (
     <Modal
@@ -25,6 +27,7 @@ function ApplyDialog({ opportunity, busy, onCancel, onConfirm }: ApplyDialogProp
           <Button variant="secondary" onClick={onCancel}>
             Cancelar
           </Button>
+          {/* Desativado enquanto a candidatura é registada, para não a enviar duas vezes. */}
           <Button disabled={busy} onClick={onConfirm}>
             Confirmar candidatura
           </Button>

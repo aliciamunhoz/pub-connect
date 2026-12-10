@@ -13,6 +13,7 @@ import {
 import type { LucideIcon } from 'lucide-react'
 import type { Role } from '../../types'
 
+/** Entrada do menu lateral. */
 export type NavItem = {
   label: string
   path: string
@@ -20,19 +21,23 @@ export type NavItem = {
   also?: string[]
 }
 
+/** Página inicial de cada perfil, para onde se vai depois do login. */
 export const ROLE_HOME: Record<Role, string> = {
   estudante: '/estudante',
   organizador: '/organizador',
   admin: '/admin',
 }
 
+/** Nome de cada perfil mostrado no menu. */
 export const PROFILE_LABELS: Record<Role, string> = {
   estudante: 'Perfil: Estudante',
   organizador: 'Perfil: Organizador',
   admin: 'Perfil: Administrador',
 }
 
+/** Entradas do menu lateral de cada perfil. */
 export const NAV: Record<Role, NavItem[]> = {
+  // `also` lista outros caminhos em que o item também deve aparecer ativo.
   estudante: [
     { label: 'Página inicial', path: '/estudante', icon: House },
     { label: 'Agenda Académica', path: '/estudante/agenda', icon: Calendar, also: ['/estudante/eventos'] },

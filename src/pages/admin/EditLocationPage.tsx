@@ -13,6 +13,7 @@ import NotFoundPage from '../NotFoundPage'
 import '../../components/admin/UserForm.css'
 import './CreateLocationPage.css'
 
+/** Página de edição de um local do mapa. */
 function EditLocationPage() {
   const { locationId = '' } = useParams()
   const navigate = useNavigate()
@@ -22,8 +23,10 @@ function EditLocationPage() {
   const location = db?.locations.find((item) => item.id === locationId) ?? null
   useDocumentTitle(location ? `Editar · ${location.name}` : 'Editar local')
 
+  // Enquanto os dados não estão prontos, mostra o erro ou a mensagem de carregamento.
   if (error) return <p className="user-form__muted">Não foi possível carregar o mapa: {error}</p>
   if (!db || !user) return <p className="user-form__muted">A carregar…</p>
+  // Só dá 404 se o local não existir e não tiver acabado de ser publicado aqui.
   if (!location && !published) return <NotFoundPage />
 
   const target = published ?? location

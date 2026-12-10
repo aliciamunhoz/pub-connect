@@ -1,11 +1,13 @@
 import './SegmentedControl.css'
 
+/** Uma opção do controlo segmentado. */
 export type SegmentOption<T extends string> = {
   value: T
   label: string
   lang?: string
 }
 
+/** Props do controlo segmentado. */
 export type SegmentedControlProps<T extends string> = {
   options: SegmentOption<T>[]
   value: T
@@ -15,6 +17,7 @@ export type SegmentedControlProps<T extends string> = {
   className?: string
 }
 
+/** Grupo de botões em que só um está ativo (ex.: lista/calendário, idioma). */
 function SegmentedControl<T extends string>({
   options,
   value,
@@ -23,6 +26,7 @@ function SegmentedControl<T extends string>({
   label,
   className,
 }: SegmentedControlProps<T>) {
+  // Cada opção é um botão com `aria-pressed`; só uma fica ativa.
   const classes = ['segmented', className].filter(Boolean).join(' ')
 
   return (

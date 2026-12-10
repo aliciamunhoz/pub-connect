@@ -34,14 +34,21 @@ import type { AppData, BroadcastChannel, User } from '../../types'
 import '../../components/admin/UserForm.css'
 import './NotificationsPage.css'
 
+/** Id do input de cada campo, usado para focar o primeiro erro. */
 const fieldId = (field: CampoNotificacao) => `notificacao-${field}`
 
+/** Props do formulário. */
 type FormProps = { db: AppData; admin: User }
 
+/** Escolhe o texto no singular ou no plural. */
 function plural(count: number, one: string, many: string) {
+  // `{n}` é substituído pelo número formatado.
   return count === 1 ? one : many.replace('{n}', numero(count))
 }
 
+/**
+ * Formulário de notificação em massa: tipo, destinatários, mensagem, canal e envio imediato ou agendado, com pré-visualização e alcance.
+ */
 function CreateNotificationForm({ db, admin }: FormProps) {
   const navigate = useNavigate()
   const toast = useToast()
@@ -58,7 +65,9 @@ function CreateNotificationForm({ db, admin }: FormProps) {
     setForm((current) => ({ ...current, [key]: value }))
   const blur = (field: CampoNotificacao) => () => setTouched((current) => ({ ...current, [field]: true }))
 
+  // Opções do segundo filtro (curso, grupo, …) para o público escolhido.
   const filter = opcoesFiltro(db, form.recipients)
+  // Quantas pessoas vão receber, atualizado a cada alteração.
   const reach = alcance(db, admin, form)
   const scheduled = form.when === 'agendar' && !!form.sendAt
   const channelLabel = CANAIS.find((item) => item.value === form.channel)?.label.toLowerCase() ?? ''
@@ -67,6 +76,7 @@ function CreateNotificationForm({ db, admin }: FormProps) {
   const review = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
     setSubmitted(true)
+    // Leva o foco ao primeiro campo com erro; o tipo é um grupo de botões, sem id próprio.
     const first = CAMPOS_NOTIFICACAO.find((field) => errors[field])
     if (first) {
       const target = first === 'type' ? document.querySelector<HTMLElement>('.notification-form__types button') : document.getElementById(fieldId(first))
@@ -74,10 +84,12 @@ function CreateNotificationForm({ db, admin }: FormProps) {
       toast.info('Corrige os campos assinalados antes de enviar.')
       return
     }
+    // Não deixa enviar para um público vazio.
     if (reach === 0) {
       toast.info('Não há destinatários para esta notificação. Escolhe outro público.')
       return
     }
+    // Tudo certo: pede confirmação antes de enviar.
     setConfirming(true)
   }
 
@@ -86,6 +98,7 @@ function CreateNotificationForm({ db, admin }: FormProps) {
     try {
       const broadcast = await enviarNotificacao(admin.id, paraNovaNotificacao(form))
       const count = plural(broadcast.recipients, '1 utilizador', '{n} utilizadores')
+      // Agendadas abrem no separador das agendadas.
       navigate(broadcast.status === 'agendada' ? '/admin/notificacoes?separador=agendadas' : '/admin/notificacoes')
       saved.show({
         title: broadcast.status === 'agendada' ? 'Notificação agendada' : 'Notificação enviada',
@@ -102,6 +115,7 @@ function CreateNotificationForm({ db, admin }: FormProps) {
     }
   }
 
+  // Quando o filtro é opcional, acrescenta "Sem filtro".
   const filterOptions = filter.required ? filter.options : [{ value: '', label: 'Sem filtro' }, ...filter.options]
   const modalText = scheduled
     ? `Esta notificação será enviada a ${dataEnvio(form.sendAt)} para ${plural(reach, '1 utilizador', '{n} utilizadores')} (${channelLabel}). Até lá fica em Agendadas.`
@@ -277,11 +291,13 @@ function CreateNotificationForm({ db, admin }: FormProps) {
   )
 }
 
+/** Página de nova notificação do administrador. */
 function CreateNotificationPage() {
   useDocumentTitle('Nova notificação')
   const { user } = useSession()
   const { db, error } = useDb()
 
+  // Enquanto os dados não estão prontos, mostra o erro ou a mensagem de carregamento.
   if (error) return <p className="user-form__muted">Não foi possível carregar os dados: {error}</p>
   if (!db || !user) return <p className="user-form__muted">A carregar…</p>
 

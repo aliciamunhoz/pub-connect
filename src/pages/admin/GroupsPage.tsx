@@ -21,6 +21,7 @@ import type { Group } from '../../types'
 import '../estudante/GroupsPage.css'
 import './GroupsPage.css'
 
+/** Grupos ativos e pedidos de criação de grupos, com aprovação, recusa e arquivo. */
 function AdminGroupsPage() {
   useDocumentTitle('Grupos e Comunidades')
   const { user } = useSession()
@@ -32,6 +33,7 @@ function AdminGroupsPage() {
   const [refusing, setRefusing] = useState<PedidoCriacao | null>(null)
   const [archiving, setArchiving] = useState<Group | null>(null)
 
+  // Filtros vêm do URL, para o link e o botão "voltar" manterem o estado.
   const typeParam = params.get('tipo')
   const type: GroupFilter = isGroupFilter(typeParam) ? typeParam : 'todos'
   const query = params.get('q') ?? ''
@@ -40,6 +42,7 @@ function AdminGroupsPage() {
     const merged = new URLSearchParams(params)
     const nextType = next.tipo ?? type
     const nextQuery = next.q ?? query
+    // Valores por defeito saem do URL; os filtros substituem a entrada do histórico em vez de criar uma nova.
     if (nextType === 'todos') merged.delete('tipo')
     else merged.set('tipo', nextType)
     if (nextQuery) merged.set('q', nextQuery)
@@ -47,6 +50,7 @@ function AdminGroupsPage() {
     setParams(merged, { replace: true })
   }
 
+  // Enquanto os dados não estão prontos, mostra o erro ou a mensagem de carregamento.
   if (error) return <p className="groups__empty">Não foi possível carregar os grupos: {error}</p>
   if (!db || !user) return <p className="groups__empty">A carregar…</p>
 
@@ -59,6 +63,7 @@ function AdminGroupsPage() {
     try {
       await aprovarPedido(user.id, request)
       toast.success(`Grupo “${request.group.name}” aprovado e visível para os estudantes`)
+      // Devolve o foco ao título da lista, porque o botão clicado desapareceu.
       requestsTitle.current?.focus()
     } catch (err) {
       toast.info(err instanceof Error ? err.message : 'Não foi possível aprovar o pedido.')
@@ -69,6 +74,7 @@ function AdminGroupsPage() {
 
   const confirmRefuse = async (recusa: Recusa) => {
     if (!refusing) return
+    // Guarda o pedido antes de fechar o modal.
     const request = refusing
     setBusy(request.id)
     try {

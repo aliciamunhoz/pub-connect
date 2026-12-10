@@ -26,6 +26,7 @@ import { linkTargetPath } from '../../routeTable'
 import { formatDate } from '../../utils/format'
 import './OpportunitiesPage.css'
 
+/** Centro de Oportunidades: recomendadas, guardadas e todas, com pesquisa e filtros. */
 function OpportunitiesPage() {
   useDocumentTitle('Oportunidades')
   const { user } = useSession()
@@ -33,6 +34,7 @@ function OpportunitiesPage() {
   const [params, setParams] = useSearchParams()
   const actions = useOpportunityActions(user?.id)
 
+  // Filtros vêm do URL, para o link e o botão "voltar" manterem o estado.
   const typeParam = params.get('tipo')
   const type: OpportunityFilter = isOpportunityFilter(typeParam) ? typeParam : 'todas'
   const query = params.get('q') ?? ''
@@ -41,6 +43,7 @@ function OpportunitiesPage() {
     const merged = new URLSearchParams(params)
     const nextType = next.tipo ?? type
     const nextQuery = next.q ?? query
+    // Valores por defeito saem do URL; os filtros substituem a entrada do histórico em vez de criar uma nova.
     if (nextType === 'todas') merged.delete('tipo')
     else merged.set('tipo', nextType)
     if (nextQuery) merged.set('q', nextQuery)
@@ -48,13 +51,16 @@ function OpportunitiesPage() {
     setParams(merged, { replace: true })
   }
 
+  // Enquanto os dados não estão prontos, mostra o erro ou a mensagem de carregamento.
   if (error) return <p className="opportunities__muted">Não foi possível carregar as oportunidades: {error}</p>
   if (!db || !user) return <p className="opportunities__muted">A carregar…</p>
 
+  // O link depende do perfil (o organizador também usa esta página).
   const opportunityHref = (id: string) => linkTargetPath(user.role, { type: 'opportunity', id })
   const all = oportunidadesVisiveis(db)
   const items = filtrarOportunidades(all, type, query)
   const saved = guardadasPor(all, user.id)
+  // Recomendadas pelos interesses do utilizador.
   const recommended = recomendadasPara(all, user)
   const activeFilter = OPPORTUNITY_FILTERS.find((item) => item.value === type)
 

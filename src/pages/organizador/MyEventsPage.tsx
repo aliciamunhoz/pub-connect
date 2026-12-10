@@ -22,13 +22,16 @@ import type { AcademicEvent, AppData } from '../../types'
 import { formatDate, formatTime, joinMeta } from '../../utils/format'
 import './MyEventsPage.css'
 
+/** Mensagem de lista vazia em cada separador. */
 const EMPTY: Record<SeparadorEventos, string> = {
   ativos: 'Não tens eventos ativos. Cria um evento para começar.',
   rascunhos: 'Não tens rascunhos guardados.',
   terminados: 'Ainda não tens eventos terminados.',
 }
 
+/** Célula de inscritos (`—` quando não se aplica). */
 function registeredCell(event: AcademicEvent) {
+  // Eventos em aprovação ainda não aceitam inscrições.
   if (event.status === 'pendente') return '—'
   if (event.capacity === null) {
     return event.registered === null || event.status === 'rascunho' ? '—' : String(event.registered)
@@ -37,10 +40,13 @@ function registeredCell(event: AcademicEvent) {
   return `${event.registered ?? 0}/${event.capacity}${unit}`
 }
 
+/** Inscrições por validar, só nos eventos publicados ativos. */
 function pendingCell(event: AcademicEvent, tab: SeparadorEventos) {
+  // Inscrições por validar só fazem sentido em eventos publicados.
   return tab === 'ativos' && event.status === 'publicado' ? String(event.pendingValidation) : '—'
 }
 
+/** Colunas da tabela, que mudam com o separador. */
 function buildColumns(db: AppData, tab: SeparadorEventos): TableColumn<AcademicEvent>[] {
   return [
     {
@@ -75,7 +81,9 @@ function buildColumns(db: AppData, tab: SeparadorEventos): TableColumn<AcademicE
   ]
 }
 
+/** Ações de cada evento conforme o separador e o estado. */
 function renderActions(event: AcademicEvent, tab: SeparadorEventos) {
+  // As ações mudam com o separador: certificados nos terminados, continuar nos rascunhos, gerir nos ativos.
   if (tab === 'terminados') {
     return (
       <Link
@@ -120,6 +128,7 @@ function renderActions(event: AcademicEvent, tab: SeparadorEventos) {
   )
 }
 
+/** Os eventos do organizador: ativos, rascunhos e terminados. */
 function MyEventsPage() {
   useDocumentTitle('Os Meus Eventos')
   const { user: sessionUser } = useSession()
@@ -127,8 +136,10 @@ function MyEventsPage() {
   const [params, setParams] = useSearchParams()
   const location = useLocation()
   const navigate = useNavigate()
+  // Depois de submeter um evento, o formulário passa o id no estado da navegação para mostrar a confirmação.
   const submittedId = (location.state as { submetido?: string } | null)?.submetido
 
+  // Enquanto os dados não estão prontos, mostra o erro ou a mensagem de carregamento.
   if (error) return <p className="my-events__empty">Não foi possível carregar os eventos: {error}</p>
   if (!db || !sessionUser) return <p className="my-events__empty">A carregar…</p>
 
@@ -138,10 +149,12 @@ function MyEventsPage() {
   const tab: SeparadorEventos = isSeparadorEventos(tabParam) ? tabParam : 'ativos'
 
   const submittedEvent = submittedId ? db.events.find((event) => event.id === submittedId) : undefined
+  // Fecha a confirmação limpando o estado da navegação (assim não reaparece ao recarregar).
   const closeSubmitted = () => navigate({ pathname: location.pathname, search: location.search }, { replace: true, state: null })
 
   const changeTab = (value: string) => {
     const next = new URLSearchParams(params)
+    // O separador por defeito não fica no URL.
     if (value === 'ativos') next.delete('separador')
     else next.set('separador', value)
     setParams(next, { replace: true })

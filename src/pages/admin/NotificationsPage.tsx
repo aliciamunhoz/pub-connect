@@ -19,20 +19,24 @@ import type { Broadcast } from '../../types'
 import './EventsPage.css'
 import './NotificationsPage.css'
 
+/** Mensagem de lista vazia em cada separador. */
 const EMPTY: Record<SeparadorNotificacoes, string> = {
   enviadas: 'Ainda não foram enviadas notificações.',
   agendadas: 'Não há notificações agendadas.',
   automaticas: 'Não há notificações automáticas.',
 }
 
+/** Envios em massa do administrador: enviados, agendados e automáticos. */
 function AdminNotificationsPage() {
   useDocumentTitle('Notificações enviadas')
   const { db, error } = useDb()
   const [params, setParams] = useSearchParams()
 
   const tabParam = params.get('separador')
+  // O separador vem do URL; por defeito, as enviadas.
   const tab: SeparadorNotificacoes = isSeparadorNotificacoes(tabParam) ? tabParam : 'enviadas'
 
+  // Enquanto os dados não estão prontos, mostra o erro ou a mensagem de carregamento.
   if (error) return <p className="admin-events__muted">Não foi possível carregar as notificações: {error}</p>
   if (!db) return <p className="admin-events__muted">A carregar…</p>
 
@@ -55,6 +59,7 @@ function AdminNotificationsPage() {
       key: 'destinatarios',
       header: 'Destinatários',
       render: (item) => {
+        // Público e número de destinatários, ex.: "Estudantes de Informática (120)".
         const label = `${item.audience} (${numero(item.recipients)})`
         return (
           <span className="admin-notifications__cell" title={label}>

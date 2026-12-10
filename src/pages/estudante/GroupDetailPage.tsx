@@ -18,8 +18,10 @@ import { formatTime, formatWeekdayDate, joinMeta } from '../../utils/format'
 import NotFoundPage from '../NotFoundPage'
 import './GroupDetailPage.css'
 
+/** Número de avatares de membros mostrados antes do "+N". */
 const VISIBLE_AVATARS = 4
 
+/** Detalhe de um grupo: adesão, próximas sessões e membros. */
 function GroupDetailPage() {
   const { groupId = '' } = useParams()
   const toast = useToast()
@@ -30,15 +32,18 @@ function GroupDetailPage() {
   const group = db ? grupoParaEstudante(db, groupId) : null
   useDocumentTitle(group?.name ?? (db ? 'Página não encontrada' : 'Detalhe do grupo'))
 
+  // Enquanto os dados não estão prontos, mostra o erro ou a mensagem de carregamento.
   if (error) return <p className="group-detail__muted">Não foi possível carregar o grupo: {error}</p>
   if (!db || !user) return <p className="group-detail__muted">A carregar…</p>
   if (!group) return <NotFoundPage />
 
   const membership = estadoNoGrupo(group, user.id)
+  // Organizadores e administradores que gerem este grupo veem o atalho para a gestão.
   const manages = user.role !== 'estudante' && grupoGerido(db, user, group.id) !== null
   const manager = db.users.find((item) => item.id === group.managerId)
   const members = membrosDoGrupo(db, group)
   const avatars = members.slice(0, VISIBLE_AVATARS)
+  // Avatares mostrados e quantos ficam no "+N"; `unlisted` são membros contados mas sem perfil visível.
   const hidden = Math.max(0, group.membersCount - avatars.length)
   const unlisted = Math.max(0, group.membersCount - members.length)
   const sessions = proximasSessoes(group)
@@ -47,6 +52,7 @@ function GroupDetailPage() {
     setBusy('grupo')
     try {
       const { result } = await aderirGrupo(user.id, group.id)
+      // Grupos abertos aceitam logo; nos restantes fica um pedido pendente.
       if (result === 'membro') toast.success(`Aderiste a “${group.name}”`)
       else toast.info('Pedido de adesão enviado — vais ser notificado quando for aceite')
     } catch (err) {
@@ -57,6 +63,7 @@ function GroupDetailPage() {
   }
 
   const attend = async (session: GroupSession) => {
+    // Só os membros podem participar nas sessões.
     if (membership !== 'membro') {
       toast.info('Adere ao grupo para participares nas sessões.')
       return

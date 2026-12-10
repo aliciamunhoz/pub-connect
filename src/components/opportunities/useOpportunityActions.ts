@@ -3,6 +3,7 @@ import { useToast } from '../../context/useToast'
 import { alternarGuardada, candidatar } from '../../data/estudante'
 import type { Opportunity } from '../../types'
 
+/** Guardar e candidatar a oportunidades a partir de qualquer ecrã, com toasts e diálogo de confirmação. */
 export function useOpportunityActions(userId: string | undefined) {
   const toast = useToast()
   const [busyId, setBusyId] = useState<string | null>(null)
@@ -10,9 +11,11 @@ export function useOpportunityActions(userId: string | undefined) {
 
   const toggleSave = async (opportunity: Opportunity) => {
     if (!userId) return
+    // Desativa os botões desta oportunidade enquanto a gravação decorre.
     setBusyId(opportunity.id)
     try {
       const saved = await alternarGuardada(userId, opportunity.id)
+      // A ação devolve o novo estado, para o toast dizer se foi guardada ou removida.
       if (saved) toast.success(`“${opportunity.title}” guardada`)
       else toast.info(`“${opportunity.title}” removida das guardadas`)
     } catch (err) {
@@ -24,6 +27,7 @@ export function useOpportunityActions(userId: string | undefined) {
 
   const confirmApply = async () => {
     if (!userId || !applying) return
+    // Guarda a oportunidade antes de fechar o modal, que limpa `applying`.
     const opportunity = applying
     setBusyId(opportunity.id)
     try {

@@ -16,21 +16,26 @@ import { downloadIcs } from '../../utils/calendar'
 import { joinMeta } from '../../utils/format'
 import NotFoundPage from '../NotFoundPage'
 
+/** Estados que contam como inscrição ativa. */
 const ACTIVE_STATUSES: RegistrationStatus[] = ['pendente', 'confirmada', 'lista-espera']
 
+/** Detalhe de um evento para o estudante, com inscrição, cancelamento, calendário e partilha. */
 function EventDetailPage() {
   const { eventId = '' } = useParams()
   const toast = useToast()
   const { user } = useSession()
   const { db, error } = useDb()
   const registrationFlow = useEventRegistration(user?.id)
+  // Rascunhos e eventos pendentes não são visíveis para estudantes (dão 404).
   const event = db ? eventoParaEstudante(db, eventId) : null
   useDocumentTitle(event?.title ?? (db ? 'Página não encontrada' : 'Detalhe do evento'))
 
+  // Enquanto os dados não estão prontos, mostra o erro ou a mensagem de carregamento.
   if (error) return <p className="event-detail__muted">Não foi possível carregar o evento: {error}</p>
   if (!db || !user) return <p className="event-detail__muted">A carregar…</p>
   if (!event) return <NotFoundPage />
 
+  // Inscrição ativa do estudante neste evento (canceladas e recusadas não contam).
   const registration = db.registrations.find(
     (item) => item.userId === user.id && item.eventId === event.id && ACTIVE_STATUSES.includes(item.status),
   )
@@ -38,6 +43,7 @@ function EventDetailPage() {
   const isOpen = event.status === 'publicado'
 
   const addToCalendar = () => {
+    // Descarrega um ficheiro .ics que o calendário do sistema abre.
     downloadIcs(event)
     toast.success('Evento adicionado ao teu calendário')
   }

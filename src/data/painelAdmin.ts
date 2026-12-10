@@ -6,12 +6,16 @@ import { loadDb, saveDb } from './store'
 import { DEFAULT_PERMISSIONS, registarHistorico } from './formularioUtilizador'
 import { pushNotification, requireRole } from './utils'
 
+/** Um dia em milissegundos. */
 const DAY = 86400000
 
+/** Indicador do painel do administrador. */
 export type KpiAdmin = { label: string; value: string; note: string }
 
+/** Tipos de pedido que o administrador aprova. */
 export type TipoPedido = 'evento' | 'grupo' | 'permissao'
 
+/** Pedido por aprovar (evento, grupo ou permissão), com os textos para a lista. */
 export type PedidoAprovacao = {
   id: string
   kind: TipoPedido
@@ -22,8 +26,10 @@ export type PedidoAprovacao = {
   submittedAt?: string
 }
 
+/** Sugestão de ação no painel do administrador. */
 export type SugestaoAdmin = { id: string; title: string; meta: string; action: string; to: string }
 
+/** Motivos pré-definidos para recusar um pedido. */
 export const MOTIVOS_RECUSA = [
   'Informação insuficiente no pedido',
   'Data ou local indisponível',
@@ -32,6 +38,7 @@ export const MOTIVOS_RECUSA = [
   'Outro motivo',
 ].map((value) => ({ value, label: value }))
 
+/** Artigo de cada tipo de grupo, para frases como "o núcleo" ou "a associação". */
 const ARTIGO: Record<GroupType, string> = {
   'grupo-estudo': 'o',
   nucleo: 'o',
@@ -39,6 +46,7 @@ const ARTIGO: Record<GroupType, string> = {
   clube: 'o',
 }
 
+/** "Bom dia", "Boa tarde" ou "Boa noite" conforme a hora. */
 export function saudacao(reference = new Date()): string {
   const hour = reference.getHours()
   if (hour >= 6 && hour < 12) return 'Bom dia'
@@ -46,10 +54,12 @@ export function saudacao(reference = new Date()): string {
   return 'Boa noite'
 }
 
+/** Escolhe o texto no singular ou no plural; `{n}` é substituído pelo número. */
 function plural(count: number, one: string, many: string) {
   return count === 1 ? one : many.replace('{n}', String(count))
 }
 
+/** Indicadores do painel: utilizadores ativos, eventos este mês e inscrições pendentes. */
 export function kpisAdmin(db: AppData, reference = new Date()): KpiAdmin[] {
   const active = db.users.filter((user) => user.status === 'ativo')
   const students = active.filter((user) => user.role === 'estudante').length
@@ -98,6 +108,7 @@ export function kpisAdmin(db: AppData, reference = new Date()): KpiAdmin[] {
   ]
 }
 
+/** Próximos eventos publicados ou pendentes. */
 export function proximosEventosAdmin(db: AppData, reference = Date.now(), limit = 4): AcademicEvent[] {
   return db.events
     .filter((event) => (event.status === 'publicado' || event.status === 'pendente') && toTime(event.date) >= reference)
@@ -105,6 +116,7 @@ export function proximosEventosAdmin(db: AppData, reference = Date.now(), limit 
     .slice(0, limit)
 }
 
+/** Últimas notificações enviadas (sem as agendadas). */
 export function ultimasEnviadas(db: AppData, limit = 4): Broadcast[] {
   return db.broadcasts
     .filter((item) => item.status !== 'agendada')
@@ -112,24 +124,29 @@ export function ultimasEnviadas(db: AppData, limit = 4): Broadcast[] {
     .slice(0, limit)
 }
 
+/** Data relativa se já foi enviada, senão data e hora previstas. */
 export function quandoEnviada(broadcast: Broadcast, reference = new Date()): string {
   if (toTime(broadcast.sendAt) <= reference.getTime()) return formatRelative(broadcast.sendAt, reference)
   return joinMeta(formatDate(broadcast.sendAt), formatTime(broadcast.sendAt))
 }
 
+/** Enviada nos últimos 3 dias. */
 export function enviadaRecente(broadcast: Broadcast, reference = Date.now()): boolean {
   return toTime(broadcast.sendAt) >= reference - 3 * DAY
 }
 
+/** Quem pediu a criação do grupo. */
 export function requerente(db: AppData, group: Group): User | undefined {
   const id = group.requestedBy ?? group.managerId
   return db.users.find((user) => user.id === id)
 }
 
+/** Há quanto tempo foi submetido o pedido. */
 function quando(submittedAt: string | undefined) {
   return submittedAt ? formatRelative(submittedAt) : null
 }
 
+/** Todos os pedidos por aprovar: eventos pendentes, grupos pendentes e pedidos de permissão. */
 export function pedidosAprovacao(db: AppData): PedidoAprovacao[] {
   const events: PedidoAprovacao[] = db.events
     .filter((event) => event.status === 'pendente')
@@ -174,12 +191,15 @@ export function pedidosAprovacao(db: AppData): PedidoAprovacao[] {
   )
 }
 
+/** Ao aprovar um pedido de permissão, um estudante passa a organizador e a conta fica ativa. */
 function promoverAOrganizador(db: AppData, user: User, group: Group, by: string): User {
+  // Já é staff: basta ativar a conta.
   if (user.role !== 'estudante') {
     user.status = 'ativo'
     registarHistorico(user, 'Pedido de permissão aprovado', by)
     return user
   }
+  // Um estudante passa a organizador: cria um utilizador de staff com os mesmos dados e as permissões por defeito.
   const staff: StaffUser = {
     id: user.id,
     role: 'organizador',
@@ -203,11 +223,14 @@ function promoverAOrganizador(db: AppData, user: User, group: Group, by: string)
     linkedin: '',
   }
   registarHistorico(staff, 'Pedido de permissão aprovado · papel alterado para Organizador', by)
+  // Substitui o utilizador no mesmo sítio, mantendo o id (as inscrições e grupos continuam ligados).
   db.users[db.users.indexOf(user)] = staff
   return staff
 }
 
+/** Aprova um pedido: publica o evento ou ativa o grupo (promovendo o requerente, se for preciso). */
 export async function aprovarPedido(adminId: string, pedido: PedidoAprovacao): Promise<void> {
+  // Eventos têm a sua própria função de aprovação.
   if (pedido.kind === 'evento') {
     await aprovarEvento(adminId, pedido.targetId)
     return
@@ -221,8 +244,10 @@ export async function aprovarPedido(adminId: string, pedido: PedidoAprovacao): P
   const user = requerente(db, group)
   group.status = 'ativo'
   if (user) {
+    // Num pedido de permissão, quem pediu passa a organizador e fica responsável pelo grupo.
     const manager = pedido.kind === 'permissao' ? promoverAOrganizador(db, user, group, admin.name) : user
     if (!group.managerId) group.managerId = manager.id
+    // O responsável passa também a ser membro do grupo.
     if (!group.memberIds.includes(manager.id)) {
       group.memberIds.push(manager.id)
       group.membersCount += 1
@@ -242,8 +267,10 @@ export async function aprovarPedido(adminId: string, pedido: PedidoAprovacao): P
   saveDb(db)
 }
 
+/** Motivo e mensagem de uma recusa, e se o requerente deve ser avisado. */
 export type Recusa = { motivo: string; mensagem: string; notificar: boolean }
 
+/** Recusa um pedido: o evento ou o grupo volta a rascunho e, se pedido, o requerente é avisado. */
 export async function recusarPedido(adminId: string, pedido: PedidoAprovacao, recusa: Recusa): Promise<boolean> {
   const db = await loadDb()
   const admin = requireRole(db, adminId, ['admin'])
@@ -254,6 +281,7 @@ export async function recusarPedido(adminId: string, pedido: PedidoAprovacao, re
   if (pedido.kind === 'evento') {
     const event = db.events.find((item) => item.id === pedido.targetId)
     if (!event || event.status !== 'pendente') throw new Error('Este pedido já não está a aguardar aprovação.')
+    // Recusar não apaga: o evento volta a rascunho para poder ser corrigido e submetido de novo.
     event.status = 'rascunho'
     const notified = recusa.notificar && !!event.createdBy
     if (notified && event.createdBy) {
@@ -270,6 +298,7 @@ export async function recusarPedido(adminId: string, pedido: PedidoAprovacao, re
   if (!group || group.status !== 'pendente') throw new Error('Este pedido já não está a aguardar aprovação.')
   const user = requerente(db, group)
   group.status = 'rascunho'
+  // A conta deixa de estar à espera e o histórico regista a recusa.
   if (user?.status === 'pedido-pendente') {
     user.status = 'ativo'
     registarHistorico(user, `Pedido de permissão recusado · ${motivo}`, admin.name)
@@ -290,6 +319,7 @@ export async function recusarPedido(adminId: string, pedido: PedidoAprovacao, re
   return recusa.notificar && !!user
 }
 
+/** Sugestões de ação no painel (eventos quase cheios, estudantes internacionais, interessados por avisar).. */
 export function sugestoesAdmin(db: AppData, reference = Date.now()): SugestaoAdmin[] {
   const suggestions: SugestaoAdmin[] = []
 

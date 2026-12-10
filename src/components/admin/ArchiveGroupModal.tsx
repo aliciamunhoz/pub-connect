@@ -6,6 +6,7 @@ import { membersLabel } from '../../data/grupos'
 import type { Group } from '../../types'
 import './AdminModals.css'
 
+/** `group` a `null` fecha o modal. */
 export type ArchiveGroupModalProps = {
   group: Group | null
   busy: boolean
@@ -13,10 +14,12 @@ export type ArchiveGroupModalProps = {
   onConfirm: (group: Group, avisar: boolean) => void
 }
 
+/** Pede confirmação antes de arquivar um grupo, explicando o que acontece aos membros. */
 function ArchiveGroupModal({ group, busy, onClose, onConfirm }: ArchiveGroupModalProps) {
   const [notify, setNotify] = useState(true)
   const [shown, setShown] = useState<string | null>(null)
 
+  // Ao abrir para outro grupo, volta a ativar o aviso aos membros.
   if ((group?.id ?? null) !== shown) {
     setShown(group?.id ?? null)
     setNotify(true)

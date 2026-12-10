@@ -2,12 +2,14 @@ import { useId, useRef } from 'react'
 import type { KeyboardEvent, ReactNode } from 'react'
 import './Tabs.css'
 
+/** Um separador, com contador opcional. */
 export type TabItem = {
   value: string
   label: string
   count?: number
 }
 
+/** Props dos separadores. `children` é o painel do separador ativo. */
 export type TabsProps = {
   label: string
   items: TabItem[]
@@ -17,7 +19,9 @@ export type TabsProps = {
   className?: string
 }
 
+/** Separadores acessíveis (setas do teclado mudam de separador). */
 function Tabs({ label, items, value, onChange, children, className }: TabsProps) {
+  // Ids únicos para ligar cada separador ao painel (`aria-controls` / `aria-labelledby`).
   const baseId = useId()
   const refs = useRef<(HTMLButtonElement | null)[]>([])
   const tabId = (itemValue: string) => `${baseId}-tab-${itemValue}`
@@ -25,6 +29,7 @@ function Tabs({ label, items, value, onChange, children, className }: TabsProps)
 
   const handleKeyDown = (event: KeyboardEvent<HTMLButtonElement>, index: number) => {
     const last = items.length - 1
+    // Setas andam em círculo; Home e End vão ao primeiro e ao último.
     const targets: Record<string, number> = {
       ArrowRight: index === last ? 0 : index + 1,
       ArrowLeft: index === 0 ? last : index - 1,
@@ -35,6 +40,7 @@ function Tabs({ label, items, value, onChange, children, className }: TabsProps)
     if (next === undefined) return
     event.preventDefault()
     onChange(items[next].value)
+    // Muda de separador e move o foco, como recomenda o padrão ARIA de separadores.
     refs.current[next]?.focus()
   }
 

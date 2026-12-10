@@ -22,10 +22,13 @@ import { useDocumentTitle } from '../../hooks/useDocumentTitle'
 import { formatRelative } from '../../utils/format'
 import NotFoundPage from '../NotFoundPage'
 
+/** Escolhe o texto no singular ou no plural. */
 function plural(count: number, one: string, many: string) {
+  // `{n}` é substituído pelo número no plural.
   return count === 1 ? one : many.replace('{n}', String(count))
 }
 
+/** Detalhe de um evento para o administrador, com aprovação, edição e participantes. */
 function AdminEventDetailPage() {
   const { eventId = '' } = useParams()
   const { user } = useSession()
@@ -35,16 +38,20 @@ function AdminEventDetailPage() {
   const [busy, setBusy] = useState(false)
   const [cancelOpen, setCancelOpen] = useState(false)
   const [refusing, setRefusing] = useState(false)
+  // Rascunhos são privados do organizador: o administrador vê 404.
   const event = db?.events.find((item) => item.id === eventId && item.status !== 'rascunho') ?? null
   useDocumentTitle(event?.title ?? (db ? 'Página não encontrada' : 'Detalhe do evento'))
 
+  // Enquanto os dados não estão prontos, mostra o erro ou a mensagem de carregamento.
   if (error) return <p className="event-detail__muted">Não foi possível carregar o evento: {error}</p>
   if (!db || !user) return <p className="event-detail__muted">A carregar…</p>
   if (!event) return <NotFoundPage />
 
   const status = EVENT_STATUS[event.status]
   const counts = contagemDoEvento(db, event.id)
+  // Pessoas a avisar se o evento for cancelado (as em lista de espera contam à parte).
   const inscritos = counts.confirmados + counts.pendentes
+  // Pedido de aprovação pendente deste evento, se existir.
   const request = pedidosAprovacao(db).find((item) => item.id === `evento:${event.id}`)
 
   const run = async (action: () => Promise<unknown>, success: string, failure: string) => {
@@ -83,6 +90,7 @@ function AdminEventDetailPage() {
     const done = await run(() => recusarPedido(user.id, request, recusa), 'Evento recusado e devolvido ao organizador', 'Não foi possível recusar o evento.')
     if (!done) return
     setRefusing(false)
+    // O evento recusado sai da lista; volta aos pendentes.
     navigate('/admin/eventos?estado=pendentes', { replace: true })
   }
 

@@ -29,6 +29,7 @@ import type { AcademicEvent } from '../../types'
 import { formatDate, formatTime, joinMeta } from '../../utils/format'
 import './EventsPage.css'
 
+/** Lista de eventos do administrador, com separadores por estado e pesquisa. */
 function AdminEventsPage() {
   useDocumentTitle('Eventos')
   const { user } = useSession()
@@ -37,6 +38,7 @@ function AdminEventsPage() {
   const [params, setParams] = useSearchParams()
   const [busy, setBusy] = useState<string | null>(null)
 
+  // Filtros vêm do URL, para o link e o botão "voltar" manterem o estado.
   const typeParam = params.get('tipo')
   const type: EventFilter = isEventFilter(typeParam) ? typeParam : 'todos'
   const tabParam = params.get('estado')
@@ -46,6 +48,7 @@ function AdminEventsPage() {
   const updateParams = (next: { tipo?: EventFilter; estado?: SeparadorAdmin; q?: string }) => {
     const merged = new URLSearchParams(params)
     const values = { tipo: next.tipo ?? type, estado: next.estado ?? tab, q: next.q ?? query }
+    // Valores por defeito saem do URL; os filtros substituem a entrada do histórico em vez de criar uma nova.
     if (values.tipo === 'todos') merged.delete('tipo')
     else merged.set('tipo', values.tipo)
     if (values.estado === 'todos') merged.delete('estado')
@@ -55,10 +58,12 @@ function AdminEventsPage() {
     setParams(merged, { replace: true })
   }
 
+  // Enquanto os dados não estão prontos, mostra o erro ou a mensagem de carregamento.
   if (error) return <p className="admin-events__muted">Não foi possível carregar os eventos: {error}</p>
   if (!db || !user) return <p className="admin-events__muted">A carregar…</p>
 
   const filtered = filtrarEventos(eventosDoAdmin(db), type, query)
+  // Os contadores dos separadores respeitam o tipo e a pesquisa.
   const counts = contarSeparadoresAdmin(filtered)
   const rows = porSeparadorAdmin(filtered, tab)
 
@@ -115,6 +120,7 @@ function AdminEventsPage() {
   )
 
   const activeFilter = EVENT_FILTERS.find((item) => item.value === type)
+  // Mensagem de lista vazia adaptada à pesquisa ou ao separador.
   const emptyMessage = query
     ? `Nenhum evento corresponde a “${query}”.`
     : tab === 'pendentes'
