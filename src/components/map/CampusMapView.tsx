@@ -42,17 +42,6 @@ function CampusMapView({ map, locations, matches, selectedId, showRoute, onSelec
   const px = (value: number) => (value / 100) * map.width
   const py = (value: number) => (value / 100) * map.height
   const selected = locations.find((item) => item.id === selectedId)
-  // Posição do marcador de cada local: em edifícios baixos com nome comprido (ex.: ESTiG), afasta-o para a direita do nome.
-  const markerAt = (location: CampusLocation) => {
-    const x = px(location.x)
-    const y = py(location.y)
-    if (location.parentId) return { x, y }
-    const labelTop = py(location.area.y)
-    const labelEnd = px(location.area.x) + 10 + location.name.length * 6.6
-    const overlaps = y - 20 < labelTop + 30 && x - 20 < labelEnd
-    return overlaps ? { x: labelEnd + 24, y } : { x, y }
-  }
-  const target = selected ? markerAt(selected) : null
   const here = { x: px(map.youAreHere.x), y: py(map.youAreHere.y) }
   // Edifícios primeiro e salas depois, para as salas ficarem por cima no desenho.
   const areas = locations.filter((item) => !item.parentId)
@@ -126,14 +115,14 @@ function CampusMapView({ map, locations, matches, selectedId, showRoute, onSelec
                 {isRoom ? (
                   <circle className="campus-map__dot" cx={px(location.x)} cy={py(location.y)} r={isSelected ? 8 : 5} />
                 ) : (
-                  <MapBadge location={location} {...markerAt(location)} selected={isSelected} />
+                  <MapBadge location={location} x={px(location.x)} y={py(location.y)} selected={isSelected} />
                 )}
               </g>
             )
           })}
 
-          {showRoute && target && (
-            <line className="campus-map__route" x1={here.x} y1={here.y} x2={target.x} y2={target.y} />
+          {showRoute && selected && (
+            <line className="campus-map__route" x1={here.x} y1={here.y} x2={px(selected.x)} y2={py(selected.y)} />
           )}
 
           <g className="campus-map__here" aria-hidden="true">

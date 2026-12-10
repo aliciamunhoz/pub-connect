@@ -1616,13 +1616,13 @@
       "building": "Edifício A",
       "hours": null,
       "info": null,
-      "x": 13.5,
-      "y": 13.0,
+      "x": 60.8,
+      "y": 13.9,
       "area": {
-        "x": 4,
-        "y": 4,
-        "width": 19,
-        "height": 16
+        "x": 54.3,
+        "y": 10.3,
+        "width": 12.9,
+        "height": 10.4
       }
     },
     {
@@ -1633,13 +1633,13 @@
       "building": "Edifício B",
       "hours": null,
       "info": null,
-      "x": 34.5,
-      "y": 11.0,
+      "x": 37.9,
+      "y": 29.3,
       "area": {
-        "x": 25,
-        "y": 4,
-        "width": 19,
-        "height": 16
+        "x": 27.6,
+        "y": 26.7,
+        "width": 20.7,
+        "height": 10.4
       }
     },
     {
@@ -1652,13 +1652,13 @@
       "info": [
         "40 lugares"
       ],
-      "x": 28.5,
-      "y": 14.0,
+      "x": 30.7,
+      "y": 35.0,
       "area": {
-        "x": 26.5,
-        "y": 12,
-        "width": 4,
-        "height": 4
+        "x": 29.5,
+        "y": 33.8,
+        "width": 2.4,
+        "height": 2.4
       },
       "parentId": "edificio-b",
       "code": "B1.02",
@@ -1687,13 +1687,13 @@
       "info": [
         "24 lugares"
       ],
-      "x": 33.0,
-      "y": 17.0,
+      "x": 35.3,
+      "y": 35.3,
       "area": {
-        "x": 31,
-        "y": 15,
-        "width": 4,
-        "height": 4
+        "x": 34.1,
+        "y": 34.1,
+        "width": 2.5,
+        "height": 2.5
       },
       "parentId": "edificio-b",
       "code": "B1.05",
@@ -1722,13 +1722,13 @@
       "info": [
         "24 lugares"
       ],
-      "x": 37.5,
-      "y": 14.0,
+      "x": 40.5,
+      "y": 35.0,
       "area": {
-        "x": 35.5,
-        "y": 12,
-        "width": 4,
-        "height": 4
+        "x": 39.3,
+        "y": 33.8,
+        "width": 2.4,
+        "height": 2.4
       },
       "parentId": "edificio-b",
       "code": "B2.07",
@@ -1757,13 +1757,13 @@
       "info": [
         "30 lugares"
       ],
-      "x": 41.0,
-      "y": 17.0,
+      "x": 45.2,
+      "y": 35.3,
       "area": {
-        "x": 39,
-        "y": 15,
-        "width": 4,
-        "height": 4
+        "x": 44.0,
+        "y": 34.1,
+        "width": 2.4,
+        "height": 2.5
       },
       "parentId": "edificio-b",
       "code": "B2.10",
@@ -1793,13 +1793,13 @@
         "Época de exames: aberta 24 h",
         "220 lugares de estudo · Wi-Fi eduroam"
       ],
-      "x": 13.5,
-      "y": 33.0,
+      "x": 17.7,
+      "y": 30.8,
       "area": {
-        "x": 4,
-        "y": 24,
-        "width": 19,
-        "height": 16
+        "x": 10.3,
+        "y": 27.6,
+        "width": 14.7,
+        "height": 9.5
       }
     },
     {
@@ -1814,69 +1814,45 @@
         "Três alas com salas e laboratórios",
         "Elevadores 1, 2 e 3 junto às alas"
       ],
-      "x": 37.0,
-      "y": 48.5,
+      "x": 44.0,
+      "y": 45.9,
       "area": {
-        "x": 6,
-        "y": 44,
-        "width": 62,
-        "height": 7
+        "x": 15.5,
+        "y": 42.2,
+        "width": 56.9,
+        "height": 9.5
       },
-      "shape": [
-        {
-          "x": 6,
-          "y": 54,
-          "width": 62,
-          "height": 6.5
-        },
-        {
-          "x": 18.5,
-          "y": 50.5,
-          "width": 4,
-          "height": 4
-        },
-        {
-          "x": 34.5,
-          "y": 50.5,
-          "width": 4,
-          "height": 4
-        },
-        {
-          "x": 50.5,
-          "y": 50.5,
-          "width": 4,
-          "height": 4
-        },
-        {
-          "x": 17,
-          "y": 60,
-          "width": 7,
-          "height": 19
-        },
-        {
-          "x": 33,
-          "y": 60,
-          "width": 7,
-          "height": 28
-        },
-        {
-          "x": 49,
-          "y": 60,
-          "width": 7,
-          "height": 15
-        },
-        {
-          "x": 57,
-          "y": 38,
-          "width": 3,
-          "height": 6.5
-        }
-      ],
       "code": "ESTiG",
       "status": "publicado",
       "visible": true,
       "eventVenue": false,
-      "studySuggestion": false
+      "studySuggestion": false,
+      "shape": [
+        {
+          "x": 24.1,
+          "y": 51.7,
+          "width": 7.8,
+          "height": 15.5
+        },
+        {
+          "x": 41.4,
+          "y": 51.7,
+          "width": 7.7,
+          "height": 20.7
+        },
+        {
+          "x": 58.6,
+          "y": 51.7,
+          "width": 6.9,
+          "height": 8.6
+        },
+        {
+          "x": 37.1,
+          "y": 37.1,
+          "width": 2.6,
+          "height": 5.1
+        }
+      ]
     },
     {
       "id": "cantina-central",
@@ -1886,13 +1862,13 @@
       "building": "Edifício norte · passagem P7",
       "hours": "11:30 – 14:30",
       "info": null,
-      "x": 58.5,
-      "y": 11.5,
+      "x": 20.3,
+      "y": 18.7,
       "area": {
-        "x": 48,
-        "y": 4,
-        "width": 21,
-        "height": 14
+        "x": 14.7,
+        "y": 15.5,
+        "width": 11.2,
+        "height": 9.5
       }
     },
     {
@@ -1903,22 +1879,14 @@
       "building": "Edifício central · entrada P1",
       "hours": null,
       "info": null,
-      "x": 58.5,
-      "y": 31.5,
+      "x": 76.7,
+      "y": 13.9,
       "area": {
-        "x": 48,
-        "y": 24,
-        "width": 21,
-        "height": 14
-      },
-      "shape": [
-        {
-          "x": 57,
-          "y": 18,
-          "width": 3,
-          "height": 6.5
-        }
-      ]
+        "x": 69.0,
+        "y": 10.3,
+        "width": 15.5,
+        "height": 10.4
+      }
     },
     {
       "id": "espaco-estudo-24h",
@@ -1928,13 +1896,13 @@
       "building": "Edifício E",
       "hours": "24 h",
       "info": null,
-      "x": 34.5,
-      "y": 33.0,
+      "x": 57.3,
+      "y": 30.2,
       "area": {
-        "x": 25,
-        "y": 24,
-        "width": 19,
-        "height": 16
+        "x": 50.9,
+        "y": 26.7,
+        "width": 12.9,
+        "height": 10.4
       }
     },
     {
@@ -1945,13 +1913,13 @@
       "building": null,
       "hours": null,
       "info": null,
-      "x": 85.0,
-      "y": 38.0,
+      "x": 33.6,
+      "y": 14.2,
       "area": {
-        "x": 74,
-        "y": 26,
-        "width": 22,
-        "height": 22
+        "x": 27.6,
+        "y": 10.3,
+        "width": 12.1,
+        "height": 11.3
       }
     },
     {
@@ -1962,13 +1930,13 @@
       "building": "Edifício A",
       "hours": null,
       "info": null,
-      "x": 85.0,
-      "y": 14.0,
+      "x": 47.0,
+      "y": 13.9,
       "area": {
-        "x": 74,
-        "y": 4,
-        "width": 22,
-        "height": 18
+        "x": 41.4,
+        "y": 10.3,
+        "width": 11.2,
+        "height": 10.4
       }
     },
     {
@@ -1981,22 +1949,22 @@
       "info": [
         "A 5 min a pé da tua localização"
       ],
-      "x": 85.0,
-      "y": 74.0,
+      "x": 23.3,
+      "y": 80.6,
       "area": {
-        "x": 74,
-        "y": 64,
-        "width": 22,
-        "height": 18
+        "x": 17.2,
+        "y": 75.9,
+        "width": 12.1,
+        "height": 13.8
       }
     }
   ],
   "campusMap": {
     "width": 960,
-    "height": 720,
+    "height": 960,
     "youAreHere": {
-      "x": 64.0,
-      "y": 88.0
+      "x": 58.6,
+      "y": 40.9
     }
   },
   "notifications": [

@@ -43,15 +43,19 @@
   --color-icon: var(--color-gray-500);
   --color-overlay: rgba(17, 24, 39, 0.55);
 
-  /* Planta do campus: chão, vegetação e vias. */
-  --map-grass: #e4efd9;
-  --map-garden: #d3e6c1;
+  /* Planta do campus: cidade, terreno, vegetação e vias. */
+  --map-city: #f2f1ee;
+  --map-street: #dde2e8;
+  --map-campus: #e6ecdf;
+  --map-campus-edge: #c9d4bd;
+  --map-garden: #cfe3bb;
   --map-tree: #8dbb73;
   --map-tree-top: #a9cf91;
-  --map-path: #f6f1e7;
-  --map-road: #ffffff;
-  --map-road-edge: #c8cfd8;
-  --map-road-line: #d6dbe2;
+  --map-path: #fbf8f2;
+  --map-road: #8ea4bd;
+  --map-road-edge: #6f86a1;
+  --map-road-minor: #ffffff;
+  --map-road-minor-edge: #c3ccd6;
   --map-parking: #e9ecf0;
 
   --font-heading: 'Poppins', system-ui, 'Segoe UI', Roboto, sans-serif;

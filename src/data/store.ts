@@ -3,7 +3,7 @@ import type { AppData } from '../types'
 /**
  * Chave do `localStorage` com os dados (modo sem servidor). Muda de versão quando o seed muda de forma incompatível.
  */
-export const DB_KEY = 'upb-connect:db:v6'
+export const DB_KEY = 'upb-connect:db:v7'
 
 /** Chaves de versões antigas, apagadas ao arrancar para não ocupar espaço. */
 const LEGACY_KEYS = ['upb-connect:db', 'upb-connect:db:v2', 'upb-connect:db:v3', 'upb-connect:db:v4', 'upb-connect:db:v5']

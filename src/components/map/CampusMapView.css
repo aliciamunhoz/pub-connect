@@ -44,9 +44,15 @@
 
 .campus-map__label {
   font-family: var(--font-body);
-  font-size: 12px;
+  font-size: 14px;
   font-weight: var(--font-weight-semibold);
   fill: var(--cat-text);
+  text-anchor: middle;
+  paint-order: stroke;
+  stroke: var(--cat-fill);
+  stroke-width: 4px;
+  stroke-linejoin: round;
+  pointer-events: none;
 }
 
 .campus-map__dot {
@@ -292,9 +298,24 @@
   border-top: 3px dashed var(--color-primary);
 }
 
-/* Fundo da planta (decorativo). */
-.campus-grounds__grass {
-  fill: var(--map-grass);
+/* Fundo da planta (contexto, não clicável). */
+.campus-grounds__city {
+  fill: var(--map-city);
+}
+
+.campus-grounds__street {
+  fill: none;
+  stroke: var(--map-street);
+  stroke-width: 9;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.campus-grounds__campus {
+  fill: var(--map-campus);
+  stroke: var(--map-campus-edge);
+  stroke-width: 2;
+  stroke-linejoin: round;
 }
 
 .campus-grounds__garden {
@@ -305,21 +326,61 @@
   fill: var(--map-path);
 }
 
+.campus-grounds__road-edge,
 .campus-grounds__road {
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.campus-grounds__road-edge {
+  stroke: var(--map-road-edge);
+  stroke-width: 26;
+}
+
+.campus-grounds__road {
+  stroke: var(--map-road);
+  stroke-width: 22;
+}
+
+.campus-grounds__road-edge--minor {
+  stroke: var(--map-road-minor-edge);
+  stroke-width: 20;
+}
+
+.campus-grounds__road--minor {
+  stroke: var(--map-road-minor);
+  stroke-width: 16;
+}
+
+.campus-grounds__roundabout circle {
   fill: var(--map-road);
   stroke: var(--map-road-edge);
+  stroke-width: 2;
+}
+
+.campus-grounds__roundabout .campus-grounds__roundabout-island {
+  fill: var(--map-city);
+  stroke: none;
+}
+
+.campus-grounds__shield rect {
+  fill: var(--color-white);
+  stroke: var(--color-gray-700);
   stroke-width: 1.5;
 }
 
-.campus-grounds__road-line {
-  stroke: var(--map-road-line);
-  stroke-width: 2;
-  stroke-dasharray: 14 10;
+.campus-grounds__shield text {
+  font-family: var(--font-body);
+  font-size: 13px;
+  font-weight: var(--font-weight-semibold);
+  fill: var(--color-gray-900);
+  text-anchor: middle;
 }
 
 .campus-grounds__parking-lot {
   fill: var(--map-parking);
-  stroke: var(--map-road-edge);
+  stroke: var(--map-road-minor-edge);
   stroke-width: 1.5;
 }
 
@@ -342,9 +403,13 @@
 
 .campus-grounds__caption {
   font-family: var(--font-body);
-  font-size: 12px;
-  font-weight: var(--font-weight-medium);
+  font-size: 14px;
+  font-weight: var(--font-weight-semibold);
   fill: var(--color-gray-700);
+  paint-order: stroke;
+  stroke: var(--color-white);
+  stroke-width: 4px;
+  stroke-linejoin: round;
 }
 
 .campus-grounds__tree circle {
@@ -355,6 +420,8 @@
   fill: var(--map-tree-top);
 }
 
-.campus-grounds__entrance rect {
+.campus-grounds__entrance circle {
   fill: var(--color-primary);
+  stroke: var(--color-white);
+  stroke-width: 3;
 }
