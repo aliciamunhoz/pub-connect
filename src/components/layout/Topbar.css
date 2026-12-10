@@ -143,6 +143,21 @@
   display: flex;
   align-items: center;
   gap: 10px;
+  margin: -4px -8px;
+  padding: 4px 8px;
+  border-radius: var(--radius-md);
+  color: inherit;
+  text-decoration: none;
+  transition: background-color 0.15s ease;
+}
+
+.topbar__user:hover,
+.topbar__user[aria-current='page'] {
+  background: var(--color-surface-muted);
+}
+
+.topbar__user:hover .topbar__name {
+  text-decoration: underline;
 }
 
 .topbar__avatar {
@@ -179,7 +194,8 @@
 }
 
 .topbar__language:focus-visible,
-.topbar__bell:focus-visible {
+.topbar__bell:focus-visible,
+.topbar__user:focus-visible {
   outline: 2px solid var(--color-primary);
   outline-offset: 2px;
 }

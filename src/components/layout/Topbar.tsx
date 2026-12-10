@@ -1,7 +1,9 @@
 import { Bell, Search } from 'lucide-react'
 import { useState } from 'react'
+import { NavLink } from 'react-router-dom'
 import type { Language, Role } from '../../types'
 import { ROLE_LABELS } from '../ui/status'
+import { ROLE_HOME } from './nav'
 import './Topbar.css'
 
 /** Dados do utilizador mostrados na barra superior. */
@@ -29,7 +31,7 @@ const languages: { value: Language; label: string; name: string }[] = [
   { value: 'en', label: 'EN', name: 'English' },
 ]
 
-/** Barra superior: título, notificações, idioma e utilizador. */
+/** Barra superior: pesquisa, idioma, notificações e utilizador (que abre o perfil). */
 function Topbar({
   user,
   unreadCount = 0,
@@ -106,15 +108,20 @@ function Topbar({
           )}
         </div>
 
-        <div className="topbar__user">
+        {/* O bloco do utilizador abre o perfil; o `aria-label` dá-lhe nome mesmo quando o texto está escondido (ecrãs estreitos). */}
+        <NavLink
+          to={`${ROLE_HOME[user.role]}/perfil`}
+          className="topbar__user"
+          aria-label={`O meu perfil: ${user.name}, ${ROLE_LABELS[user.role]}`}
+        >
           <span className="topbar__avatar" aria-hidden="true">
             {user.initials}
           </span>
-          <span className="topbar__identity">
+          <span className="topbar__identity" aria-hidden="true">
             <span className="topbar__name">{user.name}</span>
             <span className="topbar__role">{ROLE_LABELS[user.role]}</span>
           </span>
-        </div>
+        </NavLink>
       </div>
     </header>
   )
