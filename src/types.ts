@@ -429,7 +429,7 @@ export type Broadcast = {
   sentBy?: string
 }
 
-/** Base de dados completa da app, tal como está no `data.json` e no `server/db.json`. */
+/** Base de dados completa da app, tal como está no `public/data.json`. */
 export type AppData = {
   users: User[]
   events: AcademicEvent[]

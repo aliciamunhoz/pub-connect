@@ -23,6 +23,4 @@ dist-ssr
 *.sln
 *.sw?
 
-server/db.json
-server/db.json.tmp
-server/db.json.seed
+server/data.json.tmp

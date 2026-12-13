@@ -4,8 +4,9 @@ import { jsonDb } from './server/jsonDb.ts'
 
 /**
  * Configuração do Vite (https://vite.dev/config/).
- * O plugin `jsonDb` grava os dados da app em `server/db.json` durante `npm run dev`, a partir do seed `public/data.json`.
+ * O plugin `jsonDb` grava os dados da app diretamente em `public/data.json` durante `npm run dev`;
+ * `server/data.original.json` guarda os dados de demonstração, para os repor.
  */
 export default defineConfig({
-  plugins: [react(), jsonDb({ file: 'server/db.json', seed: 'public/data.json' })],
+  plugins: [react(), jsonDb({ file: 'public/data.json', original: 'server/data.original.json' })],
 })

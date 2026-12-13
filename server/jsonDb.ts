@@ -1,4 +1,3 @@
-import { createHash } from 'node:crypto'
 import { copyFile, mkdir, readFile, rename, writeFile } from 'node:fs/promises'
 import { existsSync } from 'node:fs'
 import { dirname, resolve } from 'node:path'
@@ -11,9 +10,10 @@ const ROUTE = '/api/db'
 const MAX_BODY = 10 * 1024 * 1024
 
 /**
- * `file` é o ficheiro onde os dados são gravados; `seed` é o JSON de demonstração que serve de ponto de partida.
+ * `file` é o ficheiro de dados da app (o `public/data.json`), lido e gravado diretamente pelo CRUD.
+ * `original` guarda uma cópia dos dados de demonstração, usada para os repor; é criada a partir de `file` se não existir.
  */
-type Options = { file: string; seed: string }
+type Options = { file: string; original: string }
 
 /** Responde com JSON e desativa a cache, para o browser ler sempre a versão mais recente. */
 function sendJson(res: ServerResponse, status: number, body: string) {
@@ -50,15 +50,15 @@ function isAppData(value: unknown): boolean {
 }
 
 /**
- * Plugin do Vite que, só em `npm run dev`, guarda os dados da app num ficheiro JSON.
+ * Plugin do Vite que, só em `npm run dev`, lê e grava os dados da app diretamente no `public/data.json`.
  *
- * - `GET /api/db` devolve o ficheiro (criado a partir do seed se não existir ou se o seed mudou).
+ * - `GET /api/db` devolve o ficheiro.
  * - `PUT /api/db` substitui o ficheiro inteiro.
- * - `POST /api/db/reset` volta a copiar o seed.
+ * - `POST /api/db/reset` repõe os dados de demonstração a partir da cópia original.
  */
 export function jsonDb(options: Options): Plugin {
   let file = ''
-  let seed = ''
+  let original = ''
   let queue: Promise<unknown> = Promise.resolve()
 
   /** Fila simples: leituras e escritas correm uma de cada vez, para nunca ler um ficheiro a meio de ser gravado. */
@@ -70,43 +70,40 @@ export function jsonDb(options: Options): Plugin {
     return run
   }
 
-  /** Impressão digital do seed; quando o `data.json` muda, o ficheiro de dados é recriado. */
-  const seedHash = async () => createHash('sha1').update(await readFile(seed)).digest('hex')
-
-  const marker = () => `${file}.seed`
-
-  const restoreSeed = async () => {
-    await mkdir(dirname(file), { recursive: true })
-    await copyFile(seed, file)
-    // Guarda o hash do seed usado, para saber mais tarde se o seed mudou.
-    await writeFile(marker(), await seedHash(), 'utf-8')
+  /** Na primeira utilização guarda uma cópia dos dados de demonstração, antes de o CRUD os alterar. */
+  const ensureOriginal = async () => {
+    if (existsSync(original)) return
+    await mkdir(dirname(original), { recursive: true })
+    await copyFile(file, original)
   }
 
-  /** O ficheiro só é válido se existir e tiver sido criado a partir da versão atual do seed. */
-  const isCurrent = async () => {
-    if (!existsSync(file) || !existsSync(marker())) return false
-    return (await readFile(marker(), 'utf-8')).trim() === (await seedHash())
+  /**
+   * Grava primeiro num ficheiro temporário e depois renomeia, para o ficheiro final nunca ficar meio escrito.
+   * O temporário fica na pasta `server/`, fora da `public/`, para o Vite nunca o servir.
+   */
+  const writeAtomic = async (contents: string) => {
+    const temp = resolve(dirname(original), 'data.json.tmp')
+    await mkdir(dirname(temp), { recursive: true })
+    await writeFile(temp, contents, 'utf-8')
+    await rename(temp, file)
   }
 
   const read = () =>
     exclusive(async () => {
-      // Primeira leitura ou seed alterado: recria o ficheiro a partir do seed.
-      if (!(await isCurrent())) await restoreSeed()
+      await ensureOriginal()
       return readFile(file, 'utf-8')
     })
 
-  /** Grava primeiro num ficheiro temporário e depois renomeia, para o ficheiro final nunca ficar meio escrito. */
   const write = (contents: string) =>
     exclusive(async () => {
-      await mkdir(dirname(file), { recursive: true })
-      const temp = `${file}.tmp`
-      await writeFile(temp, contents, 'utf-8')
-      await rename(temp, file)
+      await ensureOriginal()
+      await writeAtomic(contents)
     })
 
   const reset = () =>
     exclusive(async () => {
-      await restoreSeed()
+      await ensureOriginal()
+      await writeAtomic(await readFile(original, 'utf-8'))
       return readFile(file, 'utf-8')
     })
 
@@ -115,11 +112,11 @@ export function jsonDb(options: Options): Plugin {
     apply: 'serve',
     configResolved(config) {
       file = resolve(config.root, options.file)
-      seed = resolve(config.root, options.seed)
+      original = resolve(config.root, options.original)
     },
     /** Impede o Vite de recarregar a página sempre que o ficheiro de dados é gravado. */
     config() {
-      return { server: { watch: { ignored: [`**/${options.file}`, `**/${options.file}.tmp`, `**/${options.file}.seed`] } } }
+      return { server: { watch: { ignored: [`**/${options.file}`, '**/server/data.json.tmp'] } } }
     },
     configureServer(server) {
       server.middlewares.use(ROUTE, (req, res) => {

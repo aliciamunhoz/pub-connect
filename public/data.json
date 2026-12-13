@@ -2220,6 +2220,37 @@
       "description": "Rascunho: testes unitários com Vitest e testes end-to-end com Playwright.",
       "program": [],
       "locationId": "lab-informatica-2"
+    },
+    {
+      "title": "Exemplo",
+      "type": "palestra",
+      "typeLabel": "Palestra",
+      "organizer": "Associação Académica",
+      "description": "exemplo",
+      "date": "2026-12-16T12:00",
+      "endTime": "12:30",
+      "locationId": "edificio-a",
+      "location": "Bloco Pedagógico",
+      "capacity": 2,
+      "registrationDeadline": "2026-12-14T02:00",
+      "audience": [
+        "Todos os cursos"
+      ],
+      "requiresValidation": true,
+      "interests": [
+        "Empreendedorismo"
+      ],
+      "id": "exemplo",
+      "createdBy": "u-admin",
+      "status": "publicado",
+      "registered": 0,
+      "capacityUnit": "vagas",
+      "pendingValidation": 0,
+      "waitlist": 0,
+      "price": "Gratuito",
+      "certificate": true,
+      "program": [],
+      "reminder24h": true
     }
   ],
   "registrations": [
@@ -6444,7 +6475,7 @@
       "building": "Bloco Pedagógico",
       "hours": null,
       "info": null,
-      "x": 56.0,
+      "x": 56,
       "y": 21.4,
       "area": {
         "x": 50.7,
@@ -6775,7 +6806,7 @@
       "parentId": null,
       "labelAt": {
         "x": 51.6,
-        "y": 82.0
+        "y": 82
       }
     },
     {
@@ -6933,10 +6964,10 @@
         "Época de exames: aberta 24 h",
         "220 lugares de estudo · Wi-Fi eduroam"
       ],
-      "x": 56.0,
+      "x": 56,
       "y": 21.4,
       "area": {
-        "x": 55.0,
+        "x": 55,
         "y": 20.4,
         "width": 2,
         "height": 2
@@ -7259,7 +7290,7 @@
           },
           {
             "x": 40.07,
-            "y": 54.0
+            "y": 54
           },
           {
             "x": 42.66,
@@ -7461,10 +7492,10 @@
       "building": "Bloco Pedagógico · entrada principal",
       "hours": null,
       "info": null,
-      "x": 56.0,
+      "x": 56,
       "y": 21.4,
       "area": {
-        "x": 55.0,
+        "x": 55,
         "y": 20.4,
         "width": 2,
         "height": 2
@@ -7551,7 +7582,7 @@
       "area": {
         "x": 42.5,
         "y": 5.6,
-        "width": 14.0,
+        "width": 14,
         "height": 6.3
       },
       "shortName": "Residências",
@@ -7889,10 +7920,10 @@
       "info": [
         "45 lugares"
       ],
-      "x": 56.0,
+      "x": 56,
       "y": 21.4,
       "area": {
-        "x": 55.0,
+        "x": 55,
         "y": 20.4,
         "width": 2,
         "height": 2
@@ -7926,10 +7957,10 @@
         "30 lugares",
         "Quadro interativo"
       ],
-      "x": 56.0,
+      "x": 56,
       "y": 21.4,
       "area": {
-        "x": 55.0,
+        "x": 55,
         "y": 20.4,
         "width": 2,
         "height": 2
@@ -7963,13 +7994,13 @@
         "Laboratórios de agronomia e biotecnologia",
         "Estufas e campo experimental"
       ],
-      "x": 50.0,
+      "x": 50,
       "y": 40.9,
       "area": {
         "x": 45.2,
         "y": 33.1,
         "width": 9.1,
-        "height": 16.0
+        "height": 16
       },
       "status": "publicado",
       "visible": true,
@@ -8099,7 +8130,7 @@
       "parentId": null,
       "labelAt": {
         "x": 64.6,
-        "y": 52.0
+        "y": 52
       }
     },
     {
@@ -8116,7 +8147,7 @@
       "x": 31.4,
       "y": 14.2,
       "area": {
-        "x": 30.0,
+        "x": 30,
         "y": 11.4,
         "width": 2.7,
         "height": 5.5
@@ -8798,6 +8829,201 @@
       "link": {
         "type": "event",
         "id": "info-day-erasmus"
+      }
+    },
+    {
+      "id": "n-mxmi125s-33",
+      "userId": "u-estudante",
+      "title": "Recomendado para ti: Exemplo",
+      "category": "recomendacao",
+      "categoryLabel": "Recomendação",
+      "createdAt": "2026-12-13T23:52",
+      "read": false,
+      "link": {
+        "type": "event",
+        "id": "exemplo"
+      }
+    },
+    {
+      "id": "n-mxmi125t-34",
+      "userId": "u-lucas-ferreira",
+      "title": "Recomendado para ti: Exemplo",
+      "category": "recomendacao",
+      "categoryLabel": "Recomendação",
+      "createdAt": "2026-12-13T23:52",
+      "read": false,
+      "link": {
+        "type": "event",
+        "id": "exemplo"
+      }
+    },
+    {
+      "id": "n-mxmi125t-35",
+      "userId": "u-pedro-santos",
+      "title": "Recomendado para ti: Exemplo",
+      "category": "recomendacao",
+      "categoryLabel": "Recomendação",
+      "createdAt": "2026-12-13T23:52",
+      "read": false,
+      "link": {
+        "type": "event",
+        "id": "exemplo"
+      }
+    },
+    {
+      "id": "n-mxmi125t-36",
+      "userId": "u-tiago-faria",
+      "title": "Recomendado para ti: Exemplo",
+      "category": "recomendacao",
+      "categoryLabel": "Recomendação",
+      "createdAt": "2026-12-13T23:52",
+      "read": false,
+      "link": {
+        "type": "event",
+        "id": "exemplo"
+      }
+    },
+    {
+      "id": "n-mxmi125t-37",
+      "userId": "u-carolina-dias",
+      "title": "Recomendado para ti: Exemplo",
+      "category": "recomendacao",
+      "categoryLabel": "Recomendação",
+      "createdAt": "2026-12-13T23:52",
+      "read": false,
+      "link": {
+        "type": "event",
+        "id": "exemplo"
+      }
+    },
+    {
+      "id": "n-mxmi125t-38",
+      "userId": "u-afonso-ribeiro",
+      "title": "Recomendado para ti: Exemplo",
+      "category": "recomendacao",
+      "categoryLabel": "Recomendação",
+      "createdAt": "2026-12-13T23:52",
+      "read": false,
+      "link": {
+        "type": "event",
+        "id": "exemplo"
+      }
+    },
+    {
+      "id": "n-mxmi125t-39",
+      "userId": "u-matilde-barros",
+      "title": "Recomendado para ti: Exemplo",
+      "category": "recomendacao",
+      "categoryLabel": "Recomendação",
+      "createdAt": "2026-12-13T23:52",
+      "read": false,
+      "link": {
+        "type": "event",
+        "id": "exemplo"
+      }
+    },
+    {
+      "id": "n-mxmi125t-40",
+      "userId": "u-clara-antunes",
+      "title": "Recomendado para ti: Exemplo",
+      "category": "recomendacao",
+      "categoryLabel": "Recomendação",
+      "createdAt": "2026-12-13T23:52",
+      "read": false,
+      "link": {
+        "type": "event",
+        "id": "exemplo"
+      }
+    },
+    {
+      "id": "n-mxmi125t-41",
+      "userId": "u-henrique-sa",
+      "title": "Recomendado para ti: Exemplo",
+      "category": "recomendacao",
+      "categoryLabel": "Recomendação",
+      "createdAt": "2026-12-13T23:52",
+      "read": false,
+      "link": {
+        "type": "event",
+        "id": "exemplo"
+      }
+    },
+    {
+      "id": "n-mxmi125t-42",
+      "userId": "u-laura-vieira",
+      "title": "Recomendado para ti: Exemplo",
+      "category": "recomendacao",
+      "categoryLabel": "Recomendação",
+      "createdAt": "2026-12-13T23:52",
+      "read": false,
+      "link": {
+        "type": "event",
+        "id": "exemplo"
+      }
+    },
+    {
+      "id": "n-mxmi125t-43",
+      "userId": "u-joana-quintas",
+      "title": "Recomendado para ti: Exemplo",
+      "category": "recomendacao",
+      "categoryLabel": "Recomendação",
+      "createdAt": "2026-12-13T23:52",
+      "read": false,
+      "link": {
+        "type": "event",
+        "id": "exemplo"
+      }
+    },
+    {
+      "id": "n-mxmi125t-44",
+      "userId": "u-martim-paiva",
+      "title": "Recomendado para ti: Exemplo",
+      "category": "recomendacao",
+      "categoryLabel": "Recomendação",
+      "createdAt": "2026-12-13T23:52",
+      "read": false,
+      "link": {
+        "type": "event",
+        "id": "exemplo"
+      }
+    },
+    {
+      "id": "n-mxmi125t-45",
+      "userId": "u-alice-seabra",
+      "title": "Recomendado para ti: Exemplo",
+      "category": "recomendacao",
+      "categoryLabel": "Recomendação",
+      "createdAt": "2026-12-13T23:52",
+      "read": false,
+      "link": {
+        "type": "event",
+        "id": "exemplo"
+      }
+    },
+    {
+      "id": "n-mxmi125t-46",
+      "userId": "u-yusuf-demir",
+      "title": "Recomendado para ti: Exemplo",
+      "category": "recomendacao",
+      "categoryLabel": "Recomendação",
+      "createdAt": "2026-12-13T23:52",
+      "read": false,
+      "link": {
+        "type": "event",
+        "id": "exemplo"
+      }
+    },
+    {
+      "id": "n-mxmi125t-47",
+      "userId": "u-ana-clara-souza",
+      "title": "Recomendado para ti: Exemplo",
+      "category": "recomendacao",
+      "categoryLabel": "Recomendação",
+      "createdAt": "2026-12-13T23:52",
+      "read": false,
+      "link": {
+        "type": "event",
+        "id": "exemplo"
       }
     }
   ],
