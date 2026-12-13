@@ -7,45 +7,38 @@ import MapFootprint from './MapFootprint'
 import { CATEGORY_ICONS } from './cenario'
 import './CampusMapView.css'
 
-/** `matches` são os locais que passam no filtro; os restantes ficam esbatidos. */
+/**
+ * `matches` são os locais que passam no filtro; os edifícios sem nenhum local nessa lista ficam esbatidos.
+ * `selectedId` pode ser um edifício ou uma sala (nesse caso destaca-se o edifício da sala).
+ */
 export type CampusMapViewProps = {
   map: CampusMap
   locations: CampusLocation[]
   matches: Set<string>
   selectedId: string | null
-  showRoute: boolean
   onSelect: (id: string) => void
 }
 
 /** Níveis de zoom dos botões + e −. */
 const ZOOM_STEPS = [1, 1.25, 1.5, 1.75, 2]
 
-/** Marcador de um edifício: círculo com o ícone da categoria, maior quando está selecionado. */
-function MapBadge({ location, x, y, selected }: { location: CampusLocation; x: number; y: number; selected: boolean }) {
-  const Icon = CATEGORY_ICONS[location.category]
-  const radius = selected ? 20 : 15
-  const icon = selected ? 20 : 16
-  return (
-    <g className="campus-map__badge">
-      <circle cx={x} cy={y} r={radius} />
-      <Icon x={x - icon / 2} y={y - icon / 2} width={icon} height={icon} strokeWidth={2} aria-hidden="true" />
-    </g>
-  )
-}
-
-/** Planta do campus em SVG: ruas e jardins de fundo, edifícios coloridos por categoria, zoom, legenda e percurso até ao local escolhido. */
-function CampusMapView({ map, locations, matches, selectedId, showRoute, onSelect }: CampusMapViewProps) {
+/** Mapa do campus em SVG: o terreno real à volta, os edifícios clicáveis com etiqueta, zoom e legenda. */
+function CampusMapView({ map, locations, matches, selectedId, onSelect }: CampusMapViewProps) {
   const [zoomIndex, setZoomIndex] = useState(0)
   // O zoom alarga o SVG; o contentor tem scroll para navegar.
   const zoom = ZOOM_STEPS[zoomIndex]
   // As posições estão em percentagem; estas funções convertem-nas para coordenadas do SVG.
   const px = (value: number) => (value / 100) * map.width
   const py = (value: number) => (value / 100) * map.height
+  // Só os edifícios aparecem no mapa; as salas ficam na lista e na planta do edifício.
+  const buildings = locations.filter((item) => !item.parentId)
   const selected = locations.find((item) => item.id === selectedId)
-  const here = { x: px(map.youAreHere.x), y: py(map.youAreHere.y) }
-  // Edifícios primeiro e salas depois, para as salas ficarem por cima no desenho.
-  const areas = locations.filter((item) => !item.parentId)
-  const rooms = locations.filter((item) => item.parentId)
+  const highlighted = selected?.parentId ?? selected?.id ?? null
+  // Um edifício conta como encontrado se ele ou alguma das suas salas passar no filtro.
+  const isMatch = (building: CampusLocation) =>
+    matches.has(building.id) || locations.some((item) => item.parentId === building.id && matches.has(item.id))
+  // O edifício selecionado é desenhado por último, para a etiqueta ficar por cima das outras.
+  const ordered = [...buildings.filter((item) => item.id !== highlighted), ...buildings.filter((item) => item.id === highlighted)]
 
   const handleKey = (event: KeyboardEvent<SVGGElement>, id: string) => {
     if (event.key === 'Enter' || event.key === ' ') {
@@ -64,22 +57,17 @@ function CampusMapView({ map, locations, matches, selectedId, showRoute, onSelec
           role="group"
           aria-label="Mapa interativo do campus"
         >
-          <CampusGrounds px={px} py={py} />
-          {[...areas, ...rooms].map((location) => {
-            const isSelected = location.id === selectedId
-            const dimmed = !matches.has(location.id)
-            const isRoom = !!location.parentId
+          <CampusGrounds width={map.width} height={map.height} />
+          {ordered.map((location) => {
+            const isSelected = location.id === highlighted
             const classes = [
               'campus-map__place',
               `campus-map__place--${location.category}`,
-              isRoom ? 'campus-map__place--room' : null,
               isSelected ? 'campus-map__place--selected' : null,
-              dimmed ? 'campus-map__place--dimmed' : null,
+              isMatch(location) ? null : 'campus-map__place--dimmed',
             ]
               .filter(Boolean)
               .join(' ')
-            // Largura aproximada da etiqueta com o nome, a partir do número de letras.
-            const pillWidth = location.name.length * 7 + 24
             return (
               <g
                 key={location.id}
@@ -87,50 +75,14 @@ function CampusMapView({ map, locations, matches, selectedId, showRoute, onSelec
                 role="button"
                 tabIndex={0}
                 aria-pressed={isSelected}
-                aria-label={location.name}
+                aria-label={location.planId ? `${location.name}, ver as salas por piso` : location.name}
                 onClick={() => onSelect(location.id)}
                 onKeyDown={(event) => handleKey(event, location.id)}
               >
-                {isRoom ? (
-                  <>
-                    <circle className="campus-map__hit" cx={px(location.x)} cy={py(location.y)} r={12} />
-                    {isSelected && (
-                      <g className="campus-map__pill">
-                        <rect
-                          x={px(location.x) - pillWidth / 2}
-                          y={py(location.y) - 44}
-                          width={pillWidth}
-                          height={26}
-                          rx={13}
-                        />
-                        <text x={px(location.x)} y={py(location.y) - 27} textAnchor="middle">
-                          {location.name}
-                        </text>
-                      </g>
-                    )}
-                  </>
-                ) : (
-                  <MapFootprint location={location} px={px} py={py} />
-                )}
-                {isRoom ? (
-                  <circle className="campus-map__dot" cx={px(location.x)} cy={py(location.y)} r={isSelected ? 8 : 5} />
-                ) : (
-                  <MapBadge location={location} x={px(location.x)} y={py(location.y)} selected={isSelected} />
-                )}
+                <MapFootprint location={location} px={px} py={py} />
               </g>
             )
           })}
-
-          {showRoute && selected && (
-            <line className="campus-map__route" x1={here.x} y1={here.y} x2={px(selected.x)} y2={py(selected.y)} />
-          )}
-
-          <g className="campus-map__here" aria-hidden="true">
-            <circle cx={here.x} cy={here.y} r={7} />
-            <text x={here.x + 24} y={here.y + 4}>
-              Estás aqui
-            </text>
-          </g>
         </svg>
       </div>
 
@@ -153,7 +105,7 @@ function CampusMapView({ map, locations, matches, selectedId, showRoute, onSelec
         </button>
       </div>
 
-      {/* Legenda: cor e ícone de cada tipo de local, mais os marcadores do mapa. */}
+      {/* Legenda: cor e ícone de cada tipo de local. */}
       <ul className="campus-map__legend" aria-label="Legenda do mapa">
         {LOCATION_FILTERS.map(({ value, label }) => {
           const Icon = CATEGORY_ICONS[value]
@@ -166,16 +118,7 @@ function CampusMapView({ map, locations, matches, selectedId, showRoute, onSelec
             </li>
           )
         })}
-        <li className="campus-map__legend-item">
-          <span className="campus-map__legend-here" aria-hidden="true" />
-          Estás aqui
-        </li>
-        {showRoute && (
-          <li className="campus-map__legend-item">
-            <span className="campus-map__legend-route" aria-hidden="true" />
-            Percurso
-          </li>
-        )}
+        <li className="campus-map__legend-item campus-map__legend-note">Clica na ESTiG para ver as salas de cada piso</li>
       </ul>
     </div>
   )

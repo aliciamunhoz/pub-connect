@@ -469,9 +469,6 @@ function LocationForm({ db, admin, location, onPublished }: LocationFormProps) {
               {lines.hours && <li>{lines.hours}</li>}
               {lines.capacity && <li>{lines.capacity}</li>}
             </ul>
-            <span className="btn btn--secondary btn--sm location-preview__cta" aria-hidden="true">
-              Como chegar
-            </span>
           </div>
         </Card>
 

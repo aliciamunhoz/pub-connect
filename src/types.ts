@@ -317,7 +317,9 @@ export type MapArea = MapPoint & {
 }
 
 /**
- * Local do campus. `area` é o retângulo principal e `shape` acrescenta outras partes do edifício (ex.: alas da ESTiG). Um local com `parentId` é uma sala dentro de um edifício.
+ * Local do campus. Os edifícios reais têm o contorno em `outline` (um ou mais polígonos); os criados no
+ * admin usam `area` (retângulo principal) e `shape` (outras partes). `area` é sempre o retângulo que envolve
+ * o edifício. Um local com `parentId` é uma sala dentro de um edifício.
  */
 export type CampusLocation = MapPoint & {
   id: string
@@ -330,6 +332,16 @@ export type CampusLocation = MapPoint & {
   // Retângulos em percentagem do mapa; `shape` acrescenta as outras partes do edifício.
   area: MapArea
   shape?: MapArea[]
+  // Contorno real do edifício: um polígono por bloco, em percentagem do mapa. Vazio quando o fundo já o desenha.
+  outline?: MapPoint[][]
+  // Nome curto mostrado na etiqueta do mapa (ex.: "ESTiG").
+  shortName?: string
+  // Posição da etiqueta, ligada ao edifício por uma linha; sem ela, o nome fica por baixo do marcador.
+  labelAt?: MapPoint
+  // Edifício com planta detalhada dos pisos (ex.: "estig").
+  planId?: string
+  // Sala ligada a uma divisão da planta (id de `PLANTAS_ESTIG`).
+  planRoom?: string
   // Preenchido nas salas: id do edifício onde estão.
   parentId?: string | null
   code?: string
@@ -351,11 +363,10 @@ export type CampusLocation = MapPoint & {
   createdAt?: string
 }
 
-/** Dimensões do desenho do mapa e posição do marcador "Estás aqui". */
+/** Dimensões do desenho do mapa, em pixéis. */
 export type CampusMap = {
   width: number
   height: number
-  youAreHere: MapPoint
 }
 
 /** Destino de uma notificação. */

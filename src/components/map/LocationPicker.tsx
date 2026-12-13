@@ -77,7 +77,7 @@ function LocationPicker({ id, map, areas, parentId, label, x, y, invalid, descri
         onPointerUp={() => setDragging(false)}
         onPointerCancel={() => setDragging(false)}
       >
-        <CampusGrounds px={px} py={py} />
+        <CampusGrounds width={map.width} height={map.height} />
         {areas.map((area) => {
           const active = area.id === parentId
           return (

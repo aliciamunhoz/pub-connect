@@ -1,4 +1,5 @@
 import { CalendarDays } from 'lucide-react'
+import { Suspense, lazy } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import CampusMapView from '../../components/map/CampusMapView'
 import Badge from '../../components/ui/Badge'
@@ -10,9 +11,13 @@ import { filtrarLocaisAdmin, locaisDoAdmin, locaisVisiveis, metaDoLocal } from '
 import { LOCATION_FILTERS, isLocationCategory } from '../../data/mapa'
 import { useDb } from '../../data/useDb'
 import { useDocumentTitle } from '../../hooks/useDocumentTitle'
+import { usePlantaNoUrl } from '../../hooks/usePlantaNoUrl'
 import type { LocationCategory } from '../../types'
 import '../estudante/CampusMapPage.css'
 import './CampusMapPage.css'
+
+/** Planta dos pisos, carregada só quando se abre (os desenhos dos pisos são grandes). */
+const BuildingPlan = lazy(() => import('../../components/map/BuildingPlan'))
 
 /** Filtros do mapa guardados no URL. */
 type MapParams = { tipo?: LocationCategory | null; q?: string; local?: string | null }
@@ -22,6 +27,8 @@ function AdminCampusMapPage() {
   useDocumentTitle('Mapa do Campus')
   const { db, error } = useDb()
   const [params, setParams] = useSearchParams()
+  // Planta dos pisos (ex.: ESTiG), igual à dos outros perfis.
+  const { planBuilding, floorId, roomId, roomQuery, openPlan, closePlan, changePlan } = usePlantaNoUrl(db ? locaisVisiveis(db) : [])
 
   // Filtros e local selecionado vêm do URL, para o link e o botão "voltar" manterem o estado.
   const typeParam = params.get('tipo')
@@ -70,85 +77,106 @@ function AdminCampusMapPage() {
       </header>
 
       <div className="campus-page__layout">
-        <div className="campus-page__aside">
-          <Card as="section" aria-labelledby="admin-mapa-procurar">
-            <h2 id="admin-mapa-procurar" className="campus-page__card-title">
-              Locais do campus
-            </h2>
-            <SearchField
-              label="Pesquisar locais"
-              placeholder="Edifício, sala, serviço…"
-              value={query}
-              onValueChange={(value) => update({ q: value })}
+        {planBuilding ? (
+          <Suspense fallback={<p className="campus-page__muted">A carregar a planta…</p>}>
+            <BuildingPlan
+              building={planBuilding}
+              map={db.campusMap}
+              locations={onMap}
+              floorId={floorId}
+              roomId={roomId}
+              query={roomQuery}
+              onChange={changePlan}
+              onBack={closePlan}
             />
-            <div className="campus-page__chips" role="group" aria-label="Filtrar por tipo de local">
-              {LOCATION_FILTERS.map((filter) => (
-                <Chip
-                  key={filter.value}
-                  active={category === filter.value}
-                  onClick={() => update({ tipo: category === filter.value ? null : filter.value })}
-                >
-                  {filter.label}
-                </Chip>
-              ))}
-            </div>
-          </Card>
-
-          <Card as="section" aria-labelledby="admin-mapa-registados">
-            <h2 id="admin-mapa-registados" className="campus-page__card-title">
-              Locais registados ({listed.length})
-            </h2>
-            {listed.length === 0 ? (
-              <div className="campus-page__empty">
-                <p className="campus-page__small">Nenhum local corresponde à pesquisa.</p>
-                <Button variant="secondary" size="sm" onClick={() => setParams({}, { replace: true })}>
-                  Limpar filtros
-                </Button>
-              </div>
-            ) : (
-              <ul className="admin-map__list">
-                {listed.map((location) => (
-                  <li
-                    key={location.id}
-                    className={`admin-map__item${location.id === selected?.id ? ' admin-map__item--selected' : ''}`}
-                  >
-                    <span className="admin-map__icon" aria-hidden="true">
-                      <CalendarDays size={16} strokeWidth={2} />
-                    </span>
-                    <div className="admin-map__text">
-                      <button
-                        type="button"
-                        className="admin-map__name"
-                        aria-pressed={location.id === selected?.id}
-                        onClick={() => update({ local: location.id })}
-                      >
-                        {location.name}
-                      </button>
-                      <span className="admin-map__meta">{metaDoLocal(location)}</span>
-                    </div>
-                    {location.status === 'rascunho' && <Badge tone="warning">Rascunho</Badge>}
-                    <Link
-                      to={`/admin/mapa/locais/${encodeURIComponent(location.id)}/editar`}
-                      className="admin-map__edit"
-                      aria-label={`Editar ${location.name}`}
+          </Suspense>
+        ) : (
+          <>
+            <div className="campus-page__aside">
+              <Card as="section" aria-labelledby="admin-mapa-procurar">
+                <h2 id="admin-mapa-procurar" className="campus-page__card-title">
+                  Locais do campus
+                </h2>
+                <SearchField
+                  label="Pesquisar locais"
+                  placeholder="Edifício, sala, serviço…"
+                  value={query}
+                  onValueChange={(value) => update({ q: value })}
+                />
+                <div className="campus-page__chips" role="group" aria-label="Filtrar por tipo de local">
+                  {LOCATION_FILTERS.map((filter) => (
+                    <Chip
+                      key={filter.value}
+                      active={category === filter.value}
+                      onClick={() => update({ tipo: category === filter.value ? null : filter.value })}
                     >
-                      Editar
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            )}
-          </Card>
-        </div>
+                      {filter.label}
+                    </Chip>
+                  ))}
+                </div>
+              </Card>
 
-        <CampusMapView
-          map={db.campusMap}
-          locations={onMap}
-          matches={matches}
-          selectedId={selected?.id ?? null}
-          showRoute={false}
-          onSelect={(id) => update({ local: id })}
-        />
+              <Card as="section" aria-labelledby="admin-mapa-registados">
+                <h2 id="admin-mapa-registados" className="campus-page__card-title">
+                  Locais registados ({listed.length})
+                </h2>
+                {listed.length === 0 ? (
+                  <div className="campus-page__empty">
+                    <p className="campus-page__small">Nenhum local corresponde à pesquisa.</p>
+                    <Button variant="secondary" size="sm" onClick={() => setParams({}, { replace: true })}>
+                      Limpar filtros
+                    </Button>
+                  </div>
+                ) : (
+                  <ul className="admin-map__list">
+                    {listed.map((location) => (
+                      <li
+                        key={location.id}
+                        className={`admin-map__item${location.id === selected?.id ? ' admin-map__item--selected' : ''}`}
+                      >
+                        <span className="admin-map__icon" aria-hidden="true">
+                          <CalendarDays size={16} strokeWidth={2} />
+                        </span>
+                        <div className="admin-map__text">
+                          <button
+                            type="button"
+                            className="admin-map__name"
+                            aria-pressed={location.id === selected?.id}
+                            onClick={() => update({ local: location.id })}
+                          >
+                            {location.name}
+                          </button>
+                          <span className="admin-map__meta">{metaDoLocal(location)}</span>
+                        </div>
+                        {location.status === 'rascunho' && <Badge tone="warning">Rascunho</Badge>}
+                        <Link
+                          to={`/admin/mapa/locais/${encodeURIComponent(location.id)}/editar`}
+                          className="admin-map__edit"
+                          aria-label={`Editar ${location.name}`}
+                        >
+                          Editar
+                        </Link>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </Card>
+            </div>
+
+            <CampusMapView
+              map={db.campusMap}
+              locations={onMap}
+              matches={matches}
+              selectedId={selected?.id ?? null}
+              onSelect={(id) => {
+                // Clicar num edifício com planta (a ESTiG) abre a planta dos pisos.
+                const location = onMap.find((item) => item.id === id)
+                if (location?.planId) openPlan(location)
+                else update({ local: id })
+              }}
+            />
+          </>
+        )}
       </div>
 
       <p className="sr-only" role="status">

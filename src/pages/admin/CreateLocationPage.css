@@ -143,11 +143,6 @@
   color: var(--color-text-muted);
 }
 
-.location-preview__cta {
-  align-self: flex-start;
-  pointer-events: none;
-}
-
 .location-checklist,
 .location-rooms {
   display: flex;

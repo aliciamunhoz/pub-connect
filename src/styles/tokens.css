@@ -43,20 +43,28 @@
   --color-icon: var(--color-gray-500);
   --color-overlay: rgba(17, 24, 39, 0.55);
 
-  /* Planta do campus: cidade, terreno, vegetação e vias. */
-  --map-city: #f2f1ee;
-  --map-street: #dde2e8;
-  --map-campus: #e6ecdf;
-  --map-campus-edge: #c9d4bd;
-  --map-garden: #cfe3bb;
-  --map-tree: #8dbb73;
-  --map-tree-top: #a9cf91;
-  --map-path: #fbf8f2;
-  --map-road: #8ea4bd;
-  --map-road-edge: #6f86a1;
-  --map-road-minor: #ffffff;
-  --map-road-minor-edge: #c3ccd6;
-  --map-parking: #e9ecf0;
+  /* Mapa do campus (cores do mapa de base do OpenStreetMap): cidade, terreno, vegetação, água e vias. */
+  --map-city: #f1ede0;
+  --map-city-building: #e0d8c7;
+  --map-avenue: #fef3d5;
+  --map-road: #fefefd;
+  --map-campus: #dbeecd;
+  --map-park: #c4e1ae;
+  --map-field: #90c879;
+  --map-river: #74bde3;
+  --map-parking: #e7e3d8;
+  --map-building: #cbc6b5;
+  --map-text: #5b5345;
+
+  /* Planta dos pisos: paredes, portas e tipos de divisão. */
+  --plan-wall: #23272e;
+  --plan-door: #b9c0ca;
+  --plan-room: #ffffff;
+  --plan-anfiteatro: #ede7f6;
+  --plan-wc: #e1f2f8;
+  --plan-incubadora: #e6f4e3;
+  --plan-nucleo: #fdf0dc;
+  --plan-linked: #fde2ea;
 
   --font-heading: 'Poppins', system-ui, 'Segoe UI', Roboto, sans-serif;
   --font-body: 'Inter', system-ui, 'Segoe UI', Roboto, sans-serif;

@@ -23,42 +23,53 @@
 }
 
 .campus-map__area {
-  fill: var(--cat-fill);
+  fill: var(--cat-solid);
   stroke: var(--cat-stroke);
+  stroke-width: 1.5;
+  stroke-linejoin: round;
+}
+
+/* Ponto no edifício e linha até à etiqueta. */
+.campus-map__anchor {
+  fill: var(--color-gray-900);
+  stroke: var(--color-white);
   stroke-width: 1.5;
 }
 
-.campus-map__area--outline {
-  stroke-width: 3;
+.campus-map__leader {
+  stroke: var(--color-gray-900);
+  stroke-width: 1.25;
+  stroke-dasharray: 3 3;
 }
 
-.campus-map__area-fill {
-  fill: var(--cat-fill);
-  stroke: none;
-  pointer-events: none;
+/* Etiqueta: fundo branco com a borda da categoria e o ícone num círculo. */
+.campus-map__tag rect {
+  fill: var(--color-white);
+  stroke: var(--cat-stroke);
+  stroke-width: 2.5;
+  filter: drop-shadow(0 1px 2px rgba(17, 24, 39, 0.2));
 }
 
-.campus-map__place--selected .campus-map__area-fill {
-  fill: var(--cat-fill);
-}
-
-.campus-map__label {
-  font-family: var(--font-body);
-  font-size: 14px;
-  font-weight: var(--font-weight-semibold);
-  fill: var(--cat-text);
-  text-anchor: middle;
-  paint-order: stroke;
-  stroke: var(--cat-fill);
-  stroke-width: 4px;
-  stroke-linejoin: round;
-  pointer-events: none;
-}
-
-.campus-map__dot {
+.campus-map__tag-icon {
   fill: var(--cat-stroke);
-  stroke: var(--color-white);
-  stroke-width: 2;
+}
+
+.campus-map__tag svg {
+  color: var(--color-white);
+  pointer-events: none;
+}
+
+.campus-map__place--selected .campus-map__tag rect {
+  fill: var(--cat-stroke);
+  stroke: var(--color-gray-900);
+}
+
+.campus-map__place--selected .campus-map__tag-icon {
+  fill: var(--color-white);
+}
+
+.campus-map__place--selected .campus-map__tag svg {
+  color: var(--cat-stroke);
 }
 
 /* Cores de cada categoria: preenchimento claro, contorno e texto escuros. */
@@ -66,12 +77,14 @@
   --cat-fill: var(--color-white);
   --cat-stroke: var(--color-gray-500);
   --cat-text: var(--color-gray-700);
+  /* Cor do edifício no mapa: o tom da categoria misturado com branco. */
+  --cat-solid: color-mix(in srgb, var(--cat-stroke) 62%, white);
 }
 
 .campus-map__place--edificios {
-  --cat-fill: #edf1f6;
-  --cat-stroke: #475569;
-  --cat-text: #334155;
+  --cat-fill: #fdebdc;
+  --cat-stroke: #c8590f;
+  --cat-text: #9a400a;
 }
 
 .campus-map__place--salas {
@@ -104,28 +117,6 @@
   --cat-text: var(--color-primary);
 }
 
-.campus-map__badge circle {
-  fill: var(--color-white);
-  stroke: var(--cat-stroke);
-  stroke-width: 2;
-  filter: drop-shadow(0 1px 2px rgba(17, 24, 39, 0.18));
-}
-
-.campus-map__badge svg {
-  color: var(--cat-stroke);
-  pointer-events: none;
-}
-
-.campus-map__place--selected .campus-map__badge circle {
-  fill: var(--color-primary);
-  stroke: var(--color-white);
-  stroke-width: 3;
-}
-
-.campus-map__place--selected .campus-map__badge svg {
-  color: var(--color-white);
-}
-
 .campus-map__place:hover .campus-map__area {
   stroke-width: 2.5;
 }
@@ -149,66 +140,27 @@
   stroke-width: 5;
 }
 
-.campus-map__place--selected .campus-map__label {
-  font-weight: var(--font-weight-bold);
-  fill: var(--color-text);
+/* Retângulos de edifícios criados no admin: preenchimento por cima dos contornos, para esconder as junções. */
+.campus-map__area-fill {
+  fill: var(--cat-solid);
+  stroke: none;
+  pointer-events: none;
 }
 
-.campus-map__place--selected .campus-map__dot {
-  fill: var(--color-primary);
-}
-
-.campus-map__hit {
-  fill: transparent;
-}
-
-.campus-map__place--room:hover .campus-map__dot,
-.campus-map__place--room:focus-visible .campus-map__dot {
-  fill: var(--color-primary);
-}
-
-.campus-map__place--room:focus-visible .campus-map__hit {
-  stroke: var(--color-primary);
-  stroke-width: 2;
-}
-
-.campus-map__place--room.campus-map__place--selected .campus-map__dot {
-  fill: var(--color-primary);
-}
-
-.campus-map__pill rect {
-  fill: var(--color-primary);
-}
-
-.campus-map__pill text {
+.campus-map__label {
   font-family: var(--font-body);
-  font-size: 12px;
-  font-weight: var(--font-weight-semibold);
+  font-size: 13px;
+  font-weight: var(--font-weight-bold);
+  fill: var(--cat-text);
+  pointer-events: none;
+}
+
+.campus-map__place--selected .campus-map__label {
   fill: var(--color-white);
 }
 
 .campus-map__place--dimmed {
   opacity: 0.35;
-}
-
-.campus-map__route {
-  stroke: var(--color-primary);
-  stroke-width: 3;
-  stroke-dasharray: 8 6;
-  stroke-linecap: round;
-}
-
-.campus-map__here circle {
-  fill: var(--color-surface);
-  stroke: var(--color-primary);
-  stroke-width: 4;
-}
-
-.campus-map__here text {
-  font-family: var(--font-body);
-  font-size: 12px;
-  font-weight: var(--font-weight-semibold);
-  fill: var(--color-text);
 }
 
 .campus-map__zoom {
@@ -274,6 +226,11 @@
   color: var(--color-text-secondary);
 }
 
+.campus-map__legend-note {
+  margin-left: auto;
+  color: var(--color-text-muted);
+}
+
 .campus-map__legend-swatch {
   display: grid;
   place-items: center;
@@ -285,143 +242,151 @@
   color: var(--cat-stroke);
 }
 
-.campus-map__legend-here {
-  width: 14px;
-  height: 14px;
-  border: 3px solid var(--color-primary);
-  border-radius: 50%;
-  background: var(--color-white);
-}
-
-.campus-map__legend-route {
-  width: 22px;
-  border-top: 3px dashed var(--color-primary);
-}
-
-/* Fundo da planta (contexto, não clicável). */
+/* Fundo do mapa (contexto, não clicável). */
 .campus-grounds__city {
   fill: var(--map-city);
 }
 
-.campus-grounds__street {
-  fill: none;
-  stroke: var(--map-street);
-  stroke-width: 9;
-  stroke-linecap: round;
-  stroke-linejoin: round;
+.campus-grounds__layer--citybld {
+  fill: var(--map-city-building);
 }
 
-.campus-grounds__campus {
-  fill: var(--map-campus);
-  stroke: var(--map-campus-edge);
-  stroke-width: 2;
-  stroke-linejoin: round;
+.campus-grounds__layer--avenue {
+  fill: var(--map-avenue);
 }
 
-.campus-grounds__garden {
-  fill: var(--map-garden);
-}
-
-.campus-grounds__path {
-  fill: var(--map-path);
-}
-
-.campus-grounds__road-edge,
-.campus-grounds__road {
-  fill: none;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
-
-.campus-grounds__road-edge {
-  stroke: var(--map-road-edge);
-  stroke-width: 26;
-}
-
-.campus-grounds__road {
-  stroke: var(--map-road);
-  stroke-width: 22;
-}
-
-.campus-grounds__road-edge--minor {
-  stroke: var(--map-road-minor-edge);
-  stroke-width: 20;
-}
-
-.campus-grounds__road--minor {
-  stroke: var(--map-road-minor);
-  stroke-width: 16;
-}
-
-.campus-grounds__roundabout circle {
+.campus-grounds__layer--road {
   fill: var(--map-road);
-  stroke: var(--map-road-edge);
-  stroke-width: 2;
 }
 
-.campus-grounds__roundabout .campus-grounds__roundabout-island {
-  fill: var(--map-city);
-  stroke: none;
+.campus-grounds__layer--campus {
+  fill: var(--map-campus);
 }
 
-.campus-grounds__shield rect {
-  fill: var(--color-white);
-  stroke: var(--color-gray-700);
-  stroke-width: 1.5;
+.campus-grounds__layer--park {
+  fill: var(--map-park);
 }
 
-.campus-grounds__shield text {
-  font-family: var(--font-body);
-  font-size: 13px;
-  font-weight: var(--font-weight-semibold);
-  fill: var(--color-gray-900);
-  text-anchor: middle;
+.campus-grounds__layer--field {
+  fill: var(--map-field);
 }
 
-.campus-grounds__parking-lot {
+.campus-grounds__layer--river {
+  fill: var(--map-river);
+}
+
+.campus-grounds__layer--parking {
   fill: var(--map-parking);
-  stroke: var(--map-road-minor-edge);
-  stroke-width: 1.5;
 }
 
-.campus-grounds__parking line {
+.campus-grounds__layer--gray {
+  fill: var(--map-building);
+}
+
+.campus-grounds__name {
+  font-family: var(--font-body);
+  font-size: 12px;
+  font-weight: var(--font-weight-medium);
+  fill: var(--map-text);
+  text-anchor: middle;
+  dominant-baseline: central;
+  paint-order: stroke;
+  stroke: var(--map-road);
+  stroke-width: 3px;
+  stroke-linejoin: round;
+}
+
+.campus-grounds__name--rio {
+  font-style: italic;
+  fill: #1f6f9c;
+  stroke: var(--map-river);
+}
+
+.campus-grounds__name--campus {
+  font-size: 15px;
+  font-weight: var(--font-weight-bold);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  fill: #3f7a35;
+  stroke: var(--map-campus);
+}
+
+.campus-grounds__caption {
+  font-family: var(--font-body);
+  font-size: 12px;
+  font-weight: var(--font-weight-semibold);
+  fill: var(--map-text);
+  paint-order: stroke;
   stroke: var(--color-white);
-  stroke-width: 2;
+  stroke-width: 3px;
+  stroke-linejoin: round;
 }
 
-.campus-grounds__parking-sign {
+.campus-grounds__chapel path {
+  fill: none;
+  stroke: var(--map-text);
+  stroke-width: 2.5;
+}
+
+.campus-grounds__sign rect {
   fill: var(--color-info);
 }
 
-.campus-grounds__parking-letter {
+.campus-grounds__sign--bus rect {
+  fill: #1e3a8a;
+}
+
+.campus-grounds__sign text {
   font-family: var(--font-heading);
-  font-size: 14px;
+  font-size: 12px;
   font-weight: var(--font-weight-bold);
   fill: var(--color-white);
   text-anchor: middle;
 }
 
-.campus-grounds__caption {
-  font-family: var(--font-body);
-  font-size: 14px;
-  font-weight: var(--font-weight-semibold);
-  fill: var(--color-gray-700);
-  paint-order: stroke;
-  stroke: var(--color-white);
-  stroke-width: 4px;
-  stroke-linejoin: round;
-}
-
-.campus-grounds__tree circle {
-  fill: var(--map-tree);
-}
-
-.campus-grounds__tree .campus-grounds__tree-top {
-  fill: var(--map-tree-top);
+.campus-grounds__sign .campus-grounds__caption {
+  fill: #1e3a8a;
+  text-anchor: start;
 }
 
 .campus-grounds__entrance circle {
-  fill: var(--color-primary);
+  fill: #0f8f7d;
   stroke: var(--color-white);
-  stroke-width: 3;
+  stroke-width: 2;
+}
+
+.campus-grounds__entrance path {
+  fill: var(--color-white);
+}
+
+.campus-grounds__entrance .campus-grounds__caption {
+  fill: #0f766e;
+}
+
+.campus-grounds__scale path {
+  fill: none;
+  stroke: var(--color-gray-700);
+  stroke-width: 2.5;
+}
+
+.campus-grounds__scale text,
+.campus-grounds__north text {
+  font-family: var(--font-body);
+  font-size: 12px;
+  font-weight: var(--font-weight-semibold);
+  fill: var(--color-gray-700);
+}
+
+.campus-grounds__north circle {
+  fill: var(--color-white);
+  stroke: var(--color-gray-500);
+  stroke-width: 1.5;
+}
+
+.campus-grounds__north path {
+  fill: var(--color-danger, #dc2626);
+}
+
+.campus-grounds__north text {
+  text-anchor: middle;
 }

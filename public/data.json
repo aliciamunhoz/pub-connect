@@ -1138,7 +1138,7 @@
         "Tecnologia"
       ],
       "date": "2027-03-22T09:30",
-      "location": "Edifício A · Sala A2.1",
+      "location": "Bloco Pedagógico",
       "organizer": "Escola de Tecnologia",
       "createdBy": "u-organizador",
       "status": "pendente",
@@ -1163,7 +1163,7 @@
         "Desporto"
       ],
       "date": "2027-03-27T16:00",
-      "location": "Pavilhão Desportivo",
+      "location": "Campo de jogos",
       "organizer": "Associação Académica",
       "createdBy": "u-organizador",
       "status": "publicado",
@@ -1188,7 +1188,7 @@
         "Internacional"
       ],
       "date": "2027-04-02T20:00",
-      "location": "Cantina Central",
+      "location": "Cantina",
       "organizer": "ESN UPB",
       "createdBy": null,
       "status": "pendente",
@@ -1239,7 +1239,7 @@
         "Programação"
       ],
       "date": "2027-05-10T09:00",
-      "location": "Edifício B",
+      "location": "ESE · Escola Superior de Educação",
       "organizer": "Núcleo Est. Informática",
       "createdBy": "u-organizador",
       "status": "rascunho",
@@ -1413,7 +1413,7 @@
         "Desporto"
       ],
       "date": "2026-10-14T15:00",
-      "location": "Cantina Central",
+      "location": "Cantina",
       "organizer": "Núcleo Est. Informática",
       "createdBy": "u-organizador",
       "status": "concluido",
@@ -1461,7 +1461,7 @@
         "Cultura"
       ],
       "date": "2026-11-04T21:00",
-      "location": "Cantina Central",
+      "location": "Cantina",
       "organizer": "Núcleo Est. Informática",
       "createdBy": "u-organizador",
       "status": "concluido",
@@ -1486,7 +1486,7 @@
         "Cultura"
       ],
       "date": "2026-11-18T09:30",
-      "location": "Edifício A · Sala A1.2",
+      "location": "Bloco Pedagógico",
       "organizer": "Núcleo Est. Informática",
       "createdBy": "u-organizador",
       "status": "concluido",
@@ -1686,7 +1686,7 @@
         "Cultura"
       ],
       "date": "2027-01-27T16:00",
-      "location": "Edifício B · Laboratórios",
+      "location": "ESE · Escola Superior de Educação",
       "organizer": "Núcleo de Design",
       "createdBy": "u-ricardo-moura",
       "status": "publicado",
@@ -1726,7 +1726,7 @@
         "Investigação"
       ],
       "date": "2027-02-10T18:00",
-      "location": "Anfiteatro E0.01",
+      "location": "Anfiteatro Nascente",
       "organizer": "Associação Académica UPB",
       "createdBy": "u-pedro-nogueira",
       "status": "publicado",
@@ -1807,7 +1807,7 @@
         "Eventos"
       ],
       "date": "2027-02-24T10:00",
-      "location": "Pavilhão Desportivo",
+      "location": "Campo de jogos",
       "organizer": "Gabinete de Desporto",
       "createdBy": "u-joana-teixeira",
       "status": "publicado",
@@ -1925,7 +1925,7 @@
         "Saúde"
       ],
       "date": "2027-05-08T09:00",
-      "location": "Pavilhão Desportivo",
+      "location": "Campo de jogos",
       "organizer": "Gabinete de Desporto",
       "createdBy": "u-joana-teixeira",
       "status": "publicado",
@@ -2035,7 +2035,7 @@
         "Desporto"
       ],
       "date": "2026-11-20T18:00",
-      "location": "Pavilhão Desportivo",
+      "location": "Campo de jogos",
       "organizer": "Gabinete de Desporto",
       "createdBy": "u-joana-teixeira",
       "status": "concluido",
@@ -2108,7 +2108,7 @@
         "Tecnologia"
       ],
       "date": "2027-04-20T09:00",
-      "location": "Anfiteatro E0.01",
+      "location": "Anfiteatro Nascente",
       "organizer": "Associação Académica UPB",
       "createdBy": "u-pedro-nogueira",
       "status": "pendente",
@@ -2181,7 +2181,7 @@
         "Tecnologia"
       ],
       "date": "2027-03-18T16:00",
-      "location": "Edifício B · Laboratórios",
+      "location": "ESE · Escola Superior de Educação",
       "organizer": "Núcleo de Design",
       "createdBy": "u-ricardo-moura",
       "status": "rascunho",
@@ -5624,7 +5624,7 @@
           "id": "s-portefolio",
           "title": "Revisão de portefólios",
           "date": "2027-01-14T17:00",
-          "location": "Edifício B · Laboratórios",
+          "location": "ESE · Escola Superior de Educação",
           "capacity": 20,
           "registered": 12
         }
@@ -5678,7 +5678,7 @@
           "id": "s-treino-corrida",
           "title": "Treino de corrida",
           "date": "2026-12-15T18:30",
-          "location": "Pavilhão Desportivo",
+          "location": "Campo de jogos",
           "capacity": null,
           "registered": 18
         },
@@ -5686,7 +5686,7 @@
           "id": "s-treino-basquete",
           "title": "Treino aberto de basquetebol",
           "date": "2027-01-12T19:00",
-          "location": "Pavilhão Desportivo",
+          "location": "Campo de jogos",
           "capacity": 24,
           "registered": 24
         }
@@ -5740,7 +5740,7 @@
         "weekday": 2,
         "time": "18:30",
         "locationId": "pavilhao-desportivo",
-        "location": "Pavilhão Desportivo",
+        "location": "Campo de jogos",
         "online": false
       },
       "headquartersId": "pavilhao-desportivo",
@@ -5809,7 +5809,7 @@
           "id": "s-tandem-jan",
           "title": "Tandem de janeiro",
           "date": "2027-01-19T18:00",
-          "location": "Cantina Central",
+          "location": "Cantina",
           "capacity": 40,
           "registered": 16
         }
@@ -5846,7 +5846,7 @@
         "weekday": 2,
         "time": "18:00",
         "locationId": "cantina-central",
-        "location": "Cantina Central",
+        "location": "Cantina",
         "online": false
       },
       "visibility": "publico",
@@ -6438,59 +6438,367 @@
   "locations": [
     {
       "id": "edificio-a",
-      "name": "Edifício A · Salas de aula",
+      "name": "Bloco Pedagógico",
       "category": "salas",
       "categoryLabel": "Salas de aula",
-      "building": "Edifício A",
+      "building": "Bloco Pedagógico",
       "hours": null,
       "info": null,
-      "x": 60.8,
-      "y": 13.9,
+      "x": 56.0,
+      "y": 21.4,
       "area": {
-        "x": 54.3,
-        "y": 10.3,
-        "width": 12.9,
-        "height": 10.4
+        "x": 50.7,
+        "y": 19.3,
+        "width": 9.7,
+        "height": 5.8
+      },
+      "shortName": "Bloco Pedagógico",
+      "outline": [
+        [
+          {
+            "x": 52.4,
+            "y": 25.09
+          },
+          {
+            "x": 51.82,
+            "y": 25.09
+          },
+          {
+            "x": 51.58,
+            "y": 24.87
+          },
+          {
+            "x": 50.72,
+            "y": 23.18
+          },
+          {
+            "x": 51.06,
+            "y": 22.78
+          },
+          {
+            "x": 53.55,
+            "y": 21.45
+          },
+          {
+            "x": 54.51,
+            "y": 21.18
+          },
+          {
+            "x": 54.99,
+            "y": 20.91
+          },
+          {
+            "x": 55.37,
+            "y": 20.38
+          },
+          {
+            "x": 56.53,
+            "y": 19.85
+          },
+          {
+            "x": 57.1,
+            "y": 20.03
+          },
+          {
+            "x": 57.77,
+            "y": 19.58
+          },
+          {
+            "x": 59.69,
+            "y": 19.32
+          },
+          {
+            "x": 60.12,
+            "y": 19.54
+          },
+          {
+            "x": 60.41,
+            "y": 20.96
+          },
+          {
+            "x": 60.41,
+            "y": 22.11
+          },
+          {
+            "x": 60.27,
+            "y": 22.25
+          },
+          {
+            "x": 59.31,
+            "y": 22.51
+          },
+          {
+            "x": 57.39,
+            "y": 22.42
+          },
+          {
+            "x": 56.14,
+            "y": 23.05
+          },
+          {
+            "x": 55.57,
+            "y": 23.13
+          },
+          {
+            "x": 55.09,
+            "y": 23.58
+          }
+        ]
+      ],
+      "parentId": null,
+      "labelAt": {
+        "x": 52.2,
+        "y": 15.2
       }
     },
     {
       "id": "edificio-b",
-      "name": "Edifício B · Laboratórios",
+      "name": "ESE · Escola Superior de Educação",
       "category": "edificios",
       "categoryLabel": "Edifícios",
-      "building": "Edifício B",
+      "building": "ESE",
       "hours": null,
       "info": null,
-      "x": 37.9,
-      "y": 29.3,
+      "x": 32.2,
+      "y": 84.4,
       "area": {
-        "x": 27.6,
-        "y": 26.7,
-        "width": 20.7,
-        "height": 10.4
+        "x": 26.9,
+        "y": 75.6,
+        "width": 13.7,
+        "height": 15.9
+      },
+      "shortName": "ESE",
+      "outline": [
+        [
+          {
+            "x": 31.29,
+            "y": 91.52
+          },
+          {
+            "x": 28.98,
+            "y": 90.9
+          },
+          {
+            "x": 28.07,
+            "y": 90.41
+          },
+          {
+            "x": 28.55,
+            "y": 89.17
+          },
+          {
+            "x": 27.54,
+            "y": 88.77
+          },
+          {
+            "x": 27.4,
+            "y": 88.45
+          },
+          {
+            "x": 28.17,
+            "y": 86.59
+          },
+          {
+            "x": 27.16,
+            "y": 86.19
+          },
+          {
+            "x": 26.92,
+            "y": 85.97
+          },
+          {
+            "x": 26.92,
+            "y": 85.7
+          },
+          {
+            "x": 27.54,
+            "y": 84.59
+          },
+          {
+            "x": 28.31,
+            "y": 84.86
+          },
+          {
+            "x": 28.65,
+            "y": 84.72
+          },
+          {
+            "x": 29.41,
+            "y": 82.33
+          },
+          {
+            "x": 29.7,
+            "y": 81.97
+          },
+          {
+            "x": 28.74,
+            "y": 81.26
+          },
+          {
+            "x": 28.74,
+            "y": 80.82
+          },
+          {
+            "x": 28.98,
+            "y": 80.77
+          },
+          {
+            "x": 29.46,
+            "y": 80.15
+          },
+          {
+            "x": 30.52,
+            "y": 80.51
+          },
+          {
+            "x": 32.97,
+            "y": 78.24
+          },
+          {
+            "x": 32.97,
+            "y": 77.98
+          },
+          {
+            "x": 32.58,
+            "y": 77.71
+          },
+          {
+            "x": 32.29,
+            "y": 77.18
+          },
+          {
+            "x": 33.01,
+            "y": 76.51
+          },
+          {
+            "x": 33.49,
+            "y": 76.42
+          },
+          {
+            "x": 34.17,
+            "y": 76.95
+          },
+          {
+            "x": 35.36,
+            "y": 75.67
+          },
+          {
+            "x": 35.6,
+            "y": 75.62
+          },
+          {
+            "x": 38.96,
+            "y": 78.64
+          },
+          {
+            "x": 40.64,
+            "y": 78.77
+          },
+          {
+            "x": 40.36,
+            "y": 79.13
+          },
+          {
+            "x": 40.26,
+            "y": 80.2
+          },
+          {
+            "x": 36.56,
+            "y": 83.97
+          },
+          {
+            "x": 35.32,
+            "y": 83.7
+          },
+          {
+            "x": 34.69,
+            "y": 84.19
+          },
+          {
+            "x": 35.12,
+            "y": 84.68
+          },
+          {
+            "x": 35.75,
+            "y": 84.99
+          },
+          {
+            "x": 35.75,
+            "y": 85.35
+          },
+          {
+            "x": 35.08,
+            "y": 87.21
+          },
+          {
+            "x": 34.74,
+            "y": 87.34
+          },
+          {
+            "x": 34.17,
+            "y": 87.08
+          },
+          {
+            "x": 33.69,
+            "y": 87.08
+          },
+          {
+            "x": 33.35,
+            "y": 87.66
+          },
+          {
+            "x": 33.25,
+            "y": 88.1
+          },
+          {
+            "x": 34.31,
+            "y": 88.72
+          },
+          {
+            "x": 33.93,
+            "y": 90.32
+          },
+          {
+            "x": 33.69,
+            "y": 90.45
+          },
+          {
+            "x": 32.53,
+            "y": 90.01
+          },
+          {
+            "x": 32.05,
+            "y": 90.01
+          }
+        ]
+      ],
+      "parentId": null,
+      "labelAt": {
+        "x": 51.6,
+        "y": 82.0
       }
     },
     {
       "id": "lab-b1-02",
-      "name": "Sala de aula B1.02",
+      "name": "Sala de aula 203",
       "category": "salas",
       "categoryLabel": "Salas de aula",
-      "building": "Edifício B · 1.º piso · B1.02",
+      "building": "ESTiG · Piso 2 · Sala 203",
       "hours": "Seg–Sex · 08:30 – 20:00",
       "info": [
         "40 lugares"
       ],
-      "x": 30.7,
-      "y": 35.0,
+      "x": 37.5,
+      "y": 44.3,
       "area": {
-        "x": 29.5,
-        "y": 33.8,
-        "width": 2.4,
-        "height": 2.4
+        "x": 36.5,
+        "y": 43.3,
+        "width": 2,
+        "height": 2
       },
-      "parentId": "edificio-b",
-      "code": "B1.02",
-      "floor": "1.º piso",
+      "parentId": "estig",
+      "code": "203",
+      "floor": "Piso 2",
       "capacity": 40,
       "days": [
         "Seg",
@@ -6503,29 +6811,30 @@
       "closes": "20:00",
       "visible": true,
       "eventVenue": true,
-      "status": "publicado"
+      "status": "publicado",
+      "planRoom": "piso-2-sala-203"
     },
     {
       "id": "lab-b1-05",
       "name": "Lab. de Redes",
       "category": "salas",
       "categoryLabel": "Salas de aula",
-      "building": "Edifício B · 1.º piso · B1.05",
+      "building": "ESTiG · Piso 2 · Sala 204",
       "hours": "Seg–Sex · 08:30 – 20:00",
       "info": [
         "24 lugares"
       ],
-      "x": 35.3,
-      "y": 35.3,
+      "x": 37.5,
+      "y": 44.3,
       "area": {
-        "x": 34.1,
-        "y": 34.1,
-        "width": 2.5,
-        "height": 2.5
+        "x": 36.5,
+        "y": 43.3,
+        "width": 2,
+        "height": 2
       },
-      "parentId": "edificio-b",
-      "code": "B1.05",
-      "floor": "1.º piso",
+      "parentId": "estig",
+      "code": "204",
+      "floor": "Piso 2",
       "capacity": 24,
       "days": [
         "Seg",
@@ -6538,29 +6847,30 @@
       "closes": "20:00",
       "visible": true,
       "eventVenue": true,
-      "status": "publicado"
+      "status": "publicado",
+      "planRoom": "piso-2-sala-204"
     },
     {
       "id": "lab-b2-07",
       "name": "Lab. de Eletrónica",
       "category": "salas",
       "categoryLabel": "Salas de aula",
-      "building": "Edifício B · 2.º piso · B2.07",
+      "building": "ESTiG · Piso -1 · Sala 17",
       "hours": "Seg–Sex · 08:30 – 20:00",
       "info": [
         "24 lugares"
       ],
-      "x": 40.5,
-      "y": 35.0,
+      "x": 37.5,
+      "y": 44.3,
       "area": {
-        "x": 39.3,
-        "y": 33.8,
-        "width": 2.4,
-        "height": 2.4
+        "x": 36.5,
+        "y": 43.3,
+        "width": 2,
+        "height": 2
       },
-      "parentId": "edificio-b",
-      "code": "B2.07",
-      "floor": "2.º piso",
+      "parentId": "estig",
+      "code": "17",
+      "floor": "Piso -1",
       "capacity": 24,
       "days": [
         "Seg",
@@ -6573,29 +6883,30 @@
       "closes": "20:00",
       "visible": true,
       "eventVenue": true,
-      "status": "publicado"
+      "status": "publicado",
+      "planRoom": "piso-menos-1-sala-17"
     },
     {
       "id": "sala-estudo-b2-10",
-      "name": "Sala de estudo B2.10",
+      "name": "Sala de estudo 201",
       "category": "estudo",
       "categoryLabel": "Espaços de estudo",
-      "building": "Edifício B · 2.º piso · B2.10",
+      "building": "ESTiG · Piso 2 · Sala 201",
       "hours": "Seg–Sex · 08:30 – 20:00",
       "info": [
         "30 lugares"
       ],
-      "x": 45.2,
-      "y": 35.3,
+      "x": 37.5,
+      "y": 44.3,
       "area": {
-        "x": 44.0,
-        "y": 34.1,
-        "width": 2.4,
-        "height": 2.5
+        "x": 36.5,
+        "y": 43.3,
+        "width": 2,
+        "height": 2
       },
-      "parentId": "edificio-b",
-      "code": "B2.10",
-      "floor": "2.º piso",
+      "parentId": "estig",
+      "code": "201",
+      "floor": "Piso 2",
       "capacity": 30,
       "days": [
         "Seg",
@@ -6608,27 +6919,29 @@
       "closes": "20:00",
       "visible": true,
       "eventVenue": true,
-      "status": "publicado"
+      "status": "publicado",
+      "planRoom": "piso-2-sala-201"
     },
     {
       "id": "biblioteca-central",
       "name": "Biblioteca Central",
       "category": "bibliotecas",
       "categoryLabel": "Bibliotecas",
-      "building": "Edifício C · Piso 0 e 1",
+      "building": "Bloco Pedagógico · Piso 0 e 1",
       "hours": "08:30 – 23:00",
       "info": [
         "Época de exames: aberta 24 h",
         "220 lugares de estudo · Wi-Fi eduroam"
       ],
-      "x": 17.7,
-      "y": 30.8,
+      "x": 56.0,
+      "y": 21.4,
       "area": {
-        "x": 10.3,
-        "y": 27.6,
-        "width": 14.7,
-        "height": 9.5
-      }
+        "x": 55.0,
+        "y": 20.4,
+        "width": 2,
+        "height": 2
+      },
+      "parentId": "edificio-a"
     },
     {
       "id": "estig",
@@ -6638,65 +6951,506 @@
       "building": "ESTiG",
       "hours": null,
       "info": [
-        "Corredor principal com as salas 101 a 134",
-        "Três alas com salas e laboratórios",
-        "Elevadores 1, 2 e 3 junto às alas"
+        "3 pisos: subsolo, piso 1 e piso 2",
+        "Anfiteatros, laboratórios e gabinetes",
+        "Incubadoras e núcleos no subsolo"
       ],
-      "x": 44.0,
-      "y": 45.9,
+      "x": 37.5,
+      "y": 44.3,
       "area": {
-        "x": 15.5,
-        "y": 42.2,
-        "width": 56.9,
-        "height": 9.5
+        "x": 29.4,
+        "y": 34.7,
+        "width": 15.9,
+        "height": 20.8
       },
       "code": "ESTiG",
       "status": "publicado",
       "visible": true,
       "eventVenue": false,
       "studySuggestion": false,
-      "shape": [
-        {
-          "x": 24.1,
-          "y": 51.7,
-          "width": 7.8,
-          "height": 15.5
-        },
-        {
-          "x": 41.4,
-          "y": 51.7,
-          "width": 7.7,
-          "height": 20.7
-        },
-        {
-          "x": 58.6,
-          "y": 51.7,
-          "width": 6.9,
-          "height": 8.6
-        },
-        {
-          "x": 37.1,
-          "y": 37.1,
-          "width": 2.6,
-          "height": 5.1
-        }
-      ]
+      "shortName": "ESTiG",
+      "outline": [
+        [
+          {
+            "x": 39.06,
+            "y": 53.51
+          },
+          {
+            "x": 38.68,
+            "y": 53.51
+          },
+          {
+            "x": 36.71,
+            "y": 52.31
+          },
+          {
+            "x": 36.9,
+            "y": 51.69
+          },
+          {
+            "x": 36.76,
+            "y": 51.29
+          },
+          {
+            "x": 36.18,
+            "y": 51.29
+          },
+          {
+            "x": 34.69,
+            "y": 50.36
+          },
+          {
+            "x": 36.23,
+            "y": 47.96
+          },
+          {
+            "x": 36.32,
+            "y": 47.6
+          },
+          {
+            "x": 36.08,
+            "y": 47.38
+          },
+          {
+            "x": 35.41,
+            "y": 47.2
+          },
+          {
+            "x": 34.02,
+            "y": 49.29
+          },
+          {
+            "x": 33.49,
+            "y": 49.69
+          },
+          {
+            "x": 32.39,
+            "y": 49.02
+          },
+          {
+            "x": 32.49,
+            "y": 48.4
+          },
+          {
+            "x": 32.34,
+            "y": 48.27
+          },
+          {
+            "x": 30.9,
+            "y": 47.47
+          },
+          {
+            "x": 30.61,
+            "y": 47.47
+          },
+          {
+            "x": 29.94,
+            "y": 46.94
+          },
+          {
+            "x": 29.65,
+            "y": 47.02
+          },
+          {
+            "x": 29.41,
+            "y": 46.63
+          },
+          {
+            "x": 29.41,
+            "y": 46.27
+          },
+          {
+            "x": 29.8,
+            "y": 45.91
+          },
+          {
+            "x": 30.47,
+            "y": 44.58
+          },
+          {
+            "x": 30.85,
+            "y": 44.4
+          },
+          {
+            "x": 31.96,
+            "y": 42.85
+          },
+          {
+            "x": 34.84,
+            "y": 44.45
+          },
+          {
+            "x": 35.36,
+            "y": 44.14
+          },
+          {
+            "x": 35.46,
+            "y": 43.61
+          },
+          {
+            "x": 35.22,
+            "y": 43.38
+          },
+          {
+            "x": 31.29,
+            "y": 41.25
+          },
+          {
+            "x": 30.13,
+            "y": 40.54
+          },
+          {
+            "x": 29.89,
+            "y": 40.14
+          },
+          {
+            "x": 31.24,
+            "y": 38.1
+          },
+          {
+            "x": 31.77,
+            "y": 37.97
+          },
+          {
+            "x": 37.24,
+            "y": 40.9
+          },
+          {
+            "x": 37.67,
+            "y": 40.5
+          },
+          {
+            "x": 37.76,
+            "y": 39.96
+          },
+          {
+            "x": 34.79,
+            "y": 38.28
+          },
+          {
+            "x": 35.27,
+            "y": 37.03
+          },
+          {
+            "x": 35.84,
+            "y": 36.5
+          },
+          {
+            "x": 36.52,
+            "y": 35.08
+          },
+          {
+            "x": 37.14,
+            "y": 34.68
+          },
+          {
+            "x": 40.02,
+            "y": 36.28
+          },
+          {
+            "x": 40.4,
+            "y": 36.19
+          },
+          {
+            "x": 40.69,
+            "y": 35.66
+          },
+          {
+            "x": 42.18,
+            "y": 36.41
+          },
+          {
+            "x": 42.18,
+            "y": 36.86
+          },
+          {
+            "x": 40.83,
+            "y": 38.81
+          },
+          {
+            "x": 40.83,
+            "y": 39.08
+          },
+          {
+            "x": 41.46,
+            "y": 39.56
+          },
+          {
+            "x": 41.99,
+            "y": 39.08
+          },
+          {
+            "x": 42.47,
+            "y": 38.28
+          },
+          {
+            "x": 42.47,
+            "y": 37.83
+          },
+          {
+            "x": 42.71,
+            "y": 37.79
+          },
+          {
+            "x": 43.38,
+            "y": 36.99
+          },
+          {
+            "x": 45.01,
+            "y": 37.79
+          },
+          {
+            "x": 45.15,
+            "y": 38.1
+          },
+          {
+            "x": 43.33,
+            "y": 40.67
+          },
+          {
+            "x": 38.72,
+            "y": 47.96
+          },
+          {
+            "x": 38.87,
+            "y": 48.36
+          },
+          {
+            "x": 39.83,
+            "y": 48.53
+          },
+          {
+            "x": 40.02,
+            "y": 48.8
+          },
+          {
+            "x": 40.4,
+            "y": 48.89
+          },
+          {
+            "x": 41.51,
+            "y": 49.64
+          },
+          {
+            "x": 41.41,
+            "y": 50.18
+          }
+        ],
+        [
+          {
+            "x": 42.51,
+            "y": 55.46
+          },
+          {
+            "x": 41.17,
+            "y": 55.28
+          },
+          {
+            "x": 40.83,
+            "y": 54.97
+          },
+          {
+            "x": 40.74,
+            "y": 54.62
+          },
+          {
+            "x": 40.07,
+            "y": 54.17
+          },
+          {
+            "x": 40.07,
+            "y": 54.0
+          },
+          {
+            "x": 42.66,
+            "y": 50.18
+          },
+          {
+            "x": 43.19,
+            "y": 50.04
+          },
+          {
+            "x": 45.01,
+            "y": 51.02
+          },
+          {
+            "x": 45.35,
+            "y": 51.6
+          },
+          {
+            "x": 44.58,
+            "y": 52.49
+          },
+          {
+            "x": 44.58,
+            "y": 52.93
+          },
+          {
+            "x": 44.19,
+            "y": 53.2
+          }
+        ]
+      ],
+      "parentId": null,
+      "labelAt": {
+        "x": 18.1,
+        "y": 49.1
+      },
+      "planId": "estig"
     },
     {
       "id": "cantina-central",
-      "name": "Cantina Central",
+      "name": "Cantina",
       "category": "cantinas",
       "categoryLabel": "Cantinas",
-      "building": "Edifício norte · passagem P7",
+      "building": "Cantina",
       "hours": "11:30 – 14:30",
       "info": null,
-      "x": 20.3,
-      "y": 18.7,
+      "x": 26.1,
+      "y": 13.5,
       "area": {
-        "x": 14.7,
-        "y": 15.5,
-        "width": 11.2,
-        "height": 9.5
+        "x": 20.7,
+        "y": 9.6,
+        "width": 8.8,
+        "height": 7.5
+      },
+      "shortName": "Cantina",
+      "outline": [
+        [
+          {
+            "x": 21.79,
+            "y": 17.01
+          },
+          {
+            "x": 21.4,
+            "y": 16.92
+          },
+          {
+            "x": 21.16,
+            "y": 16.61
+          },
+          {
+            "x": 20.87,
+            "y": 14.83
+          },
+          {
+            "x": 20.68,
+            "y": 14.56
+          },
+          {
+            "x": 21.5,
+            "y": 14.17
+          },
+          {
+            "x": 22.65,
+            "y": 13.99
+          },
+          {
+            "x": 22.79,
+            "y": 13.68
+          },
+          {
+            "x": 22.5,
+            "y": 13.41
+          },
+          {
+            "x": 22.41,
+            "y": 12.61
+          },
+          {
+            "x": 22.74,
+            "y": 12.39
+          },
+          {
+            "x": 24.28,
+            "y": 12.12
+          },
+          {
+            "x": 24.62,
+            "y": 11.81
+          },
+          {
+            "x": 24.33,
+            "y": 11.55
+          },
+          {
+            "x": 24.23,
+            "y": 11.1
+          },
+          {
+            "x": 24.23,
+            "y": 10.57
+          },
+          {
+            "x": 24.47,
+            "y": 10.26
+          },
+          {
+            "x": 25.14,
+            "y": 10.26
+          },
+          {
+            "x": 27.64,
+            "y": 9.55
+          },
+          {
+            "x": 28.12,
+            "y": 9.55
+          },
+          {
+            "x": 28.36,
+            "y": 9.86
+          },
+          {
+            "x": 28.36,
+            "y": 10.75
+          },
+          {
+            "x": 28.07,
+            "y": 11.01
+          },
+          {
+            "x": 28.07,
+            "y": 11.28
+          },
+          {
+            "x": 28.74,
+            "y": 11.63
+          },
+          {
+            "x": 28.93,
+            "y": 12.7
+          },
+          {
+            "x": 29.32,
+            "y": 13.41
+          },
+          {
+            "x": 29.13,
+            "y": 14.39
+          },
+          {
+            "x": 29.51,
+            "y": 15.99
+          },
+          {
+            "x": 26.49,
+            "y": 16.65
+          },
+          {
+            "x": 26.01,
+            "y": 16.65
+          },
+          {
+            "x": 25.24,
+            "y": 16.21
+          }
+        ]
+      ],
+      "parentId": null,
+      "labelAt": {
+        "x": 13.7,
+        "y": 20.2
       }
     },
     {
@@ -6704,50 +7458,62 @@
       "name": "Serviços Académicos",
       "category": "servicos",
       "categoryLabel": "Serviços académicos",
-      "building": "Edifício central · entrada P1",
+      "building": "Bloco Pedagógico · entrada principal",
       "hours": null,
       "info": null,
-      "x": 76.7,
-      "y": 13.9,
+      "x": 56.0,
+      "y": 21.4,
       "area": {
-        "x": 69.0,
-        "y": 10.3,
-        "width": 15.5,
-        "height": 10.4
-      }
+        "x": 55.0,
+        "y": 20.4,
+        "width": 2,
+        "height": 2
+      },
+      "parentId": "edificio-a"
     },
     {
       "id": "espaco-estudo-24h",
       "name": "Espaço de Estudo 24 h",
       "category": "estudo",
       "categoryLabel": "Espaços de estudo",
-      "building": "Edifício E",
+      "building": "ESTiG · Piso -1 · Sala 11",
       "hours": "24 h",
       "info": null,
-      "x": 57.3,
-      "y": 30.2,
+      "x": 37.5,
+      "y": 44.3,
       "area": {
-        "x": 50.9,
-        "y": 26.7,
-        "width": 12.9,
-        "height": 10.4
-      }
+        "x": 36.5,
+        "y": 43.3,
+        "width": 2,
+        "height": 2
+      },
+      "parentId": "estig",
+      "planRoom": "piso-menos-1-sala-11",
+      "floor": "Piso -1",
+      "code": "11"
     },
     {
       "id": "pavilhao-desportivo",
-      "name": "Pavilhão Desportivo",
+      "name": "Campo de jogos",
       "category": "edificios",
       "categoryLabel": "Edifícios",
-      "building": null,
+      "building": "Campo de jogos",
       "hours": null,
       "info": null,
-      "x": 33.6,
-      "y": 14.2,
+      "x": 34.6,
+      "y": 13.3,
       "area": {
-        "x": 27.6,
-        "y": 10.3,
-        "width": 12.1,
-        "height": 11.3
+        "x": 32.2,
+        "y": 10.1,
+        "width": 4.5,
+        "height": 6.5
+      },
+      "shortName": "Campo de jogos",
+      "outline": [],
+      "parentId": null,
+      "labelAt": {
+        "x": 45.1,
+        "y": 12.4
       }
     },
     {
@@ -6755,35 +7521,212 @@
       "name": "Auditório Principal",
       "category": "edificios",
       "categoryLabel": "Edifícios",
-      "building": "Edifício A",
+      "building": "ESTiG · Piso 1 · Anfiteatro",
       "hours": null,
       "info": null,
-      "x": 47.0,
-      "y": 13.9,
+      "x": 37.5,
+      "y": 44.3,
       "area": {
-        "x": 41.4,
-        "y": 10.3,
-        "width": 11.2,
-        "height": 10.4
-      }
+        "x": 36.5,
+        "y": 43.3,
+        "width": 2,
+        "height": 2
+      },
+      "parentId": "estig",
+      "planRoom": "piso-1-sala-anfiteatro",
+      "floor": "Piso 1"
     },
     {
       "id": "residencias",
-      "name": "Residências",
+      "name": "Residências de estudantes",
       "category": "edificios",
       "categoryLabel": "Edifícios",
-      "building": null,
+      "building": "Residências",
       "hours": null,
       "info": [
         "A 5 min a pé da tua localização"
       ],
-      "x": 23.3,
-      "y": 80.6,
+      "x": 49.7,
+      "y": 8.8,
       "area": {
-        "x": 17.2,
-        "y": 75.9,
-        "width": 12.1,
-        "height": 13.8
+        "x": 42.5,
+        "y": 5.6,
+        "width": 14.0,
+        "height": 6.3
+      },
+      "shortName": "Residências",
+      "outline": [
+        [
+          {
+            "x": 46.83,
+            "y": 11.94
+          },
+          {
+            "x": 46.31,
+            "y": 11.72
+          },
+          {
+            "x": 45.92,
+            "y": 10.3
+          },
+          {
+            "x": 46.11,
+            "y": 9.59
+          },
+          {
+            "x": 45.78,
+            "y": 9.19
+          },
+          {
+            "x": 42.9,
+            "y": 9.81
+          },
+          {
+            "x": 42.56,
+            "y": 9.41
+          },
+          {
+            "x": 42.47,
+            "y": 8.61
+          },
+          {
+            "x": 43.28,
+            "y": 8.3
+          },
+          {
+            "x": 49.71,
+            "y": 7.15
+          },
+          {
+            "x": 51.63,
+            "y": 6.71
+          },
+          {
+            "x": 52.3,
+            "y": 6.35
+          },
+          {
+            "x": 54.99,
+            "y": 5.99
+          },
+          {
+            "x": 56.14,
+            "y": 5.64
+          },
+          {
+            "x": 56.29,
+            "y": 5.77
+          },
+          {
+            "x": 56.48,
+            "y": 7.02
+          },
+          {
+            "x": 56.14,
+            "y": 7.24
+          },
+          {
+            "x": 54.99,
+            "y": 7.42
+          },
+          {
+            "x": 54.13,
+            "y": 7.42
+          },
+          {
+            "x": 53.65,
+            "y": 7.24
+          },
+          {
+            "x": 52.06,
+            "y": 7.64
+          },
+          {
+            "x": 52.06,
+            "y": 8.26
+          },
+          {
+            "x": 52.3,
+            "y": 8.48
+          },
+          {
+            "x": 53.74,
+            "y": 8.75
+          },
+          {
+            "x": 54.08,
+            "y": 8.97
+          },
+          {
+            "x": 54.17,
+            "y": 9.41
+          },
+          {
+            "x": 53.84,
+            "y": 10.17
+          },
+          {
+            "x": 51.73,
+            "y": 9.55
+          },
+          {
+            "x": 51.15,
+            "y": 9.01
+          },
+          {
+            "x": 49.71,
+            "y": 8.75
+          },
+          {
+            "x": 49.57,
+            "y": 9.24
+          },
+          {
+            "x": 51.01,
+            "y": 10.92
+          },
+          {
+            "x": 51.1,
+            "y": 11.28
+          },
+          {
+            "x": 50.38,
+            "y": 11.86
+          },
+          {
+            "x": 48.61,
+            "y": 10.04
+          },
+          {
+            "x": 48.61,
+            "y": 9.59
+          },
+          {
+            "x": 48.32,
+            "y": 9.15
+          },
+          {
+            "x": 48.08,
+            "y": 8.93
+          },
+          {
+            "x": 47.31,
+            "y": 8.93
+          },
+          {
+            "x": 47.17,
+            "y": 9.41
+          },
+          {
+            "x": 47.74,
+            "y": 11.63
+          }
+        ]
+      ],
+      "parentId": null,
+      "labelAt": {
+        "x": 49.7,
+        "y": 2.2
       }
     },
     {
@@ -6791,23 +7734,23 @@
       "name": "Lab. Informática 1",
       "category": "salas",
       "categoryLabel": "Salas de aula",
-      "building": "ESTiG · 1.º piso · E1.04",
+      "building": "ESTiG · Piso 1 · Sala 105",
       "hours": "Seg–Sex · 08:30 – 20:00",
       "info": [
         "35 computadores",
         "Projetor"
       ],
-      "x": 28.0,
-      "y": 56.0,
+      "x": 37.5,
+      "y": 44.3,
       "area": {
-        "x": 26.8,
-        "y": 54.8,
-        "width": 2.4,
-        "height": 2.4
+        "x": 36.5,
+        "y": 43.3,
+        "width": 2,
+        "height": 2
       },
       "parentId": "estig",
-      "code": "E1.04",
-      "floor": "1.º piso",
+      "code": "105",
+      "floor": "Piso 1",
       "capacity": 35,
       "days": [
         "Seg",
@@ -6821,29 +7764,30 @@
       "visible": true,
       "eventVenue": true,
       "studySuggestion": false,
-      "status": "publicado"
+      "status": "publicado",
+      "planRoom": "piso-1-sala-105"
     },
     {
       "id": "lab-informatica-2",
       "name": "Lab. Informática 2",
       "category": "salas",
       "categoryLabel": "Salas de aula",
-      "building": "ESTiG · 1.º piso · E1.06",
+      "building": "ESTiG · Piso 1 · Sala 106",
       "hours": "Seg–Sex · 08:30 – 20:00",
       "info": [
         "30 computadores"
       ],
-      "x": 28.0,
-      "y": 62.5,
+      "x": 37.5,
+      "y": 44.3,
       "area": {
-        "x": 26.8,
-        "y": 61.3,
-        "width": 2.4,
-        "height": 2.4
+        "x": 36.5,
+        "y": 43.3,
+        "width": 2,
+        "height": 2
       },
       "parentId": "estig",
-      "code": "E1.06",
-      "floor": "1.º piso",
+      "code": "106",
+      "floor": "Piso 1",
       "capacity": 30,
       "days": [
         "Seg",
@@ -6857,30 +7801,30 @@
       "visible": true,
       "eventVenue": true,
       "studySuggestion": false,
-      "status": "publicado"
+      "status": "publicado",
+      "planRoom": "piso-1-sala-106"
     },
     {
       "id": "anfiteatro-e0-01",
-      "name": "Anfiteatro E0.01",
+      "name": "Anfiteatro Nascente",
       "category": "salas",
       "categoryLabel": "Salas de aula",
-      "building": "ESTiG · Piso 0 · E0.01",
+      "building": "ESTiG · Piso 1 · Anfiteatro",
       "hours": "Seg–Sex · 08:30 – 20:00",
       "info": [
         "140 lugares",
         "Som e projetor"
       ],
-      "x": 45.2,
-      "y": 62.0,
+      "x": 37.5,
+      "y": 44.3,
       "area": {
-        "x": 44.0,
-        "y": 60.8,
-        "width": 2.4,
-        "height": 2.4
+        "x": 36.5,
+        "y": 43.3,
+        "width": 2,
+        "height": 2
       },
       "parentId": "estig",
-      "code": "E0.01",
-      "floor": "Piso 0",
+      "floor": "Piso 1",
       "capacity": 140,
       "days": [
         "Seg",
@@ -6894,30 +7838,31 @@
       "visible": true,
       "eventVenue": true,
       "studySuggestion": false,
-      "status": "publicado"
+      "status": "publicado",
+      "planRoom": "piso-1-sala-anfiteatro-2"
     },
     {
       "id": "sala-estudo-estig",
       "name": "Sala de estudo ESTiG",
       "category": "estudo",
       "categoryLabel": "Espaços de estudo",
-      "building": "ESTiG · Piso 0 · E0.12",
+      "building": "ESTiG · Piso 1 · Sala 109",
       "hours": "Seg–Sex · 08:30 – 20:00",
       "info": [
         "Silêncio",
         "Tomadas em todas as mesas"
       ],
-      "x": 62.0,
-      "y": 55.8,
+      "x": 37.5,
+      "y": 44.3,
       "area": {
-        "x": 60.8,
-        "y": 54.6,
-        "width": 2.4,
-        "height": 2.4
+        "x": 36.5,
+        "y": 43.3,
+        "width": 2,
+        "height": 2
       },
       "parentId": "estig",
-      "code": "E0.12",
-      "floor": "Piso 0",
+      "code": "109",
+      "floor": "Piso 1",
       "capacity": 40,
       "days": [
         "Seg",
@@ -6931,25 +7876,26 @@
       "visible": true,
       "eventVenue": false,
       "studySuggestion": true,
-      "status": "publicado"
+      "status": "publicado",
+      "planRoom": "piso-1-sala-109"
     },
     {
       "id": "sala-a1-03",
       "name": "Sala A1.03",
       "category": "salas",
       "categoryLabel": "Salas de aula",
-      "building": "Edifício A · 1.º piso · A1.03",
+      "building": "Bloco Pedagógico · 1.º piso · A1.03",
       "hours": "Seg–Sex · 08:30 – 20:00",
       "info": [
         "45 lugares"
       ],
-      "x": 57.5,
-      "y": 18.8,
+      "x": 56.0,
+      "y": 21.4,
       "area": {
-        "x": 56.3,
-        "y": 17.6,
-        "width": 2.4,
-        "height": 2.4
+        "x": 55.0,
+        "y": 20.4,
+        "width": 2,
+        "height": 2
       },
       "parentId": "edificio-a",
       "code": "A1.03",
@@ -6974,19 +7920,19 @@
       "name": "Sala A2.11",
       "category": "salas",
       "categoryLabel": "Salas de aula",
-      "building": "Edifício A · 2.º piso · A2.11",
+      "building": "Bloco Pedagógico · 2.º piso · A2.11",
       "hours": "Seg–Sex · 08:30 – 20:00",
       "info": [
         "30 lugares",
         "Quadro interativo"
       ],
-      "x": 64.0,
-      "y": 18.8,
+      "x": 56.0,
+      "y": 21.4,
       "area": {
-        "x": 62.8,
-        "y": 17.6,
-        "width": 2.4,
-        "height": 2.4
+        "x": 55.0,
+        "y": 20.4,
+        "width": 2,
+        "height": 2
       },
       "parentId": "edificio-a",
       "code": "A2.11",
@@ -7005,15 +7951,443 @@
       "eventVenue": true,
       "studySuggestion": false,
       "status": "publicado"
+    },
+    {
+      "id": "esa",
+      "name": "ESA · Escola Superior Agrária",
+      "category": "edificios",
+      "categoryLabel": "Edifícios",
+      "building": "ESA",
+      "hours": "Seg–Sex · 08:30 – 19:00",
+      "info": [
+        "Laboratórios de agronomia e biotecnologia",
+        "Estufas e campo experimental"
+      ],
+      "x": 50.0,
+      "y": 40.9,
+      "area": {
+        "x": 45.2,
+        "y": 33.1,
+        "width": 9.1,
+        "height": 16.0
+      },
+      "status": "publicado",
+      "visible": true,
+      "eventVenue": false,
+      "studySuggestion": false,
+      "shortName": "ESA",
+      "outline": [
+        [
+          {
+            "x": 48.66,
+            "y": 49.07
+          },
+          {
+            "x": 48.27,
+            "y": 49.07
+          },
+          {
+            "x": 46.35,
+            "y": 48.09
+          },
+          {
+            "x": 46.21,
+            "y": 47.6
+          },
+          {
+            "x": 49.18,
+            "y": 43.16
+          },
+          {
+            "x": 49.76,
+            "y": 42.01
+          },
+          {
+            "x": 49.23,
+            "y": 41.79
+          },
+          {
+            "x": 47.89,
+            "y": 43.74
+          },
+          {
+            "x": 47.41,
+            "y": 43.65
+          },
+          {
+            "x": 45.25,
+            "y": 42.27
+          },
+          {
+            "x": 50.34,
+            "y": 34.37
+          },
+          {
+            "x": 50.86,
+            "y": 34.24
+          },
+          {
+            "x": 51.54,
+            "y": 34.41
+          },
+          {
+            "x": 52.26,
+            "y": 33.39
+          },
+          {
+            "x": 52.69,
+            "y": 33.08
+          },
+          {
+            "x": 54.37,
+            "y": 34.01
+          },
+          {
+            "x": 51.58,
+            "y": 38.01
+          },
+          {
+            "x": 51.58,
+            "y": 38.37
+          },
+          {
+            "x": 51.1,
+            "y": 38.72
+          },
+          {
+            "x": 49.86,
+            "y": 40.67
+          },
+          {
+            "x": 50.38,
+            "y": 40.99
+          },
+          {
+            "x": 51.39,
+            "y": 39.7
+          },
+          {
+            "x": 51.49,
+            "y": 39.25
+          },
+          {
+            "x": 51.82,
+            "y": 39.21
+          },
+          {
+            "x": 53.84,
+            "y": 40.28
+          },
+          {
+            "x": 54.17,
+            "y": 40.59
+          },
+          {
+            "x": 54.17,
+            "y": 40.94
+          },
+          {
+            "x": 51.2,
+            "y": 45.2
+          },
+          {
+            "x": 48.9,
+            "y": 48.93
+          }
+        ]
+      ],
+      "parentId": null,
+      "labelAt": {
+        "x": 64.6,
+        "y": 52.0
+      }
+    },
+    {
+      "id": "servicos-acao-social",
+      "name": "Serviços de Ação Social",
+      "category": "servicos",
+      "categoryLabel": "Serviços",
+      "building": "Serviços de Ação Social",
+      "hours": "Seg–Sex · 09:00 – 16:30",
+      "info": [
+        "Bolsas de estudo e alojamento",
+        "Apoio psicológico e social"
+      ],
+      "x": 31.4,
+      "y": 14.2,
+      "area": {
+        "x": 30.0,
+        "y": 11.4,
+        "width": 2.7,
+        "height": 5.5
+      },
+      "status": "publicado",
+      "visible": true,
+      "eventVenue": false,
+      "studySuggestion": false,
+      "shortName": "Serviços de Ação Social",
+      "outline": [
+        [
+          {
+            "x": 32.15,
+            "y": 16.92
+          },
+          {
+            "x": 31.29,
+            "y": 16.92
+          },
+          {
+            "x": 31.14,
+            "y": 16.79
+          },
+          {
+            "x": 29.99,
+            "y": 12.08
+          },
+          {
+            "x": 29.99,
+            "y": 11.72
+          },
+          {
+            "x": 30.23,
+            "y": 11.5
+          },
+          {
+            "x": 31.29,
+            "y": 11.41
+          },
+          {
+            "x": 31.62,
+            "y": 11.81
+          },
+          {
+            "x": 31.72,
+            "y": 12.79
+          },
+          {
+            "x": 32.01,
+            "y": 13.32
+          },
+          {
+            "x": 32.68,
+            "y": 16.16
+          },
+          {
+            "x": 32.68,
+            "y": 16.7
+          }
+        ]
+      ],
+      "parentId": null,
+      "labelAt": {
+        "x": 36.2,
+        "y": 5.3
+      }
+    },
+    {
+      "id": "associacao-estudantes",
+      "name": "Associação de Estudantes",
+      "category": "servicos",
+      "categoryLabel": "Serviços",
+      "building": "Associação de Estudantes",
+      "hours": "Seg–Sex · 10:00 – 18:00",
+      "info": [
+        "Atendimento aos estudantes",
+        "Reprografia e loja académica"
+      ],
+      "x": 43.5,
+      "y": 33.6,
+      "area": {
+        "x": 41.2,
+        "y": 31.3,
+        "width": 4.8,
+        "height": 4.4
+      },
+      "status": "publicado",
+      "visible": true,
+      "eventVenue": false,
+      "studySuggestion": false,
+      "shortName": "Associação de Estudantes",
+      "outline": [
+        [
+          {
+            "x": 42.71,
+            "y": 35.75
+          },
+          {
+            "x": 41.22,
+            "y": 34.99
+          },
+          {
+            "x": 41.99,
+            "y": 33.57
+          },
+          {
+            "x": 42.71,
+            "y": 32.64
+          },
+          {
+            "x": 43.47,
+            "y": 32.82
+          },
+          {
+            "x": 44.53,
+            "y": 31.31
+          },
+          {
+            "x": 45.59,
+            "y": 31.66
+          },
+          {
+            "x": 46.02,
+            "y": 32.24
+          },
+          {
+            "x": 44.48,
+            "y": 34.81
+          },
+          {
+            "x": 44.24,
+            "y": 35.04
+          },
+          {
+            "x": 43.38,
+            "y": 34.86
+          }
+        ]
+      ],
+      "parentId": null,
+      "labelAt": {
+        "x": 24.1,
+        "y": 28.3
+      }
+    },
+    {
+      "id": "residencia-nova",
+      "name": "Residência Nova",
+      "category": "edificios",
+      "categoryLabel": "Edifícios",
+      "building": "Residência Nova",
+      "hours": "Receção · 24 h",
+      "info": [
+        "Quartos individuais e duplos",
+        "Lavandaria e sala comum"
+      ],
+      "x": 90.9,
+      "y": 13.3,
+      "area": {
+        "x": 88.2,
+        "y": 11.9,
+        "width": 7.8,
+        "height": 3.9
+      },
+      "status": "publicado",
+      "visible": true,
+      "eventVenue": false,
+      "studySuggestion": false,
+      "shortName": "Residência Nova",
+      "outline": [
+        [
+          {
+            "x": 90.79,
+            "y": 15.76
+          },
+          {
+            "x": 90.4,
+            "y": 15.76
+          },
+          {
+            "x": 90.16,
+            "y": 15.54
+          },
+          {
+            "x": 89.68,
+            "y": 14.56
+          },
+          {
+            "x": 89.97,
+            "y": 13.77
+          },
+          {
+            "x": 89.83,
+            "y": 13.63
+          },
+          {
+            "x": 88.68,
+            "y": 13.72
+          },
+          {
+            "x": 88.24,
+            "y": 13.06
+          },
+          {
+            "x": 88.39,
+            "y": 12.83
+          },
+          {
+            "x": 91.07,
+            "y": 11.86
+          },
+          {
+            "x": 91.46,
+            "y": 11.86
+          },
+          {
+            "x": 91.79,
+            "y": 12.26
+          },
+          {
+            "x": 91.89,
+            "y": 12.52
+          },
+          {
+            "x": 91.7,
+            "y": 12.97
+          },
+          {
+            "x": 91.84,
+            "y": 13.1
+          },
+          {
+            "x": 92.8,
+            "y": 13.1
+          },
+          {
+            "x": 94.91,
+            "y": 12.21
+          },
+          {
+            "x": 95.3,
+            "y": 12.21
+          },
+          {
+            "x": 95.54,
+            "y": 12.43
+          },
+          {
+            "x": 96.02,
+            "y": 13.41
+          },
+          {
+            "x": 95.68,
+            "y": 13.99
+          },
+          {
+            "x": 95.2,
+            "y": 13.99
+          }
+        ]
+      ],
+      "parentId": null,
+      "labelAt": {
+        "x": 75.4,
+        "y": 6.3
+      }
     }
   ],
   "campusMap": {
-    "width": 960,
-    "height": 960,
-    "youAreHere": {
-      "x": 58.6,
-      "y": 40.9
-    }
+    "width": 1042,
+    "height": 1126
   },
   "notifications": [
     {

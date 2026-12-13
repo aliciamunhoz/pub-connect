@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { Suspense, lazy } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import CampusMapView from '../../components/map/CampusMapView'
 import Button from '../../components/ui/Button'
@@ -9,18 +9,26 @@ import { locaisVisiveis } from '../../data/locaisAdmin'
 import { filtrarLocais, isLocationCategory, LOCATION_FILTERS } from '../../data/mapa'
 import { useDb } from '../../data/useDb'
 import { useDocumentTitle } from '../../hooks/useDocumentTitle'
-import type { LocationCategory } from '../../types'
+import { usePlantaNoUrl } from '../../hooks/usePlantaNoUrl'
+import type { CampusLocation, LocationCategory } from '../../types'
 import './CampusMapPage.css'
+
+/** Planta dos pisos, carregada só quando se abre (os desenhos dos pisos são grandes). */
+const BuildingPlan = lazy(() => import('../../components/map/BuildingPlan'))
 
 /** Filtros do mapa guardados no URL. */
 type MapParams = { tipo?: LocationCategory | null; q?: string; local?: string | null }
 
-/** Mapa do campus do estudante: pesquisa, filtros por categoria e detalhe do local escolhido. */
+/**
+ * Mapa do campus do estudante: pesquisa, filtros por categoria e detalhe do local escolhido. Os edifícios com
+ * planta (a ESTiG) abrem a planta dos pisos, com `planta`, `piso`, `sala` e `qs` (pesquisa de salas) no URL.
+ */
 function CampusMapPage() {
   useDocumentTitle('Mapa do Campus')
   const { db, error } = useDb()
   const [params, setParams] = useSearchParams()
-  const [routeFor, setRouteFor] = useState<string | null>(null)
+  // Estado da planta dos pisos no URL; o hook é chamado antes de os dados estarem prontos (regras dos hooks).
+  const { planBuilding, floorId, roomId, roomQuery, openPlan, closePlan, changePlan } = usePlantaNoUrl(db ? locaisVisiveis(db) : [])
 
   // Filtros e local selecionado vêm do URL, para o link e o botão "voltar" manterem o estado.
   const typeParam = params.get('tipo')
@@ -36,6 +44,7 @@ function CampusMapPage() {
   const matches = filtrarLocais(locations, category, query)
   const filtering = !!category || query.trim() !== ''
   const selected = locations.find((item) => item.id === localParam) ?? null
+  const parentOf = (location: CampusLocation) => locations.find((item) => item.id === location.parentId) ?? null
 
   const update = (next: MapParams) => {
     const merged = new URLSearchParams(params)
@@ -59,12 +68,11 @@ function CampusMapPage() {
   }
 
   const select = (id: string) => {
-    // Escolher outro local esconde o percurso anterior.
-    setRouteFor(null)
-    update({ local: id })
+    const location = locations.find((item) => item.id === id)
+    // Clicar num edifício com planta (a ESTiG) abre logo a planta dos pisos.
+    if (location?.planId) openPlan(location)
+    else update({ local: id })
   }
-
-  const showRoute = !!selected && routeFor === selected.id
   // Texto anunciado aos leitores de ecrã com o resultado da pesquisa.
   const status = filtering
     ? matches.length === 0
@@ -82,101 +90,113 @@ function CampusMapPage() {
       </header>
 
       <div className="campus-page__layout">
-        <div className="campus-page__aside">
-          <Card as="section" aria-labelledby="mapa-procurar">
-            <h2 id="mapa-procurar" className="campus-page__card-title">
-              Procurar local
-            </h2>
-            <SearchField
-              label="Pesquisar locais"
-              placeholder="Ex.: Biblioteca"
-              value={query}
-              onValueChange={(value) => update({ q: value })}
+        {planBuilding ? (
+          <Suspense fallback={<p className="campus-page__muted">A carregar a planta…</p>}>
+            <BuildingPlan
+              building={planBuilding}
+              map={db.campusMap}
+              locations={locations}
+              floorId={floorId}
+              roomId={roomId}
+              query={roomQuery}
+              onChange={changePlan}
+              onBack={closePlan}
             />
-            <div className="campus-page__chips" role="group" aria-label="Filtrar por tipo de local">
-              {LOCATION_FILTERS.map((filter) => (
-                <Chip
-                  key={filter.value}
-                  active={category === filter.value}
-                  onClick={() => update({ tipo: category === filter.value ? null : filter.value })}
-                >
-                  {filter.label}
-                </Chip>
-              ))}
-            </div>
-            {filtering && matches.length === 0 && (
-              <div className="campus-page__empty">
-                <p className="campus-page__small">Nenhum local corresponde à pesquisa.</p>
-                <Button variant="secondary" size="sm" onClick={() => setParams({}, { replace: true })}>
-                  Limpar filtros
-                </Button>
-              </div>
-            )}
-            {filtering && matches.length > 1 && (
-              <ul className="campus-page__results" aria-label="Locais encontrados">
-                {matches.map((location) => (
-                  <li key={location.id}>
-                    <button
-                      type="button"
-                      className="campus-page__result"
-                      aria-pressed={location.id === selected?.id}
-                      onClick={() => select(location.id)}
-                    >
-                      {location.name}
-                    </button>
-                  </li>
-                ))}
-              </ul>
-            )}
-          </Card>
-
-          <Card as="section" aria-labelledby="mapa-local" aria-live="polite">
-            {selected ? (
-              <>
-                <h2 id="mapa-local" className="campus-page__card-title">
-                  {selected.name}
+          </Suspense>
+        ) : (
+          <>
+            <div className="campus-page__aside">
+              <Card as="section" aria-labelledby="mapa-procurar">
+                <h2 id="mapa-procurar" className="campus-page__card-title">
+                  Procurar local
                 </h2>
-                <ul className="campus-page__details">
-                  <li>{selected.building ?? selected.categoryLabel}</li>
-                  {selected.hours && <li>Horário: {selected.hours}</li>}
-                  {selected.info?.map((line) => <li key={line}>{line}</li>)}
-                </ul>
-                {showRoute ? (
-                  <>
-                    <p className="campus-page__route-note">
-                      Segue o percurso tracejado no mapa, a partir de “Estás aqui”.
-                    </p>
-                    <Button variant="secondary" className="campus-page__button" onClick={() => setRouteFor(null)}>
-                      Esconder percurso
+                <SearchField
+                  label="Pesquisar locais"
+                  placeholder="Ex.: Biblioteca"
+                  value={query}
+                  onValueChange={(value) => update({ q: value })}
+                />
+                <div className="campus-page__chips" role="group" aria-label="Filtrar por tipo de local">
+                  {LOCATION_FILTERS.map((filter) => (
+                    <Chip
+                      key={filter.value}
+                      active={category === filter.value}
+                      onClick={() => update({ tipo: category === filter.value ? null : filter.value })}
+                    >
+                      {filter.label}
+                    </Chip>
+                  ))}
+                </div>
+                {filtering && matches.length === 0 && (
+                  <div className="campus-page__empty">
+                    <p className="campus-page__small">Nenhum local corresponde à pesquisa.</p>
+                    <Button variant="secondary" size="sm" onClick={() => setParams({}, { replace: true })}>
+                      Limpar filtros
                     </Button>
+                  </div>
+                )}
+                {filtering && matches.length > 1 && (
+                  <ul className="campus-page__results" aria-label="Locais encontrados">
+                    {matches.map((location) => (
+                      <li key={location.id}>
+                        <button
+                          type="button"
+                          className="campus-page__result"
+                          aria-pressed={location.id === selected?.id}
+                          onClick={() => select(location.id)}
+                        >
+                          {location.name}
+                        </button>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </Card>
+
+              <Card as="section" aria-labelledby="mapa-local" aria-live="polite">
+                {selected ? (
+                  <>
+                    <h2 id="mapa-local" className="campus-page__card-title">
+                      {selected.name}
+                    </h2>
+                    <ul className="campus-page__details">
+                      <li>{selected.building ?? selected.categoryLabel}</li>
+                      {selected.hours && <li>Horário: {selected.hours}</li>}
+                      {selected.info?.map((line) => <li key={line}>{line}</li>)}
+                    </ul>
+                    {selected.planId && (
+                      <Button className="campus-page__button" onClick={() => openPlan(selected)}>
+                        Ver salas por piso
+                      </Button>
+                    )}
+                    {selected.planRoom && parentOf(selected)?.planId && (
+                      <Button className="campus-page__button" onClick={() => openPlan(parentOf(selected) as CampusLocation, selected.planRoom)}>
+                        Ver na planta da {parentOf(selected)?.shortName ?? parentOf(selected)?.name}
+                      </Button>
+                    )}
                   </>
                 ) : (
-                  <Button className="campus-page__button" onClick={() => setRouteFor(selected.id)}>
-                    Como chegar
-                  </Button>
+                  <>
+                    <h2 id="mapa-local" className="campus-page__card-title">
+                      Nenhum local selecionado
+                    </h2>
+                    <p className="campus-page__small">
+                      Pesquisa ou escolhe um edifício no mapa para veres o horário e as informações.
+                    </p>
+                  </>
                 )}
-              </>
-            ) : (
-              <>
-                <h2 id="mapa-local" className="campus-page__card-title">
-                  Nenhum local selecionado
-                </h2>
-                <p className="campus-page__small">
-                  Pesquisa ou escolhe um local no mapa para veres o horário e como chegar.
-                </p>
-              </>
-            )}
-          </Card>
-        </div>
+              </Card>
+            </div>
 
-        <CampusMapView
-          map={db.campusMap}
-          locations={locations}
-          matches={new Set((filtering ? matches : locations).map((item) => item.id))}
-          selectedId={selected?.id ?? null}
-          showRoute={showRoute}
-          onSelect={select}
-        />
+            <CampusMapView
+              map={db.campusMap}
+              locations={locations}
+              matches={new Set((filtering ? matches : locations).map((item) => item.id))}
+              selectedId={selected?.id ?? null}
+              onSelect={select}
+            />
+          </>
+        )}
       </div>
 
       <p className="sr-only" role="status">

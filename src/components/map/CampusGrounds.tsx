@@ -1,105 +1,100 @@
-import type { MapArea, MapPoint } from '../../types'
 import { CENARIO } from './cenario'
+import type { CamadaCampus } from './cenario'
 
-/** `px` e `py` convertem percentagens em coordenadas do SVG. */
+/** Tamanho do desenho, para a barra de escala e o norte ficarem nos cantos. */
 type CampusGroundsProps = {
-  px: (value: number) => number
-  py: (value: number) => number
+  width: number
+  height: number
 }
 
+/** Ordem das camadas de terreno: das que ficam por baixo para as que ficam por cima. */
+const CAMADAS: CamadaCampus[] = ['citybld', 'avenue', 'road', 'campus', 'park', 'field', 'river', 'parking', 'gray']
+
 /**
- * Fundo da planta do campus: a cidade à volta, o terreno do campus, as estradas reais (circular e N15),
- * rotundas, caminhos, jardins, estacionamento e entrada. É só contexto (fica por baixo dos edifícios e
- * escondido dos leitores de ecrã).
+ * Fundo do mapa do campus: a cidade, as ruas, o rio, as zonas verdes e os edifícios sem nome, mais as entradas,
+ * a paragem de autocarro, os parques, os nomes das ruas, a escala e o norte. É só contexto: fica por baixo dos
+ * edifícios e escondido dos leitores de ecrã.
  */
-function CampusGrounds({ px, py }: CampusGroundsProps) {
-  // Converte um retângulo em percentagem para os atributos de um `<rect>`.
-  const box = (area: MapArea) => ({
-    x: px(area.x),
-    y: py(area.y),
-    width: px(area.width),
-    height: py(area.height),
-  })
-  // Converte uma lista de pontos em percentagem para o atributo `points` de uma linha ou polígono.
-  const points = (list: MapPoint[]) => list.map((point) => `${px(point.x)},${py(point.y)}`).join(' ')
-  const { parking, entrance } = CENARIO
-  const parkingBox = box(parking)
-  // Lugares de estacionamento: linhas verticais em cima e em baixo, com a faixa de circulação no meio.
-  const bays = Array.from({ length: 5 }, (_, index) => parkingBox.x + ((index + 1) * parkingBox.width) / 6)
-  const bayDepth = parkingBox.height * 0.3
+function CampusGrounds({ width, height }: CampusGroundsProps) {
+  const { entradas, paragem, parques, capela, nomes, pixeisPor100m } = CENARIO
+  // Cantos para a escala (em baixo à esquerda) e para o norte (em baixo à direita).
+  const scaleX = 24
+  const scaleY = height - 28
+  const northX = width - 44
+  const northY = height - 56
 
   return (
     <g className="campus-grounds" aria-hidden="true">
-      <rect className="campus-grounds__city" x={0} y={0} width={px(100)} height={py(100)} />
-      {CENARIO.streets.map((street, index) => (
-        <polyline key={`street-${index}`} className="campus-grounds__street" points={points(street)} />
-      ))}
-      <polygon className="campus-grounds__campus" points={points(CENARIO.campus)} />
-
-      {CENARIO.gardens.map((area, index) => (
-        <rect key={`garden-${index}`} className="campus-grounds__garden" {...box(area)} rx={14} />
-      ))}
-      {CENARIO.paths.map((area, index) => (
-        <rect key={`path-${index}`} className="campus-grounds__path" {...box(area)} rx={4} />
+      <rect className="campus-grounds__city" x={0} y={0} width={width} height={height} />
+      {CAMADAS.map((camada) => (
+        <path key={camada} className={`campus-grounds__layer campus-grounds__layer--${camada}`} d={CENARIO.camadas[camada]} />
       ))}
 
-      {/* Estradas: primeiro o contorno (mais largo) e depois o miolo, para parecerem vias com berma. */}
-      <polyline className="campus-grounds__road-edge campus-grounds__road-edge--minor" points={points(CENARIO.n15)} />
-      <polyline className="campus-grounds__road campus-grounds__road--minor" points={points(CENARIO.n15)} />
-      <polyline className="campus-grounds__road-edge" points={points(CENARIO.ring)} />
-      <polyline className="campus-grounds__road" points={points(CENARIO.ring)} />
-      {CENARIO.roundabouts.map((point) => (
-        <g key={`${point.x}-${point.y}`} className="campus-grounds__roundabout">
-          <circle cx={px(point.x)} cy={py(point.y)} r={22} />
-          <circle className="campus-grounds__roundabout-island" cx={px(point.x)} cy={py(point.y)} r={9} />
-        </g>
+      {/* Nomes das ruas, do rio e do campus, rodados ao longo da via. */}
+      {nomes.map((nome) => (
+        <text
+          key={nome.texto}
+          className={`campus-grounds__name campus-grounds__name--${nome.tipo}`}
+          x={nome.x}
+          y={nome.y}
+          transform={`rotate(${nome.angulo} ${nome.x} ${nome.y})`}
+        >
+          {nome.texto}
+        </text>
       ))}
-      {CENARIO.shields.map((shield) => (
-        <g key={`${shield.label}-${shield.x}`} className="campus-grounds__shield">
-          <rect x={px(shield.x) - 22} y={py(shield.y) - 12} width={44} height={24} rx={5} />
-          <text x={px(shield.x)} y={py(shield.y) + 5}>
-            {shield.label}
+
+      {/* Capela: uma cruz pequena com o nome. */}
+      <g className="campus-grounds__chapel">
+        <path d={`M${capela.x} ${capela.y - 9}v18M${capela.x - 5} ${capela.y - 4}h10`} />
+        <text className="campus-grounds__caption" x={capela.x + 9} y={capela.y + 4}>
+          Capela
+        </text>
+      </g>
+
+      {parques.map((parque) => (
+        <g key={`${parque.x}-${parque.y}`} className="campus-grounds__sign campus-grounds__sign--parking">
+          <rect x={parque.x - 10} y={parque.y - 10} width={20} height={20} rx={4} />
+          <text x={parque.x} y={parque.y + 5}>
+            P
           </text>
         </g>
       ))}
 
-      <g className="campus-grounds__parking">
-        <rect className="campus-grounds__parking-lot" {...parkingBox} rx={5} />
-        {bays.map((x) => (
-          <g key={x}>
-            <line x1={x} y1={parkingBox.y} x2={x} y2={parkingBox.y + bayDepth} />
-            <line x1={x} y1={parkingBox.y + parkingBox.height - bayDepth} x2={x} y2={parkingBox.y + parkingBox.height} />
-          </g>
-        ))}
-        <rect
-          className="campus-grounds__parking-sign"
-          x={parkingBox.x + parkingBox.width / 2 - 11}
-          y={parkingBox.y + parkingBox.height / 2 - 11}
-          width={22}
-          height={22}
-          rx={5}
-        />
-        <text
-          className="campus-grounds__parking-letter"
-          x={parkingBox.x + parkingBox.width / 2}
-          y={parkingBox.y + parkingBox.height / 2 + 5}
-        >
-          P
+      <g className="campus-grounds__sign campus-grounds__sign--bus">
+        <rect x={paragem.x - 20} y={paragem.y - 10} width={40} height={20} rx={4} />
+        <text x={paragem.x} y={paragem.y + 4}>
+          BUS
+        </text>
+        <text className="campus-grounds__caption" x={paragem.x + 26} y={paragem.y + 4}>
+          {paragem.nome}
         </text>
       </g>
 
-      {CENARIO.trees.map((tree) => (
-        <g key={`${tree.x}-${tree.y}`} className="campus-grounds__tree">
-          <circle cx={px(tree.x)} cy={py(tree.y)} r={12} />
-          <circle className="campus-grounds__tree-top" cx={px(tree.x) - 3} cy={py(tree.y) - 3} r={6} />
+      {/* Entradas do campus: círculo com uma seta. */}
+      {entradas.map((entrada) => (
+        <g key={`${entrada.x}-${entrada.y}`} className="campus-grounds__entrance">
+          <circle cx={entrada.x} cy={entrada.y} r={10} />
+          <path d={`M${entrada.x - 3} ${entrada.y - 5}l7 5l-7 5z`} />
+          <text className="campus-grounds__caption" x={entrada.x + 15} y={entrada.y + 4}>
+            Entrada
+          </text>
         </g>
       ))}
 
-      {/* Entrada principal: marcador junto à rotunda a noroeste, com o nome ao lado. */}
-      <g className="campus-grounds__entrance">
-        <circle cx={px(entrance.x)} cy={py(entrance.y)} r={7} />
-        <text className="campus-grounds__caption" x={px(entrance.x) + 14} y={py(entrance.y) + 4}>
-          Entrada principal
+      {/* Barra de escala de 100 m. */}
+      <g className="campus-grounds__scale">
+        <path d={`M${scaleX} ${scaleY - 6}v12M${scaleX} ${scaleY}h${pixeisPor100m}M${scaleX + pixeisPor100m} ${scaleY - 6}v12`} />
+        <text x={scaleX + pixeisPor100m + 8} y={scaleY + 4}>
+          100 m
+        </text>
+      </g>
+
+      {/* Norte: o mapa está orientado com o norte para cima. */}
+      <g className="campus-grounds__north">
+        <circle cx={northX} cy={northY} r={22} />
+        <path d={`M${northX} ${northY - 15}l7 24l-7 -5l-7 5z`} />
+        <text x={northX} y={northY - 27}>
+          N
         </text>
       </g>
     </g>

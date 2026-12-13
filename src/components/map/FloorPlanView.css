@@ -1,0 +1,284 @@
+/* Mesmo layout do mapa do campus: moldura sem borda, controlos por cima do desenho e legenda por baixo. */
+.floor-plan {
+  position: relative;
+  min-width: 0;
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  overflow: hidden;
+}
+
+.floor-plan__frame {
+  position: relative;
+  background: var(--color-surface-muted);
+}
+
+.floor-plan__viewport {
+  position: absolute;
+  inset: 0;
+  overflow: auto;
+}
+
+/* Separadores dos pisos: cartão flutuante no canto superior esquerdo. */
+.floor-plan__floors {
+  position: absolute;
+  top: 16px;
+  left: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  max-width: calc(100% - 96px);
+}
+
+.floor-plan__tabs {
+  display: flex;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface);
+  overflow: hidden;
+}
+
+.floor-plan__tab {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  padding: 8px 14px;
+  border: 0;
+  border-bottom: 3px solid transparent;
+  background: none;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.floor-plan__tab + .floor-plan__tab {
+  border-left: 1px solid var(--color-divider);
+}
+
+.floor-plan__tab:hover {
+  background: var(--color-surface-muted);
+}
+
+.floor-plan__tab[aria-selected='true'] {
+  border-bottom-color: var(--color-primary);
+}
+
+.floor-plan__tab:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: -2px;
+}
+
+.floor-plan__tab-name {
+  font-family: var(--font-heading);
+  font-size: var(--font-size-md);
+  font-weight: var(--font-weight-semibold);
+  line-height: 18px;
+  color: var(--color-text);
+}
+
+.floor-plan__tab[aria-selected='true'] .floor-plan__tab-name {
+  color: var(--color-primary);
+}
+
+.floor-plan__tab-meta {
+  font-size: var(--font-size-xs);
+  line-height: 14px;
+  color: var(--color-text-muted);
+}
+
+/* Descrição do piso, numa etiqueta por baixo dos separadores. */
+.floor-plan__caption {
+  align-self: flex-start;
+  margin: 0;
+  padding: 4px 10px;
+  border-radius: var(--radius-sm);
+  background: color-mix(in srgb, var(--color-surface) 88%, transparent);
+  font-size: var(--font-size-xs);
+  line-height: 16px;
+  color: var(--color-text-secondary);
+}
+
+.floor-plan__svg {
+  display: block;
+  max-width: none;
+}
+
+/* Desenho da planta: paredes escuras, portas claras e divisões com a cor do tipo. */
+.floor-plan__walls {
+  fill: var(--plan-wall);
+  fill-rule: evenodd;
+  pointer-events: none;
+}
+
+.floor-plan__doors {
+  fill: var(--plan-door);
+  pointer-events: none;
+}
+
+.floor-plan__note {
+  font-family: var(--font-body);
+  font-weight: var(--font-weight-medium);
+  fill: var(--color-text-muted);
+  text-anchor: middle;
+  dominant-baseline: central;
+  pointer-events: none;
+}
+
+.floor-plan__room {
+  --room-fill: var(--plan-room);
+  cursor: pointer;
+  outline: none;
+}
+
+.floor-plan__room--anfiteatro {
+  --room-fill: var(--plan-anfiteatro);
+}
+
+.floor-plan__room--wc {
+  --room-fill: var(--plan-wc);
+}
+
+.floor-plan__room--incubadora {
+  --room-fill: var(--plan-incubadora);
+}
+
+.floor-plan__room--nucleo {
+  --room-fill: var(--plan-nucleo);
+}
+
+.floor-plan__room--linked {
+  --room-fill: var(--plan-linked);
+}
+
+.floor-plan__room polygon {
+  fill: var(--room-fill);
+  transition: fill 0.12s ease;
+}
+
+.floor-plan__room text {
+  font-family: var(--font-body);
+  font-weight: var(--font-weight-bold);
+  fill: var(--color-gray-900);
+  text-anchor: middle;
+  dominant-baseline: central;
+  pointer-events: none;
+}
+
+.floor-plan__room:hover polygon {
+  fill: var(--color-primary-soft);
+}
+
+.floor-plan__room:focus-visible polygon {
+  fill: var(--color-primary-soft);
+  stroke: var(--color-primary);
+  stroke-width: 3;
+}
+
+.floor-plan__room--selected polygon,
+.floor-plan__room--selected:hover polygon {
+  fill: var(--color-primary);
+}
+
+.floor-plan__room--selected text {
+  fill: var(--color-white);
+}
+
+.floor-plan__room--dimmed {
+  opacity: 0.3;
+}
+
+.floor-plan__zoom {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface);
+  overflow: hidden;
+}
+
+.floor-plan__zoom button {
+  width: 36px;
+  height: 36px;
+  border: 0;
+  background: none;
+  font-family: var(--font-heading);
+  font-size: var(--font-size-xl);
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-text);
+  cursor: pointer;
+}
+
+.floor-plan__zoom button + button {
+  border-top: 1px solid var(--color-border);
+}
+
+.floor-plan__zoom button:hover:not(:disabled) {
+  background: var(--color-surface-muted);
+}
+
+.floor-plan__zoom button:disabled {
+  color: var(--color-text-disabled);
+  cursor: not-allowed;
+}
+
+.floor-plan__zoom button:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: -2px;
+}
+
+.floor-plan__legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  margin: 0;
+  padding: 12px 16px;
+  border-top: 1px solid var(--color-border);
+  background: var(--color-surface);
+  list-style: none;
+}
+
+.floor-plan__legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-medium);
+  line-height: 16px;
+  color: var(--color-text-secondary);
+}
+
+.floor-plan__legend-note {
+  margin-left: auto;
+  color: var(--color-text-muted);
+}
+
+.floor-plan__swatch {
+  width: 20px;
+  height: 20px;
+  border: 1.5px solid var(--plan-wall);
+  border-radius: var(--radius-xs);
+  background: var(--plan-room);
+}
+
+.floor-plan__swatch--anfiteatro {
+  background: var(--plan-anfiteatro);
+}
+
+.floor-plan__swatch--wc {
+  background: var(--plan-wc);
+}
+
+.floor-plan__swatch--incubadora {
+  background: var(--plan-incubadora);
+}
+
+.floor-plan__swatch--nucleo {
+  background: var(--plan-nucleo);
+}
+
+.floor-plan__swatch--linked {
+  background: var(--plan-linked);
+}

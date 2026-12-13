@@ -1,5 +1,6 @@
 import { pegadaDoLocal } from '../../data/mapa'
-import type { CampusLocation } from '../../types'
+import type { CampusLocation, MapPoint } from '../../types'
+import { CATEGORY_ICONS } from './cenario'
 
 /** `px` e `py` convertem percentagens em coordenadas do SVG. */
 type MapFootprintProps = {
@@ -8,31 +9,33 @@ type MapFootprintProps = {
   py: (value: number) => number
 }
 
-/** Largura aproximada de um caráter do nome (letra de 14 px). */
-const CHAR_WIDTH = 7.6
+/** Largura aproximada de um caráter da etiqueta (letra de 13 px). */
+const CHAR_WIDTH = 7.2
+
+/** Lado do ícone dentro da etiqueta e margens à volta do texto. */
+const ICON = 22
+const PADDING = 10
 
 /**
- * Divide o nome em duas linhas quando não cabe na largura dada.
- * Prefere partir no " · " (ex.: "Edifício A · Salas de aula"); senão, no espaço mais perto do meio.
+ * Desenho do edifício. Os edifícios reais usam o contorno (`outline`); os criados no admin usam os retângulos
+ * (`area` + `shape`), primeiro com os contornos e depois com o preenchimento por cima, para as junções não se verem.
  */
-function linhasDoNome(name: string, width: number): string[] {
-  if (name.length * CHAR_WIDTH <= width) return [name]
-  const dot = name.indexOf(' · ')
-  if (dot > 0) return [name.slice(0, dot), name.slice(dot + 3)]
-  const middle = name.length / 2
-  // Espaço mais próximo do meio do nome.
-  const cut = [...name].reduce((best, char, index) => (char === ' ' && Math.abs(index - middle) < Math.abs(best - middle) ? index : best), -1)
-  return cut > 0 ? [name.slice(0, cut), name.slice(cut + 1)] : [name]
-}
-
-/**
- * Desenha o edifício (área principal e partes extra) como uma só forma: primeiro os contornos, depois o preenchimento por cima, para as linhas internas desaparecerem.
- */
-function MapFootprint({ location, px, py }: MapFootprintProps) {
+function Footprint({ location, px, py }: MapFootprintProps) {
+  // Converte um polígono em percentagem para o atributo `points` do SVG.
+  const points = (polygon: MapPoint[]) => polygon.map((point) => `${px(point.x)},${py(point.y)}`).join(' ')
+  // Contorno vazio: o local já está desenhado no fundo (ex.: o campo de jogos), só leva o ponto e a etiqueta.
+  if (location.outline && location.outline.length === 0) return null
+  if (location.outline?.length) {
+    return (
+      <>
+        {location.outline.map((polygon, index) => (
+          <polygon key={index} className="campus-map__area" points={points(polygon)} />
+        ))}
+      </>
+    )
+  }
   const parts = pegadaDoLocal(location)
-  // Edifícios com várias partes: desenha primeiro os contornos e depois o preenchimento, para as junções não se verem.
   const composite = parts.length > 1
-  const lines = linhasDoNome(location.name, px(location.area.width) - 8)
   const rects = (className: string) =>
     parts.map((part, index) => (
       <rect
@@ -45,19 +48,50 @@ function MapFootprint({ location, px, py }: MapFootprintProps) {
         rx={composite ? 2 : 6}
       />
     ))
-
   return (
     <>
       {rects(composite ? 'campus-map__area campus-map__area--outline' : 'campus-map__area')}
       {composite && rects('campus-map__area-fill')}
-      {/* Nome centrado por baixo do marcador; em edifícios estreitos parte-se em duas linhas. */}
-      <text className="campus-map__label" x={px(location.x)} y={py(location.y) + 36}>
-        {lines.map((line, index) => (
-          <tspan key={line} x={px(location.x)} dy={index === 0 ? 0 : 16}>
-            {line}
-          </tspan>
-        ))}
-      </text>
+    </>
+  )
+}
+
+/**
+ * Edifício no mapa: o desenho, um ponto no sítio do local e a etiqueta com o ícone da categoria e o nome curto.
+ * Com `labelAt`, a etiqueta fica afastada e ligada ao edifício por uma linha (como num mapa de campus impresso);
+ * sem ela, fica logo por baixo do ponto.
+ */
+function MapFootprint({ location, px, py }: MapFootprintProps) {
+  const Icon = CATEGORY_ICONS[location.category]
+  const name = location.shortName ?? location.name
+  const anchor = { x: px(location.x), y: py(location.y) }
+  const label = location.labelAt ? { x: px(location.labelAt.x), y: py(location.labelAt.y) } : { x: anchor.x, y: anchor.y + 30 }
+  // A etiqueta é um retângulo arredondado centrado no ponto da etiqueta, com o ícone à esquerda do nome.
+  const width = ICON + PADDING * 2 + 6 + name.length * CHAR_WIDTH
+  const height = 30
+  const left = label.x - width / 2
+  const top = label.y - height / 2
+
+  return (
+    <>
+      <Footprint location={location} px={px} py={py} />
+      {location.labelAt && <line className="campus-map__leader" x1={anchor.x} y1={anchor.y} x2={label.x} y2={label.y} />}
+      <circle className="campus-map__anchor" cx={anchor.x} cy={anchor.y} r={4.5} />
+      <g className="campus-map__tag">
+        <rect x={left} y={top} width={width} height={height} rx={height / 2} />
+        <circle className="campus-map__tag-icon" cx={left + PADDING + ICON / 2 - 4} cy={label.y} r={ICON / 2} />
+        <Icon
+          x={left + PADDING + ICON / 2 - 4 - 7}
+          y={label.y - 7}
+          width={14}
+          height={14}
+          strokeWidth={2.25}
+          aria-hidden="true"
+        />
+        <text className="campus-map__label" x={left + PADDING + ICON + 2} y={label.y + 4.5}>
+          {name}
+        </text>
+      </g>
     </>
   )
 }

@@ -8,6 +8,7 @@ import type {
   LinkTarget,
   LocationCategory,
   MapArea,
+  MapPoint,
   Opportunity,
   OpportunityDetails,
   OpportunityType,
@@ -407,6 +408,10 @@ export async function editarLocal(userId: string, locationId: string, input: Nov
   })
   location.area = shift(location.area)
   if (location.shape) location.shape = location.shape.map(shift)
+  // O contorno real e a etiqueta também acompanham o ponto.
+  const move = (point: MapPoint): MapPoint => ({ x: point.x + dx, y: point.y + dy })
+  if (location.outline) location.outline = location.outline.map((polygon) => polygon.map(move))
+  if (location.labelAt) location.labelAt = move(location.labelAt)
   Object.assign(location, {
     name,
     category: input.category,

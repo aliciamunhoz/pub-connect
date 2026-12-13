@@ -87,8 +87,8 @@ export function entradas(parent: CampusLocation | undefined): { value: string; l
 
 /** Coordenadas GPS aproximadas a partir da posição no mapa (só para mostrar). */
 export function coordenadas(x: number, y: number): { latitude: string; longitude: string } {
-  // Calibrado para o campus de Santa Apolónia: cada 1% do mapa corresponde a cerca de 6 m.
-  return { latitude: (41.8003 - y * 0.000054).toFixed(4), longitude: (-6.7688 + x * 0.0000725).toFixed(4) }
+  // Calibrado pela barra de escala do mapa (100 m = 152 px): 1% da largura ≈ 6,9 m e 1% da altura ≈ 7,4 m.
+  return { latitude: (41.8015 - y * 0.0000666).toFixed(4), longitude: (-6.7691 + x * 0.0000826).toFixed(4) }
 }
 
 /** Resume os dias de abertura, ex.: "Seg–Sex", "Seg, Qua" ou "Todos os dias". */
