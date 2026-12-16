@@ -2238,4 +2238,14 @@ export const en: Messages = {
 
   'mapa.capela': 'Chapel',
   'mapa.entrada': 'Entrance',
+
+  'comum.aCarregarSessao': 'Loading session…',
+  'comum.semResultados': 'No results.',
+  'eventoGrupo.lugares': 'seats',
+  'erroLocal.coordenadas': 'The x and y coordinates must be between 0 and 100.',
+  'erroLocal.nomeExiste': 'A place with this name already exists.',
+  'erroLocal.codigoExiste': 'A place with this code already exists ({name}).',
+  'erroLocal.edificioNaoEncontrado': 'Building not found.',
+  'erroLocal.naoEncontrado': 'Place not found.',
+  'erroLocal.dentroDeSi': 'A place cannot be inside itself.',
 }

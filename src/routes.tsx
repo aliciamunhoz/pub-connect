@@ -165,7 +165,7 @@ function LegacyStudentEventRedirect() {
 function UnknownRoute() {
   const { user, status } = useSession()
   // Enquanto a sessão é verificada ainda não se sabe que layout usar.
-  if (status === 'loading') return <p className="db-status">A carregar sessão…</p>
+  if (status === 'loading') return <p className="db-status">{t('comum.aCarregarSessao')}</p>
   if (!user) return <NotFoundPage standalone />
   return (
     <RoleLayout role={user.role}>

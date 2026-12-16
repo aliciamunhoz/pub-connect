@@ -324,15 +324,15 @@ export async function adicionarLocal(userId: string, input: NovoLocal): Promise<
   const db = await loadDb()
   requireRole(db, userId, ['admin'])
   const name = requireText(input.name, 'Nome')
-  if (!inRange(input.x) || !inRange(input.y)) throw new Error('As coordenadas x e y têm de estar entre 0 e 100.')
-  if (db.locations.some((l) => l.name.toLowerCase() === name.toLowerCase())) throw new Error('Já existe um local com este nome.')
+  if (!inRange(input.x) || !inRange(input.y)) throw new Error(t('erroLocal.coordenadas'))
+  if (db.locations.some((l) => l.name.toLowerCase() === name.toLowerCase())) throw new Error(t('erroLocal.nomeExiste'))
   const code = input.code?.trim() || undefined
   if (code) {
     const existing = localComCodigo(db, code)
-    if (existing) throw new Error(`Já existe um local com este código (${existing.name}).`)
+    if (existing) throw new Error(t('erroLocal.codigoExiste', { name: existing.name }))
   }
   const parent = input.parentId ? db.locations.find((item) => item.id === input.parentId) : undefined
-  if (input.parentId && !parent) throw new Error('Edifício não encontrado.')
+  if (input.parentId && !parent) throw new Error(t('erroLocal.edificioNaoEncontrado'))
 
   const size = parent ? 4 : 14
   const area: MapArea = input.area ?? {
@@ -382,20 +382,20 @@ export async function editarLocal(userId: string, locationId: string, input: Nov
   const db = await loadDb()
   requireRole(db, userId, ['admin'])
   const location = db.locations.find((item) => item.id === locationId)
-  if (!location) throw new Error('Local não encontrado.')
+  if (!location) throw new Error(t('erroLocal.naoEncontrado'))
   const name = requireText(input.name, 'Nome')
-  if (!inRange(input.x) || !inRange(input.y)) throw new Error('As coordenadas x e y têm de estar entre 0 e 100.')
+  if (!inRange(input.x) || !inRange(input.y)) throw new Error(t('erroLocal.coordenadas'))
   if (db.locations.some((l) => l.id !== locationId && l.name.toLowerCase() === name.toLowerCase())) {
-    throw new Error('Já existe um local com este nome.')
+    throw new Error(t('erroLocal.nomeExiste'))
   }
   const code = input.code?.trim() || undefined
   if (code) {
     const existing = localComCodigo(db, code, locationId)
-    if (existing) throw new Error(`Já existe um local com este código (${existing.name}).`)
+    if (existing) throw new Error(t('erroLocal.codigoExiste', { name: existing.name }))
   }
   const parent = input.parentId ? db.locations.find((item) => item.id === input.parentId) : undefined
-  if (input.parentId && !parent) throw new Error('Edifício não encontrado.')
-  if (parent?.id === locationId) throw new Error('Um local não pode estar dentro de si próprio.')
+  if (input.parentId && !parent) throw new Error(t('erroLocal.edificioNaoEncontrado'))
+  if (parent?.id === locationId) throw new Error(t('erroLocal.dentroDeSi'))
 
   // Quanto o ponto se moveu: o desenho do edifício acompanha o ponto.
   const dx = input.x - location.x

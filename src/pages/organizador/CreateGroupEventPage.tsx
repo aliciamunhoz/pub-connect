@@ -204,7 +204,7 @@ function GroupEventForm({ db, user, group }: FormProps) {
                 min={1}
                 step={1}
                 placeholder={t('eventoGrupo.lotacaoPlaceholder')}
-                hint="lugares"
+                hint={t('eventoGrupo.lugares')}
                 value={form.capacity}
                 error={shown('capacity')}
                 onChange={(event) => update('capacity', event.target.value)}

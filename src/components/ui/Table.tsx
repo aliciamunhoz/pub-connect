@@ -31,7 +31,7 @@ function Table<T>({
   getRowKey,
   actions,
   actionsHeader = t('comum.acoes'),
-  emptyMessage = 'Sem resultados.',
+  emptyMessage = t('comum.semResultados'),
   className,
 }: TableProps<T>) {
   const classes = ['table-card', className].filter(Boolean).join(' ')

@@ -2302,6 +2302,17 @@ export const pt = {
   // Desenho do campus.
   'mapa.capela': 'Capela',
   'mapa.entrada': 'Entrada',
+
+  // Passagem final: textos soltos que faltavam.
+  'comum.aCarregarSessao': 'A carregar sessão…',
+  'comum.semResultados': 'Sem resultados.',
+  'eventoGrupo.lugares': 'lugares',
+  'erroLocal.coordenadas': 'As coordenadas x e y têm de estar entre 0 e 100.',
+  'erroLocal.nomeExiste': 'Já existe um local com este nome.',
+  'erroLocal.codigoExiste': 'Já existe um local com este código ({name}).',
+  'erroLocal.edificioNaoEncontrado': 'Edifício não encontrado.',
+  'erroLocal.naoEncontrado': 'Local não encontrado.',
+  'erroLocal.dentroDeSi': 'Um local não pode estar dentro de si próprio.',
 }
 
 /** Chave de um texto da interface. */
