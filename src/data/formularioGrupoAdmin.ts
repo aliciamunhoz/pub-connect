@@ -270,6 +270,14 @@ export async function criarGrupoAdmin(adminId: string, form: GrupoAdminForm, ras
 }
 
 /** Guarda a edição de um grupo pelo administrador e avisa o responsável se mudou e, se pedido, os membros. */
+/**
+ * Membros avisados quando o administrador grava alterações a um grupo: os membros com conta (`memberIds`),
+ * sem o próprio administrador. É diferente de `membersCount`, o número de membros mostrado no grupo.
+ */
+export function membrosAvisaveis(group: Group, adminId: string): string[] {
+  return group.memberIds.filter((memberId) => memberId !== adminId)
+}
+
 export async function editarGrupoAdmin(adminId: string, groupId: string, form: GrupoAdminForm): Promise<ResultadoGrupoAdmin> {
   const db = await loadDb()
   const admin = requireRole(db, adminId, ['admin'])
@@ -289,8 +297,7 @@ export async function editarGrupoAdmin(adminId: string, groupId: string, form: G
   let notified = 0
   // Avisa os membros só se pedido e se o grupo estiver ativo.
   if (form.notify && group.status === 'ativo') {
-    for (const memberId of group.memberIds) {
-      if (memberId === admin.id) continue
+    for (const memberId of membrosAvisaveis(group, admin.id)) {
       pushNotification(db, memberId, `O grupo "${group.name}" foi atualizado`, 'aviso', 'Grupos', { type: 'group', id: group.id })
       notified += 1
     }

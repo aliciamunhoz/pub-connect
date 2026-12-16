@@ -66,6 +66,34 @@ export async function alterarEstadoOportunidade(
   return opportunity
 }
 
+/**
+ * Quem é avisado ao gravar a edição de uma oportunidade (só quando está ativa).
+ * `seguidores`: quem a guardou ou se candidatou (sempre avisados, sem repetir pessoas).
+ * `interessados`: se o formulário pedir aviso, os estudantes ativos com o interesse escolhido que ainda não a seguiam.
+ * Usado no aviso de confirmação e na gravação, para os dois números serem sempre iguais.
+ */
+export function destinatariosDaEdicao(
+  db: AppData,
+  opportunity: Opportunity,
+  form: Pick<OportunidadeForm, 'notify' | 'interest'>,
+): { seguidores: Set<string>; interessados: string[] } {
+  if (opportunity.status !== 'ativa') return { seguidores: new Set(), interessados: [] }
+  const seguidores = new Set([...opportunity.savedBy, ...(opportunity.appliedBy ?? [])])
+  const interessados =
+    form.notify && form.interest
+      ? db.users
+          .filter(
+            (user) =>
+              user.role === 'estudante' &&
+              user.status === 'ativo' &&
+              !seguidores.has(user.id) &&
+              (user.interests ?? []).includes(form.interest),
+          )
+          .map((user) => user.id)
+      : []
+  return { seguidores, interessados }
+}
+
 /** Resultado da edição: a oportunidade, quem a guardou ou se candidatou (`alerted`) e interessados avisados (`notified`). */
 export type OportunidadeEditada = { opportunity: Opportunity; alerted: number; notified: number }
 
@@ -97,27 +125,14 @@ export async function editarOportunidade(
   if (applyUrl) opportunity.applyUrl = applyUrl
   else delete opportunity.applyUrl
 
-  let alerted = 0
-  let notified = 0
-  // Só avisa quando a oportunidade está ativa (rascunhos e arquivadas não).
-  if (opportunity.status === 'ativa') {
-    const link = { type: 'opportunity' as const, id: opportunity.id }
-    // Quem a guardou ou se candidatou é sempre avisado, sem repetir pessoas.
-    const recipients = new Set([...opportunity.savedBy, ...(opportunity.appliedBy ?? [])])
-    for (const userId of recipients) {
-      pushNotification(db, userId, `Oportunidade atualizada: ${opportunity.title} · ${opportunity.entity}`, 'oportunidade', 'Oportunidade', link)
-    }
-    alerted = recipients.size
-    // Se pedido, avisa também os interessados que ainda não estavam a segui-la.
-    if (form.notify && form.interest) {
-      for (const user of db.users) {
-        if (user.role !== 'estudante' || user.status !== 'ativo' || recipients.has(user.id)) continue
-        if (!(user.interests ?? []).includes(form.interest)) continue
-        pushNotification(db, user.id, `Oportunidade atualizada: ${opportunity.title} · ${opportunity.entity}`, 'oportunidade', 'Oportunidade', link)
-        notified += 1
-      }
-    }
+  // Só há destinatários quando a oportunidade está ativa (rascunhos e arquivadas não avisam ninguém).
+  const { seguidores, interessados } = destinatariosDaEdicao(db, opportunity, form)
+  const link = { type: 'opportunity' as const, id: opportunity.id }
+  for (const userId of [...seguidores, ...interessados]) {
+    pushNotification(db, userId, `Oportunidade atualizada: ${opportunity.title} · ${opportunity.entity}`, 'oportunidade', 'Oportunidade', link)
   }
+  const alerted = seguidores.size
+  const notified = interessados.length
 
   saveDb(db)
   return { opportunity, alerted, notified }

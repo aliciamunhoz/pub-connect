@@ -34,6 +34,7 @@ import {
   organizadoresDisponiveis,
   validarEventoAdmin,
 } from '../../data/formularioEventoAdmin'
+import { contagemDoEvento } from '../../data/eventosNucleo'
 import type { CampoEventoAdmin, ErrosEventoAdmin, EventoAdminForm } from '../../data/formularioEventoAdmin'
 import { numero } from '../../data/notificacoesAdmin'
 import { audienceLabel, interestLabel } from '../../i18n/labels'
@@ -121,7 +122,7 @@ function AdminEventForm({ db, admin, event }: AdminEventFormProps) {
   const navigate = useNavigate()
   const toast = useToast()
   const saved = useSavedSummary()
-  const { t } = useLanguage()
+  const { t, tc } = useLanguage()
   const editing = !!event
   // Tipos de evento no idioma atual (o valor guardado continua a ser o código do tipo).
   const typeOptions = EVENT_TYPE_OPTIONS.map((item) => ({ value: item.value, label: t(`tipoEvento.${item.value}`) }))
@@ -146,7 +147,10 @@ function AdminEventForm({ db, admin, event }: AdminEventFormProps) {
   const interest = interesseDoEvento(form, event)
   const interested = contagemInteressados(db, interest)
   const registered = event?.registered ?? 0
-  const waitlist = event?.waitlist ?? 0
+  // Quem é mesmo avisado ao gravar, contado nas inscrições (os campos `registered`/`waitlist` são só números mostrados).
+  const counts = event ? contagemDoEvento(db, event.id) : null
+  const toNotify = counts ? counts.confirmados + counts.pendentes : 0
+  const toNotifyWaitlist = counts?.listaEspera ?? 0
   const published = event?.status === 'publicado'
   const back = event ? adminEventPath(event.id) : '/admin/eventos'
 
@@ -264,7 +268,11 @@ function AdminEventForm({ db, admin, event }: AdminEventFormProps) {
   const whenField: CampoEventoAdmin = shown('date') ? 'date' : shown('start') ? 'start' : 'end'
   const subtitle = editing
     ? published
-      ? t(waitlist > 0 ? 'formEventoAdmin.subComunicadasEspera' : 'formEventoAdmin.subComunicadas', { count: numero(registered) })
+      ? toNotify > 0
+        ? toNotifyWaitlist > 0
+          ? tc(toNotify, 'formEventoAdmin.subComunicadasEspera.um', 'formEventoAdmin.subComunicadasEspera.varios', { count: numero(toNotify) })
+          : tc(toNotify, 'formEventoAdmin.subComunicadas.um', 'formEventoAdmin.subComunicadas.varios', { count: numero(toNotify) })
+        : t('formEventoAdmin.subGuardadas')
       : t('formEventoAdmin.subGuardadas')
     : t('formEventoAdmin.subPublicado')
 
@@ -548,10 +556,10 @@ function AdminEventForm({ db, admin, event }: AdminEventFormProps) {
                   title: form.title.trim(),
                   // Quem vai ser avisado: inscritos e, se houver, a lista de espera.
                   who:
-                    registered > 0
-                      ? waitlist > 0
-                        ? t('formEventoAdmin.avisadosInscritosEspera', { count: numero(registered), waitlist: numero(waitlist) })
-                        : t('formEventoAdmin.avisadosInscritos', { count: numero(registered) })
+                    toNotify > 0
+                      ? toNotifyWaitlist > 0
+                        ? t('formEventoAdmin.avisadosInscritosEspera', { count: numero(toNotify), waitlist: numero(toNotifyWaitlist) })
+                        : tc(toNotify, 'formEventoAdmin.avisadosInscritos.um', 'formEventoAdmin.avisadosInscritos.varios', { count: numero(toNotify) })
                       : t('formEventoAdmin.semInscritos'),
                 })
               : t('formEventoAdmin.confirmarNaoPublicado', { title: form.title.trim() })

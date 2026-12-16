@@ -27,6 +27,7 @@ import {
   formularioGrupoAdminVazio,
   interessadosNoGrupo,
   interessesDosGrupos,
+  membrosAvisaveis,
   nomeDoResponsavel,
   responsaveisDisponiveis,
   validarGrupoAdmin,
@@ -105,6 +106,8 @@ function AdminGroupForm({ db, admin, group }: AdminGroupFormProps) {
   const visible = submitted === 'publicar' ? CAMPOS_GRUPO_ADMIN : submitted === 'rascunho' ? CAMPOS_RASCUNHO_GRUPO_ADMIN : []
   const shown = (field: CampoGrupoAdmin) => (touched[field] || visible.includes(field) ? errors[field] : undefined)
   const members = group?.membersCount ?? 0
+  // Quem é mesmo avisado ao gravar (membros com conta), que pode ser menos do que o número de membros mostrado.
+  const notifiable = group ? membrosAvisaveis(group, admin.id).length : 0
   // Quantos estudantes têm interesses que coincidem com o grupo.
   const recommendation = interessadosNoGrupo(db, form)
   const draft = group?.status === 'rascunho'
@@ -384,9 +387,11 @@ function AdminGroupForm({ db, admin, group }: AdminGroupFormProps) {
               />
               {editing
                 ? group.status === 'ativo' &&
-                  members > 0 && (
+                  notifiable > 0 && (
                     <Checkbox
-                      label={t('formGrupoAdmin.avisarMembros', { count: numero(members) })}
+                      label={tc(notifiable, 'formGrupoAdmin.avisarMembros.um', 'formGrupoAdmin.avisarMembros.varios', {
+                        count: numero(notifiable),
+                      })}
                       checked={form.notify}
                       onChange={(event) => update('notify', event.target.checked)}
                     />
@@ -440,8 +445,11 @@ function AdminGroupForm({ db, admin, group }: AdminGroupFormProps) {
           title={t('formEventoAdmin.confirmarTitulo')}
           description={
             // Só fala do aviso quando os membros vão mesmo ser avisados.
-            form.notify && group.status === 'ativo' && members > 0
-              ? t('formGrupoAdmin.confirmarAvisados', { name: form.name.trim(), count: numero(members) })
+            form.notify && group.status === 'ativo' && notifiable > 0
+              ? tc(notifiable, 'formGrupoAdmin.confirmarAvisados.um', 'formGrupoAdmin.confirmarAvisados.varios', {
+                  name: form.name.trim(),
+                  count: numero(notifiable),
+                })
               : t('formGrupoAdmin.confirmar', { name: form.name.trim() })
           }
           actions={

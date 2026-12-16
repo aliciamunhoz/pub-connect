@@ -737,7 +737,8 @@ export const pt = {
   'formOportunidade.confirmarTitulo': 'Guardar alterações?',
   'formOportunidade.confirmarTexto':
     'As alterações à oportunidade “{title}” ({entity}) vão ficar visíveis no Centro de Oportunidades.',
-  'formOportunidade.confirmarAvisados': ' Os {count} interessados serão avisados.',
+  'formOportunidade.confirmarAvisados.um': ' 1 pessoa será avisada.',
+  'formOportunidade.confirmarAvisados.varios': ' {count} pessoas serão avisadas.',
   'formOportunidade.continuarEditar': 'Continuar a editar',
   'formOportunidade.aGuardar': 'A guardar…',
   'formOportunidade.erroTipo': 'Erro: escolhe o tipo de oportunidade',
@@ -1301,8 +1302,10 @@ export const pt = {
   'formEventoAdmin.cartazCarregado': 'Cartaz carregado',
   'formEventoAdmin.cartazRemovido': 'Cartaz removido',
   'formEventoAdmin.anular': 'Anular',
-  'formEventoAdmin.subComunicadas': 'As alterações são comunicadas aos {count} inscritos',
-  'formEventoAdmin.subComunicadasEspera': 'As alterações são comunicadas aos {count} inscritos e à lista de espera',
+  'formEventoAdmin.subComunicadas.um': 'As alterações são comunicadas ao inscrito',
+  'formEventoAdmin.subComunicadas.varios': 'As alterações são comunicadas aos {count} inscritos',
+  'formEventoAdmin.subComunicadasEspera.um': 'As alterações são comunicadas ao inscrito e à lista de espera',
+  'formEventoAdmin.subComunicadasEspera.varios': 'As alterações são comunicadas aos {count} inscritos e à lista de espera',
   'formEventoAdmin.subGuardadas': 'As alterações ficam guardadas no evento',
   'formEventoAdmin.subPublicado': 'Será publicado na agenda académica da UPB',
   'formEventoAdmin.editar': 'Editar',
@@ -1339,7 +1342,8 @@ export const pt = {
   'formEventoAdmin.confirmarTitulo': 'Guardar alterações?',
   'formEventoAdmin.confirmarPublicado':
     'As alterações ao evento “{title}” vão ser publicadas na agenda académica. {who}',
-  'formEventoAdmin.avisadosInscritos': 'Os {count} inscritos serão avisados.',
+  'formEventoAdmin.avisadosInscritos.um': 'O inscrito será avisado.',
+  'formEventoAdmin.avisadosInscritos.varios': 'Os {count} inscritos serão avisados.',
   'formEventoAdmin.avisadosInscritosEspera':
     'Os {count} inscritos e as {waitlist} pessoas em lista de espera serão avisados.',
   'formEventoAdmin.semInscritos': 'Ainda não há inscritos para avisar.',
@@ -1449,10 +1453,13 @@ export const pt = {
   'formGrupoAdmin.arrastar': 'Arrastar imagem ou clicar para carregar · JPG/PNG até 2 MB',
   'formGrupoAdmin.interesses': 'Interesses (usados nas recomendações)',
   'formGrupoAdmin.aprovacao': 'Pedidos de adesão aprovados pelo responsável',
-  'formGrupoAdmin.avisarMembros': 'Avisar os {count} membros das alterações',
+  'formGrupoAdmin.avisarMembros.um': 'Avisar 1 membro das alterações',
+  'formGrupoAdmin.avisarMembros.varios': 'Avisar os {count} membros das alterações',
   'formGrupoAdmin.criar': 'Criar grupo',
   'formGrupoAdmin.confirmar': 'As alterações ao grupo “{name}” vão ficar visíveis em Grupos e Comunidades.',
-  'formGrupoAdmin.confirmarAvisados':
+  'formGrupoAdmin.confirmarAvisados.um':
+    'As alterações ao grupo “{name}” vão ficar visíveis em Grupos e Comunidades. 1 membro será avisado.',
+  'formGrupoAdmin.confirmarAvisados.varios':
     'As alterações ao grupo “{name}” vão ficar visíveis em Grupos e Comunidades. Os {count} membros serão avisados.',
 
   // Grupos: filtros, frequência, visibilidade, horário, validação e lista de verificação.

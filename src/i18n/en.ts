@@ -715,7 +715,8 @@ export const en: Messages = {
   'formOportunidade.assimAparece': 'This is how students see it in the Opportunities Centre.',
   'formOportunidade.confirmarTitulo': 'Save changes?',
   'formOportunidade.confirmarTexto': 'The changes to “{title}” ({entity}) will be shown in the Opportunities Centre.',
-  'formOportunidade.confirmarAvisados': ' The {count} interested people will be notified.',
+  'formOportunidade.confirmarAvisados.um': ' 1 person will be notified.',
+  'formOportunidade.confirmarAvisados.varios': ' {count} people will be notified.',
   'formOportunidade.continuarEditar': 'Keep editing',
   'formOportunidade.aGuardar': 'Saving…',
   'formOportunidade.erroTipo': 'Error: choose the opportunity type',
@@ -1262,8 +1263,10 @@ export const en: Messages = {
   'formEventoAdmin.cartazCarregado': 'Poster uploaded',
   'formEventoAdmin.cartazRemovido': 'Poster removed',
   'formEventoAdmin.anular': 'Undo',
-  'formEventoAdmin.subComunicadas': 'Changes are sent to the {count} registered people',
-  'formEventoAdmin.subComunicadasEspera': 'Changes are sent to the {count} registered people and the waiting list',
+  'formEventoAdmin.subComunicadas.um': 'Changes are sent to the registered person',
+  'formEventoAdmin.subComunicadas.varios': 'Changes are sent to the {count} registered people',
+  'formEventoAdmin.subComunicadasEspera.um': 'Changes are sent to the registered person and the waiting list',
+  'formEventoAdmin.subComunicadasEspera.varios': 'Changes are sent to the {count} registered people and the waiting list',
   'formEventoAdmin.subGuardadas': 'Changes are saved to the event',
   'formEventoAdmin.subPublicado': 'It will be published in the UPB academic calendar',
   'formEventoAdmin.editar': 'Edit',
@@ -1299,7 +1302,8 @@ export const en: Messages = {
   'formEventoAdmin.guardarRascunho': 'Save draft',
   'formEventoAdmin.confirmarTitulo': 'Save changes?',
   'formEventoAdmin.confirmarPublicado': 'The changes to “{title}” will be published in the academic calendar. {who}',
-  'formEventoAdmin.avisadosInscritos': 'The {count} registered people will be notified.',
+  'formEventoAdmin.avisadosInscritos.um': 'The registered person will be notified.',
+  'formEventoAdmin.avisadosInscritos.varios': 'The {count} registered people will be notified.',
   'formEventoAdmin.avisadosInscritosEspera':
     'The {count} registered people and the {waitlist} people on the waiting list will be notified.',
   'formEventoAdmin.semInscritos': 'There is nobody registered to notify yet.',
@@ -1405,10 +1409,13 @@ export const en: Messages = {
   'formGrupoAdmin.arrastar': 'Drag an image or click to upload · JPG/PNG up to 2 MB',
   'formGrupoAdmin.interesses': 'Interests (used for recommendations)',
   'formGrupoAdmin.aprovacao': 'Join requests approved by the person in charge',
-  'formGrupoAdmin.avisarMembros': 'Notify the {count} members about the changes',
+  'formGrupoAdmin.avisarMembros.um': 'Notify 1 member about the changes',
+  'formGrupoAdmin.avisarMembros.varios': 'Notify the {count} members about the changes',
   'formGrupoAdmin.criar': 'Create group',
   'formGrupoAdmin.confirmar': 'The changes to “{name}” will be visible in Groups and Communities.',
-  'formGrupoAdmin.confirmarAvisados':
+  'formGrupoAdmin.confirmarAvisados.um':
+    'The changes to “{name}” will be visible in Groups and Communities. 1 member will be notified.',
+  'formGrupoAdmin.confirmarAvisados.varios':
     'The changes to “{name}” will be visible in Groups and Communities. The {count} members will be notified.',
 
   'grupos.filtroTodos': 'All',

@@ -29,7 +29,7 @@ import {
 import type { CampoOportunidade, OportunidadeForm } from '../../data/formularioOportunidade'
 import { interessesDisponiveis } from '../../data/formularioUtilizador'
 import { OPPORTUNITY_TYPE_TONE } from '../../data/oportunidades'
-import { editarOportunidade } from '../../data/oportunidadesAdmin'
+import { destinatariosDaEdicao, editarOportunidade } from '../../data/oportunidadesAdmin'
 import { audienceLabel, interestLabel, opportunityTypeLabel } from '../../i18n/labels'
 import type { AppData, Opportunity, OpportunityType, User } from '../../types'
 import { formatDate, formatNumber } from '../../utils/format'
@@ -101,6 +101,9 @@ function AdminOpportunityForm({ db, admin, opportunity }: AdminOpportunityFormPr
   const blur = (field: CampoOportunidade) => () => setTouched((current) => ({ ...current, [field]: true }))
   // Estudantes com o interesse escolhido, que podem ser avisados.
   const audienceCount = interessadosEm(db, form.interest)
+  // Na edição: quantas pessoas vão ser avisadas ao gravar (o mesmo cálculo que a gravação usa).
+  const recipients = opportunity ? destinatariosDaEdicao(db, opportunity, form) : null
+  const recipientCount = recipients ? recipients.seguidores.size + recipients.interessados.length : 0
 
   const save = async (rascunho: boolean) => {
     setSubmitted(rascunho ? 'rascunho' : 'publicar')
@@ -350,8 +353,10 @@ function AdminOpportunityForm({ db, admin, opportunity }: AdminOpportunityFormPr
           icon="!"
           title={t('formOportunidade.confirmarTitulo')}
           description={`${t('formOportunidade.confirmarTexto', { title: form.title.trim(), entity: form.entity.trim() })}${
-            opportunity.status === 'ativa' && opportunity.interested > 0
-              ? t('formOportunidade.confirmarAvisados', { count: formatNumber(opportunity.interested) })
+            recipientCount > 0
+              ? tc(recipientCount, 'formOportunidade.confirmarAvisados.um', 'formOportunidade.confirmarAvisados.varios', {
+                  count: formatNumber(recipientCount),
+                })
               : ''
           }`}
           actions={
