@@ -10,6 +10,16 @@ import type {
 } from '../types'
 import type { BadgeTone } from '../components/ui/Badge'
 import { EVENT_STATUS, ROLE_LABELS, USER_STATUS } from '../components/ui/status'
+import {
+  broadcastChannelLabel,
+  broadcastTypeLabel,
+  eventTypeLabel,
+  groupAccessLabel,
+  groupTypeLabel,
+  interestLabel,
+  opportunityTypeLabel,
+} from '../i18n/labels'
+import { t } from '../i18n/translate'
 import { formatDate, formatTime } from '../utils/format'
 import { FREQUENCY_OPTIONS, horarioLabel } from './formularioGrupo'
 import { PERMISSION_GROUPS } from './formularioUtilizador'
@@ -23,7 +33,7 @@ export type LinhaResumo = { label: string; value: string }
 /** Badge de estado mostrado no topo do resumo. */
 export type EstadoResumo = { label: string; tone: BadgeTone }
 
-/** Resumo do que foi gravado, mostrado no modal de confirmação. */
+/** Resumo do que foi gravado, mostrado no modal de confirmação. Os textos ficam no idioma em que foi criado. */
 export type ResumoGravado = { status?: EstadoResumo; rows: LinhaResumo[] }
 
 /** Campo que mudou numa edição: valor antes e depois. */
@@ -32,18 +42,22 @@ export type Alteracao = { label: string; before: string; after: string }
 /** Valor mostrado para campos vazios. */
 const VAZIO = '—'
 
-/** Badge de cada estado de grupo. */
-const GROUP_STATUS: Record<GroupStatus, EstadoResumo> = {
-  ativo: { label: 'Ativo', tone: 'success' },
-  pendente: { label: 'Pendente', tone: 'warning' },
-  rascunho: { label: 'Rascunho', tone: 'warning' },
-  arquivado: { label: 'Arquivado', tone: 'danger' },
+/** Tom do badge de cada estado de grupo (o texto é traduzido em `groupStatus`). */
+const GROUP_STATUS_TONE: Record<GroupStatus, BadgeTone> = {
+  ativo: 'success',
+  pendente: 'warning',
+  rascunho: 'warning',
+  arquivado: 'danger',
 }
 
-/** Badge de local publicado ou rascunho. */
-const LOCATION_STATUS: Record<'publicado' | 'rascunho', EstadoResumo> = {
-  publicado: { label: 'Publicado', tone: 'success' },
-  rascunho: { label: 'Rascunho', tone: 'warning' },
+/** Badge do estado de um grupo, no idioma atual. */
+function groupStatus(status: GroupStatus): EstadoResumo {
+  return { label: t(`estadoGrupo.${status}`), tone: GROUP_STATUS_TONE[status] }
+}
+
+/** Badge de local publicado ou rascunho (usa os mesmos textos dos estados de evento). */
+function locationStatus(status: 'publicado' | 'rascunho'): EstadoResumo {
+  return { label: t(`estadoEvento.${status}`), tone: status === 'publicado' ? 'success' : 'warning' }
 }
 
 /** Mapa permissão → rótulo, construído uma vez a partir dos grupos de permissões. */
@@ -69,9 +83,9 @@ function lista(values: (string | null | undefined | false)[] | undefined): strin
   return items.length > 0 ? items.join(', ') : VAZIO
 }
 
-/** "Sim" ou "Não". */
+/** "Sim" ou "Não", no idioma atual. */
 function simNao(value: boolean | undefined): string {
-  return value ? 'Sim' : 'Não'
+  return value ? t('comum.sim') : t('comum.nao')
 }
 
 /** Número ou o texto alternativo quando não há valor (ex.: "Sem limite"). */
@@ -101,25 +115,26 @@ function dataEHora(date: string, end?: string): string {
 export function resumoEvento(event: AcademicEvent): ResumoGravado {
   // As linhas seguem a ordem dos campos do formulário.
   return {
-    status: EVENT_STATUS[event.status],
+    // Copia o estado, para o texto ficar fixo no idioma em que o resumo foi criado.
+    status: { ...EVENT_STATUS[event.status] },
     rows: linhas([
-      ['Título', texto(event.title)],
-      ['Tipo', texto(event.typeLabel)],
-      ['Organizador', texto(event.organizer)],
-      ['Data', dataEHora(event.date, event.endTime)],
-      ['Local', texto(event.location)],
-      ['Vagas', numeroOu(event.capacity, 'Sem limite')],
-      ['Inscrições até', event.registrationDeadline ? formatDate(event.registrationDeadline) : VAZIO],
+      [t('resumo.titulo'), texto(event.title)],
+      [t('resumo.tipo'), texto(eventTypeLabel(event))],
+      [t('resumo.organizador'), texto(event.organizer)],
+      [t('resumo.data'), dataEHora(event.date, event.endTime)],
+      [t('resumo.local'), texto(event.location)],
+      [t('resumo.vagas'), numeroOu(event.capacity, t('resumo.semLimite'))],
+      [t('resumo.inscricoesAte'), event.registrationDeadline ? formatDate(event.registrationDeadline) : VAZIO],
       [
-        'Opções',
+        t('resumo.opcoes'),
         lista([
-          event.certificate && 'Certificado',
-          (event.requiresValidation ?? true) && 'Validação manual',
-          event.reminder24h && 'Lembrete 24 h antes',
+          event.certificate && t('resumo.certificado'),
+          (event.requiresValidation ?? true) && t('resumo.validacaoManual'),
+          event.reminder24h && t('resumo.lembrete24h'),
         ]),
       ],
-      ['Imagem de capa', texto(event.cover?.fileName)],
-      ['Descrição', curto(event.description)],
+      [t('resumo.imagemCapa'), texto(event.cover?.fileName)],
+      [t('resumo.descricao'), curto(event.description)],
     ]),
   }
 }
@@ -132,26 +147,26 @@ function encontros(group: Group): string {
   const when =
     horarioLabel({ frequency: meeting.frequency, weekday: String(meeting.weekday), time: meeting.time }) ??
     FREQUENCY_OPTIONS.find((option) => option.value === meeting.frequency)?.label
-  return lista([when, meeting.online ? 'Online' : meeting.location])
+  return lista([when, meeting.online ? t('resumo.online') : meeting.location])
 }
 
 /** Resumo de um grupo criado ou editado. */
 export function resumoGrupo(db: AppData, group: Group): ResumoGravado {
   return {
-    status: GROUP_STATUS[group.status],
+    status: groupStatus(group.status),
     rows: linhas([
-      ['Nome', texto(group.name)],
-      ['Tipo', texto(group.typeLabel)],
-      ['Responsável', nomeDe(db, group.managerId)],
-      ['Tema', texto(group.topic ?? group.course)],
-      ['Acesso', texto(group.accessLabel)],
-      ['Visibilidade', group.visibility === 'convite' ? 'Só por convite' : 'Público'],
-      ['Encontros', encontros(group)],
-      ['Limite de membros', numeroOu(group.memberLimit, 'Sem limite')],
-      ['Email de contacto', texto(group.contactEmail)],
-      ['Sede', group.headquartersId ? texto(db.locations.find((item) => item.id === group.headquartersId)?.name) : 'Sem sede'],
-      ['Etiquetas', lista(group.tags)],
-      ['Descrição', curto(group.description)],
+      [t('resumo.nome'), texto(group.name)],
+      [t('resumo.tipo'), texto(groupTypeLabel(group))],
+      [t('resumo.responsavel'), nomeDe(db, group.managerId)],
+      [t('resumo.tema'), texto(group.topic ?? group.course)],
+      [t('resumo.acesso'), texto(groupAccessLabel(group))],
+      [t('resumo.visibilidade'), group.visibility === 'convite' ? t('resumo.soConvite') : t('resumo.publico')],
+      [t('resumo.encontros'), encontros(group)],
+      [t('resumo.limiteMembros'), numeroOu(group.memberLimit, t('resumo.semLimite'))],
+      [t('resumo.emailContacto'), texto(group.contactEmail)],
+      [t('resumo.sede'), group.headquartersId ? texto(db.locations.find((item) => item.id === group.headquartersId)?.name) : t('resumo.semSede')],
+      [t('resumo.etiquetas'), lista(group.tags?.map(interestLabel))],
+      [t('resumo.descricao'), curto(group.description)],
     ]),
   }
 }
@@ -162,25 +177,25 @@ export function resumoUtilizador(db: AppData, user: User): ResumoGravado {
   const specific: [string, string][] =
     user.role === 'estudante'
       ? [
-          ['Curso', texto(user.course)],
-          ['Ano', `${user.year}.º ano`],
-          ['Estudante internacional', simNao(user.international)],
-          ['Interesses', lista(user.interests)],
+          [t('resumo.curso'), texto(user.course)],
+          [t('resumo.ano'), t('comum.ano', { year: user.year })],
+          [t('resumo.internacional'), simNao(user.international)],
+          [t('resumo.interesses'), lista(user.interests?.map(interestLabel))],
         ]
       : [
-          ['Entidade', texto(user.entity)],
-          ['Cargo', texto(user.position)],
-          ['Permissões', lista((user.permissions ?? []).map((permission) => PERMISSION_LABELS.get(permission)))],
-          ['Âmbito', texto(user.scopeGroupId ? db.groups.find((group) => group.id === user.scopeGroupId)?.name : 'Toda a plataforma')],
+          [t('resumo.entidade'), texto(user.entity)],
+          [t('resumo.cargo'), texto(user.position)],
+          [t('resumo.permissoes'), lista((user.permissions ?? []).map((permission) => PERMISSION_LABELS.get(permission)))],
+          [t('resumo.ambito'), texto(user.scopeGroupId ? db.groups.find((group) => group.id === user.scopeGroupId)?.name : t('resumo.todaPlataforma'))],
         ]
   return {
-    status: USER_STATUS[user.status],
+    status: { ...USER_STATUS[user.status] },
     rows: linhas([
-      ['Nome', texto(user.name)],
-      ['Email', texto(user.email)],
-      ['Perfil', ROLE_LABELS[user.role]],
+      [t('resumo.nome'), texto(user.name)],
+      [t('resumo.email'), texto(user.email)],
+      [t('resumo.perfil'), ROLE_LABELS[user.role]],
       ...specific,
-      ['Acesso válido até', user.validUntil ? formatDate(user.validUntil) : 'Sem data de fim'],
+      [t('resumo.acessoValido'), user.validUntil ? formatDate(user.validUntil) : t('resumo.semDataFim')],
     ]),
   }
 }
@@ -191,33 +206,33 @@ export function resumoPerfil(user: User): ResumoGravado {
   const prefs = user.notificationPrefs
   // Sem preferências guardadas mostra `—`; `app` está ligado por defeito.
   const notifications = prefs
-    ? lista([prefs.app !== false && 'Na app', prefs.email && 'Por email'])
+    ? lista([prefs.app !== false && t('resumo.naApp'), prefs.email && t('resumo.porEmail')])
     : VAZIO
   const specific: [string, string][] =
     user.role === 'estudante'
       ? [
-          ['Curso', texto(user.course)],
-          ['Ano', `${user.year}.º ano`],
-          ['Estudante internacional', simNao(user.international)],
-          ['Interesses', lista(user.interests)],
+          [t('resumo.curso'), texto(user.course)],
+          [t('resumo.ano'), `${user.year}.º ano`],
+          [t('resumo.internacional'), simNao(user.international)],
+          [t('resumo.interesses'), lista(user.interests)],
         ]
       : [
-          ['Cargo', texto(user.position)],
-          ['Entidade', texto(user.entity)],
-          ['Contacto', texto(user.contact)],
-          ['LinkedIn', texto(user.linkedin)],
-          ['Bio', curto(user.bio)],
-          ['Perfil visível', simNao(user.privacy?.visible ?? true)],
-          ['Mostrar contacto', simNao(user.privacy?.showContact ?? true)],
+          [t('resumo.cargo'), texto(user.position)],
+          [t('resumo.entidade'), texto(user.entity)],
+          [t('resumo.contacto'), texto(user.contact)],
+          [t('resumo.linkedin'), texto(user.linkedin)],
+          [t('resumo.bio'), curto(user.bio)],
+          [t('resumo.perfilVisivel'), simNao(user.privacy?.visible ?? true)],
+          [t('resumo.mostrarContacto'), simNao(user.privacy?.showContact ?? true)],
         ]
   return {
     rows: linhas([
-      ['Nome', texto(user.name)],
-      ['Email', texto(user.email)],
+      [t('resumo.nome'), texto(user.name)],
+      [t('resumo.email'), texto(user.email)],
       ...specific,
-      ['Foto', user.avatar ? 'Com foto' : 'Sem foto'],
-      ['Idioma', texto(language)],
-      ['Notificações', notifications],
+      [t('resumo.foto'), user.avatar ? t('resumo.comFoto') : t('resumo.semFoto')],
+      [t('resumo.idioma'), texto(language)],
+      [t('resumo.notificacoes'), notifications],
     ]),
   }
 }
@@ -231,19 +246,19 @@ export function resumoLocal(db: AppData, location: CampusLocation): ResumoGravad
       ? lista([location.days?.join(', '), `${location.opens}–${location.closes}`])
       : texto(location.hours)
   return {
-    status: LOCATION_STATUS[location.status ?? 'publicado'],
+    status: locationStatus(location.status ?? 'publicado'),
     rows: linhas([
-      ['Nome', texto(location.name)],
-      ['Categoria', texto(location.categoryLabel)],
-      ['Código', texto(location.code)],
-      ['Edifício', texto(parent ?? location.building)],
-      ['Piso', texto(location.floor)],
-      ['Capacidade', numeroOu(location.capacity, VAZIO)],
-      ['Horário', schedule],
-      ['Acessibilidade', lista(location.amenities)],
-      ['Visível no mapa', simNao(location.visible ?? true)],
-      ['Pode receber eventos', simNao(location.eventVenue)],
-      ['Descrição', curto(location.description)],
+      [t('resumo.nome'), texto(location.name)],
+      [t('resumo.categoria'), texto(location.categoryLabel)],
+      [t('resumo.codigo'), texto(location.code)],
+      [t('resumo.edificio'), texto(parent ?? location.building)],
+      [t('resumo.piso'), texto(location.floor)],
+      [t('resumo.capacidade'), numeroOu(location.capacity, VAZIO)],
+      [t('resumo.horario'), schedule],
+      [t('resumo.acessibilidade'), lista(location.amenities)],
+      [t('resumo.visivelMapa'), simNao(location.visible ?? true)],
+      [t('resumo.recebeEventos'), simNao(location.eventVenue)],
+      [t('resumo.descricao'), curto(location.description)],
     ]),
   }
 }
@@ -251,17 +266,17 @@ export function resumoLocal(db: AppData, location: CampusLocation): ResumoGravad
 /** Resumo de uma oportunidade. */
 export function resumoOportunidade(opportunity: Opportunity): ResumoGravado {
   return {
-    status: OPPORTUNITY_STATUS[opportunity.status],
+    status: { ...OPPORTUNITY_STATUS[opportunity.status] },
     rows: linhas([
-      ['Título', texto(opportunity.title)],
-      ['Tipo', texto(opportunity.typeLabel)],
-      ['Entidade', texto(opportunity.entity)],
-      ['Prazo', opportunity.deadline ? formatDate(opportunity.deadline) : VAZIO],
-      ['Duração', texto(opportunity.details.duration)],
-      ['Local', texto(opportunity.details.location)],
-      ['Público-alvo', lista(opportunity.audience)],
-      ['Link de candidatura', texto(opportunity.applyUrl)],
-      ['Resumo', curto(opportunity.summary)],
+      [t('resumo.titulo'), texto(opportunity.title)],
+      [t('resumo.tipo'), texto(opportunityTypeLabel(opportunity))],
+      [t('resumo.entidade'), texto(opportunity.entity)],
+      [t('resumo.prazo'), opportunity.deadline ? formatDate(opportunity.deadline) : VAZIO],
+      [t('resumo.duracao'), texto(opportunity.details.duration)],
+      [t('resumo.local'), texto(opportunity.details.location)],
+      [t('resumo.publicoAlvo'), lista(opportunity.audience)],
+      [t('resumo.linkCandidatura'), texto(opportunity.applyUrl)],
+      [t('resumo.resumo'), curto(opportunity.summary)],
     ]),
   }
 }
@@ -269,14 +284,14 @@ export function resumoOportunidade(opportunity: Opportunity): ResumoGravado {
 /** Resumo de uma notificação enviada ou agendada. */
 export function resumoNotificacao(broadcast: Broadcast): ResumoGravado {
   return {
-    status: BROADCAST_STATUS[broadcast.status],
+    status: { ...BROADCAST_STATUS[broadcast.status] },
     rows: linhas([
-      ['Título', texto(broadcast.title)],
-      ['Tipo', texto(broadcast.typeLabel)],
-      ['Destinatários', `${texto(broadcast.audience)} (${broadcast.recipients})`],
-      ['Canal', texto(broadcast.channelLabel)],
-      ['Envio', dataEHora(broadcast.sendAt)],
-      ['Mensagem', curto(broadcast.message)],
+      [t('resumo.titulo'), texto(broadcast.title)],
+      [t('resumo.tipo'), texto(broadcastTypeLabel(broadcast))],
+      [t('resumo.destinatarios'), `${texto(broadcast.audience)} (${broadcast.recipients})`],
+      [t('resumo.canal'), texto(broadcastChannelLabel(broadcast))],
+      [t('resumo.envio'), dataEHora(broadcast.sendAt)],
+      [t('resumo.mensagem'), curto(broadcast.message)],
     ]),
   }
 }
@@ -286,7 +301,7 @@ export function alteracoes(before: ResumoGravado, after: ResumoGravado): Alterac
   const changes: Alteracao[] = []
   // O estado não é uma linha do resumo, por isso é comparado à parte.
   if (before.status && after.status && before.status.label !== after.status.label) {
-    changes.push({ label: 'Estado', before: before.status.label, after: after.status.label })
+    changes.push({ label: t('resumo.estado'), before: before.status.label, after: after.status.label })
   }
   // Compara pelo rótulo; uma linha que não existia conta como `—` antes.
   const previous = new Map(before.rows.map((row) => [row.label, row.value]))

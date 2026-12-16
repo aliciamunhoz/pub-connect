@@ -111,6 +111,11 @@ export function formatLongDate(value: string): string {
   return `${date.getDate()} de ${month} de ${date.getFullYear()}`
 }
 
+/** Número com separador de milhares do idioma atual (ex.: `1 234` em português, `1,234` em inglês). */
+export function formatNumber(value: number): string {
+  return value.toLocaleString(getCurrentLanguage() === 'pt' ? 'pt-PT' : 'en-GB')
+}
+
 /** Tamanho de ficheiro legível (B, KB, MB). */
 export function formatBytes(bytes: number): string {
   if (bytes < 1024) return `${bytes} B`

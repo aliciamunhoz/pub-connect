@@ -11,6 +11,9 @@ export type MessageVars = Record<string, string | number>
 /** Função de tradução: recebe a chave e, se o texto tiver marcadores, os valores. */
 export type TranslateFn = (key: MessageKey, vars?: MessageVars) => string
 
+/** Função de tradução com plural: usa `one` quando `count` é 1 e `many` nos outros casos. */
+export type TranslatePluralFn = (count: number, one: MessageKey, many: MessageKey, vars?: MessageVars) => string
+
 /** Dicionário de cada idioma. */
 const DICTIONARIES: Record<Language, Messages> = { pt, en }
 
@@ -34,6 +37,20 @@ export function translate(language: Language, key: MessageKey, vars?: MessageVar
   return text.replace(/\{(\w+)\}/g, (match, name: string) => (name in vars ? String(vars[name]) : match))
 }
 
+/**
+ * Escolhe o texto no singular ou no plural conforme `count` e traduz; `{count}` fica disponível no texto.
+ * Ex.: `translatePlural('pt', 3, 'x.um', 'x.varios')` → "3 membros".
+ */
+export function translatePlural(
+  language: Language,
+  count: number,
+  one: MessageKey,
+  many: MessageKey,
+  vars?: MessageVars,
+): string {
+  return translate(language, count === 1 ? one : many, { count, ...vars })
+}
+
 /** Idioma atual para código fora do React (ex.: formatação de datas). Atualizado pelo `LanguageProvider`. */
 let currentLanguage: Language = 'pt'
 
@@ -50,6 +67,11 @@ export function getCurrentLanguage(): Language {
 /** Traduz no idioma atual, para código fora do React. Nos componentes, usar `useLanguage().t`. */
 export function t(key: MessageKey, vars?: MessageVars): string {
   return translate(currentLanguage, key, vars)
+}
+
+/** Plural no idioma atual, para código fora do React. Nos componentes, usar `useLanguage().tc`. */
+export function tc(count: number, one: MessageKey, many: MessageKey, vars?: MessageVars): string {
+  return translatePlural(currentLanguage, count, one, many, vars)
 }
 
 /** Lê o idioma guardado no `localStorage`; sem valor válido usa português. */

@@ -1,4 +1,5 @@
 import { useId } from 'react'
+import { useLanguage } from '../../context/useLanguage'
 import type { Alteracao, ResumoGravado } from '../../data/resumos'
 import Badge from './Badge'
 import './SavedSummary.css'
@@ -12,6 +13,7 @@ type SavedSummaryProps = {
 /** Conteúdo do modal de confirmação: estado e lista do que foi gravado ou alterado. */
 function SavedSummary({ summary, changes }: SavedSummaryProps) {
   const headingId = useId()
+  const { t, tc } = useLanguage()
 
   // Edição: mostra só os campos alterados, com o valor antigo riscado e o novo.
   if (changes) {
@@ -20,10 +22,8 @@ function SavedSummary({ summary, changes }: SavedSummaryProps) {
         <div className="saved-summary__header">
           <h3 className="saved-summary__heading" id={headingId}>
             {changes.length === 0
-              ? 'Nenhum campo foi alterado'
-              : changes.length === 1
-                ? '1 campo alterado'
-                : `${changes.length} campos alterados`}
+              ? t('resumo.nenhumAlterado')
+              : tc(changes.length, 'resumo.alterados.um', 'resumo.alterados.varios')}
           </h3>
           {summary.status && <Badge tone={summary.status.tone}>{summary.status.label}</Badge>}
         </div>
@@ -35,14 +35,14 @@ function SavedSummary({ summary, changes }: SavedSummaryProps) {
                 <dd className="saved-summary__change">
                   {/* `del` e `ins` têm significado próprio; o texto escondido diz "Antes" e "Agora" aos leitores de ecrã. */}
                   <del className="saved-summary__before">
-                    <span className="sr-only">Antes: </span>
+                    <span className="sr-only">{t('resumo.antes')}</span>
                     {change.before}
                   </del>
                   <span className="saved-summary__arrow" aria-hidden="true">
                     →
                   </span>
                   <ins className="saved-summary__after">
-                    <span className="sr-only">Agora: </span>
+                    <span className="sr-only">{t('resumo.agora')}</span>
                     {change.after}
                   </ins>
                 </dd>
@@ -58,7 +58,7 @@ function SavedSummary({ summary, changes }: SavedSummaryProps) {
     <section className="saved-summary" aria-labelledby={headingId}>
       <div className="saved-summary__header">
         <h3 className="saved-summary__heading" id={headingId}>
-          O que foi gravado
+          {t('resumo.gravado')}
         </h3>
         {summary.status && <Badge tone={summary.status.tone}>{summary.status.label}</Badge>}
       </div>

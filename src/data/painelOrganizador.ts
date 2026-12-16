@@ -1,4 +1,6 @@
 import type { AcademicEvent, AppData, User } from '../types'
+import { t, tc } from '../i18n/translate'
+import { interestLabel } from '../i18n/labels'
 import { toTime } from '../utils/format'
 import { interessadosPorConvidar } from './admin'
 import { occupancy } from './agenda'
@@ -27,7 +29,7 @@ export function meusProximosEventos(db: AppData, user: User, reference = Date.no
     .slice(0, limit)
 }
 
-/** Indicadores do painel: eventos ativos, inscrições por validar, confirmados e taxa de presença. */
+/** Indicadores do painel (no idioma atual): eventos ativos, inscrições por validar, confirmados e taxa de presença. */
 export function kpisOrganizador(db: AppData, user: User, reference = Date.now()): Kpi[] {
   const mine = meusEventos(db, user)
   const active = mine.filter((event) => ACTIVE.includes(event.status) && toTime(event.date) >= reference)
@@ -45,28 +47,32 @@ export function kpisOrganizador(db: AppData, user: User, reference = Date.now())
 
   return [
     {
-      label: 'Os meus eventos ativos',
+      label: t('kpiOrganizador.ativos'),
       value: String(active.length),
-      note: drafts === 1 ? '1 em rascunho' : `${drafts} em rascunho`,
+      note: tc(drafts, 'kpiOrganizador.rascunhos.um', 'kpiOrganizador.rascunhos.varios'),
     },
     {
-      label: 'Inscrições por validar',
+      label: t('kpiOrganizador.porValidar'),
       value: String(pending),
-      note: pending > 0 && mostPending ? mostPending.title : 'Tudo validado',
+      note: pending > 0 && mostPending ? mostPending.title : t('kpiOrganizador.tudoValidado'),
     },
-    { label: 'Participantes confirmados', value: String(confirmed), note: 'nos teus próximos eventos' },
     {
-      label: 'Taxa de presença',
+      label: t('kpiOrganizador.confirmados'),
+      value: String(confirmed),
+      note: t('kpiOrganizador.confirmadosNota'),
+    },
+    {
+      label: t('kpiOrganizador.presenca'),
       value: rate,
       note:
         marked.length === 0
-          ? 'ainda sem presenças registadas'
-          : `${marked.length} ${marked.length === 1 ? 'presença registada' : 'presenças registadas'}`,
+          ? t('kpiOrganizador.semPresencas')
+          : tc(marked.length, 'kpiOrganizador.presencas.um', 'kpiOrganizador.presencas.varios'),
     },
   ]
 }
 
-/** Sugestões de ação no painel (validar inscrições, divulgar o próximo evento, …). */
+/** Sugestões de ação no painel, no idioma atual (validar inscrições, divulgar o próximo evento, …). */
 export function sugestoesOrganizador(db: AppData, user: User, reference = Date.now()): SugestaoOrganizador[] {
   const upcoming = meusProximosEventos(db, user, reference, Infinity)
   const suggestions: SugestaoOrganizador[] = []
@@ -78,8 +84,8 @@ export function sugestoesOrganizador(db: AppData, user: User, reference = Date.n
   if (busiest && occupancy(busiest) >= 75) {
     suggestions.push({
       id: 'capacidade',
-      text: `${busiest.title} está a ${occupancy(busiest)}% da capacidade`,
-      action: 'Gerir participantes',
+      text: t('sugestaoOrganizador.capacidade', { title: busiest.title, percent: occupancy(busiest) }),
+      action: t('sugestaoOrganizador.gerirParticipantes'),
       to: organizerManagePath(busiest.id, 'participantes'),
     })
   }
@@ -95,8 +101,10 @@ export function sugestoesOrganizador(db: AppData, user: User, reference = Date.n
     const { event: next, topic, count } = promotion
     suggestions.push({
       id: 'interesse',
-      text: `${count} ${count === 1 ? 'estudante' : 'estudantes'} com interesse em ${topic}`,
-      action: 'Divulgar o próximo evento',
+      text: tc(count, 'sugestaoOrganizador.interessados.um', 'sugestaoOrganizador.interessados.varios', {
+        topic: interestLabel(topic),
+      }),
+      action: t('sugestaoOrganizador.divulgar'),
       to: `/organizador/notificacoes/nova?evento=${encodeURIComponent(next.id)}`,
     })
   }
@@ -114,8 +122,8 @@ export function sugestoesOrganizador(db: AppData, user: User, reference = Date.n
   if (free) {
     suggestions.push({
       id: 'local',
-      text: `${free.name} sem eventos agendados`,
-      action: 'Reservar para um novo evento',
+      text: t('sugestaoOrganizador.localLivre', { name: free.name }),
+      action: t('sugestaoOrganizador.reservar'),
       to: `/organizador/eventos/novo?local=${encodeURIComponent(free.id)}`,
     })
   }

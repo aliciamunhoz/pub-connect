@@ -2,7 +2,14 @@ import { useCallback, useEffect, useMemo, useState } from 'react'
 import type { ReactNode } from 'react'
 import { atualizarIdioma } from '../data/estudante'
 import { useDb } from '../data/useDb'
-import { HTML_LANG, readStoredLanguage, setCurrentLanguage, translate, writeStoredLanguage } from '../i18n/translate'
+import {
+  HTML_LANG,
+  readStoredLanguage,
+  setCurrentLanguage,
+  translate,
+  translatePlural,
+  writeStoredLanguage,
+} from '../i18n/translate'
 import type { MessageKey, MessageVars } from '../i18n/translate'
 import type { Language } from '../types'
 import { LanguageContext } from './languageContext'
@@ -56,7 +63,13 @@ function LanguageProvider({ children }: { children: ReactNode }) {
 
   const t = useCallback((key: MessageKey, vars?: MessageVars) => translate(language, key, vars), [language])
 
-  const api = useMemo<LanguageApi>(() => ({ language, setLanguage, t }), [language, setLanguage, t])
+  const tc = useCallback(
+    (count: number, one: MessageKey, many: MessageKey, vars?: MessageVars) =>
+      translatePlural(language, count, one, many, vars),
+    [language],
+  )
+
+  const api = useMemo<LanguageApi>(() => ({ language, setLanguage, t, tc }), [language, setLanguage, t, tc])
 
   return <LanguageContext.Provider value={api}>{children}</LanguageContext.Provider>
 }

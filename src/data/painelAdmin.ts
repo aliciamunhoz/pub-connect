@@ -1,5 +1,7 @@
 import type { AcademicEvent, AppData, Broadcast, Group, GroupType, StaffUser, User } from '../types'
-import { formatDate, formatRelative, formatTime, joinMeta, toTime } from '../utils/format'
+import { groupTypeLabel, interestLabel } from '../i18n/labels'
+import { t, tc } from '../i18n/translate'
+import { formatDate, formatNumber, formatRelative, formatTime, joinMeta, toTime } from '../utils/format'
 import { aprovarEvento } from './admin'
 import { occupancy } from './agenda'
 import { loadDb, saveDb } from './store'
@@ -46,20 +48,15 @@ const ARTIGO: Record<GroupType, string> = {
   clube: 'o',
 }
 
-/** "Bom dia", "Boa tarde" ou "Boa noite" conforme a hora. */
+/** "Bom dia", "Boa tarde" ou "Boa noite" conforme a hora, no idioma atual. */
 export function saudacao(reference = new Date()): string {
   const hour = reference.getHours()
-  if (hour >= 6 && hour < 12) return 'Bom dia'
-  if (hour >= 12 && hour < 20) return 'Boa tarde'
-  return 'Boa noite'
+  if (hour >= 6 && hour < 12) return t('inicioAdmin.bomDia')
+  if (hour >= 12 && hour < 20) return t('inicioAdmin.boaTarde')
+  return t('inicioAdmin.boaNoite')
 }
 
-/** Escolhe o texto no singular ou no plural; `{n}` é substituído pelo número. */
-function plural(count: number, one: string, many: string) {
-  return count === 1 ? one : many.replace('{n}', String(count))
-}
-
-/** Indicadores do painel: utilizadores ativos, eventos este mês e inscrições pendentes. */
+/** Indicadores do painel (no idioma atual): utilizadores ativos, eventos este mês e inscrições pendentes. */
 export function kpisAdmin(db: AppData, reference = new Date()): KpiAdmin[] {
   const active = db.users.filter((user) => user.status === 'ativo')
   const students = active.filter((user) => user.role === 'estudante').length
@@ -86,24 +83,33 @@ export function kpisAdmin(db: AppData, reference = new Date()): KpiAdmin[] {
 
   return [
     {
-      label: 'Utilizadores ativos',
-      value: active.length.toLocaleString('pt-PT'),
-      note: joinMeta(plural(students, '1 estudante', '{n} estudantes'), `${staff} staff`),
+      label: t('kpiAdmin.utilizadores'),
+      value: formatNumber(active.length),
+      note: joinMeta(
+        tc(students, 'kpiAdmin.estudantes.um', 'kpiAdmin.estudantes.varios'),
+        t('kpiAdmin.staff', { count: staff }),
+      ),
     },
     {
-      label: 'Eventos este mês',
+      label: t('kpiAdmin.eventosMes'),
       value: String(thisMonth),
-      note: awaiting === 0 ? 'nenhum a aguardar aprovação' : `${awaiting} a aguardar aprovação`,
+      note: awaiting === 0 ? t('kpiAdmin.nenhumAguardar') : t('kpiAdmin.aguardar', { count: awaiting }),
     },
     {
-      label: 'Inscrições pendentes',
+      label: t('kpiAdmin.inscricoesPendentes'),
       value: String(pending.length),
-      note: pending.length === 0 ? 'tudo validado' : plural(pendingEvents, 'em 1 evento', 'em {n} eventos'),
+      note:
+        pending.length === 0
+          ? t('kpiAdmin.tudoValidado')
+          : tc(pendingEvents, 'kpiAdmin.emEventos.um', 'kpiAdmin.emEventos.varios'),
     },
     {
-      label: 'Oportunidades ativas',
+      label: t('kpiAdmin.oportunidades'),
       value: String(opportunities.length),
-      note: closing === 0 ? 'nenhuma termina esta semana' : plural(closing, '1 termina esta semana', '{n} terminam esta semana'),
+      note:
+        closing === 0
+          ? t('kpiAdmin.nenhumaTermina')
+          : tc(closing, 'kpiAdmin.terminam.um', 'kpiAdmin.terminam.varios'),
     },
   ]
 }
@@ -146,7 +152,7 @@ function quando(submittedAt: string | undefined) {
   return submittedAt ? formatRelative(submittedAt) : null
 }
 
-/** Todos os pedidos por aprovar: eventos pendentes, grupos pendentes e pedidos de permissão. */
+/** Todos os pedidos por aprovar (textos no idioma atual): eventos pendentes, grupos pendentes e pedidos de permissão. */
 export function pedidosAprovacao(db: AppData): PedidoAprovacao[] {
   const events: PedidoAprovacao[] = db.events
     .filter((event) => event.status === 'pendente')
@@ -155,7 +161,7 @@ export function pedidosAprovacao(db: AppData): PedidoAprovacao[] {
       kind: 'evento',
       targetId: event.id,
       name: event.title,
-      title: `Evento: ${event.title}`,
+      title: t('pedidoAdmin.evento', { name: event.title }),
       meta: joinMeta(event.organizer, quando(event.submittedAt)),
       submittedAt: event.submittedAt,
     }))
@@ -170,8 +176,12 @@ export function pedidosAprovacao(db: AppData): PedidoAprovacao[] {
           kind: 'permissao',
           targetId: group.id,
           name: user.name,
-          title: `Permissão de organizador: ${user.name}`,
-          meta: joinMeta(`Pedido para criar ${ARTIGO[group.type]} ${group.name}`, quando(group.submittedAt)),
+          title: t('pedidoAdmin.permissao', { name: user.name }),
+          // O artigo ("o"/"a") só é usado em português; em inglês o marcador não aparece no texto.
+          meta: joinMeta(
+            t('pedidoAdmin.paraCriar', { article: ARTIGO[group.type], name: group.name }),
+            quando(group.submittedAt),
+          ),
           submittedAt: group.submittedAt,
         }
       }
@@ -180,8 +190,8 @@ export function pedidosAprovacao(db: AppData): PedidoAprovacao[] {
         kind: 'grupo',
         targetId: group.id,
         name: group.name,
-        title: `Grupo: ${group.name}`,
-        meta: joinMeta(user?.name ?? group.typeLabel, quando(group.submittedAt)),
+        title: t('pedidoAdmin.grupo', { name: group.name }),
+        meta: joinMeta(user?.name ?? groupTypeLabel(group), quando(group.submittedAt)),
         submittedAt: group.submittedAt,
       }
     })
@@ -239,7 +249,7 @@ export async function aprovarPedido(adminId: string, pedido: PedidoAprovacao): P
   const db = await loadDb()
   const admin = requireRole(db, adminId, ['admin'])
   const group = db.groups.find((item) => item.id === pedido.targetId)
-  if (!group || group.status !== 'pendente') throw new Error('Este pedido já não está a aguardar aprovação.')
+  if (!group || group.status !== 'pendente') throw new Error(t('pedidoAdmin.jaNaoAguarda'))
 
   const user = requerente(db, group)
   group.status = 'ativo'
@@ -275,12 +285,12 @@ export async function recusarPedido(adminId: string, pedido: PedidoAprovacao, re
   const db = await loadDb()
   const admin = requireRole(db, adminId, ['admin'])
   const motivo = recusa.motivo.trim()
-  if (!motivo) throw new Error('Indica o motivo da recusa.')
+  if (!motivo) throw new Error(t('pedidoAdmin.indicaMotivo'))
   const detalhe = joinMeta(motivo, recusa.mensagem.trim())
 
   if (pedido.kind === 'evento') {
     const event = db.events.find((item) => item.id === pedido.targetId)
-    if (!event || event.status !== 'pendente') throw new Error('Este pedido já não está a aguardar aprovação.')
+    if (!event || event.status !== 'pendente') throw new Error(t('pedidoAdmin.jaNaoAguarda'))
     // Recusar não apaga: o evento volta a rascunho para poder ser corrigido e submetido de novo.
     event.status = 'rascunho'
     const notified = recusa.notificar && !!event.createdBy
@@ -295,7 +305,7 @@ export async function recusarPedido(adminId: string, pedido: PedidoAprovacao, re
   }
 
   const group = db.groups.find((item) => item.id === pedido.targetId)
-  if (!group || group.status !== 'pendente') throw new Error('Este pedido já não está a aguardar aprovação.')
+  if (!group || group.status !== 'pendente') throw new Error(t('pedidoAdmin.jaNaoAguarda'))
   const user = requerente(db, group)
   group.status = 'rascunho'
   // A conta deixa de estar à espera e o histórico regista a recusa.
@@ -319,7 +329,7 @@ export async function recusarPedido(adminId: string, pedido: PedidoAprovacao, re
   return recusa.notificar && !!user
 }
 
-/** Sugestões de ação no painel (eventos quase cheios, estudantes internacionais, interessados por avisar).. */
+/** Sugestões de ação no painel, no idioma atual (eventos quase cheios, estudantes internacionais, interessados por avisar). */
 export function sugestoesAdmin(db: AppData, reference = Date.now()): SugestaoAdmin[] {
   const suggestions: SugestaoAdmin[] = []
 
@@ -329,12 +339,12 @@ export function sugestoesAdmin(db: AppData, reference = Date.now()): SugestaoAdm
   if (busiest && occupancy(busiest) >= 75) {
     suggestions.push({
       id: 'capacidade',
-      title: `${busiest.title} a ${occupancy(busiest)}% da capacidade`,
+      title: t('sugestaoAdmin.capacidade', { title: busiest.title, percent: occupancy(busiest) }),
       meta:
         busiest.waitlist > 0
-          ? `${plural(busiest.waitlist, '1 pessoa', '{n} pessoas')} em lista de espera · considera aumentar as vagas`
-          : 'Considera aumentar as vagas',
-      action: 'Editar evento',
+          ? tc(busiest.waitlist, 'sugestaoAdmin.listaEspera.um', 'sugestaoAdmin.listaEspera.varios')
+          : t('sugestaoAdmin.aumentarVagas'),
+      action: t('sugestaoAdmin.editarEvento'),
       to: `/admin/eventos/${encodeURIComponent(busiest.id)}/editar`,
     })
   }
@@ -345,9 +355,9 @@ export function sugestoesAdmin(db: AppData, reference = Date.now()): SugestaoAdm
   if (international > 0) {
     suggestions.push({
       id: 'internacionais',
-      title: plural(international, '1 estudante internacional na plataforma', '{n} estudantes internacionais na plataforma'),
-      meta: 'Enviar guia de boas-vindas e mapa do campus',
-      action: 'Enviar boas-vindas',
+      title: tc(international, 'sugestaoAdmin.internacionais.um', 'sugestaoAdmin.internacionais.varios'),
+      meta: t('sugestaoAdmin.guia'),
+      action: t('sugestaoAdmin.boasVindas'),
       to: '/admin/notificacoes/nova',
     })
   }
@@ -361,9 +371,11 @@ export function sugestoesAdmin(db: AppData, reference = Date.now()): SugestaoAdm
   if (top) {
     suggestions.push({
       id: 'interesse',
-      title: `Interesse em “${top[0]}” lidera (${plural(top[1], '1 estudante', '{n} estudantes')})`,
-      meta: 'Publicar mais oportunidades nesta área',
-      action: 'Publicar oportunidade',
+      title: tc(top[1], 'sugestaoAdmin.interesse.um', 'sugestaoAdmin.interesse.varios', {
+        interest: interestLabel(top[0]),
+      }),
+      meta: t('sugestaoAdmin.maisOportunidades'),
+      action: t('sugestaoAdmin.publicarOportunidade'),
       to: '/admin/oportunidades/nova',
     })
   }

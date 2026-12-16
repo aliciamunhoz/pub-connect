@@ -1,8 +1,10 @@
 import { Link, useNavigate } from 'react-router-dom'
 import Badge from '../ui/Badge'
 import Card from '../ui/Card'
+import { useLanguage } from '../../context/useLanguage'
 import { marcarNotificacaoLida } from '../../data/estudante'
 import { ultimasNotificacoes } from '../../data/paginaInicial'
+import { notificationCategoryLabel } from '../../i18n/labels'
 import { linkTargetPath } from '../../routeTable'
 import type { AppData, AppNotification, User } from '../../types'
 import { formatRelative, joinMeta } from '../../utils/format'
@@ -17,6 +19,7 @@ export type LatestNotificationsCardProps = {
 /** Cartão da página inicial com as últimas notificações e o link para as ver todas. */
 function LatestNotificationsCard({ db, user }: LatestNotificationsCardProps) {
   const navigate = useNavigate()
+  const { t } = useLanguage()
   const notifications = ultimasNotificacoes(db, user.id)
   const listPath = `/${user.role}/notificacoes`
 
@@ -31,14 +34,14 @@ function LatestNotificationsCard({ db, user }: LatestNotificationsCardProps) {
     <Card as="section" className="home__card" aria-labelledby="home-notificacoes">
       <div className="home__card-head">
         <h2 id="home-notificacoes" className="home__card-title">
-          Últimas notificações
+          {t('cartaoNotificacoes.titulo')}
         </h2>
         <Link to={listPath} className="home__link">
-          Ver todas
+          {t('comum.verTodas')}
         </Link>
       </div>
       {notifications.length === 0 ? (
-        <p className="home__empty">Não tens notificações.</p>
+        <p className="home__empty">{t('cartaoNotificacoes.vazio')}</p>
       ) : (
         <ul className="home__list">
           {notifications.map((notification) => (
@@ -56,10 +59,10 @@ function LatestNotificationsCard({ db, user }: LatestNotificationsCardProps) {
                   {notification.title}
                 </button>
                 <span className="home__item-meta">
-                  {joinMeta(notification.categoryLabel, formatRelative(notification.createdAt))}
+                  {joinMeta(notificationCategoryLabel(notification), formatRelative(notification.createdAt))}
                 </span>
               </div>
-              {!notification.read && <Badge tone="accent">Nova</Badge>}
+              {!notification.read && <Badge tone="accent">{t('comum.nova')}</Badge>}
             </li>
           ))}
         </ul>

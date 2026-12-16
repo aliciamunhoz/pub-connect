@@ -1,3 +1,4 @@
+import { t } from '../../i18n/translate'
 import type { MessageKey } from '../../i18n/translate'
 import type { EventStatus, EventType, RegistrationStatus, Role, UserStatus } from '../../types'
 import type { BadgeTone } from './Badge'
@@ -6,28 +7,41 @@ import type { ChipTone } from './Chip'
 /** Rótulo e cor de um estado. */
 type StatusStyle = { label: string; tone: BadgeTone }
 
+/**
+ * Cria um estado cujo `label` é traduzido no momento em que é lido (getter), no idioma atual.
+ * Assim todos os sítios que já usam `X_STATUS[estado].label` mudam de idioma sem alterações.
+ */
+function statusStyle(key: MessageKey, tone: BadgeTone): StatusStyle {
+  return {
+    get label() {
+      return t(key)
+    },
+    tone,
+  }
+}
+
 /** Rótulo e cor de cada estado de inscrição. */
 export const REGISTRATION_STATUS: Record<RegistrationStatus, StatusStyle> = {
-  confirmada: { label: 'Inscrito', tone: 'success' },
-  pendente: { label: 'Pendente', tone: 'warning' },
-  'lista-espera': { label: 'Lista de espera', tone: 'warning' },
-  recusada: { label: 'Recusada', tone: 'danger' },
-  cancelada: { label: 'Cancelado', tone: 'danger' },
+  confirmada: statusStyle('estadoInscricao.confirmada', 'success'),
+  pendente: statusStyle('estadoInscricao.pendente', 'warning'),
+  'lista-espera': statusStyle('estadoInscricao.lista-espera', 'warning'),
+  recusada: statusStyle('estadoInscricao.recusada', 'danger'),
+  cancelada: statusStyle('estadoInscricao.cancelada', 'danger'),
 }
 
 /** Rótulo de um estado de inscrição. */
 export function registrationLabel(status: RegistrationStatus): string {
   // No detalhe do evento, "Pendente" fica mais claro como "A aguardar validação".
-  return status === 'pendente' ? 'A aguardar validação' : REGISTRATION_STATUS[status].label
+  return status === 'pendente' ? t('estadoInscricao.aguardarValidacao') : REGISTRATION_STATUS[status].label
 }
 
 /** Rótulo e cor de cada estado de evento. */
 export const EVENT_STATUS: Record<EventStatus, StatusStyle> = {
-  publicado: { label: 'Publicado', tone: 'success' },
-  concluido: { label: 'Concluído', tone: 'success' },
-  pendente: { label: 'Pendente', tone: 'warning' },
-  rascunho: { label: 'Rascunho', tone: 'warning' },
-  cancelado: { label: 'Cancelado', tone: 'danger' },
+  publicado: statusStyle('estadoEvento.publicado', 'success'),
+  concluido: statusStyle('estadoEvento.concluido', 'success'),
+  pendente: statusStyle('estadoEvento.pendente', 'warning'),
+  rascunho: statusStyle('estadoEvento.rascunho', 'warning'),
+  cancelado: statusStyle('estadoEvento.cancelado', 'danger'),
 }
 
 /** Cor do chip de cada tipo de evento. */
@@ -43,16 +57,22 @@ export const EVENT_TYPE_TONE: Record<EventType, ChipTone> = {
 
 /** Rótulo e cor de cada estado de conta. */
 export const USER_STATUS: Record<UserStatus, StatusStyle> = {
-  ativo: { label: 'Ativo', tone: 'success' },
-  inativo: { label: 'Inativo', tone: 'danger' },
-  'pedido-pendente': { label: 'Pedido pendente', tone: 'warning' },
+  ativo: statusStyle('estadoConta.ativo', 'success'),
+  inativo: statusStyle('estadoConta.inativo', 'danger'),
+  'pedido-pendente': statusStyle('estadoConta.pedido-pendente', 'warning'),
 }
 
-/** Nome de cada perfil. */
+/** Nome de cada perfil, traduzido no momento em que é lido (getters), no idioma atual. */
 export const ROLE_LABELS: Record<Role, string> = {
-  estudante: 'Estudante',
-  organizador: 'Organizador',
-  admin: 'Administrador',
+  get estudante() {
+    return t('perfil.estudante')
+  },
+  get organizador() {
+    return t('perfil.organizador')
+  },
+  get admin() {
+    return t('perfil.admin')
+  },
 }
 
 /** Chave de tradução do nome de cada perfil (para os ecrãs já traduzidos). */

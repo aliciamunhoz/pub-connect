@@ -1,10 +1,11 @@
-import { Fragment, useState } from 'react'
+import { useState } from 'react'
 import type { FormEvent } from 'react'
 import { useNavigate } from 'react-router-dom'
 import Button from '../../components/ui/Button'
 import Input from '../../components/ui/Input'
 import { useLanguage } from '../../context/useLanguage'
 import { useToast } from '../../context/useToast'
+import { richText } from '../../i18n/richText'
 import { PUBLIC_ROUTES } from '../../routeTable'
 import AuthLayout from './AuthLayout'
 
@@ -62,15 +63,8 @@ function RecoverPasswordPage() {
         <div role="status">
           {sentTo ? (
             <p className="auth__notice">
-              {/* O email fica a negrito: a frase é partida no marcador `{email}` para o inserir como elemento. */}
-              {t('recuperar.enviadoPara')
-                .split('{email}')
-                .map((part, index) => (
-                  <Fragment key={index}>
-                    {index > 0 && <strong>{sentTo}</strong>}
-                    {part}
-                  </Fragment>
-                ))}
+              {/* O email fica a negrito no sítio do marcador `{email}`, em qualquer idioma. */}
+              {richText(t('recuperar.enviadoPara'), { email: <strong>{sentTo}</strong> })}
             </p>
           ) : (
             <p className="auth__text">{t('recuperar.aviso')}</p>
