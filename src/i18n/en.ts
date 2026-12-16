@@ -2248,4 +2248,9 @@ export const en: Messages = {
   'erroLocal.edificioNaoEncontrado': 'Building not found.',
   'erroLocal.naoEncontrado': 'Place not found.',
   'erroLocal.dentroDeSi': 'A place cannot be inside itself.',
+
+  'resumo.logo': 'Logo',
+  'resumo.comLogo': 'With logo',
+  'resumo.semLogo': 'No logo',
+  'resumo.substituido': 'Replaced',
 }

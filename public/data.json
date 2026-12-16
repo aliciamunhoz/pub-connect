@@ -1096,7 +1096,7 @@
         "Tecnologia"
       ],
       "date": "2027-03-18T18:00",
-      "location": "Auditório B",
+      "location": "Auditório Principal",
       "organizer": "Gab. Empreendedorismo",
       "createdBy": "u-organizador",
       "status": "publicado",
@@ -1126,7 +1126,7 @@
           "title": "Networking"
         }
       ],
-      "locationId": null
+      "locationId": "auditorio-principal"
     },
     {
       "id": "jornadas-cientificas-engenharia",
@@ -1214,7 +1214,7 @@
         "Eventos"
       ],
       "date": "2027-04-05T10:00",
-      "location": "Pavilhão Multiusos",
+      "location": "Bloco Pedagógico",
       "organizer": "Gab. Saídas Profissionais",
       "createdBy": null,
       "status": "publicado",
@@ -1227,7 +1227,7 @@
       "certificate": true,
       "description": "Feira de oportunidades para aproximar estudantes e entidades empregadoras, com contacto profissional e divulgação de oportunidades.",
       "program": [],
-      "locationId": null
+      "locationId": "edificio-a"
     },
     {
       "id": "hackathon-upb-2027",

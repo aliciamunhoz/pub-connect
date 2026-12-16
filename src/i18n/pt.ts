@@ -2313,6 +2313,12 @@ export const pt = {
   'erroLocal.edificioNaoEncontrado': 'Edifício não encontrado.',
   'erroLocal.naoEncontrado': 'Local não encontrado.',
   'erroLocal.dentroDeSi': 'Um local não pode estar dentro de si próprio.',
+
+  // Resumo do que foi gravado: logótipo do grupo e imagens substituídas.
+  'resumo.logo': 'Logótipo',
+  'resumo.comLogo': 'Com logótipo',
+  'resumo.semLogo': 'Sem logótipo',
+  'resumo.substituido': 'Substituído',
 }
 
 /** Chave de um texto da interface. */

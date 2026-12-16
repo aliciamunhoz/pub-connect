@@ -30,8 +30,12 @@ import { BROADCAST_STATUS, numero } from './notificacoesAdmin'
 import { OPPORTUNITY_STATUS } from './oportunidadesAdmin'
 import { IDIOMAS } from './perfilStaff'
 
-/** Uma linha do resumo: rótulo e valor já formatado. */
-export type LinhaResumo = { label: string; value: string }
+/**
+ * Uma linha do resumo: rótulo e valor já formatado.
+ * `compare` é opcional e serve para comparar valores que o texto não distingue
+ * (ex.: trocar um logótipo por outro mostra sempre "Com logótipo").
+ */
+export type LinhaResumo = { label: string; value: string; compare?: string }
 
 /** Badge de estado mostrado no topo do resumo. */
 export type EstadoResumo = { label: string; tone: BadgeTone }
@@ -99,8 +103,14 @@ function numeroOu(value: number | null | undefined, fallback: string): string {
 }
 
 /** Converte pares `[rótulo, valor]` em linhas do resumo. */
-function linhas(entries: [string, string][]): LinhaResumo[] {
-  return entries.map(([label, value]) => ({ label, value }))
+function linhas(entries: ([string, string] | [string, string, string])[]): LinhaResumo[] {
+  // O terceiro elemento, quando existe, é a chave de comparação (`compare`).
+  return entries.map(([label, value, compare]) => (compare === undefined ? { label, value } : { label, value, compare }))
+}
+
+/** Linha de uma imagem (foto ou logótipo): mostra se existe e compara pela própria imagem. */
+function imagem(label: string, src: string | undefined, comImagem: string, semImagem: string): [string, string, string] {
+  return [label, src ? comImagem : semImagem, src ?? '']
 }
 
 /** Nome do utilizador a partir do id. */
@@ -172,6 +182,7 @@ export function resumoGrupo(db: AppData, group: Group): ResumoGravado {
       [t('resumo.sede'), group.headquartersId ? texto(db.locations.find((item) => item.id === group.headquartersId)?.name) : t('resumo.semSede')],
       [t('resumo.etiquetas'), lista(group.tags?.map(interestLabel))],
       [t('resumo.descricao'), curto(group.description)],
+      imagem(t('resumo.logo'), group.logo, t('resumo.comLogo'), t('resumo.semLogo')),
     ]),
   }
 }
@@ -235,7 +246,7 @@ export function resumoPerfil(user: User): ResumoGravado {
       [t('resumo.nome'), texto(user.name)],
       [t('resumo.email'), texto(user.email)],
       ...specific,
-      [t('resumo.foto'), user.avatar ? t('resumo.comFoto') : t('resumo.semFoto')],
+      imagem(t('resumo.foto'), user.avatar, t('resumo.comFoto'), t('resumo.semFoto')),
       [t('resumo.idioma'), texto(language)],
       [t('resumo.notificacoes'), notifications],
     ]),
@@ -309,10 +320,16 @@ export function alteracoes(before: ResumoGravado, after: ResumoGravado): Alterac
     changes.push({ label: t('resumo.estado'), before: before.status.label, after: after.status.label })
   }
   // Compara pelo rótulo; uma linha que não existia conta como `—` antes.
-  const previous = new Map(before.rows.map((row) => [row.label, row.value]))
+  const previous = new Map(before.rows.map((row) => [row.label, row]))
   after.rows.forEach((row) => {
-    const old = previous.get(row.label) ?? VAZIO
-    if (old !== row.value) changes.push({ label: row.label, before: old, after: row.value })
+    const oldRow = previous.get(row.label)
+    const old = oldRow?.value ?? VAZIO
+    if (old !== row.value) {
+      changes.push({ label: row.label, before: old, after: row.value })
+    } else if (oldRow?.compare !== undefined && row.compare !== undefined && oldRow.compare !== row.compare) {
+      // O texto é igual mas a imagem mudou (ex.: um logótipo trocado por outro): conta como substituída.
+      changes.push({ label: row.label, before: old, after: t('resumo.substituido') })
+    }
   })
   return changes
 }
