@@ -24,7 +24,7 @@ export function tipoCurto(category: LocationCategory): string {
 }
 
 /** Opções de piso. */
-export const PISOS = ['Piso 0', '1.º piso', '2.º piso', '3.º piso'].map((value) => ({
+export const PISOS = ['Piso -1', 'Piso 0', 'Piso 1', 'Piso 2', 'Piso 3'].map((value) => ({
   // O valor guardado fica em português; o rótulo segue o idioma atual.
   value,
   get label() {
@@ -188,7 +188,10 @@ export function formularioLocalVazio(): LocalForm {
   }
 }
 
-/** Todos os tipos exceto edifícios ficam dentro de um edifício. */
+/**
+ * Indica se o tipo pode ficar dentro de um edifício (todos exceto edifícios).
+ * O edifício é opcional: um local sem edifício é um local independente (ex.: a Cantina).
+ */
 export function precisaDeEdificio(form: LocalForm): boolean {
   return form.category !== '' && form.category !== 'edificios'
 }
@@ -241,11 +244,8 @@ export function validarLocal(db: AppData, form: LocalForm, rascunho = false, ign
   if (taken) errors.code = t('erroLocal.codigoRepetido', { name: taken.name })
   if (rascunho) return errors
 
-  if (precisaDeEdificio(form)) {
-    if (!form.parentId) errors.parentId = t('erroLocal.edificio')
-    if (!form.floor) errors.floor = t('erroLocal.piso')
-    if (!form.code.trim()) errors.code = t('erroLocal.codigo')
-  }
+  // Dentro de um edifício só o piso é obrigatório; o código da sala é opcional (ex.: uma biblioteca não tem código).
+  if (precisaDeEdificio(form) && form.parentId && !form.floor) errors.floor = t('erroLocal.piso')
   if (form.x === null || form.y === null) errors.position = t('erroLocal.posicao')
   const capacity = form.capacity.trim()
   if (capacity && !/^\d+$/.test(capacity)) errors.capacity = t('erroLocal.capacidade')
@@ -263,7 +263,8 @@ export function checklist(db: AppData, form: LocalForm, ignoreId?: string): Item
   const { available, taken } = estadoDoCodigo(db, form, ignoreId)
   return [
     { label: t('checkLocal.nomeTipo'), done: !!form.name.trim() && !!form.category },
-    { label: t('checkLocal.codigo'), done: precisaDeEdificio(form) ? available : !taken },
+    // O código é opcional: conta como feito se estiver livre ou vazio.
+    { label: t('checkLocal.codigo'), done: form.code.trim() ? available : !taken },
     { label: t('checkLocal.posicao'), done: form.x !== null && form.y !== null },
     { label: t('checkLocal.horario'), done: !!form.opens && !!form.closes && form.days.length > 0 },
     { label: t('checkLocal.foto'), done: !!form.photo },
@@ -276,9 +277,8 @@ export type LinhasLocal = { building: string | null; hours: string | null; capac
 /** Calcula os textos do local (edifício, horário, capacidade e informações) a partir do formulário. */
 export function linhasDoLocal(db: AppData, form: LocalForm): LinhasLocal {
   const parent = db.locations.find((item) => item.id === form.parentId)
-  const building = precisaDeEdificio(form)
-    ? joinMeta(parent ? nomeCurto(parent) : null, form.floor, form.code.trim()) || null
-    : null
+  // A linha "edifício · piso · código" só existe quando o local está dentro de um edifício.
+  const building = parent ? joinMeta(nomeCurto(parent), form.floor, form.code.trim()) || null : null
   const time = form.opens && form.closes ? `${form.opens} – ${form.closes}` : ''
   const hours = joinMeta(resumoDias(form.days), time) || null
   const capacity = form.capacity.trim()
@@ -311,7 +311,8 @@ export function paraNovoLocal(db: AppData, form: LocalForm, rascunho: boolean): 
     building: building ?? undefined,
     hours: hours ?? undefined,
     info,
-    parentId: precisaDeEdificio(form) && parent ? parent.id : null,
+    // Mantém o edifício que o formulário tiver (o formulário limpa-o ao mudar o tipo para edifício).
+    parentId: parent ? parent.id : null,
     code: form.code,
     floor: form.floor || undefined,
     description: form.description,

@@ -97,8 +97,11 @@ function LocationForm({ db, admin, location, onPublished }: LocationFormProps) {
   // Salas são posicionadas dentro do edifício escolhido.
   const pickerParent = inBuilding ? parent : undefined
 
+  // Ao mudar para "Edifícios" o local deixa de estar dentro de outro edifício, por isso limpa esses campos.
   const setCategory = (category: LocationCategory) =>
-    setForm((current) => ({ ...current, category }))
+    setForm((current) =>
+      category === 'edificios' ? { ...current, category, parentId: '', floor: '', code: '' } : { ...current, category },
+    )
 
   const setParent = (parentId: string) => {
     // Ao escolher o edifício, a sala é posta no centro dele e a entrada escolhida é limpa.
@@ -106,6 +109,8 @@ function LocationForm({ db, admin, location, onPublished }: LocationFormProps) {
     setForm((current) => ({
       ...current,
       parentId,
+      // Sem edifício (local independente) não há piso nem código de sala.
+      ...(parentId ? {} : { floor: '', code: '' }),
       entrance: '',
       x: next ? Math.round((next.area.x + next.area.width / 2) * 10) / 10 : current.x,
       y: next ? Math.round((next.area.y + next.area.height / 2 + 2) * 10) / 10 : current.y,
@@ -218,9 +223,11 @@ function LocationForm({ db, admin, location, onPublished }: LocationFormProps) {
               <Select
                 id={fieldId('parentId')}
                 label={t('formLocal.edificio')}
-                required
-                placeholder={t('formLocal.escolheEdificio')}
-                options={buildings.map((item) => ({ value: item.id, label: item.name }))}
+                // Opcional: a primeira opção deixa o local fora de qualquer edifício.
+                options={[
+                  { value: '', label: t('formLocal.semEdificio') },
+                  ...buildings.map((item) => ({ value: item.id, label: item.name })),
+                ]}
                 value={form.parentId}
                 error={shown('parentId')}
                 onChange={(event) => setParent(event.target.value)}
@@ -229,7 +236,9 @@ function LocationForm({ db, admin, location, onPublished }: LocationFormProps) {
               <Select
                 id={fieldId('floor')}
                 label={t('formLocal.piso')}
-                required
+                // Só é obrigatório (e só se pode escolher) quando há edifício.
+                required={!!form.parentId}
+                disabled={!form.parentId}
                 placeholder={t('formLocal.escolhePiso')}
                 options={PISOS}
                 value={form.floor}
@@ -240,7 +249,7 @@ function LocationForm({ db, admin, location, onPublished }: LocationFormProps) {
               <Input
                 id={fieldId('code')}
                 label={t('formLocal.codigo')}
-                required
+                disabled={!form.parentId}
                 placeholder={t('formLocal.codigoPlaceholder')}
                 value={form.code}
                 error={codeError}

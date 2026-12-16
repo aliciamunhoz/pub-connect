@@ -6941,7 +6941,8 @@
         "width": 2,
         "height": 2
       },
-      "parentId": "edificio-a"
+      "parentId": "edificio-a",
+      "floor": "Piso 0"
     },
     {
       "id": "estig",
@@ -7469,7 +7470,8 @@
         "width": 2,
         "height": 2
       },
-      "parentId": "edificio-a"
+      "parentId": "edificio-a",
+      "floor": "Piso 0"
     },
     {
       "id": "espaco-estudo-24h",
@@ -7899,7 +7901,7 @@
       },
       "parentId": "edificio-a",
       "code": "A1.03",
-      "floor": "1.º piso",
+      "floor": "Piso 1",
       "capacity": 45,
       "days": [
         "Seg",
@@ -7936,7 +7938,7 @@
       },
       "parentId": "edificio-a",
       "code": "A2.11",
-      "floor": "2.º piso",
+      "floor": "Piso 2",
       "capacity": 30,
       "days": [
         "Seg",
