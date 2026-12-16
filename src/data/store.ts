@@ -4,10 +4,20 @@ import { t } from '../i18n/translate'
 /**
  * Chave do `localStorage` com os dados (modo sem servidor). Muda de versão quando o seed muda de forma incompatível.
  */
-export const DB_KEY = 'upb-connect:db:v8'
+export const DB_KEY = 'upb-connect:db:v9'
 
 /** Chaves de versões antigas, apagadas ao arrancar para não ocupar espaço. */
-const LEGACY_KEYS = ['upb-connect:db', 'upb-connect:db:v2', 'upb-connect:db:v3', 'upb-connect:db:v4', 'upb-connect:db:v5']
+const LEGACY_KEYS = [
+  'upb-connect:db',
+  'upb-connect:db:v2',
+  'upb-connect:db:v3',
+  'upb-connect:db:v4',
+  'upb-connect:db:v5',
+  'upb-connect:db:v6',
+  'upb-connect:db:v7',
+  // v8: antes das correções aos locais, grupos e eventos de exemplo (dez. 2026).
+  'upb-connect:db:v8',
+]
 
 /** JSON de demonstração servido pelo Vite a partir de `public/`. */
 const SEED_URL = '/data.json'

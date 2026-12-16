@@ -1346,6 +1346,8 @@ export const pt = {
   'formEventoAdmin.avisadosInscritos.varios': 'Os {count} inscritos serão avisados.',
   'formEventoAdmin.avisadosInscritosEspera':
     'Os {count} inscritos e as {waitlist} pessoas em lista de espera serão avisados.',
+  'formEventoAdmin.interessadosTambem.um': '1 estudante interessado também vai receber uma recomendação.',
+  'formEventoAdmin.interessadosTambem.varios': '{count} estudantes interessados também vão receber uma recomendação.',
   'formEventoAdmin.semInscritos': 'Ainda não há inscritos para avisar.',
   'formEventoAdmin.confirmarNaoPublicado':
     'As alterações ao evento “{title}” ficam guardadas. Como o evento ainda não está publicado, ninguém é avisado.',
@@ -2128,7 +2130,7 @@ export const pt = {
   'categoriaLocal.salas': 'Salas de aula',
   'categoriaLocal.bibliotecas': 'Bibliotecas',
   'categoriaLocal.cantinas': 'Cantinas',
-  'categoriaLocal.servicos': 'Serviços académicos',
+  'categoriaLocal.servicos': 'Serviços',
   'categoriaLocal.estudo': 'Espaços de estudo',
   'piso.zero': 'Piso 0',
   'piso.numero': 'Piso {floor}',
@@ -2223,7 +2225,7 @@ export const pt = {
   'tipoLocal.edificios': 'Edifício',
   'tipoLocal.salas': 'Sala de aula / laboratório',
   'tipoLocal.bibliotecas': 'Biblioteca',
-  'tipoLocal.servicos': 'Serviço académico',
+  'tipoLocal.servicos': 'Serviço',
   'tipoLocal.cantinas': 'Cantina',
   'tipoLocal.estudo': 'Espaço de estudo',
   'tipoLocalCurto.salas': 'Sala / laboratório',

@@ -1306,6 +1306,8 @@ export const en: Messages = {
   'formEventoAdmin.avisadosInscritos.varios': 'The {count} registered people will be notified.',
   'formEventoAdmin.avisadosInscritosEspera':
     'The {count} registered people and the {waitlist} people on the waiting list will be notified.',
+  'formEventoAdmin.interessadosTambem.um': '1 interested student will also get a recommendation.',
+  'formEventoAdmin.interessadosTambem.varios': '{count} interested students will also get a recommendation.',
   'formEventoAdmin.semInscritos': 'There is nobody registered to notify yet.',
   'formEventoAdmin.confirmarNaoPublicado':
     'The changes to “{title}” are saved. As the event is not published yet, nobody is notified.',
@@ -2067,7 +2069,7 @@ export const en: Messages = {
   'categoriaLocal.salas': 'Classrooms',
   'categoriaLocal.bibliotecas': 'Libraries',
   'categoriaLocal.cantinas': 'Canteens',
-  'categoriaLocal.servicos': 'Academic services',
+  'categoriaLocal.servicos': 'Services',
   'categoriaLocal.estudo': 'Study spaces',
   'piso.zero': 'Ground floor',
   'piso.numero': 'Floor {floor}',
@@ -2161,7 +2163,7 @@ export const en: Messages = {
   'tipoLocal.edificios': 'Building',
   'tipoLocal.salas': 'Classroom / lab',
   'tipoLocal.bibliotecas': 'Library',
-  'tipoLocal.servicos': 'Academic service',
+  'tipoLocal.servicos': 'Service',
   'tipoLocal.cantinas': 'Canteen',
   'tipoLocal.estudo': 'Study space',
   'tipoLocalCurto.salas': 'Room / lab',

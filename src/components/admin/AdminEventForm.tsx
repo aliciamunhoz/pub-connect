@@ -24,6 +24,7 @@ import {
   PUBLICO_EVENTO,
   alternarPublicoEvento,
   contagemInteressados,
+  inscritosAAvisar,
   criarEventoAdmin,
   editarEventoAdmin,
   formularioDoEventoAdmin,
@@ -145,13 +146,16 @@ function AdminEventForm({ db, admin, event }: AdminEventFormProps) {
   // Um erro só aparece depois de o campo perder o foco ou de submeter, para não assustar enquanto se escreve.
   const shown = (field: CampoEventoAdmin) => (touched[field] || visible.includes(field) ? errors[field] : undefined)
   const interest = interesseDoEvento(form, event)
-  const interested = contagemInteressados(db, interest)
   const registered = event?.registered ?? 0
   // Quem é mesmo avisado ao gravar, contado nas inscrições (os campos `registered`/`waitlist` são só números mostrados).
   const counts = event ? contagemDoEvento(db, event.id) : null
   const toNotify = counts ? counts.confirmados + counts.pendentes : 0
   const toNotifyWaitlist = counts?.listaEspera ?? 0
   const published = event?.status === 'publicado'
+  // Interessados avisados: num evento publicado não conta quem já está inscrito (esses recebem o aviso da alteração).
+  const interested = contagemInteressados(db, interest, published && event ? new Set(inscritosAAvisar(db, event.id)) : new Set())
+  // Na confirmação da edição: interessados que também vão ser avisados (só com a opção ligada).
+  const interestedToNotify = form.notify && interest ? interested : 0
   const back = event ? adminEventPath(event.id) : '/admin/eventos'
 
   const update = <K extends keyof EventoAdminForm>(key: K, value: EventoAdminForm[K]) => {
@@ -552,7 +556,7 @@ function AdminEventForm({ db, admin, event }: AdminEventFormProps) {
           title={t('formEventoAdmin.confirmarTitulo')}
           description={
             published
-              ? t('formEventoAdmin.confirmarPublicado', {
+              ? `${t('formEventoAdmin.confirmarPublicado', {
                   title: form.title.trim(),
                   // Quem vai ser avisado: inscritos e, se houver, a lista de espera.
                   who:
@@ -561,7 +565,13 @@ function AdminEventForm({ db, admin, event }: AdminEventFormProps) {
                         ? t('formEventoAdmin.avisadosInscritosEspera', { count: numero(toNotify), waitlist: numero(toNotifyWaitlist) })
                         : tc(toNotify, 'formEventoAdmin.avisadosInscritos.um', 'formEventoAdmin.avisadosInscritos.varios', { count: numero(toNotify) })
                       : t('formEventoAdmin.semInscritos'),
-                })
+                })}${
+                  interestedToNotify > 0
+                    ? ` ${tc(interestedToNotify, 'formEventoAdmin.interessadosTambem.um', 'formEventoAdmin.interessadosTambem.varios', {
+                        count: numero(interestedToNotify),
+                      })}`
+                    : ''
+                }`
               : t('formEventoAdmin.confirmarNaoPublicado', { title: form.title.trim() })
           }
           actions={

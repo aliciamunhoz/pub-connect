@@ -156,8 +156,22 @@ export function interesseDoEvento(form: EventoAdminForm, event?: AcademicEvent):
 }
 
 /** Quantos estudantes têm esse interesse. */
-export function contagemInteressados(db: AppData, interest: string): number {
-  return interessadosEm(db, interest)
+export function contagemInteressados(db: AppData, interest: string, skip: Set<string> = new Set()): number {
+  // Sem ninguém a excluir é o mesmo que contar todos os estudantes com o interesse.
+  return skip.size === 0 ? interessadosEm(db, interest) : interessadosAAvisar(db, interest, skip).length
+}
+
+/**
+ * Estudantes ativos com o interesse que vão receber a recomendação, sem os que estão em `skip`
+ * (na edição, os inscritos, que já recebem o aviso da alteração). Usado na gravação e na confirmação.
+ */
+export function interessadosAAvisar(db: AppData, interest: string, skip: Set<string>): string[] {
+  return db.users
+    .filter(
+      (user) =>
+        user.role === 'estudante' && user.status === 'ativo' && !skip.has(user.id) && (user.interests ?? []).includes(interest),
+    )
+    .map((user) => user.id)
 }
 
 /**
@@ -249,17 +263,14 @@ function camposDoFormulario(db: AppData, form: EventoAdminForm, interest: string
 
 /** Envia uma recomendação aos estudantes com o interesse, exceto os de `skip`. Devolve quantos foram avisados. */
 function avisarInteressados(db: AppData, event: AcademicEvent, interest: string, skip: Set<string>): number {
-  let notified = 0
-  for (const user of db.users) {
-    if (user.role !== 'estudante' || user.status !== 'ativo' || skip.has(user.id)) continue
-    if (!(user.interests ?? []).includes(interest)) continue
-    pushNotification(db, user.id, `Recomendado para ti: ${event.title}`, 'recomendacao', 'Recomendação', {
+  const recipients = interessadosAAvisar(db, interest, skip)
+  for (const userId of recipients) {
+    pushNotification(db, userId, `Recomendado para ti: ${event.title}`, 'recomendacao', 'Recomendação', {
       type: 'event',
       id: event.id,
     })
-    notified += 1
   }
-  return notified
+  return recipients.length
 }
 
 /** Garante que quem faz a ação é administrador. */

@@ -117,7 +117,7 @@ export const LOCATION_CATEGORY_LABELS: Record<LocationCategory, string> = {
   salas: 'Salas de aula',
   bibliotecas: 'Bibliotecas',
   cantinas: 'Cantinas',
-  servicos: 'Serviços académicos',
+  servicos: 'Serviços',
   estudo: 'Espaços de estudo',
 }
 
