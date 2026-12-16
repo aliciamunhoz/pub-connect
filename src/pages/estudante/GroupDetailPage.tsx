@@ -5,6 +5,7 @@ import Badge from '../../components/ui/Badge'
 import Button from '../../components/ui/Button'
 import Card from '../../components/ui/Card'
 import Chip from '../../components/ui/Chip'
+import { useLanguage } from '../../context/useLanguage'
 import { useSession } from '../../context/useSession'
 import { useToast } from '../../context/useToast'
 import { aderirGrupo, participarSessao } from '../../data/estudante'
@@ -14,6 +15,7 @@ import { useDb } from '../../data/useDb'
 import { useDocumentTitle } from '../../hooks/useDocumentTitle'
 import { organizerGroupPath, rolePath } from '../../routeTable'
 import type { GroupSession } from '../../types'
+import { groupAccessLabel, groupTypeLabel } from '../../i18n/labels'
 import { formatTime, formatWeekdayDate, joinMeta } from '../../utils/format'
 import NotFoundPage from '../NotFoundPage'
 import './GroupDetailPage.css'
@@ -25,16 +27,17 @@ const VISIBLE_AVATARS = 4
 function GroupDetailPage() {
   const { groupId = '' } = useParams()
   const toast = useToast()
+  const { t } = useLanguage()
   const { user } = useSession()
   const { db, error } = useDb()
   const [busy, setBusy] = useState<string | null>(null)
   const [showAll, setShowAll] = useState(false)
   const group = db ? grupoParaEstudante(db, groupId) : null
-  useDocumentTitle(group?.name ?? (db ? 'Página não encontrada' : 'Detalhe do grupo'))
+  useDocumentTitle(group?.name ?? (db ? t('detalheEvento.naoEncontrada') : t('grupo.detalhe')))
 
   // Enquanto os dados não estão prontos, mostra o erro ou a mensagem de carregamento.
-  if (error) return <p className="group-detail__muted">Não foi possível carregar o grupo: {error}</p>
-  if (!db || !user) return <p className="group-detail__muted">A carregar…</p>
+  if (error) return <p className="group-detail__muted">{t('grupo.erroCarregar', { error })}</p>
+  if (!db || !user) return <p className="group-detail__muted">{t('comum.aCarregar')}</p>
   if (!group) return <NotFoundPage />
 
   const membership = estadoNoGrupo(group, user.id)
@@ -53,10 +56,10 @@ function GroupDetailPage() {
     try {
       const { result } = await aderirGrupo(user.id, group.id)
       // Grupos abertos aceitam logo; nos restantes fica um pedido pendente.
-      if (result === 'membro') toast.success(`Aderiste a “${group.name}”`)
-      else toast.info('Pedido de adesão enviado — vais ser notificado quando for aceite')
+      if (result === 'membro') toast.success(t('grupos.aderiste', { name: group.name }))
+      else toast.info(t('grupo.pedidoEnviado'))
     } catch (err) {
-      toast.info(err instanceof Error ? err.message : 'Não foi possível aderir ao grupo.')
+      toast.info(err instanceof Error ? err.message : t('grupos.erroAderir'))
     } finally {
       setBusy(null)
     }
@@ -65,15 +68,15 @@ function GroupDetailPage() {
   const attend = async (session: GroupSession) => {
     // Só os membros podem participar nas sessões.
     if (membership !== 'membro') {
-      toast.info('Adere ao grupo para participares nas sessões.')
+      toast.info(t('grupo.adereSessoes'))
       return
     }
     setBusy(session.id)
     try {
       await participarSessao(user.id, group.id, session.id)
-      toast.success(`Participação confirmada em “${session.title}”`)
+      toast.success(t('grupo.participacaoConfirmada', { title: session.title }))
     } catch (err) {
-      toast.info(err instanceof Error ? err.message : 'Não foi possível confirmar a participação.')
+      toast.info(err instanceof Error ? err.message : t('grupo.erroParticipar'))
     } finally {
       setBusy(null)
     }
@@ -81,10 +84,10 @@ function GroupDetailPage() {
 
   return (
     <div className="group-detail">
-      <nav className="group-detail__breadcrumb" aria-label="Caminho">
+      <nav className="group-detail__breadcrumb" aria-label={t('evento.caminho')}>
         <ol>
           <li>
-            <Link to={rolePath(user.role, 'grupos')}>Grupos e Comunidades</Link>
+            <Link to={rolePath(user.role, 'grupos')}>{t('adminGrupos.titulo')}</Link>
           </li>
           <li aria-current="page">{group.name}</li>
         </ol>
@@ -94,20 +97,20 @@ function GroupDetailPage() {
         <div className="group-detail__heading">
           <h1 className="group-detail__title">{group.name}</h1>
           <p className="group-detail__muted">
-            {joinMeta(group.typeLabel, membersLabel(group.membersCount), manager && `moderado por ${manager.name}`)}
+            {joinMeta(groupTypeLabel(group), membersLabel(group.membersCount), manager && t('grupo.moderadoPor', { name: manager.name }))}
           </p>
         </div>
         {manages ? (
           <Link to={organizerGroupPath(group.id, 'gerir')} className="btn btn--primary btn--md">
-            Gerir grupo
+            {t('grupo.gerir')}
           </Link>
         ) : membership === 'membro' ? (
-          <Badge tone="success">Membro</Badge>
+          <Badge tone="success">{t('grupos.membro')}</Badge>
         ) : membership === 'pedido' ? (
-          <Badge tone="warning">Pedido enviado</Badge>
+          <Badge tone="warning">{t('grupos.pedidoEnviadoBadge')}</Badge>
         ) : (
           <Button disabled={busy === 'grupo'} onClick={join}>
-            {group.access === 'livre' ? 'Aderir ao grupo' : 'Pedir adesão'}
+            {group.access === 'livre' ? t('grupo.aderir') : t('grupo.pedirAdesao')}
           </Button>
         )}
       </header>
@@ -116,11 +119,11 @@ function GroupDetailPage() {
         <div className="group-detail__main">
           <Card as="section" aria-labelledby="grupo-sobre">
             <h2 id="grupo-sobre" className="group-detail__card-title">
-              Sobre
+              {t('grupo.sobre')}
             </h2>
             <p className="group-detail__muted">{group.about ?? group.description}</p>
             {group.tags && group.tags.length > 0 && (
-              <ul className="group-detail__tags" aria-label="Etiquetas">
+              <ul className="group-detail__tags" aria-label={t('grupo.etiquetas')}>
                 {group.tags.map((tag) => (
                   <li key={tag}>
                     <Chip>{tag}</Chip>
@@ -128,15 +131,15 @@ function GroupDetailPage() {
                 ))}
               </ul>
             )}
-            <p className="group-detail__small">{group.accessLabel}</p>
+            <p className="group-detail__small">{groupAccessLabel(group)}</p>
           </Card>
 
           <Card as="section" aria-labelledby="grupo-sessoes">
             <h2 id="grupo-sessoes" className="group-detail__card-title">
-              Próximas sessões
+              {t('grupo.proximasSessoes')}
             </h2>
             {sessions.length === 0 ? (
-              <p className="group-detail__muted">Ainda não há sessões agendadas.</p>
+              <p className="group-detail__muted">{t('grupo.semSessoes')}</p>
             ) : (
               <ul className="group-detail__sessions">
                 {sessions.map((session) => {
@@ -154,21 +157,21 @@ function GroupDetailPage() {
                             formatWeekdayDate(session.date),
                             formatTime(session.date),
                             session.location,
-                            session.capacity !== null && `${session.registered ?? 0}/${session.capacity} vagas`,
+                            session.capacity !== null && t('grupo.vagas', { registered: session.registered ?? 0, capacity: session.capacity }),
                           )}
                         </span>
                       </div>
                       {going ? (
-                        <Badge tone="success">Vais participar</Badge>
+                        <Badge tone="success">{t('grupo.vaisParticipar')}</Badge>
                       ) : (
                         <Button
                           variant="secondary"
                           size="sm"
                           disabled={busy === session.id || full}
-                          aria-label={`Vou participar em ${session.title}`}
+                          aria-label={t('grupo.vouParticiparEm', { title: session.title })}
                           onClick={() => attend(session)}
                         >
-                          {full ? 'Lotada' : 'Vou participar'}
+                          {full ? t('grupo.lotada') : t('grupo.vouParticipar')}
                         </Button>
                       )}
                     </li>
@@ -182,7 +185,7 @@ function GroupDetailPage() {
         <Card as="section" className="group-detail__members" aria-labelledby="grupo-membros">
           <div className="group-detail__card-head">
             <h2 id="grupo-membros" className="group-detail__card-title">
-              Membros ({group.membersCount})
+              {t('grupo.membros', { count: group.membersCount })}
             </h2>
             {members.length > 0 && (
               <button
@@ -192,12 +195,12 @@ function GroupDetailPage() {
                 aria-controls="grupo-membros-lista"
                 onClick={() => setShowAll((value) => !value)}
               >
-                {showAll ? 'Ver menos' : 'Ver todos'}
+                {showAll ? t('grupo.verMenos') : t('comum.verTodos')}
               </button>
             )}
           </div>
           {group.membersCount === 0 ? (
-            <p className="group-detail__muted">Ainda não há membros. Sê o primeiro a aderir!</p>
+            <p className="group-detail__muted">{t('grupo.semMembros')}</p>
           ) : showAll ? (
             <ul id="grupo-membros-lista" className="group-detail__member-list">
               {members.map((member) => (
@@ -206,12 +209,12 @@ function GroupDetailPage() {
                     {member.initials}
                   </span>
                   <span>
-                    {member.id === user.id ? `${member.name} (tu)` : member.name}
-                    {member.id === group.managerId && <span className="group-detail__role"> · moderador</span>}
+                    {member.id === user.id ? t('grupo.tu', { name: member.name }) : member.name}
+                    {member.id === group.managerId && <span className="group-detail__role">{t('grupo.moderador')}</span>}
                   </span>
                 </li>
               ))}
-              {unlisted > 0 && <li className="group-detail__small">e mais {membersLabel(unlisted)}</li>}
+              {unlisted > 0 && <li className="group-detail__small">{t('grupo.eMais', { members: membersLabel(unlisted) })}</li>}
             </ul>
           ) : (
             <ul id="grupo-membros-lista" className="group-detail__avatars" aria-label={membersLabel(group.membersCount)}>
@@ -224,7 +227,7 @@ function GroupDetailPage() {
               {hidden > 0 && (
                 <li className="group-detail__avatar">
                   <span aria-hidden="true">+{hidden}</span>
-                  <span className="sr-only">e mais {membersLabel(hidden)}</span>
+                  <span className="sr-only">{t('grupo.eMais', { members: membersLabel(hidden) })}</span>
                 </li>
               )}
             </ul>

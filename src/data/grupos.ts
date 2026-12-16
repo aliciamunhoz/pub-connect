@@ -1,6 +1,7 @@
 import type { AppData, Group, GroupSession, GroupType, User } from '../types'
 import { toTime } from '../utils/format'
 import { normalizeText } from './agenda'
+import { option, tc } from '../i18n/translate'
 
 /** Filtro por tipo de grupo; `todos` mostra tudo. */
 export type GroupFilter = GroupType | 'todos'
@@ -10,11 +11,11 @@ export type GroupMembership = 'membro' | 'pedido' | 'nenhum'
 
 /** Chips de filtro da lista de grupos. */
 export const GROUP_FILTERS: { value: GroupFilter; label: string }[] = [
-  { value: 'todos', label: 'Todos' },
-  { value: 'grupo-estudo', label: 'Grupos de estudo' },
-  { value: 'nucleo', label: 'Núcleos de estudantes' },
-  { value: 'associacao', label: 'Associações académicas' },
-  { value: 'clube', label: 'Clubes temáticos' },
+  option('todos', 'grupos.filtroTodos'),
+  option('grupo-estudo', 'grupos.filtroEstudo'),
+  option('nucleo', 'grupos.filtroNucleo'),
+  option('associacao', 'grupos.filtroAssociacao'),
+  option('clube', 'grupos.filtroClube'),
 ]
 
 /** Valida o filtro lido do URL. */
@@ -51,9 +52,9 @@ export function estadoNoGrupo(group: Group, userId: string): GroupMembership {
   return 'nenhum'
 }
 
-/** Texto do número de membros (singular/plural). */
+/** Texto do número de membros (singular/plural), no idioma atual. */
 export function membersLabel(count: number): string {
-  return count === 1 ? '1 membro' : `${count} membros`
+  return tc(count, 'comum.membros.um', 'comum.membros.varios')
 }
 
 /** Devolve o grupo só se o estudante o puder ver. */

@@ -5,6 +5,7 @@ import Badge from '../../components/ui/Badge'
 import Button from '../../components/ui/Button'
 import Chip from '../../components/ui/Chip'
 import SearchField from '../../components/ui/SearchField'
+import { useLanguage } from '../../context/useLanguage'
 import { useSession } from '../../context/useSession'
 import { useToast } from '../../context/useToast'
 import { aderirGrupo } from '../../data/estudante'
@@ -19,7 +20,8 @@ import './GroupsPage.css'
 
 /** Lista de grupos com pesquisa, filtros e adesão. */
 function GroupsPage() {
-  useDocumentTitle('Grupos e Comunidades')
+  const { t, tc } = useLanguage()
+  useDocumentTitle(t('adminGrupos.titulo'))
   const toast = useToast()
   const { user } = useSession()
   const { db, error } = useDb()
@@ -50,8 +52,8 @@ function GroupsPage() {
   }
 
   // Enquanto os dados não estão prontos, mostra o erro ou a mensagem de carregamento.
-  if (error) return <p className="groups__empty">Não foi possível carregar os grupos: {error}</p>
-  if (!db || !user) return <p className="groups__empty">A carregar…</p>
+  if (error) return <p className="groups__empty">{t('adminGrupos.erroCarregar', { error })}</p>
+  if (!db || !user) return <p className="groups__empty">{t('comum.aCarregar')}</p>
 
   // Grupos geridos ou pedidos pelo utilizador, incluindo pendentes e rascunhos.
   const ownGroups = staff
@@ -70,34 +72,34 @@ function GroupsPage() {
     setBusy(group.id)
     try {
       const { result } = await aderirGrupo(user.id, group.id)
-      if (result === 'membro') toast.success(`Aderiste a “${group.name}”`)
-      else toast.info(`Pedido de adesão enviado a “${group.name}”`)
+      if (result === 'membro') toast.success(t('grupos.aderiste', { name: group.name }))
+      else toast.info(t('grupos.pedidoEnviado', { name: group.name }))
     } catch (err) {
-      toast.info(err instanceof Error ? err.message : 'Não foi possível aderir ao grupo.')
+      toast.info(err instanceof Error ? err.message : t('grupos.erroAderir'))
     } finally {
       setBusy(null)
     }
   }
 
   const renderStaffAction = (group: Group) => {
-    if (group.status === 'pendente') return <Badge tone="warning">Em aprovação</Badge>
+    if (group.status === 'pendente') return <Badge tone="warning">{t('grupos.emAprovacao')}</Badge>
     if (group.status === 'rascunho') {
       return (
-        <Link to={groupHref(group) ?? ''} className="btn btn--secondary btn--sm" aria-label={`Continuar rascunho ${group.name}`}>
-          Continuar
+        <Link to={groupHref(group) ?? ''} className="btn btn--secondary btn--sm" aria-label={t('grupos.continuarDe', { name: group.name })}>
+          {t('grupos.continuar')}
         </Link>
       )
     }
     if (isOwnGroup(user, group)) {
       return (
-        <Link to={organizerGroupPath(group.id, 'gerir')} className="btn btn--primary btn--sm" aria-label={`Gerir ${group.name}`}>
-          Gerir
+        <Link to={organizerGroupPath(group.id, 'gerir')} className="btn btn--primary btn--sm" aria-label={t('grupos.gerirDe', { name: group.name })}>
+          {t('grupos.gerir')}
         </Link>
       )
     }
     return (
-      <Link to={groupHref(group) ?? ''} className="btn btn--secondary btn--sm" aria-label={`Ver grupo ${group.name}`}>
-        Ver grupo
+      <Link to={groupHref(group) ?? ''} className="btn btn--secondary btn--sm" aria-label={t('grupos.verGrupoDe', { name: group.name })}>
+        {t('grupos.verGrupo')}
       </Link>
     )
   }
@@ -106,16 +108,16 @@ function GroupsPage() {
     // Staff vê ações de gestão; estudantes veem o estado de adesão ou o botão para aderir.
     if (staff) return renderStaffAction(group)
     const membership = estadoNoGrupo(group, user.id)
-    if (membership === 'membro') return <Badge tone="success">Membro</Badge>
-    if (membership === 'pedido') return <Badge tone="warning">Pedido enviado</Badge>
+    if (membership === 'membro') return <Badge tone="success">{t('grupos.membro')}</Badge>
+    if (membership === 'pedido') return <Badge tone="warning">{t('grupos.pedidoEnviadoBadge')}</Badge>
     return (
       <Button
         size="sm"
         disabled={busy === group.id}
-        aria-label={`${group.access === 'livre' ? 'Aderir a' : 'Pedir adesão a'} ${group.name}`}
+        aria-label={t(group.access === 'livre' ? 'grupos.aderirA' : 'grupos.pedirAdesao', { name: group.name })}
         onClick={() => join(group)}
       >
-        Aderir
+        {t('grupos.aderir')}
       </Button>
     )
   }
@@ -124,14 +126,14 @@ function GroupsPage() {
     <div className="groups">
       <header className="groups__header">
         <div className="groups__heading">
-          <h1 className="groups__title">Grupos e Comunidades</h1>
+          <h1 className="groups__title">{t('adminGrupos.titulo')}</h1>
           <p className="groups__subtitle">
-            {staff ? 'Grupos de estudo, núcleos, associações e clubes' : 'Encontra grupos de estudo, núcleos, associações e clubes'}
+            {staff ? t('adminGrupos.subtitulo') : t('grupos.subtituloEstudante')}
           </p>
         </div>
         {staff && user.role === 'organizador' && (
           <Link to="/organizador/grupos/novo" className="btn btn--primary btn--md">
-            + Criar grupo de estudo
+            {t('grupos.criarEstudo')}
           </Link>
         )}
       </header>
@@ -139,12 +141,12 @@ function GroupsPage() {
       <div className="groups__filters">
         <SearchField
           className="groups__search"
-          label="Pesquisar grupos"
-          placeholder="Pesquisar grupos… ex.: cálculo"
+          label={t('adminGrupos.pesquisar')}
+          placeholder={t('grupos.pesquisarPlaceholder')}
           value={query}
           onValueChange={(value) => updateParams({ q: value })}
         />
-        <div className="groups__chips" role="group" aria-label="Filtrar por tipo de grupo">
+        <div className="groups__chips" role="group" aria-label={t('adminGrupos.filtrarTipo')}>
           {GROUP_FILTERS.map((filter) => (
             <Chip
               key={filter.value}
@@ -156,25 +158,27 @@ function GroupsPage() {
           ))}
           {staff && ownGroups.length > 0 && (
             <Chip active={mine} onClick={() => updateParams({ tipo: 'todos', meus: true })}>
-              Os meus grupos ({ownGroups.length})
+              {t('grupos.meus', { count: ownGroups.length })}
             </Chip>
           )}
         </div>
       </div>
 
       <p className="sr-only" role="status">
-        {groups.length === 1 ? '1 grupo encontrado' : `${groups.length} grupos encontrados`}
+        {tc(groups.length, 'adminGrupos.encontrados.um', 'adminGrupos.encontrados.varios')}
       </p>
 
       {groups.length === 0 ? (
         <div className="groups__empty-state">
           <p className="groups__empty">
             {query
-              ? `Nenhum grupo corresponde a “${query}”${type !== 'todos' ? ` em ${activeFilter?.label}` : ''}.`
-              : `Ainda não há ${activeFilter?.label.toLowerCase()} disponíveis.`}
+              ? type !== 'todos'
+                ? t('adminGrupos.vazioPesquisaTipo', { query, type: activeFilter?.label ?? '' })
+                : t('adminGrupos.vazioPesquisa', { query })
+              : t('grupos.vazioTipo', { type: activeFilter?.label.toLowerCase() ?? '' })}
           </p>
           <Button variant="secondary" size="sm" onClick={() => setParams({}, { replace: true })}>
-            Limpar filtros
+            {t('adminGrupos.limparFiltros')}
           </Button>
         </div>
       ) : (

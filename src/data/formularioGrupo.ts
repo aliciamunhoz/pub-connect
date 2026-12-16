@@ -1,5 +1,7 @@
 import type { AppData, Group, GroupFrequency, GroupType, GroupVisibility, StudentUser } from '../types'
 import { normalizeText } from './agenda'
+import { getCurrentLanguage, option, t } from '../i18n/translate'
+import type { Language } from '../types'
 
 /** Formulário de criação/edição de grupo do organizador. Os campos são texto, tal como vêm dos inputs. */
 export type GrupoForm = {
@@ -77,27 +79,43 @@ export const GROUP_TYPE_OPTIONS = (Object.keys(GROUP_TYPE_LABELS) as GroupType[]
 
 /** Opções de frequência dos encontros. */
 export const FREQUENCY_OPTIONS: { value: GroupFrequency; label: string }[] = [
-  { value: 'semanal', label: 'Semanal' },
-  { value: 'quinzenal', label: 'Quinzenal' },
-  { value: 'mensal', label: 'Mensal' },
+  option('semanal', 'formGrupo.semanal'),
+  option('quinzenal', 'formGrupo.quinzenal'),
+  option('mensal', 'formGrupo.mensal'),
 ]
 
-/** Dias da semana indexados como `Date.getDay()` (0 = domingo). */
-export const WEEKDAYS = ['Domingo', 'Segunda-feira', 'Terça-feira', 'Quarta-feira', 'Quinta-feira', 'Sexta-feira', 'Sábado']
+/** Dias da semana em cada idioma, indexados como `Date.getDay()` (0 = domingo). */
+const WEEKDAYS: Record<Language, string[]> = {
+  pt: ['Domingo', 'Segunda-feira', 'Terça-feira', 'Quarta-feira', 'Quinta-feira', 'Sexta-feira', 'Sábado'],
+  en: ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'],
+}
 
-/** Dias no plural, para textos como "Terças às 18:00". */
-const WEEKDAY_PLURAL = ['Domingos', 'Segundas', 'Terças', 'Quartas', 'Quintas', 'Sextas', 'Sábados']
+/** Dias no plural, para textos como "Terças às 18:00" / "Tuesdays at 18:00". */
+const WEEKDAY_PLURAL: Record<Language, string[]> = {
+  pt: ['Domingos', 'Segundas', 'Terças', 'Quartas', 'Quintas', 'Sextas', 'Sábados'],
+  en: ['Sundays', 'Mondays', 'Tuesdays', 'Wednesdays', 'Thursdays', 'Fridays', 'Saturdays'],
+}
 
-/** Opções do select de dia, começando à segunda-feira. */
-export const WEEKDAY_OPTIONS = [1, 2, 3, 4, 5, 6, 0].map((value) => ({ value: String(value), label: WEEKDAYS[value] }))
+/** Opções do select de dia, começando à segunda-feira. O rótulo é um getter para seguir o idioma atual. */
+export const WEEKDAY_OPTIONS = [1, 2, 3, 4, 5, 6, 0].map((value) => ({
+  value: String(value),
+  get label() {
+    return WEEKDAYS[getCurrentLanguage()][value]
+  },
+}))
 
 /** Opções de ano curricular. */
-export const YEAR_OPTIONS = [1, 2, 3, 4, 5].map((value) => ({ value: String(value), label: `${value}.º ano` }))
+export const YEAR_OPTIONS = [1, 2, 3, 4, 5].map((value) => ({
+  value: String(value),
+  get label() {
+    return t('comum.ano', { year: value })
+  },
+}))
 
 /** Opções de visibilidade do grupo. */
 export const VISIBILITY_OPTIONS: { value: GroupVisibility; label: string }[] = [
-  { value: 'publico', label: 'Público' },
-  { value: 'convite', label: 'Só por convite' },
+  option('publico', 'formGrupo.publico'),
+  option('convite', 'formGrupo.convite'),
 ]
 
 /** Palavras ignoradas ao gerar as iniciais do grupo. */
@@ -168,9 +186,14 @@ export function iniciaisDoGrupo(name: string): string {
 export function horarioLabel(form: Pick<GrupoForm, 'frequency' | 'weekday' | 'time'>): string | null {
   if (form.weekday === '' || !form.time) return null
   // O dia vem do select como texto ("0" a "6").
-  const day = WEEKDAY_PLURAL[Number(form.weekday)]
-  const prefix = form.frequency === 'quinzenal' ? `${day} alternadas` : form.frequency === 'mensal' ? `Uma vez por mês, às ${day.toLowerCase()}` : day
-  return `${prefix} às ${form.time}`
+  const language = getCurrentLanguage()
+  const index = Number(form.weekday)
+  const days = WEEKDAY_PLURAL[language][index]
+  // `day` (singular) serve para o inglês "Every other Tuesday".
+  const vars = { days, day: WEEKDAYS[language][index], time: form.time }
+  if (form.frequency === 'quinzenal') return t('formGrupo.horarioQuinzenal', vars)
+  if (form.frequency === 'mensal') return t('formGrupo.horarioMensal', { ...vars, days: days.toLowerCase() })
+  return t('formGrupo.horario', vars)
 }
 
 /** Outro grupo ativo que já usa a mesma sala no mesmo dia e hora. */
@@ -195,48 +218,48 @@ export function validarGrupo(db: AppData, form: GrupoForm, ignoreId?: string): E
   const errors: ErrosGrupo = {}
   const name = form.name.trim()
 
-  if (!name) errors.name = 'Erro: indica o nome do grupo'
+  if (!name) errors.name = t('formGrupo.erroNome')
   // Grupos arquivados não contam, para o nome poder ser reutilizado.
-  else if (name.length < 5) errors.name = 'Erro: o nome tem de ter pelo menos 5 caracteres'
-  else if (name.length > NAME_MAX) errors.name = `Erro: o nome não pode ter mais de ${NAME_MAX} caracteres`
+  else if (name.length < 5) errors.name = t('formGrupo.erroNomeCurto')
+  else if (name.length > NAME_MAX) errors.name = t('formGrupo.erroNomeLongo', { max: NAME_MAX })
   else if (
     db.groups.some(
       (group) => group.id !== ignoreId && group.status !== 'arquivado' && normalizeText(group.name) === normalizeText(name),
     )
   ) {
-    errors.name = 'Erro: já existe um grupo com este nome'
+    errors.name = t('formGrupo.erroNomeRepetido')
   }
 
-  if (!form.type) errors.type = 'Erro: seleciona o tipo de grupo'
-  if (!form.topic.trim()) errors.topic = 'Erro: indica a unidade curricular ou o tema'
-  if (!form.description.trim()) errors.description = 'Erro: descreve o grupo'
-  else if (form.description.trim().length < 20) errors.description = 'Erro: a descrição tem de ter pelo menos 20 caracteres'
+  if (!form.type) errors.type = t('formGrupo.erroTipo')
+  if (!form.topic.trim()) errors.topic = t('formGrupo.erroTema')
+  if (!form.description.trim()) errors.description = t('formGrupo.erroDescricao')
+  else if (form.description.trim().length < 20) errors.description = t('formGrupo.erroDescricaoCurta')
 
-  if (!form.frequency) errors.frequency = 'Erro: seleciona a frequência'
-  if (form.weekday === '') errors.weekday = 'Erro: seleciona o dia'
-  if (!form.time) errors.time = 'Erro: indica a hora'
+  if (!form.frequency) errors.frequency = t('formGrupo.erroFrequencia')
+  if (form.weekday === '') errors.weekday = t('formGrupo.erroDia')
+  if (!form.time) errors.time = t('formGrupo.erroHora')
 
   // A sala é obrigatória e não pode estar ocupada no mesmo horário.
-  if (!form.locationId) errors.locationId = 'Erro: seleciona o local'
+  if (!form.locationId) errors.locationId = t('formGrupo.erroLocal')
   else {
     const conflict = conflitoDeSala(db, form, ignoreId)
-    if (conflict) errors.locationId = `Erro: a sala já está ocupada a essa hora (${conflict.name})`
+    if (conflict) errors.locationId = t('formGrupo.erroSalaOcupada', { name: conflict.name })
   }
 
   // Encontros online exigem um link https válido.
   if (form.online) {
-    if (!form.onlineUrl.trim()) errors.onlineUrl = 'Erro: indica o link da reunião online'
-    else if (!/^https:\/\/\S+\.\S+/.test(form.onlineUrl.trim())) errors.onlineUrl = 'Erro: o link tem de começar por https://'
+    if (!form.onlineUrl.trim()) errors.onlineUrl = t('formGrupo.erroLink')
+    else if (!/^https:\/\/\S+\.\S+/.test(form.onlineUrl.trim())) errors.onlineUrl = t('formGrupo.erroLinkHttps')
   }
 
   // O limite é opcional, mas tem de caber pelo menos os convidados.
   if (form.memberLimit.trim()) {
     const limit = Number(form.memberLimit)
-    if (!Number.isInteger(limit) || limit < 2) errors.memberLimit = 'Erro: o limite tem de ser um número inteiro maior que 1'
-    else if (limit < form.invitedIds.length) errors.memberLimit = 'Erro: o limite é menor do que o número de convidados'
+    if (!Number.isInteger(limit) || limit < 2) errors.memberLimit = t('formGrupo.erroLimite')
+    else if (limit < form.invitedIds.length) errors.memberLimit = t('formGrupo.erroLimiteConvidados')
   }
 
-  if (!form.rulesAccepted) errors.rulesAccepted = 'Erro: tens de aceitar as regras de utilização'
+  if (!form.rulesAccepted) errors.rulesAccepted = t('formGrupo.erroRegras')
 
   return errors
 }
@@ -244,14 +267,14 @@ export function validarGrupo(db: AppData, form: GrupoForm, ignoreId?: string): E
 /** Lista de verificação mostrada ao lado do formulário. */
 export function checklistGrupo(errors: ErrosGrupo) {
   return [
-    { id: 'nome', label: 'Nome e tema', done: !errors.name && !errors.type && !errors.topic },
-    { id: 'descricao', label: 'Descrição', done: !errors.description },
+    { id: 'nome', label: t('formGrupo.checkNome'), done: !errors.name && !errors.type && !errors.topic },
+    { id: 'descricao', label: t('formGrupo.checkDescricao'), done: !errors.description },
     {
       id: 'horario',
-      label: 'Horário e local',
+      label: t('formGrupo.checkHorario'),
       done: !errors.frequency && !errors.weekday && !errors.time && !errors.locationId && !errors.onlineUrl,
     },
-    { id: 'regras', label: 'Regras aceites', done: !errors.rulesAccepted },
+    { id: 'regras', label: t('formGrupo.checkRegras'), done: !errors.rulesAccepted },
   ]
 }
 

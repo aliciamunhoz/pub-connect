@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom'
 import Card from '../ui/Card'
 import Chip from '../ui/Chip'
 import { membersLabel } from '../../data/grupos'
+import { groupTypeLabel } from '../../i18n/labels'
 import type { Group } from '../../types'
 import './GroupCard.css'
 
@@ -21,7 +22,7 @@ function GroupCard({ group, href, action }: GroupCardProps) {
         <span className="group-card__avatar" aria-hidden="true">
           {group.initials}
         </span>
-        <Chip tone="accent">{group.typeLabel}</Chip>
+        <Chip tone="accent">{groupTypeLabel(group)}</Chip>
       </div>
       {/* Com `href` o nome é um link para o detalhe do grupo. */}
       <h2 className="group-card__title">

@@ -3,6 +3,7 @@ import { GROUP_TYPE_LABELS, iniciaisDoGrupo, validarGrupo } from './formularioGr
 import type { GrupoForm } from './formularioGrupo'
 import { loadDb, saveDb } from './store'
 import { now, pushNotification, requireRole, uniqueId } from './utils'
+import { t } from '../i18n/translate'
 
 /** Rótulo do tipo de acesso. */
 const ACCESS_LABELS = {
@@ -67,9 +68,12 @@ function camposDoGrupo(db: AppData, form: GrupoForm) {
 function validar(db: AppData, form: GrupoForm, rascunho: boolean, ignoreId?: string) {
   const errors = validarGrupo(db, form, ignoreId)
   // Num rascunho só conta o erro de nome em falta ou repetido; o comprimento mínimo fica para a submissão.
-  const relevant = rascunho ? [errors.name].filter((message) => message && !message.includes('pelo menos')) : Object.values(errors)
+  // Compara com a mensagem traduzida, para funcionar em qualquer idioma.
+  const relevant = rascunho
+    ? [errors.name].filter((message) => message && message !== t('formGrupo.erroNomeCurto'))
+    : Object.values(errors)
   const first = relevant.find(Boolean)
-  if (first) throw new Error(first.replace(/^Erro: /, ''))
+  if (first) throw new Error(first.replace(/^(Erro|Error): /, ''))
 }
 
 /** Quando o grupo fica pendente, avisa os administradores para o aprovarem. */
@@ -120,7 +124,7 @@ export async function atualizarRascunhoGrupo(
   const db = await loadDb()
   const user = requireRole(db, userId, ['organizador', 'admin'])
   const group = rascunhoGrupoDe(db, user, groupId)
-  if (!group) throw new Error('Este rascunho já não existe ou não te pertence.')
+  if (!group) throw new Error(t('erro.rascunhoGrupo'))
   validar(db, form, rascunho, group.id)
 
   Object.assign(group, camposDoGrupo(db, form))

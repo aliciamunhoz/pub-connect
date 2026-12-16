@@ -6,14 +6,15 @@ import { isOwnGroup } from './gruposOrganizador'
 import { isOwnEvent } from './organizador'
 import { loadDb, saveDb } from './store'
 import { pushNotification, requireRole } from './utils'
+import { option, t, tc } from '../i18n/translate'
 
 /** Separadores da página de gestão de um grupo. */
 export type SeparadorNucleo = 'pedidos' | 'eventos'
 
 /** Rótulos dos separadores. */
 export const SEPARADORES_NUCLEO: { value: SeparadorNucleo; label: string }[] = [
-  { value: 'pedidos', label: 'Pedidos e Membros' },
-  { value: 'eventos', label: 'Eventos do Núcleo' },
+  option('pedidos', 'nucleo.sepPedidos'),
+  option('eventos', 'nucleo.sepEventos'),
 ]
 
 /** Valida o separador lido do URL. */
@@ -60,22 +61,22 @@ export function eventosDoNucleo(db: AppData, user: User, group: Group): Academic
 /** Há quanto tempo foi feito o pedido, ex.: "Pedido há 3 horas". */
 export function tempoDoPedido(value: string, reference = new Date()): string {
   const minutes = Math.max(0, Math.round((reference.getTime() - toTime(value)) / 60000))
-  if (minutes < 1) return 'Pedido agora'
-  if (minutes < 60) return minutes === 1 ? 'Pedido há 1 minuto' : `Pedido há ${minutes} minutos`
+  if (minutes < 1) return t('nucleo.pedidoAgora')
+  if (minutes < 60) return tc(minutes, 'nucleo.pedidoMinutos.um', 'nucleo.pedidoMinutos.varios')
   const hours = Math.floor(minutes / 60)
-  if (hours < 24) return hours === 1 ? 'Pedido há 1 hora' : `Pedido há ${hours} horas`
+  if (hours < 24) return tc(hours, 'nucleo.pedidoHoras.um', 'nucleo.pedidoHoras.varios')
   const days = Math.floor(hours / 24)
-  return days === 1 ? 'Pedido ontem' : `Pedido há ${days} dias`
+  return days === 1 ? t('nucleo.pedidoOntem') : t('nucleo.pedidoDias', { count: days })
 }
 
 /** Texto do número de membros (singular/plural). */
 export function membrosLabel(count: number): string {
-  return count === 1 ? '1 membro' : `${count} membros`
+  return tc(count, 'comum.membros.um', 'comum.membros.varios')
 }
 
 /** Texto do número de pedidos pendentes (singular/plural). */
 export function pedidosLabel(count: number): string {
-  return count === 1 ? '1 pedido pendente' : `${count} pedidos pendentes`
+  return tc(count, 'nucleo.pedidosPendentes.um', 'nucleo.pedidosPendentes.varios')
 }
 
 /** Decisão tomada sobre um pedido, guardada para a poder anular. */
@@ -90,7 +91,7 @@ export type DecisaoPedido = {
 function pedidoDoGrupo(db: AppData, managerId: string, groupId: string, studentId: string) {
   const user = requireRole(db, managerId, ['organizador', 'admin'])
   const group = grupoGerido(db, user, groupId)
-  if (!group) throw new Error('Grupo não encontrado ou sem permissão.')
+  if (!group) throw new Error(t('erro.grupoSemPermissao'))
   const request = group.joinRequests.find((item) => item.userId === studentId)
   return { group, request }
 }
@@ -104,7 +105,7 @@ export async function decidirPedido(
 ): Promise<DecisaoPedido> {
   const db = await loadDb()
   const { group, request } = pedidoDoGrupo(db, managerId, groupId, studentId)
-  if (!request || request.status !== 'pendente') throw new Error('Este pedido já foi tratado.')
+  if (!request || request.status !== 'pendente') throw new Error(t('erro.pedidoTratado'))
 
   request.status = status
   // Aceitar torna o estudante membro (sem duplicar se já estiver).
@@ -175,20 +176,20 @@ export function definicoesDoGrupo(group: Group): DefinicoesForm {
 export function validarDefinicoes(db: AppData, group: Group, form: DefinicoesForm): ErrosDefinicoes {
   const errors: ErrosDefinicoes = {}
   const name = form.name.trim()
-  if (!name) errors.name = 'Erro: indica o nome do núcleo ou comunidade'
-  else if (name.length < 5) errors.name = 'Erro: o nome tem de ter pelo menos 5 caracteres'
+  if (!name) errors.name = t('nucleo.erroNome')
+  else if (name.length < 5) errors.name = t('formGrupo.erroNomeCurto')
   else if (
     db.groups.some(
       (item) => item.id !== group.id && item.status !== 'arquivado' && normalizeText(item.name) === normalizeText(name),
     )
   ) {
-    errors.name = 'Erro: já existe um grupo com este nome'
+    errors.name = t('formGrupo.erroNomeRepetido')
   }
   if (form.description.trim().length > DESCRICAO_MAX) {
-    errors.description = `Erro: a descrição não pode ter mais de ${DESCRICAO_MAX} caracteres`
+    errors.description = t('nucleo.erroDescricaoLonga', { max: DESCRICAO_MAX })
   }
   const email = form.contactEmail.trim()
-  if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) errors.contactEmail = 'Erro: o email não é válido'
+  if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) errors.contactEmail = t('nucleo.erroEmail')
   return errors
 }
 
@@ -203,9 +204,9 @@ export async function guardarDefinicoes(managerId: string, groupId: string, form
   const db = await loadDb()
   const user = requireRole(db, managerId, ['organizador', 'admin'])
   const group = grupoGerido(db, user, groupId)
-  if (!group) throw new Error('Grupo não encontrado ou sem permissão.')
+  if (!group) throw new Error(t('erro.grupoSemPermissao'))
   const first = Object.values(validarDefinicoes(db, group, form))[0]
-  if (first) throw new Error(first.replace(/^Erro: /, ''))
+  if (first) throw new Error(first.replace(/^(Erro|Error): /, ''))
 
   if (group.name !== form.name.trim()) group.initials = iniciaisDoGrupo(form.name.trim())
   group.name = form.name.trim()
@@ -231,8 +232,8 @@ const LOGO_SIZE = 256
 /** Valida o formato e o tamanho do logótipo. */
 export function erroDoLogo(file: File): string | null {
   const byExtension = /\.(jpe?g|png)$/i.test(file.name)
-  if (!['image/jpeg', 'image/png'].includes(file.type) && !byExtension) return 'Erro: formato não suportado. Usa PNG ou JPG.'
-  if (file.size > LOGO_MAX_BYTES) return 'Erro: o logótipo tem mais de 2 MB.'
+  if (!['image/jpeg', 'image/png'].includes(file.type) && !byExtension) return t('nucleo.erroFormato')
+  if (file.size > LOGO_MAX_BYTES) return t('nucleo.erroTamanho')
   return null
 }
 
@@ -249,7 +250,7 @@ export function gerarLogo(file: File): Promise<string> {
       const context = canvas.getContext('2d')
       if (!context) {
         URL.revokeObjectURL(url)
-        reject(new Error('Erro: não foi possível ler a imagem.'))
+        reject(new Error(t('nucleo.erroLer')))
         return
       }
       context.fillStyle = '#ffffff'
@@ -270,7 +271,7 @@ export function gerarLogo(file: File): Promise<string> {
     }
     image.onerror = () => {
       URL.revokeObjectURL(url)
-      reject(new Error('Erro: não foi possível ler a imagem.'))
+      reject(new Error(t('nucleo.erroLer')))
     }
     image.src = url
   })

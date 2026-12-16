@@ -7,6 +7,7 @@ import Card from '../../components/ui/Card'
 import Chip from '../../components/ui/Chip'
 import Tabs from '../../components/ui/Tabs'
 import { EVENT_STATUS } from '../../components/ui/status'
+import { useLanguage } from '../../context/useLanguage'
 import { useSession } from '../../context/useSession'
 import { useToast } from '../../context/useToast'
 import { eventLocationName } from '../../data/agenda'
@@ -28,6 +29,7 @@ import { useDb } from '../../data/useDb'
 import { useDocumentTitle } from '../../hooks/useDocumentTitle'
 import { organizerGroupEventPath, organizerGroupPath, organizerManagePath } from '../../routeTable'
 import type { AcademicEvent, Group } from '../../types'
+import { groupTypeLabel } from '../../i18n/labels'
 import { dateParts, formatTime, joinMeta } from '../../utils/format'
 import NotFoundPage from '../NotFoundPage'
 import './ManageGroupPage.css'
@@ -59,14 +61,15 @@ function ManageGroupPage() {
   const { user: sessionUser } = useSession()
   const { db, error } = useDb()
   const toast = useToast()
+  const { t } = useLanguage()
   const [busy, setBusy] = useState<string | null>(null)
   const user = db && sessionUser ? (db.users.find((item) => item.id === sessionUser.id) ?? sessionUser) : null
   const group = db && user ? grupoGerido(db, user, groupId) : null
-  useDocumentTitle(group ? `Gerir · ${group.name}` : 'Gerir grupo')
+  useDocumentTitle(group ? t('gerirGrupo.titulo', { name: group.name }) : t('grupo.gerir'))
 
   // Enquanto os dados não estão prontos, mostra o erro ou a mensagem de carregamento.
-  if (error) return <p className="manage-group__muted">Não foi possível carregar o grupo: {error}</p>
-  if (!db || !user) return <p className="manage-group__muted">A carregar…</p>
+  if (error) return <p className="manage-group__muted">{t('grupo.erroCarregar', { error })}</p>
+  if (!db || !user) return <p className="manage-group__muted">{t('comum.aCarregar')}</p>
   if (!group) return <NotFoundPage />
 
   const pedidos = pedidosPendentes(db, group)
@@ -89,9 +92,9 @@ function ManageGroupPage() {
   const undo = async (decisao: DecisaoPedido, name: string) => {
     try {
       await desfazerPedido(user.id, decisao)
-      toast.info(`Decisão anulada. O pedido de ${name} voltou a ficar pendente.`)
+      toast.info(t('gerirGrupo.anulada', { name }))
     } catch (err) {
-      toast.info(err instanceof Error ? err.message : 'Não foi possível desfazer.')
+      toast.info(err instanceof Error ? err.message : t('gerirGrupo.erroDesfazer'))
     }
   }
 
@@ -100,13 +103,13 @@ function ManageGroupPage() {
     try {
       const decisao = await decidirPedido(user.id, group.id, studentId, status)
       // Toast com "Desfazer" durante alguns segundos.
-      toast.show(status === 'aceite' ? `Pedido de ${name} aceite` : `Pedido de ${name} recusado`, {
+      toast.show(status === 'aceite' ? t('gerirGrupo.aceite', { name }) : t('gerirGrupo.recusado', { name }), {
         tone: status === 'aceite' ? 'success' : 'info',
         duration: 6000,
-        action: { label: 'Desfazer', onClick: () => undo(decisao, name) },
+        action: { label: t('gerirGrupo.desfazer'), onClick: () => undo(decisao, name) },
       })
     } catch (err) {
-      toast.info(err instanceof Error ? err.message : 'Não foi possível tratar o pedido.')
+      toast.info(err instanceof Error ? err.message : t('gerirGrupo.erroTratar'))
     } finally {
       setBusy(null)
     }
@@ -115,7 +118,7 @@ function ManageGroupPage() {
   return (
     <div className="manage-group">
       <Link to="/organizador/grupos" className="manage-group__back">
-        ← Voltar a Grupos e Comunidades
+        {t('gerirGrupo.voltar')}
       </Link>
 
       <Card className="manage-group__hero">
@@ -124,7 +127,7 @@ function ManageGroupPage() {
           <div className="manage-group__heading">
             <div className="manage-group__title-row">
               <h1 className="manage-group__title">{group.name}</h1>
-              <Chip tone="accent">{group.typeLabel}</Chip>
+              <Chip tone="accent">{groupTypeLabel(group)}</Chip>
             </div>
             {group.description && <p className="manage-group__description">{group.description}</p>}
             <p className="manage-group__stats">
@@ -140,20 +143,21 @@ function ManageGroupPage() {
         </div>
         <div className="manage-group__actions">
           <Link to={organizerGroupPath(group.id, 'editar')} className="btn btn--secondary btn--md">
-            Editar grupo
+            {t('gerirGrupo.editar')}
           </Link>
           <Link to={`/organizador/grupos/${encodeURIComponent(group.id)}/eventos/novo`} className="btn btn--primary btn--md">
-            + Novo evento
+            {t('gerirGrupo.novoEvento')}
           </Link>
         </div>
       </Card>
 
       <Tabs
-        label="Gestão do grupo"
+        label={t('gerirGrupo.gestao')}
         value={tab}
         onChange={changeTab}
         items={SEPARADORES_NUCLEO.map((item) => ({
-          ...item,
+          value: item.value,
+          label: item.label,
           count: item.value === 'pedidos' ? pedidos.length : undefined,
         }))}
       >
@@ -162,14 +166,14 @@ function ManageGroupPage() {
             <Card as="section" aria-labelledby="nucleo-pedidos">
               <div className="manage-group__section-head">
                 <h2 id="nucleo-pedidos" className="manage-group__section-title">
-                  Pedidos de Adesão Pendentes
+                  {t('gerirGrupo.pedidosTitulo')}
                 </h2>
                 <p className="manage-group__muted">
-                  Aprova ou recusa novos estudantes que pediram para integrar o núcleo.
+                  {t('gerirGrupo.pedidosTexto')}
                 </p>
               </div>
               {pedidos.length === 0 ? (
-                <p className="manage-group__empty">Não há pedidos de adesão pendentes.</p>
+                <p className="manage-group__empty">{t('gerirGrupo.semPedidos')}</p>
               ) : (
                 <ul className="manage-group__list">
                   {pedidos.map(({ request, user: student }) => (
@@ -180,7 +184,7 @@ function ManageGroupPage() {
                       <div className="manage-group__person">
                         <span className="manage-group__person-name">{student.name}</span>
                         <span className="manage-group__person-meta">
-                          {joinMeta(`${student.year}.º Ano`, student.course, tempoDoPedido(request.requestedAt))}
+                          {joinMeta(t('gerirGrupo.ano', { year: student.year }), student.course, tempoDoPedido(request.requestedAt))}
                         </span>
                       </div>
                       <div className="manage-group__row-actions">
@@ -188,18 +192,18 @@ function ManageGroupPage() {
                           variant="secondary"
                           size="sm"
                           disabled={busy === student.id}
-                          aria-label={`Recusar pedido de ${student.name}`}
+                          aria-label={t('gerirGrupo.recusarDe', { name: student.name })}
                           onClick={() => decide(student.id, student.name, 'recusado')}
                         >
-                          Recusar
+                          {t('gerirGrupo.recusar')}
                         </Button>
                         <Button
                           size="sm"
                           disabled={busy === student.id}
-                          aria-label={`Aceitar pedido de ${student.name}`}
+                          aria-label={t('gerirGrupo.aceitarDe', { name: student.name })}
                           onClick={() => decide(student.id, student.name, 'aceite')}
                         >
-                          Aceitar
+                          {t('gerirGrupo.aceitar')}
                         </Button>
                       </div>
                     </li>
@@ -211,13 +215,15 @@ function ManageGroupPage() {
             <Card as="section" aria-labelledby="nucleo-membros">
               <div className="manage-group__section-head">
                 <h2 id="nucleo-membros" className="manage-group__section-title">
-                  Membros ({group.membersCount})
+                  {t('grupo.membros', { count: group.membersCount })}
                 </h2>
-                <p className="manage-group__muted">Estudantes que já fazem parte do grupo.</p>
+                <p className="manage-group__muted">{t('gerirGrupo.membrosTexto')}</p>
               </div>
               {membros.length === 0 ? (
                 <p className="manage-group__empty">
-                  {group.membersCount === 0 ? 'O grupo ainda não tem membros.' : `${membrosLabel(group.membersCount)} registados antes da plataforma.`}
+                  {group.membersCount === 0
+                    ? t('gerirGrupo.semMembros')
+                    : t('gerirGrupo.registadosAntes', { members: membrosLabel(group.membersCount) })}
                 </p>
               ) : (
                 <ul className="manage-group__list">
@@ -229,13 +235,13 @@ function ManageGroupPage() {
                       <div className="manage-group__person">
                         <span className="manage-group__person-name">{student.name}</span>
                         <span className="manage-group__person-meta">
-                          {joinMeta(`${student.year}.º Ano`, student.course)}
+                          {joinMeta(t('gerirGrupo.ano', { year: student.year }), student.course)}
                         </span>
                       </div>
                     </li>
                   ))}
                   {others > 0 && (
-                    <li className="manage-group__more">e mais {membrosLabel(others)} registados antes da plataforma</li>
+                    <li className="manage-group__more">{t('gerirGrupo.eMaisAntes', { members: membrosLabel(others) })}</li>
                   )}
                 </ul>
               )}
@@ -245,14 +251,14 @@ function ManageGroupPage() {
           <Card as="section" aria-labelledby="nucleo-eventos">
             <div className="manage-group__section-head">
               <h2 id="nucleo-eventos" className="manage-group__section-title">
-                Eventos Organizados pelo Núcleo
+                {t('gerirGrupo.eventosTitulo')}
               </h2>
               <p className="manage-group__muted">
-                Consulta e gere os eventos publicados ou em rascunho associados a este grupo.
+                {t('gerirGrupo.eventosTexto')}
               </p>
             </div>
             {eventos.length === 0 ? (
-              <p className="manage-group__empty">Ainda não há eventos associados a este grupo.</p>
+              <p className="manage-group__empty">{t('gerirGrupo.semEventos')}</p>
             ) : (
               <ul className="manage-group__list">
                 {eventos.map((event) => {
@@ -269,7 +275,7 @@ function ManageGroupPage() {
                             dateParts(event.date).label,
                             formatTime(event.date),
                             eventLocationName(db, event),
-                            event.status !== 'rascunho' && event.registered !== null ? `${event.registered} inscritos` : null,
+                            event.status !== 'rascunho' && event.registered !== null ? t('gerirGrupo.inscritos', { count: event.registered }) : null,
                           )}
                         </span>
                       </div>
@@ -278,17 +284,17 @@ function ManageGroupPage() {
                           <Link
                             to={organizerGroupEventPath(group.id, event.id)}
                             className="btn btn--secondary btn--sm"
-                            aria-label={`Ver inscritos de ${event.title}`}
+                            aria-label={t('gerirGrupo.verInscritosDe', { title: event.title })}
                           >
-                            Ver inscritos
+                            {t('gerirGrupo.verInscritos')}
                           </Link>
                         )}
                         <Link
                           to={editEventPath(event)}
                           className="btn btn--primary btn--sm"
-                          aria-label={`Editar ${event.title}`}
+                          aria-label={t('adminEventos.editarDe', { title: event.title })}
                         >
-                          Editar
+                          {t('adminEventos.editar')}
                         </Link>
                       </div>
                     </li>

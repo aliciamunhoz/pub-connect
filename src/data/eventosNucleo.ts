@@ -6,6 +6,8 @@ import { grupoGerido } from './nucleo'
 import { criarEvento, isOwnEvent } from './organizador'
 import { loadDb, saveDb } from './store'
 import { pushNotification, requireRole } from './utils'
+import { option, t } from '../i18n/translate'
+import type { MessageKey } from '../i18n/translate'
 
 /** Estados de evento que ocupam o local (contam para conflitos de reserva). */
 const BOOKING_STATUS: EventStatus[] = ['publicado', 'pendente']
@@ -82,29 +84,29 @@ export function validarEventoNucleo(db: AppData, form: EventoNucleoForm, referen
   const today = hojeLocal(reference)
   const title = form.title.trim()
 
-  if (!title) errors.title = 'Erro: indica o título do evento'
-  else if (title.length < 3) errors.title = 'Erro: o título tem de ter pelo menos 3 caracteres'
+  if (!title) errors.title = t('formEventoAdmin.erroTitulo')
+  else if (title.length < 3) errors.title = t('formEventoAdmin.erroTituloCurto')
 
-  if (!form.date) errors.date = 'Erro: indica a data do evento'
-  else if (form.date < today.date) errors.date = 'Erro: a data não pode ser anterior a hoje'
+  if (!form.date) errors.date = t('formEventoAdmin.erroData')
+  else if (form.date < today.date) errors.date = t('formEventoAdmin.erroDataPassada')
 
-  if (!form.start) errors.start = 'Erro: indica a hora de início'
-  else if (form.date === today.date && form.start < today.time) errors.start = 'Erro: a hora de início já passou'
+  if (!form.start) errors.start = t('formEventoAdmin.erroInicio')
+  else if (form.date === today.date && form.start < today.time) errors.start = t('formEventoAdmin.erroInicioPassou')
 
   if (!form.capacity.trim()) {
-    if (form.publicar) errors.capacity = 'Erro: indica a lotação para publicar o evento'
+    if (form.publicar) errors.capacity = t('eventoNucleo.erroLotacaoPublicar')
   } else {
     const capacity = Number(form.capacity)
-    if (!Number.isInteger(capacity) || capacity <= 0) errors.capacity = 'Erro: a lotação tem de ser um número inteiro positivo'
+    if (!Number.isInteger(capacity) || capacity <= 0) errors.capacity = t('eventoNucleo.erroLotacaoInteiro')
   }
 
-  if (!form.locationId) errors.locationId = 'Erro: seleciona a localização'
+  if (!form.locationId) errors.locationId = t('eventoNucleo.erroLocalizacao')
   else {
     const conflict = conflitoNoDia(db, form.locationId, form.date)
-    if (conflict) errors.locationId = `Erro: a sala já está reservada nesse dia (${conflict.title})`
+    if (conflict) errors.locationId = t('eventoNucleo.erroSalaReservada', { title: conflict.title })
   }
 
-  if (!form.description.trim()) errors.description = 'Erro: descreve o evento e o programa'
+  if (!form.description.trim()) errors.description = t('eventoNucleo.erroDescricao')
 
   return errors
 }
@@ -114,7 +116,7 @@ export async function criarEventoDoNucleo(userId: string, groupId: string, form:
   const db = await loadDb()
   const user = requireRole(db, userId, ['organizador', 'admin'])
   const group = grupoGerido(db, user, groupId)
-  if (!group) throw new Error('Grupo não encontrado ou sem permissão.')
+  if (!group) throw new Error(t('erro.grupoSemPermissao'))
 
   const capacity = form.capacity.trim() ? Number(form.capacity) : null
   const event = await criarEvento(userId, {
@@ -207,30 +209,30 @@ export function validarEdicao(db: AppData, event: AcademicEvent, form: EdicaoFor
   const occupied = contagemDoEvento(db, event.id)
   const taken = occupied.confirmados + occupied.pendentes
 
-  if (!form.title.trim()) errors.title = 'Erro: indica o título do evento'
-  else if (form.title.trim().length < 3) errors.title = 'Erro: o título tem de ter pelo menos 3 caracteres'
+  if (!form.title.trim()) errors.title = t('formEventoAdmin.erroTitulo')
+  else if (form.title.trim().length < 3) errors.title = t('formEventoAdmin.erroTituloCurto')
 
-  if (!form.date) errors.date = 'Erro: indica a data do evento'
-  else if (form.date !== before.date && form.date < today.date) errors.date = 'Erro: a data não pode ser anterior a hoje'
+  if (!form.date) errors.date = t('formEventoAdmin.erroData')
+  else if (form.date !== before.date && form.date < today.date) errors.date = t('formEventoAdmin.erroDataPassada')
 
-  if (!form.start) errors.start = 'Erro: indica a hora de início'
-  if (form.end && form.start && form.end <= form.start) errors.end = 'Erro: o fim tem de ser depois do início'
+  if (!form.start) errors.start = t('formEventoAdmin.erroInicio')
+  if (form.end && form.start && form.end <= form.start) errors.end = t('formEventoAdmin.erroFim')
 
   if (form.status === 'concluido' && `${form.date}T${form.start}` > `${today.date}T${today.time}`) {
-    errors.status = 'Erro: só podes marcar como concluído depois de o evento acontecer'
+    errors.status = t('eventoNucleo.erroConcluido')
   }
 
-  if (!form.capacity.trim()) errors.capacity = 'Erro: indica a lotação'
+  if (!form.capacity.trim()) errors.capacity = t('eventoNucleo.erroLotacao')
   else {
     const capacity = Number(form.capacity)
-    if (!Number.isInteger(capacity) || capacity <= 0) errors.capacity = 'Erro: a lotação tem de ser um número inteiro positivo'
-    else if (capacity < taken) errors.capacity = `Erro: já há ${taken} inscritos; a lotação não pode ser menor`
+    if (!Number.isInteger(capacity) || capacity <= 0) errors.capacity = t('eventoNucleo.erroLotacaoInteiro')
+    else if (capacity < taken) errors.capacity = t('eventoNucleo.erroLotacaoMenor', { count: taken })
   }
 
-  if (!form.locationId) errors.locationId = 'Erro: seleciona a sala'
+  if (!form.locationId) errors.locationId = t('eventoNucleo.erroSala')
   else if (form.locationId !== before.locationId || form.date !== before.date) {
     const conflict = conflitoNoDia(db, form.locationId, form.date, event.id)
-    if (conflict) errors.locationId = `Erro: a sala já está reservada nesse dia (${conflict.title})`
+    if (conflict) errors.locationId = t('eventoNucleo.erroSalaReservada', { title: conflict.title })
   }
 
   return errors
@@ -240,7 +242,7 @@ export function validarEdicao(db: AppData, event: AcademicEvent, form: EdicaoFor
 function eventoGerivel(db: AppData, userId: string, eventId: string) {
   const user = requireRole(db, userId, ['organizador', 'admin'])
   const event = db.events.find((item) => item.id === eventId)
-  if (!event || !isOwnEvent(user, event)) throw new Error('Só podes gerir os teus eventos.')
+  if (!event || !isOwnEvent(user, event)) throw new Error(t('erro.soOsTeusEventos'))
   return event
 }
 
@@ -264,9 +266,9 @@ export async function editarEvento(
 ): Promise<{ event: AcademicEvent; alerted: number }> {
   const db = await loadDb()
   const event = eventoGerivel(db, userId, eventId)
-  if (['rascunho', 'cancelado'].includes(event.status)) throw new Error('Este evento não pode ser editado aqui.')
+  if (['rascunho', 'cancelado'].includes(event.status)) throw new Error(t('erro.eventoNaoEditavelAqui'))
   const first = Object.values(validarEdicao(db, event, form))[0]
-  if (first) throw new Error(first.replace(/^Erro: /, ''))
+  if (first) throw new Error(first.replace(/^(Erro|Error): /, ''))
 
   // Calculado antes de alterar o evento, para comparar com os valores antigos.
   const logistic = mudancasLogisticas(event, form)
@@ -312,9 +314,9 @@ export async function cancelarEvento(
 ): Promise<number> {
   const db = await loadDb()
   const event = eventoGerivel(db, userId, eventId)
-  if (event.status === 'cancelado') throw new Error('Este evento já foi cancelado.')
-  if (event.status === 'concluido') throw new Error('Não podes cancelar um evento concluído.')
-  if (!motivo.trim()) throw new Error('Indica o motivo do cancelamento.')
+  if (event.status === 'cancelado') throw new Error(t('erro.eventoJaCancelado'))
+  if (event.status === 'concluido') throw new Error(t('erro.cancelarConcluido'))
+  if (!motivo.trim()) throw new Error(t('erro.motivoCancelamento'))
 
   event.status = 'cancelado'
   const recipients = options.notificar ? destinatarios(db, event.id) : []
@@ -334,10 +336,10 @@ export type FiltroInscritos = 'todos' | 'confirmados' | 'check-in' | 'lista-espe
 
 /** Rótulos dos filtros da lista de inscritos. */
 export const FILTROS_INSCRITOS: { value: FiltroInscritos; label: string }[] = [
-  { value: 'todos', label: 'Todos' },
-  { value: 'confirmados', label: 'Confirmados' },
-  { value: 'check-in', label: 'Check-in feito' },
-  { value: 'lista-espera', label: 'Lista de espera' },
+  option('todos', 'inscritos.todos'),
+  option('confirmados', 'inscritos.confirmados'),
+  option('check-in', 'inscritos.checkin'),
+  option('lista-espera', 'inscritos.espera'),
 ]
 
 /** Valida o filtro lido do URL. */
@@ -401,9 +403,9 @@ export function contarFiltros(rows: Inscrito[]): Record<FiltroInscritos, number>
 export async function removerInscricao(userId: string, registrationId: string): Promise<Registration> {
   const db = await loadDb()
   const registration = db.registrations.find((item) => item.id === registrationId)
-  if (!registration || !ACTIVE.includes(registration.status)) throw new Error('Esta inscrição já não está ativa.')
+  if (!registration || !ACTIVE.includes(registration.status)) throw new Error(t('erro.inscricaoInativa'))
   const event = eventoGerivel(db, userId, registration.eventId)
-  if (registration.certificate?.status === 'valido') throw new Error('Não podes remover quem já tem certificado emitido.')
+  if (registration.certificate?.status === 'valido') throw new Error(t('erro.temCertificado'))
 
   // Liberta o lugar no contador certo.
   if (registration.status === 'lista-espera') event.waitlist = Math.max(0, event.waitlist - 1)
@@ -426,13 +428,13 @@ export async function removerInscricao(userId: string, registrationId: string): 
 export async function promoverInscricao(userId: string, registrationId: string): Promise<Registration> {
   const db = await loadDb()
   const registration = db.registrations.find((item) => item.id === registrationId)
-  if (!registration || registration.status !== 'lista-espera') throw new Error('Esta inscrição já não está em lista de espera.')
+  if (!registration || registration.status !== 'lista-espera') throw new Error(t('erro.naoEstaEmEspera'))
   const event = eventoGerivel(db, userId, registration.eventId)
   // Conta as vagas ocupadas a partir das inscrições, para não depender de contadores desatualizados.
   const taken = db.registrations.filter(
     (item) => item.eventId === event.id && (item.status === 'confirmada' || item.status === 'pendente'),
   ).length
-  if (event.capacity !== null && taken >= event.capacity) throw new Error('Não há vagas livres. Aumenta a lotação primeiro.')
+  if (event.capacity !== null && taken >= event.capacity) throw new Error(t('erro.semVagas'))
 
   registration.status = 'confirmada'
   event.waitlist = Math.max(0, event.waitlist - 1)
@@ -446,25 +448,26 @@ export async function promoverInscricao(userId: string, registrationId: string):
 }
 
 /** Texto do estado em cada linha do CSV. */
-const ESTADO_CSV: Record<Inscrito['estado'], string> = {
-  confirmado: 'Confirmado',
-  'check-in': 'Check-in feito',
-  'lista-espera': 'Lista de espera',
-  pendente: 'Por validar',
+const ESTADO_CSV: Record<Inscrito['estado'], MessageKey> = {
+  confirmado: 'inscritos.confirmado',
+  'check-in': 'inscritos.checkin',
+  'lista-espera': 'inscritos.espera',
+  pendente: 'inscritos.porValidar',
 }
 
 /** CSV da lista de inscritos (separado por `;`). */
 export function inscritosCsv(rows: Inscrito[]): string {
   const escape = (value: string) => (/[";\n]/.test(value) ? `"${value.replace(/"/g, '""')}"` : value)
-  const header = ['Nome', 'Email', 'Curso', 'Ano', 'Inscrição', 'Estado']
+  // Cabeçalho no idioma atual, já separado por `;`.
+  const header = t('inscritos.csvCabecalho').split(';')
   const lines = rows.map((row) =>
     [
       row.user.name,
       row.user.email,
       row.user.course,
-      `${row.user.year}.º ano`,
+      t('comum.ano', { year: row.user.year }),
       `${formatDate(row.registration.registeredAt)} ${formatTime(row.registration.registeredAt)}`,
-      ESTADO_CSV[row.estado],
+      t(ESTADO_CSV[row.estado]),
     ]
       .map(escape)
       .join(';'),
