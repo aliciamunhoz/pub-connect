@@ -8,6 +8,7 @@ import Radio from '../../components/ui/Radio'
 import Select from '../../components/ui/Select'
 import Textarea from '../../components/ui/Textarea'
 import Toggle from '../../components/ui/Toggle'
+import { useLanguage } from '../../context/useLanguage'
 import { useSession } from '../../context/useSession'
 import { useSavedSummary } from '../../context/useSavedSummary'
 import { useToast } from '../../context/useToast'
@@ -26,6 +27,7 @@ import {
 import type { CampoDefinicoes, DefinicoesForm } from '../../data/nucleo'
 import { useDb } from '../../data/useDb'
 import { useDocumentTitle } from '../../hooks/useDocumentTitle'
+import type { MessageKey } from '../../i18n/translate'
 import { organizerGroupPath } from '../../routeTable'
 import type { AppData, Group, GroupAccess, User } from '../../types'
 import NotFoundPage from '../NotFoundPage'
@@ -38,18 +40,10 @@ type SettingsProps = {
   group: Group
 }
 
-/** Opções de acesso ao grupo com explicação. */
-const ACCESS_OPTIONS: { value: GroupAccess; title: string; description: string }[] = [
-  {
-    value: 'pedido',
-    title: 'Aprovação manual pelo organizador',
-    description: 'Os novos pedidos ficam pendentes até a direção do núcleo os validar.',
-  },
-  {
-    value: 'livre',
-    title: 'Entrada livre (estudantes UPB)',
-    description: 'Qualquer estudante autenticado com email @upb.pt entra diretamente.',
-  },
+/** Opções de acesso ao grupo com explicação (chaves de tradução, lidas no componente). */
+const ACCESS_OPTIONS: { value: GroupAccess; title: MessageKey; description: MessageKey }[] = [
+  { value: 'pedido', title: 'definicoes.pedidoTitulo', description: 'definicoes.pedidoTexto' },
+  { value: 'livre', title: 'definicoes.livreTitulo', description: 'definicoes.livreTexto' },
 ]
 
 /** Id do input de cada campo, usado para focar o primeiro erro. */
@@ -58,6 +52,9 @@ const fieldId = (field: CampoDefinicoes) => `definicoes-${field}`
 /** Definições do grupo: nome, descrição, contacto, logótipo e acesso. */
 function GroupSettings({ db, user, group }: SettingsProps) {
   const toast = useToast()
+  const { t } = useLanguage()
+  // Categorias no idioma atual (o valor guardado continua a ser o código do tipo).
+  const typeOptions = GROUP_TYPE_OPTIONS.map((item) => ({ value: item.value, label: t(`tipoGrupo.${item.value}`) }))
   const confirmation = useSavedSummary()
   const fileRef = useRef<HTMLInputElement>(null)
   const logoHintId = useId()
@@ -96,7 +93,7 @@ function GroupSettings({ db, user, group }: SettingsProps) {
       update('logo', await gerarLogo(file))
       setLogoError(null)
     } catch (err) {
-      setLogoError(err instanceof Error ? err.message : 'Erro: não foi possível ler a imagem.')
+      setLogoError(err instanceof Error ? err.message : t('nucleo.erroLer'))
     }
   }
 
@@ -106,12 +103,12 @@ function GroupSettings({ db, user, group }: SettingsProps) {
     const first = (Object.keys(errors) as CampoDefinicoes[]).find((field) => errors[field])
     if (first) {
       document.getElementById(fieldId(first))?.focus()
-      toast.info('Corrige os campos assinalados antes de guardar.')
+      toast.info(t('formEventoAdmin.corrigeGuardar'))
       return
     }
     // Nada mudou: não grava.
     if (!dirty) {
-      toast.info('Não há alterações para guardar.')
+      toast.info(t('definicoes.semAlteracoes'))
       return
     }
     setBusy(true)
@@ -123,14 +120,14 @@ function GroupSettings({ db, user, group }: SettingsProps) {
       setSaved(next)
       setTried(false)
       confirmation.show({
-        title: 'Alterações guardadas',
+        title: t('formEventoAdmin.alteracoesGuardadas'),
         description: updated.name,
         before: resumoGrupo(db, group),
         summary: resumoGrupo(db, updated),
-        closeLabel: 'Continuar a editar',
+        closeLabel: t('formEventoAdmin.continuarEditar'),
       })
     } catch (err) {
-      toast.info(err instanceof Error ? err.message : 'Não foi possível guardar as definições.')
+      toast.info(err instanceof Error ? err.message : t('definicoes.erroGuardar'))
     } finally {
       setBusy(false)
     }
@@ -142,25 +139,25 @@ function GroupSettings({ db, user, group }: SettingsProps) {
   return (
     <div className="group-settings">
       <Link to={back} className="group-settings__back">
-        ← Voltar a {saved.name}
+        {t('definicoes.voltar', { name: saved.name })}
       </Link>
 
       <header className="group-settings__header">
-        <h1 className="group-settings__title">Editar grupo e definições do núcleo</h1>
+        <h1 className="group-settings__title">{t('definicoes.titulo')}</h1>
         <p className="group-settings__muted">
-          Gere num único painel a identidade pública, os contactos e as regras de admissão.
+          {t('definicoes.subtitulo')}
         </p>
       </header>
 
       <form className="group-settings__form" noValidate onSubmit={submit}>
         <Card as="section" aria-labelledby="definicoes-identidade" className="group-settings__card">
           <h2 id="definicoes-identidade" className="group-settings__card-title">
-            1. Identidade e informação pública
+            {t('definicoes.identidade')}
           </h2>
 
           <div className="group-settings__logo">
             {form.logo ? (
-              <img className="group-settings__logo-image" src={form.logo} alt={`Logótipo de ${form.name}`} />
+              <img className="group-settings__logo-image" src={form.logo} alt={t('definicoes.logotipoDe', { name: form.name })} />
             ) : (
               <span className="group-settings__logo-image" aria-hidden="true">
                 {initials}
@@ -175,16 +172,16 @@ function GroupSettings({ db, user, group }: SettingsProps) {
                   aria-describedby={logoHintId}
                   onClick={() => fileRef.current?.click()}
                 >
-                  Alterar logótipo
+                  {t('definicoes.alterarLogo')}
                 </Button>
                 {form.logo && (
                   <button type="button" className="group-settings__link" onClick={() => update('logo', null)}>
-                    Remover
+                    {t('definicoes.remover')}
                   </button>
                 )}
               </div>
               <span id={logoHintId} className="group-settings__hint">
-                PNG ou JPG quadrado · até 2 MB
+                {t('definicoes.logoDica')}
               </span>
               {logoError && (
                 <span className="field__error" role="alert">
@@ -206,7 +203,7 @@ function GroupSettings({ db, user, group }: SettingsProps) {
           <div className="group-settings__row">
             <Input
               id={fieldId('name')}
-              label="Nome do núcleo / comunidade"
+              label={t('definicoes.nome')}
               required
               maxLength={60}
               value={form.name}
@@ -214,8 +211,8 @@ function GroupSettings({ db, user, group }: SettingsProps) {
               onChange={(event) => update('name', event.target.value)}
             />
             <Select
-              label="Categoria"
-              options={GROUP_TYPE_OPTIONS}
+              label={t('definicoes.categoria')}
+              options={typeOptions}
               value={form.type}
               onChange={(event) => update('type', event.target.value as DefinicoesForm['type'])}
             />
@@ -223,18 +220,18 @@ function GroupSettings({ db, user, group }: SettingsProps) {
 
           <Textarea
             id={fieldId('description')}
-            label="Descrição curta"
+            label={t('definicoes.descricao')}
             rows={3}
             value={form.description}
             error={shown('description')}
-            hint={`${form.description.length}/${DESCRICAO_MAX} caracteres`}
+            hint={t('envio.caracteres', { count: form.description.length, max: DESCRICAO_MAX })}
             onChange={(event) => update('description', event.target.value)}
           />
 
           <div className="group-settings__row">
             <Input
               id={fieldId('contactEmail')}
-              label="Email de contacto"
+              label={t('definicoes.email')}
               type="email"
               inputMode="email"
               autoComplete="off"
@@ -244,8 +241,8 @@ function GroupSettings({ db, user, group }: SettingsProps) {
               onChange={(event) => update('contactEmail', event.target.value)}
             />
             <Select
-              label="Sede"
-              placeholder="Sem sede"
+              label={t('definicoes.sede')}
+              placeholder={t('definicoes.semSede')}
               options={headquartersOptions}
               value={form.headquartersId}
               onChange={(event) => update('headquartersId', event.target.value)}
@@ -255,11 +252,11 @@ function GroupSettings({ db, user, group }: SettingsProps) {
 
         <Card as="section" aria-labelledby="definicoes-privacidade" className="group-settings__card">
           <h2 id="definicoes-privacidade" className="group-settings__card-title">
-            2. Privacidade e admissão de membros
+            {t('definicoes.privacidade')}
           </h2>
 
           <fieldset className="group-settings__options">
-            <legend className="sr-only">Admissão de membros</legend>
+            <legend className="sr-only">{t('definicoes.admissao')}</legend>
             {ACCESS_OPTIONS.map((option) => (
               <Radio
                 key={option.value}
@@ -272,8 +269,8 @@ function GroupSettings({ db, user, group }: SettingsProps) {
                 onChange={() => update('access', option.value)}
                 label={
                   <span className="group-settings__option-text">
-                    <span className="group-settings__option-title">{option.title}</span>
-                    <span className="group-settings__option-description">{option.description}</span>
+                    <span className="group-settings__option-title">{t(option.title)}</span>
+                    <span className="group-settings__option-description">{t(option.description)}</span>
                   </span>
                 }
               />
@@ -283,14 +280,14 @@ function GroupSettings({ db, user, group }: SettingsProps) {
           <div className="group-settings__visibility">
             <div className="group-settings__visibility-text">
               <span className="group-settings__option-title" id={`${visibilityId}-title`}>
-                Visibilidade pública no diretório do campus
+                {t('definicoes.visibilidade')}
               </span>
               <span className="group-settings__option-description" id={`${visibilityId}-description`}>
-                Permite que estudantes não-membros consultem o núcleo e os eventos públicos.
+                {t('definicoes.visibilidadeTexto')}
               </span>
             </div>
             <Toggle
-              label={form.visibility === 'publico' ? 'Visível' : 'Oculto'}
+              label={form.visibility === 'publico' ? t('definicoes.visivel') : t('definicoes.oculto')}
               checked={form.visibility === 'publico'}
               aria-labelledby={`${visibilityId}-title`}
               aria-describedby={`${visibilityId}-description`}
@@ -301,10 +298,10 @@ function GroupSettings({ db, user, group }: SettingsProps) {
 
         <div className="group-settings__actions">
           <Link to={back} className="btn btn--secondary btn--md">
-            Cancelar
+            {t('envio.cancelar')}
           </Link>
           <Button type="submit" disabled={busy}>
-            Guardar alterações
+            {t('formEventoAdmin.guardarAlteracoes')}
           </Button>
         </div>
       </form>
@@ -319,11 +316,12 @@ function EditGroupPage() {
   const { db, error } = useDb()
   const user = db && sessionUser ? (db.users.find((item) => item.id === sessionUser.id) ?? sessionUser) : null
   const group = db && user ? grupoGerido(db, user, groupId) : null
-  useDocumentTitle(group ? `Editar · ${group.name}` : 'Editar grupo e definições')
+  const { t } = useLanguage()
+  useDocumentTitle(group ? t('adminGrupos.editarTitulo', { name: group.name }) : t('definicoes.tituloPagina'))
 
   // Enquanto os dados não estão prontos, mostra o erro ou a mensagem de carregamento.
-  if (error) return <p className="group-settings__muted">Não foi possível carregar o grupo: {error}</p>
-  if (!db || !user) return <p className="group-settings__muted">A carregar…</p>
+  if (error) return <p className="group-settings__muted">{t('grupo.erroCarregar', { error })}</p>
+  if (!db || !user) return <p className="group-settings__muted">{t('comum.aCarregar')}</p>
   if (!group) return <NotFoundPage />
 
   return <GroupSettings key={group.id} db={db} user={user} group={group} />

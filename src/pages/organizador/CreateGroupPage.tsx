@@ -13,6 +13,7 @@ import SegmentedControl from '../../components/ui/SegmentedControl'
 import Select from '../../components/ui/Select'
 import Textarea from '../../components/ui/Textarea'
 import Toggle from '../../components/ui/Toggle'
+import { useLanguage } from '../../context/useLanguage'
 import { useSession } from '../../context/useSession'
 import { useSavedSummary } from '../../context/useSavedSummary'
 import { useToast } from '../../context/useToast'
@@ -20,7 +21,6 @@ import {
   CAMPOS_GRUPO,
   CAMPOS_RASCUNHO_GRUPO,
   FREQUENCY_OPTIONS,
-  GROUP_TYPE_LABELS,
   GROUP_TYPE_OPTIONS,
   NAME_MAX,
   VISIBILITY_OPTIONS,
@@ -41,6 +41,7 @@ import { resumoGrupo } from '../../data/resumos'
 import { useDb } from '../../data/useDb'
 import { useDocumentTitle } from '../../hooks/useDocumentTitle'
 import type { AppData, Group, User } from '../../types'
+import { t, tc } from '../../i18n/translate'
 import { joinMeta } from '../../utils/format'
 import '../../components/groups/GroupCard.css'
 import NotFoundPage from '../NotFoundPage'
@@ -75,27 +76,27 @@ function focusFirst(errors: ErrosGrupo, fields: CampoGrupo[]) {
 function membersPreview(count: number, limit: string) {
   const max = Number(limit)
   // Com limite válido mostra "N de M membros".
-  if (limit.trim() && Number.isInteger(max) && max > 0) return `${count} de ${max} membros`
-  return count === 1 ? '1 membro' : `${count} membros`
+  if (limit.trim() && Number.isInteger(max) && max > 0) return t('criarGrupo.membrosDe', { count, max })
+  return tc(count, 'comum.membros.um', 'comum.membros.varios')
 }
 
 /** Pré-visualização do cartão do grupo. */
 function GroupPreview({ db, form }: { db: AppData; form: GrupoForm }) {
   const name = form.name.trim()
   const location = db.locations.find((item) => item.id === form.locationId)
-  const schedule = joinMeta(horarioLabel(form), location?.name ?? null, form.online ? 'Online' : null)
+  const schedule = joinMeta(horarioLabel(form), location?.name ?? null, form.online ? t('criarGrupo.online') : null)
 
   return (
     <div className="create-group__preview card group-card" aria-hidden="true">
       <div className="group-card__head">
         <span className="group-card__avatar">{name ? iniciaisDoGrupo(name) : '—'}</span>
-        <Chip tone="accent">{form.type ? GROUP_TYPE_LABELS[form.type] : 'Tipo'}</Chip>
+        <Chip tone="accent">{form.type ? t(`tipoGrupo.${form.type}`) : t('criarGrupo.tipo')}</Chip>
       </div>
-      <p className="group-card__title">{name || 'Nome do grupo'}</p>
-      <p className="group-card__description">{schedule || 'Dia, hora e local'}</p>
+      <p className="group-card__title">{name || t('formGrupoAdmin.nomePreview')}</p>
+      <p className="group-card__description">{schedule || t('criarGrupo.diaHoraLocal')}</p>
       <div className="group-card__footer">
         <span className="group-card__members">{membersPreview(form.invitedIds.length, form.memberLimit)}</span>
-        <span className="btn btn--primary btn--sm">Aderir</span>
+        <span className="btn btn--primary btn--sm">{t('grupos.aderir')}</span>
       </div>
     </div>
   )
@@ -106,6 +107,7 @@ function GroupForm({ db, user, draft, submittedGroup }: GroupFormProps) {
   const navigate = useNavigate()
   const toast = useToast()
   const confirmation = useSavedSummary()
+  const { language } = useLanguage()
   const tagInputId = useId()
   const searchId = useId()
   const visibilityLabelId = useId()
@@ -131,8 +133,11 @@ function GroupForm({ db, user, draft, submittedGroup }: GroupFormProps) {
   // Com local e horário válidos, a dica confirma a disponibilidade da sala.
   const locationHint =
     form.locationId && schedule && !errors.locationId
-      ? `Sala disponível às ${schedule.charAt(0).toLowerCase()}${schedule.slice(1)}`
-      : 'Locais do mapa do campus'
+      ? t('criarGrupo.salaDisponivel', {
+          // Em português o horário entra a meio da frase ("às terças…"), por isso começa em minúscula.
+          schedule: language === 'pt' ? `${schedule.charAt(0).toLowerCase()}${schedule.slice(1)}` : schedule,
+        })
+      : t('criarGrupo.locaisMapa')
 
   // Convidados como utilizadores (ignora ids que já não existem).
   const invited = form.invitedIds
@@ -184,8 +189,8 @@ function GroupForm({ db, user, draft, submittedGroup }: GroupFormProps) {
       focusFirst(errors, required)
       toast.info(
         mode === 'submeter'
-          ? 'Corrige os campos assinalados antes de submeter.'
-          : 'Para guardar o rascunho indica pelo menos o nome e o tipo.',
+          ? t('criarGrupo.corrigeSubmeter')
+          : t('criarGrupo.rascunhoIncompleto'),
       )
       return
     }
@@ -198,11 +203,11 @@ function GroupForm({ db, user, draft, submittedGroup }: GroupFormProps) {
         : await criarGrupo(user.id, form, rascunho)
       if (rascunho) {
         confirmation.show({
-          title: 'Rascunho guardado',
-          description: 'Fica nos rascunhos até o submeteres para aprovação.',
+          title: t('formEventoAdmin.rascunhoGuardado'),
+          description: t('criarGrupo.ficaRascunhos'),
           before: draft ? resumoGrupo(db, draft) : undefined,
           summary: resumoGrupo(db, saved),
-          closeLabel: 'Continuar a editar',
+          closeLabel: t('formEventoAdmin.continuarEditar'),
         })
         // Um rascunho novo passa a ter URL próprio, para continuar mais tarde.
         if (!draft) navigate(`/organizador/grupos/novo?rascunho=${encodeURIComponent(saved.id)}`, { replace: true })
@@ -211,7 +216,7 @@ function GroupForm({ db, user, draft, submittedGroup }: GroupFormProps) {
         navigate('/organizador/grupos/novo', { replace: true, state: { submetido: saved.id } })
       }
     } catch (err) {
-      toast.info(err instanceof Error ? err.message : 'Não foi possível guardar o grupo.')
+      toast.info(err instanceof Error ? err.message : t('formGrupoAdmin.erroGuardar'))
     } finally {
       setBusy(false)
     }
@@ -224,19 +229,19 @@ function GroupForm({ db, user, draft, submittedGroup }: GroupFormProps) {
 
   return (
     <div className="create-event create-group">
-      <nav className="create-event__breadcrumb" aria-label="Caminho">
+      <nav className="create-event__breadcrumb" aria-label={t('evento.caminho')}>
         <ol>
           <li>
-            <Link to={GROUPS_PATH}>Grupos e Comunidades</Link>
+            <Link to={GROUPS_PATH}>{t('adminGrupos.titulo')}</Link>
           </li>
-          <li aria-current="page">Criar grupo de estudo</li>
+          <li aria-current="page">{t('criarGrupo.titulo')}</li>
         </ol>
       </nav>
 
       <header className="create-event__header">
-        <h1 className="create-event__title">Criar grupo de estudo</h1>
+        <h1 className="create-event__title">{t('criarGrupo.titulo')}</h1>
         <p className="create-event__muted">
-          Os campos com * são obrigatórios · o grupo fica visível depois de aprovado pela administração
+          {t('criarGrupo.subtitulo')}
         </p>
       </header>
 
@@ -244,15 +249,15 @@ function GroupForm({ db, user, draft, submittedGroup }: GroupFormProps) {
         <form className="create-group__form" noValidate onSubmit={submit}>
           <Card as="section" aria-labelledby="criar-grupo-info" className="create-event__form">
             <h2 id="criar-grupo-info" className="create-event__card-title">
-              Informação do grupo
+              {t('criarGrupo.informacao')}
             </h2>
 
             <Input
               id={fieldId('name')}
-              label="Nome do grupo"
+              label={t('formGrupoAdmin.nome')}
               required
               maxLength={NAME_MAX}
-              placeholder="Ex.: Grupo de Estudo de Bases de Dados"
+              placeholder={t('criarGrupo.nomePlaceholder')}
               value={form.name}
               error={shown('name')}
               hint={`${form.name.length}/${NAME_MAX} caracteres`}
@@ -263,10 +268,10 @@ function GroupForm({ db, user, draft, submittedGroup }: GroupFormProps) {
             <div className="create-event__row create-event__row--2">
               <Select
                 id={fieldId('type')}
-                label="Tipo"
+                label={t('criarGrupo.tipo')}
                 required
-                placeholder="Selecionar tipo"
-                options={GROUP_TYPE_OPTIONS}
+                placeholder={t('criarGrupo.selecionarTipo')}
+                options={GROUP_TYPE_OPTIONS.map((item) => ({ value: item.value, label: t(`tipoGrupo.${item.value}`) }))}
                 value={form.type}
                 error={shown('type')}
                 onChange={(event) => update('type', event.target.value as GrupoForm['type'])}
@@ -274,9 +279,9 @@ function GroupForm({ db, user, draft, submittedGroup }: GroupFormProps) {
               />
               <Input
                 id={fieldId('topic')}
-                label="Unidade curricular / tema"
+                label={t('criarGrupo.tema')}
                 required
-                placeholder="Ex.: Bases de Dados"
+                placeholder={t('criarGrupo.temaPlaceholder')}
                 value={form.topic}
                 error={shown('topic')}
                 onChange={(event) => update('topic', event.target.value)}
@@ -286,15 +291,15 @@ function GroupForm({ db, user, draft, submittedGroup }: GroupFormProps) {
 
             <div className="create-event__row create-event__row--2">
               <Select
-                label="Curso"
-                placeholder="Todos os cursos"
+                label={t('criarGrupo.curso')}
+                placeholder={t('formGrupoAdmin.todosCursos')}
                 options={courseOptions}
                 value={form.course}
                 onChange={(event) => update('course', event.target.value)}
               />
               <Select
-                label="Ano"
-                placeholder="Todos os anos"
+                label={t('criarGrupo.ano')}
+                placeholder={t('criarGrupo.todosAnos')}
                 options={YEAR_OPTIONS}
                 value={form.year}
                 onChange={(event) => update('year', event.target.value)}
@@ -303,10 +308,10 @@ function GroupForm({ db, user, draft, submittedGroup }: GroupFormProps) {
 
             <Textarea
               id={fieldId('description')}
-              label="Descrição"
+              label={t('formEventoAdmin.descricao')}
               required
               rows={3}
-              placeholder="Explica o objetivo do grupo e o que vão estudar…"
+              placeholder={t('criarGrupo.descricaoPlaceholder')}
               value={form.description}
               error={shown('description')}
               onChange={(event) => update('description', event.target.value)}
@@ -315,7 +320,7 @@ function GroupForm({ db, user, draft, submittedGroup }: GroupFormProps) {
 
             <div className="create-group__field">
               <span className="field__label" id={`${tagInputId}-label`}>
-                Etiquetas
+                {t('criarGrupo.etiquetas')}
               </span>
               <ul className="create-group__chips" aria-labelledby={`${tagInputId}-label`}>
                 {form.tags.map((tag) => (
@@ -324,7 +329,7 @@ function GroupForm({ db, user, draft, submittedGroup }: GroupFormProps) {
                     <button
                       type="button"
                       className="create-group__chip-remove"
-                      aria-label={`Remover etiqueta ${tag}`}
+                      aria-label={t('criarGrupo.removerEtiqueta', { tag })}
                       onClick={() => update('tags', form.tags.filter((item) => item !== tag))}
                     >
                       <X size={12} strokeWidth={2.5} aria-hidden="true" />
@@ -336,8 +341,8 @@ function GroupForm({ db, user, draft, submittedGroup }: GroupFormProps) {
                     <input
                       id={tagInputId}
                       className="create-group__tag-input"
-                      aria-label="Nova etiqueta"
-                      placeholder="Nova etiqueta"
+                      aria-label={t('criarGrupo.novaEtiqueta')}
+                      placeholder={t('criarGrupo.novaEtiqueta')}
                       maxLength={30}
                       autoFocus
                       value={tagDraft}
@@ -347,7 +352,7 @@ function GroupForm({ db, user, draft, submittedGroup }: GroupFormProps) {
                     />
                   ) : (
                     <button type="button" className="create-group__chip-add" onClick={() => setAddingTag(true)}>
-                      + Adicionar
+                      {t('criarGrupo.adicionar')}
                     </button>
                   )}
                 </li>
@@ -357,15 +362,15 @@ function GroupForm({ db, user, draft, submittedGroup }: GroupFormProps) {
 
           <Card as="section" aria-labelledby="criar-grupo-encontros" className="create-event__form">
             <h2 id="criar-grupo-encontros" className="create-event__card-title">
-              Encontros
+              {t('criarGrupo.encontros')}
             </h2>
 
             <div className="create-event__row create-event__row--3">
               <Select
                 id={fieldId('frequency')}
-                label="Frequência"
+                label={t('criarGrupo.frequencia')}
                 required
-                placeholder="Selecionar"
+                placeholder={t('criarGrupo.selecionar')}
                 options={FREQUENCY_OPTIONS}
                 value={form.frequency}
                 error={shown('frequency')}
@@ -374,9 +379,9 @@ function GroupForm({ db, user, draft, submittedGroup }: GroupFormProps) {
               />
               <Select
                 id={fieldId('weekday')}
-                label="Dia"
+                label={t('criarGrupo.dia')}
                 required
-                placeholder="Selecionar dia"
+                placeholder={t('criarGrupo.selecionarDia')}
                 options={WEEKDAY_OPTIONS}
                 value={form.weekday}
                 error={shown('weekday')}
@@ -385,7 +390,7 @@ function GroupForm({ db, user, draft, submittedGroup }: GroupFormProps) {
               />
               <Input
                 id={fieldId('time')}
-                label="Hora"
+                label={t('criarGrupo.hora')}
                 required
                 type="time"
                 value={form.time}
@@ -397,9 +402,9 @@ function GroupForm({ db, user, draft, submittedGroup }: GroupFormProps) {
 
             <Select
               id={fieldId('locationId')}
-              label="Local"
+              label={t('criarGrupo.local')}
               required
-              placeholder="Selecionar local"
+              placeholder={t('criarGrupo.selecionarLocal')}
               options={locationOptions}
               value={form.locationId}
               error={shown('locationId')}
@@ -409,7 +414,7 @@ function GroupForm({ db, user, draft, submittedGroup }: GroupFormProps) {
             />
 
             <Toggle
-              label="Sessões também online"
+              label={t('criarGrupo.tambemOnline')}
               checked={form.online}
               onChange={(event) => update('online', event.target.checked)}
             />
@@ -417,7 +422,7 @@ function GroupForm({ db, user, draft, submittedGroup }: GroupFormProps) {
             {form.online && (
               <Input
                 id={fieldId('onlineUrl')}
-                label="Link da reunião online"
+                label={t('criarGrupo.link')}
                 required
                 type="url"
                 inputMode="url"
@@ -432,18 +437,18 @@ function GroupForm({ db, user, draft, submittedGroup }: GroupFormProps) {
 
           <Card as="section" aria-labelledby="criar-grupo-membros" className="create-event__form">
             <h2 id="criar-grupo-membros" className="create-event__card-title">
-              Membros e privacidade
+              {t('criarGrupo.membrosPrivacidade')}
             </h2>
 
             <div className="create-event__row create-event__row--2">
               <Input
                 id={fieldId('memberLimit')}
-                label="Limite de membros"
+                label={t('criarGrupo.limite')}
                 type="number"
                 inputMode="numeric"
                 min={2}
                 step={1}
-                placeholder="Sem limite"
+                placeholder={t('formGrupoAdmin.semLimite')}
                 value={form.memberLimit}
                 error={shown('memberLimit')}
                 onChange={(event) => update('memberLimit', event.target.value)}
@@ -451,7 +456,7 @@ function GroupForm({ db, user, draft, submittedGroup }: GroupFormProps) {
               />
               <div className="create-group__field">
                 <span className="field__label" id={visibilityLabelId}>
-                  Visibilidade
+                  {t('criarGrupo.visibilidade')}
                 </span>
                 <SegmentedControl
                   options={VISIBILITY_OPTIONS}
@@ -463,7 +468,7 @@ function GroupForm({ db, user, draft, submittedGroup }: GroupFormProps) {
             </div>
 
             <Toggle
-              label="Novos membros precisam da minha aprovação"
+              label={t('criarGrupo.minhaAprovacao')}
               checked={form.requiresApproval}
               onChange={(event) => update('requiresApproval', event.target.checked)}
             />
@@ -471,10 +476,10 @@ function GroupForm({ db, user, draft, submittedGroup }: GroupFormProps) {
             <div className="create-group__field">
               <Input
                 id={searchId}
-                label="Convidar membros"
+                label={t('criarGrupo.convidar')}
                 type="search"
                 autoComplete="off"
-                placeholder="Pesquisar estudantes por nome ou email…"
+                placeholder={t('criarGrupo.convidarPlaceholder')}
                 value={query}
                 onChange={(event) => setQuery(event.target.value)}
                 onKeyDown={(event) => {
@@ -485,9 +490,9 @@ function GroupForm({ db, user, draft, submittedGroup }: GroupFormProps) {
                 }}
               />
               {query.trim() && (
-                <ul className="create-group__results" aria-label="Estudantes encontrados">
+                <ul className="create-group__results" aria-label={t('criarGrupo.encontrados')}>
                   {results.length === 0 ? (
-                    <li className="create-group__empty">Nenhum estudante encontrado.</li>
+                    <li className="create-group__empty">{t('criarGrupo.nenhumEstudante')}</li>
                   ) : (
                     results.map((student) => (
                       <li key={student.id}>
@@ -501,14 +506,14 @@ function GroupForm({ db, user, draft, submittedGroup }: GroupFormProps) {
                 </ul>
               )}
               {invited.length > 0 && (
-                <ul className="create-group__chips" aria-label="Estudantes convidados">
+                <ul className="create-group__chips" aria-label={t('criarGrupo.convidados')}>
                   {invited.map((student) => (
                     <li key={student.id} className="create-group__chip">
                       {student.name}
                       <button
                         type="button"
                         className="create-group__chip-remove"
-                        aria-label={`Remover convite a ${student.name}`}
+                        aria-label={t('criarGrupo.removerConvite', { name: student.name })}
                         onClick={() => update('invitedIds', form.invitedIds.filter((id) => id !== student.id))}
                       >
                         <X size={12} strokeWidth={2.5} aria-hidden="true" />
@@ -522,7 +527,7 @@ function GroupForm({ db, user, draft, submittedGroup }: GroupFormProps) {
             <div className="create-group__rules">
               <Checkbox
                 id={fieldId('rulesAccepted')}
-                label="Li e aceito as regras de utilização dos grupos da UPB"
+                label={t('criarGrupo.regras')}
                 checked={form.rulesAccepted}
                 aria-invalid={shown('rulesAccepted') ? true : undefined}
                 aria-describedby={shown('rulesAccepted') ? `${fieldId('rulesAccepted')}-error` : undefined}
@@ -538,13 +543,13 @@ function GroupForm({ db, user, draft, submittedGroup }: GroupFormProps) {
 
           <div className="create-event__actions">
             <Link to={GROUPS_PATH} className="btn btn--link btn--md">
-              Cancelar
+              {t('envio.cancelar')}
             </Link>
             <Button type="button" variant="secondary" disabled={busy} onClick={() => save('rascunho')}>
-              Guardar rascunho
+              {t('formEventoAdmin.guardarRascunho')}
             </Button>
             <Button type="submit" disabled={busy}>
-              Submeter para aprovação
+              {t('criarGrupo.submeter')}
             </Button>
           </div>
         </form>
@@ -552,21 +557,21 @@ function GroupForm({ db, user, draft, submittedGroup }: GroupFormProps) {
         <div className="create-event__aside">
           <Card as="section" aria-labelledby="criar-grupo-preview">
             <h2 id="criar-grupo-preview" className="create-event__card-title">
-              Pré-visualização
+              {t('envio.preVisualizacao')}
             </h2>
             <GroupPreview db={db} form={form} />
           </Card>
 
           <Card as="section" aria-labelledby="criar-grupo-checklist">
             <h2 id="criar-grupo-checklist" className="create-event__card-title">
-              Checklist
+              {t('criarGrupo.checklist')}
             </h2>
             <ul className="create-event__checklist">
               {checklist.map((item) => (
                 <li key={item.id} className={item.done ? 'is-done' : undefined}>
                   <span className="create-event__check" aria-hidden="true" />
                   {item.label}
-                  <span className="sr-only">{item.done ? ' — concluído' : ' — por completar'}</span>
+                  <span className="sr-only">{item.done ? t('criarGrupo.concluido') : t('criarGrupo.porCompletar')}</span>
                 </li>
               ))}
             </ul>
@@ -574,12 +579,12 @@ function GroupForm({ db, user, draft, submittedGroup }: GroupFormProps) {
 
           <Card as="section" aria-labelledby="criar-grupo-como">
             <h2 id="criar-grupo-como" className="create-event__card-title">
-              Como funciona
+              {t('criarGrupo.comoFunciona')}
             </h2>
             <ol className="create-group__steps">
-              <li>Submetes o grupo</li>
-              <li>A administração valida (até 48 h)</li>
-              <li>Recebes uma notificação e o grupo fica visível em Grupos e Comunidades</li>
+              <li>{t('criarGrupo.passo1')}</li>
+              <li>{t('criarGrupo.passo2')}</li>
+              <li>{t('criarGrupo.passo3')}</li>
             </ol>
           </Card>
         </div>
@@ -589,18 +594,18 @@ function GroupForm({ db, user, draft, submittedGroup }: GroupFormProps) {
         open={!!submittedGroup}
         onClose={() => navigate(GROUPS_PATH)}
         icon="OK"
-        title="Grupo submetido!"
+        title={t('criarGrupo.submetido')}
         description={
           submittedGroup &&
-          `O ${submittedGroup.name} foi enviado para aprovação da administração. Vais receber uma notificação quando estiver visível em Grupos e Comunidades.`
+          t('criarGrupo.submetidoTexto', { name: submittedGroup.name })
         }
         actions={
           <>
             <Link to={`${GROUPS_PATH}?separador=meus`} className="btn btn--secondary btn--md">
-              Ver os meus grupos
+              {t('criarGrupo.verMeus')}
             </Link>
             <Link to={GROUPS_PATH} className="btn btn--primary btn--md">
-              Voltar a Grupos e Comunidades
+              {t('criarGrupo.voltar')}
             </Link>
           </>
         }
@@ -623,11 +628,13 @@ function CreateGroupPage() {
   const draft = db && user && draftId ? rascunhoGrupoDe(db, user, draftId) : null
   const submittedId = (location.state as { submetido?: string } | null)?.submetido
   const submittedGroup = db && submittedId ? (db.groups.find((item) => item.id === submittedId) ?? null) : null
-  useDocumentTitle('Criar grupo de estudo')
+  // O `t` do hook faz a página voltar a renderizar quando o idioma muda.
+  const { t } = useLanguage()
+  useDocumentTitle(t('criarGrupo.titulo'))
 
   // Enquanto os dados não estão prontos, mostra o erro ou a mensagem de carregamento.
-  if (error) return <p className="create-event__muted">Não foi possível carregar os dados: {error}</p>
-  if (!db || !user) return <p className="create-event__muted">A carregar…</p>
+  if (error) return <p className="create-event__muted">{t('comum.erroCarregar', { error })}</p>
+  if (!db || !user) return <p className="create-event__muted">{t('comum.aCarregar')}</p>
   if (draftId && !draft) return <NotFoundPage />
 
   // A `key` reinicia o formulário ao trocar de rascunho.

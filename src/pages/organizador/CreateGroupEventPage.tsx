@@ -9,6 +9,7 @@ import Input from '../../components/ui/Input'
 import Radio from '../../components/ui/Radio'
 import Select from '../../components/ui/Select'
 import Textarea from '../../components/ui/Textarea'
+import { useLanguage } from '../../context/useLanguage'
 import { useSession } from '../../context/useSession'
 import { useSavedSummary } from '../../context/useSavedSummary'
 import { useToast } from '../../context/useToast'
@@ -26,6 +27,7 @@ import { EVENT_TYPE_OPTIONS, hojeLocal } from '../../data/formularioEvento'
 import { grupoGerido } from '../../data/nucleo'
 import { useDb } from '../../data/useDb'
 import { useDocumentTitle } from '../../hooks/useDocumentTitle'
+import type { MessageKey } from '../../i18n/translate'
 import { organizerEventPath, organizerGroupPath } from '../../routeTable'
 import type { AppData, Group, User } from '../../types'
 import { formatDate, joinMeta } from '../../utils/format'
@@ -45,17 +47,10 @@ type FormProps = {
 }
 
 /** Opções de publicar já ou guardar como rascunho. */
-const PUBLISH_OPTIONS = [
-  {
-    value: false,
-    title: 'Guardar como rascunho',
-    description: 'Visível apenas para os organizadores do núcleo.',
-  },
-  {
-    value: true,
-    title: 'Publicar imediatamente',
-    description: 'Abre as inscrições na Agenda Académica e notifica os interessados.',
-  },
+const PUBLISH_OPTIONS: { value: boolean; title: MessageKey; description: MessageKey }[] = [
+  // Os textos são chaves de tradução, lidas no componente.
+  { value: false, title: 'eventoGrupo.rascunhoTitulo', description: 'eventoGrupo.rascunhoTexto' },
+  { value: true, title: 'eventoGrupo.publicarTitulo', description: 'eventoGrupo.publicarTexto' },
 ]
 
 /** Id do input de cada campo, usado para focar o primeiro erro. */
@@ -73,6 +68,9 @@ function GroupEventForm({ db, user, group }: FormProps) {
   const navigate = useNavigate()
   const toast = useToast()
   const saved = useSavedSummary()
+  const { t } = useLanguage()
+  // Tipos de evento no idioma atual (o valor guardado continua a ser o código do tipo).
+  const typeOptions = EVENT_TYPE_OPTIONS.map((item) => ({ value: item.value, label: t(`tipoEvento.${item.value}`) }))
   const [form, setForm] = useState<EventoNucleoForm>(formularioNucleoVazio)
   const [touched, setTouched] = useState<Touched>({})
   const [submitted, setSubmitted] = useState<'rascunho' | 'publicar' | null>(null)
@@ -108,7 +106,7 @@ function GroupEventForm({ db, user, group }: FormProps) {
     if (required.some((field) => currentErrors[field])) {
       setForm(next)
       focusFirst(currentErrors, required)
-      toast.info(publicar ? 'Corrige os campos assinalados antes de publicar.' : 'Para guardar o rascunho indica pelo menos o título e a data.')
+      toast.info(publicar ? t('formEventoAdmin.corrigePublicar') : t('eventoGrupo.rascunhoIncompleto'))
       return
     }
     setBusy(true)
@@ -116,16 +114,16 @@ function GroupEventForm({ db, user, group }: FormProps) {
       const event = await criarEventoDoNucleo(user.id, group.id, next)
       navigate(`${back}?separador=eventos`)
       saved.show({
-        title: event.status === 'publicado' ? 'Evento publicado' : 'Rascunho guardado',
+        title: event.status === 'publicado' ? t('formEventoAdmin.publicado') : t('formEventoAdmin.rascunhoGuardado'),
         description:
           event.status === 'publicado'
-            ? `Já está na Agenda Académica, no separador de eventos de ${group.name}.`
-            : 'Fica nos rascunhos do grupo até o publicares.',
+            ? t('eventoGrupo.naAgenda', { name: group.name })
+            : t('eventoGrupo.ficaRascunhos'),
         summary: resumoEvento(event),
-        links: event.status === 'publicado' ? [{ label: 'Ver evento', to: organizerEventPath(event.id) }] : undefined,
+        links: event.status === 'publicado' ? [{ label: t('eventoGrupo.verEvento'), to: organizerEventPath(event.id) }] : undefined,
       })
     } catch (err) {
-      toast.info(err instanceof Error ? err.message : 'Não foi possível guardar o evento.')
+      toast.info(err instanceof Error ? err.message : t('formEventoAdmin.erroGuardar'))
     } finally {
       setBusy(false)
     }
@@ -140,13 +138,13 @@ function GroupEventForm({ db, user, group }: FormProps) {
   return (
     <div className="create-event">
       <Link to={back} className="group-settings__back">
-        ← Voltar a {group.name}
+        {t('definicoes.voltar', { name: group.name })}
       </Link>
 
       <header className="create-event__header">
-        <h1 className="create-event__title">Criar novo evento</h1>
+        <h1 className="create-event__title">{t('eventoGrupo.titulo')}</h1>
         <p className="create-event__muted">
-          {group.name} · preenche os detalhes e escolhe se guardas em rascunho ou publicas.
+          {t('eventoGrupo.subtitulo', { name: group.name })}
         </p>
       </header>
 
@@ -154,23 +152,23 @@ function GroupEventForm({ db, user, group }: FormProps) {
         <form className="group-event__form" noValidate onSubmit={submit}>
           <Card as="section" aria-labelledby="evento-nucleo-info" className="create-event__form">
             <h2 id="evento-nucleo-info" className="create-event__card-title">
-              Informação geral do evento
+              {t('eventoGrupo.informacao')}
             </h2>
 
             <div className="create-event__row group-event__row--title">
               <Input
                 id={fieldId('title')}
-                label="Título do evento"
+                label={t('formEventoAdmin.titulo')}
                 required
-                placeholder="Ex.: Introdução a Docker e Containers"
+                placeholder={t('eventoGrupo.tituloPlaceholder')}
                 value={form.title}
                 error={shown('title')}
                 onChange={(event) => update('title', event.target.value)}
                 onBlur={blur('title')}
               />
               <Select
-                label="Tipo"
-                options={EVENT_TYPE_OPTIONS}
+                label={t('criarGrupo.tipo')}
+                options={typeOptions}
                 value={form.type}
                 onChange={(event) => update('type', event.target.value as EventoNucleoForm['type'])}
               />
@@ -179,7 +177,7 @@ function GroupEventForm({ db, user, group }: FormProps) {
             <div className="create-event__row create-event__row--3">
               <Input
                 id={fieldId('date')}
-                label="Data"
+                label={t('eventoGrupo.data')}
                 required
                 type="date"
                 min={hojeLocal().date}
@@ -190,7 +188,7 @@ function GroupEventForm({ db, user, group }: FormProps) {
               />
               <Input
                 id={fieldId('start')}
-                label="Hora de início"
+                label={t('formEventoAdmin.horaInicio')}
                 required
                 type="time"
                 value={form.start}
@@ -200,12 +198,12 @@ function GroupEventForm({ db, user, group }: FormProps) {
               />
               <Input
                 id={fieldId('capacity')}
-                label="Lotação máxima"
+                label={t('eventoGrupo.lotacao')}
                 type="number"
                 inputMode="numeric"
                 min={1}
                 step={1}
-                placeholder="Ex.: 40"
+                placeholder={t('eventoGrupo.lotacaoPlaceholder')}
                 hint="lugares"
                 value={form.capacity}
                 error={shown('capacity')}
@@ -216,23 +214,23 @@ function GroupEventForm({ db, user, group }: FormProps) {
 
             <Select
               id={fieldId('locationId')}
-              label="Localização no campus"
+              label={t('eventoGrupo.localizacao')}
               required
-              placeholder="Selecionar sala"
+              placeholder={t('eventoGrupo.selecionarSala')}
               options={locationOptions}
               value={form.locationId}
               error={shown('locationId')}
-              hint={locationReady ? 'Sala disponível na data e hora escolhidas' : 'Locais do mapa do campus'}
+              hint={locationReady ? t('eventoGrupo.salaDisponivel') : t('criarGrupo.locaisMapa')}
               onChange={(event) => update('locationId', event.target.value)}
               onBlur={blur('locationId')}
             />
 
             <Textarea
               id={fieldId('description')}
-              label="Descrição e programa"
+              label={t('eventoGrupo.descricao')}
               required
               rows={3}
-              placeholder="Descreve a sessão e o que os participantes devem trazer…"
+              placeholder={t('eventoGrupo.descricaoPlaceholder')}
               value={form.description}
               error={shown('description')}
               onChange={(event) => update('description', event.target.value)}
@@ -242,10 +240,10 @@ function GroupEventForm({ db, user, group }: FormProps) {
 
           <Card as="section" aria-labelledby="evento-nucleo-estado" className="create-event__form">
             <h2 id="evento-nucleo-estado" className="create-event__card-title">
-              Estado de publicação
+              {t('eventoGrupo.estado')}
             </h2>
             <fieldset className="group-settings__options">
-              <legend className="sr-only">Estado de publicação</legend>
+              <legend className="sr-only">{t('eventoGrupo.estado')}</legend>
               {PUBLISH_OPTIONS.map((option) => (
                 <Radio
                   key={option.title}
@@ -257,8 +255,8 @@ function GroupEventForm({ db, user, group }: FormProps) {
                   onChange={() => update('publicar', option.value)}
                   label={
                     <span className="group-settings__option-text">
-                      <span className="group-settings__option-title">{option.title}</span>
-                      <span className="group-settings__option-description">{option.description}</span>
+                      <span className="group-settings__option-title">{t(option.title)}</span>
+                      <span className="group-settings__option-description">{t(option.description)}</span>
                     </span>
                   }
                 />
@@ -268,39 +266,43 @@ function GroupEventForm({ db, user, group }: FormProps) {
 
           <div className="create-event__actions">
             <Link to={back} className="btn btn--link btn--md">
-              Cancelar
+              {t('envio.cancelar')}
             </Link>
             <Button type="button" variant="secondary" disabled={busy} onClick={() => save(false)}>
-              Guardar rascunho
+              {t('formEventoAdmin.guardarRascunho')}
             </Button>
             <Button type="button" disabled={busy} onClick={() => save(true)}>
-              Publicar evento
+              {t('formEventoAdmin.publicar')}
             </Button>
           </div>
         </form>
 
         <Card as="section" aria-labelledby="evento-nucleo-preview" className="group-event__aside">
           <h2 id="evento-nucleo-preview" className="create-event__card-title">
-            Pré-visualização do cartão
+            {t('eventoGrupo.preVisualizacao')}
           </h2>
           <div className="group-event__preview card" aria-hidden="true">
             <div className="group-event__preview-head">
               {form.date ? <DateBlock date={`${form.date}T00:00`} monthFirst /> : <span className="group-event__date-empty">—</span>}
-              <Badge tone={form.publicar ? 'success' : 'warning'}>{form.publicar ? 'Publicado' : 'Rascunho'}</Badge>
+              <Badge tone={form.publicar ? 'success' : 'warning'}>{form.publicar ? t('eventoGrupo.publicado') : t('eventoGrupo.rascunho')}</Badge>
             </div>
-            <p className="group-event__preview-title">{form.title.trim() || 'Título do evento'}</p>
+            <p className="group-event__preview-title">{form.title.trim() || t('formEventoAdmin.tituloPreview')}</p>
             <p className="group-event__preview-meta">
-              {joinMeta(form.date ? formatDate(`${form.date}T00:00`) : 'Data', form.start || 'hora', location || 'Local')}
+              {joinMeta(
+                form.date ? formatDate(`${form.date}T00:00`) : t('eventoGrupo.data'),
+                form.start || t('eventoGrupo.horaMinuscula'),
+                location || t('formEventoAdmin.local'),
+              )}
             </p>
             <p className="group-event__preview-meta">
-              {joinMeta(capacity ? `0 / ${capacity} inscritos` : '0 inscritos', group.name)}
+              {joinMeta(capacity ? t('eventoGrupo.inscritosDe', { capacity }) : t('eventoGrupo.zeroInscritos'), group.name)}
             </p>
-            <span className="btn btn--secondary btn--sm group-event__preview-button">Inscrever-me</span>
+            <span className="btn btn--secondary btn--sm group-event__preview-button">{t('comum.inscreverMe')}</span>
           </div>
           <p className="create-event__muted group-event__note">
             {form.publicar
-              ? 'Ao publicar, o evento aparece na Agenda Académica e os membros do grupo são notificados.'
-              : 'Enquanto estiver em rascunho, os estudantes não recebem notificações.'}
+              ? t('eventoGrupo.notaPublicar')
+              : t('eventoGrupo.notaRascunho')}
           </p>
         </Card>
       </div>
@@ -316,11 +318,12 @@ function CreateGroupEventPage() {
   const user = db && sessionUser ? (db.users.find((item) => item.id === sessionUser.id) ?? sessionUser) : null
   // Só quem gere o grupo pode criar eventos nele.
   const group = db && user ? grupoGerido(db, user, groupId) : null
-  useDocumentTitle(group ? `Criar evento · ${group.name}` : 'Criar evento do núcleo')
+  const { t } = useLanguage()
+  useDocumentTitle(group ? t('eventoGrupo.tituloPagina', { name: group.name }) : t('eventoGrupo.tituloNucleo'))
 
   // Enquanto os dados não estão prontos, mostra o erro ou a mensagem de carregamento.
-  if (error) return <p className="create-event__muted">Não foi possível carregar o grupo: {error}</p>
-  if (!db || !user) return <p className="create-event__muted">A carregar…</p>
+  if (error) return <p className="create-event__muted">{t('grupo.erroCarregar', { error })}</p>
+  if (!db || !user) return <p className="create-event__muted">{t('comum.aCarregar')}</p>
   if (!group) return <NotFoundPage />
 
   return <GroupEventForm key={group.id} db={db} user={user} group={group} />
