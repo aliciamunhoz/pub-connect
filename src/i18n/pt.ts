@@ -78,15 +78,6 @@ export const pt = {
   'recuperar.enviar': 'Enviar link de recuperação',
   'recuperar.voltar': 'Voltar ao login',
   'recuperar.pedidoEnviado': 'Pedido de recuperação enviado',
-  'repor.botao': 'Repor dados de demonstração',
-  'repor.titulo': 'Repor dados de demonstração?',
-  'repor.descricao':
-    'Inscrições, eventos, grupos, oportunidades, notificações e perfis voltam ao estado inicial. As alterações feitas perdem-se.',
-  'repor.cancelar': 'Cancelar',
-  'repor.confirmar': 'Repor dados',
-  'repor.aRepor': 'A repor…',
-  'repor.sucesso': 'Dados de demonstração repostos',
-  'repor.erro': 'Não foi possível repor os dados.',
 
   // Datas relativas (usadas em `utils/format.ts`).
   'data.agora': 'agora',
@@ -2101,10 +2092,8 @@ export const pt = {
   'paginaVazia.texto': 'Esta página ainda está vazia.',
   'dados.aCarregar': 'A carregar dados…',
   'dados.eventosCarregados': '{count} eventos carregados',
-  'dados.erroCarregar': 'Não foi possível carregar {url} ({status})',
   'dados.erroLer': 'Não foi possível ler os dados do servidor.',
   'dados.erroGuardar': 'Não foi possível guardar os dados ({status})',
-  'dados.erroRepor': 'Não foi possível repor os dados ({status})',
 
   // Perfil do estudante.
   'perfilEst.erroCarregar': 'Não foi possível carregar o perfil: {error}',

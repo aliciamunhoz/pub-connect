@@ -373,7 +373,6 @@ Como a app arranca, como se navega entre perfis e onde os dados são lidos e gra
 | [src/pages/auth/AuthLayout.tsx](../src/pages/auth/AuthLayout.tsx) | 79 |
 | [src/pages/auth/LoginPage.tsx](../src/pages/auth/LoginPage.tsx) | 141 |
 | [src/pages/auth/RecoverPasswordPage.tsx](../src/pages/auth/RecoverPasswordPage.tsx) | 87 |
-| [src/pages/auth/ResetDemoData.tsx](../src/pages/auth/ResetDemoData.tsx) | 55 |
 | [src/pages/EmptyPage.css](../src/pages/EmptyPage.css) | 8 |
 | [src/pages/EmptyPage.tsx](../src/pages/EmptyPage.tsx) | 25 |
 | [src/pages/NotFoundPage.css](../src/pages/NotFoundPage.css) | 62 |

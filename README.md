@@ -107,18 +107,11 @@ No ecrã **Entrar**, escreve o email da conta de demonstração e **qualquer pal
 
 Para trocar de perfil, usa **Terminar sessão** no fundo do menu lateral.
 
-### 5. Repor os dados de demonstração
-
-Para voltar ao estado inicial, termina a sessão e, no ecrã **Entrar**, carrega em **Repor dados de demonstração** e confirma. Em desenvolvimento, o `public/data.json` volta a ser uma cópia do `server/data.original.json`; fora dele, o `localStorage` é limpo.
-
 ## Onde ficam os dados
 
-| Como a app está a correr          | Onde as alterações são gravadas                                  |
-| --------------------------------- | ---------------------------------------------------------------- |
-| `npm run dev`                     | No ficheiro `public/data.json`, através do endpoint `/api/db` do Vite |
-| `npm run preview` ou deploy       | No `localStorage` do browser (o endpoint só existe em desenvolvimento) |
+A única base de dados é o ficheiro `public/data.json`. Com `npm run dev`, o plugin `server/jsonDb.ts` expõe-o no endpoint `/api/db`, e a app lê e grava sempre nele.
 
-- O `server/data.original.json` guarda os dados de demonstração originais, usados para os repor. Se não existir, é criado a partir do `public/data.json` na primeira vez que a app lê os dados. Para mudar os dados de demonstração de vez, altera os dois ficheiros.
+- A app só funciona com `npm run dev`: sem o servidor de desenvolvimento não há onde ler nem gravar os dados (até haver back-end).
 - Cada gravação substitui o ficheiro inteiro. Com vários separadores abertos, uma alteração num atualiza os outros.
 - Como o `public/data.json` é alterado pelo CRUD, as alterações aparecem no `git diff` e entram no build (`npm run build` copia-o para `dist/`).
 - Depois de criar ou editar um evento, grupo, utilizador, local, oportunidade, notificação ou perfil, a app mostra um resumo do que foi gravado e, nas edições, os campos que mudaram.
@@ -126,7 +119,7 @@ Para voltar ao estado inicial, termina a sessão e, no ecrã **Entrar**, carrega
 ## Limitações atuais
 
 - O login não valida a palavra-passe e o botão **Entrar com SSO institucional** ainda não funciona. A autenticação real fica para a fase do back-end.
-- Sem back-end, os dados não são partilhados entre computadores: cada pessoa tem o seu `public/data.json` (ou o seu `localStorage`).
+- Sem back-end, a app só corre com `npm run dev` e os dados não são partilhados entre computadores: cada pessoa tem o seu `public/data.json`.
 
 ## Outros comandos
 
@@ -134,19 +127,17 @@ Para voltar ao estado inicial, termina a sessão e, no ecrã **Entrar**, carrega
 | ----------------- | ----------------------------------------------------------- |
 | `npm run lint`    | Analisa o código com o Oxlint.                              |
 | `npm run build`   | Verifica os tipos (TypeScript) e gera a versão final em `dist/`. |
-| `npm run preview` | Serve localmente a versão gerada pelo `build`.              |
 
 ## Estrutura
 
 ```
 public/data.json      dados da app (utilizadores, eventos, grupos, …), gravados pelo CRUD em desenvolvimento
-server/data.original.json  cópia dos dados de demonstração, usada para os repor
 server/jsonDb.ts      plugin do Vite que lê e grava o public/data.json em desenvolvimento
 src/components/       componentes reutilizáveis (ui, eventos, grupos, mapa, …)
 src/context/          sessão, toasts e confirmações com resumo do que foi gravado
 src/pages/            páginas por perfil: auth, estudante, organizador, admin
 src/data/             leitura e escrita dos dados e regras de negócio
-src/data/store.ts     ponto único de leitura e gravação (ficheiro ou localStorage)
+src/data/store.ts     ponto único de leitura e gravação do public/data.json
 src/routes.tsx        mapa de rotas por perfil
 src/routeTable.ts     lista de ecrãs e caminhos
 ```
@@ -155,6 +146,5 @@ src/routeTable.ts     lista de ecrãs e caminhos
 
 - **`npm install` falha ou o `npm run dev` dá erro de versão** — confirma que o Node é 20.19+ (`node -v`) e atualiza-o se for preciso.
 - **A porta já está ocupada** — o Vite escolhe outra automaticamente; usa o endereço que aparece no terminal, ou indica uma porta com `--port`.
-- **Os dados parecem estranhos depois de vários testes** — repõe os dados como no passo 5, ou copia o `server/data.original.json` por cima do `public/data.json`.
 - **As alterações não aparecem noutro browser ou computador** — é o esperado: cada instalação tem o seu próprio `public/data.json`.
-- **Alterei o `public/data.json` e não vejo a diferença** — recarrega a página: a app lê o ficheiro quando arranca. Se repuseres os dados (passo 5), o ficheiro volta a ser o `server/data.original.json`.
+- **Alterei o `public/data.json` e não vejo a diferença** — recarrega a página: a app lê o ficheiro quando arranca.

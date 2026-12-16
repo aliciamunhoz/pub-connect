@@ -1,5 +1,4 @@
-import { copyFile, mkdir, readFile, rename, writeFile } from 'node:fs/promises'
-import { existsSync } from 'node:fs'
+import { mkdir, readFile, rename, writeFile } from 'node:fs/promises'
 import { dirname, resolve } from 'node:path'
 import type { IncomingMessage, ServerResponse } from 'node:http'
 import type { Plugin } from 'vite'
@@ -9,11 +8,11 @@ const ROUTE = '/api/db'
 /** Tamanho máximo aceite num PUT (10 MB), para não encher a memória com pedidos enormes. */
 const MAX_BODY = 10 * 1024 * 1024
 
-/**
- * `file` é o ficheiro de dados da app (o `public/data.json`), lido e gravado diretamente pelo CRUD.
- * `original` guarda uma cópia dos dados de demonstração, usada para os repor; é criada a partir de `file` se não existir.
- */
-type Options = { file: string; original: string }
+/** `file` é o ficheiro de dados da app (o `public/data.json`), a única base de dados, lido e gravado diretamente pelo CRUD. */
+type Options = { file: string }
+
+/** Ficheiro temporário usado ao gravar, na pasta `server/` (fora da `public/`), para o Vite nunca o servir. */
+const TEMP_FILE = 'server/data.json.tmp'
 
 /** Responde com JSON e desativa a cache, para o browser ler sempre a versão mais recente. */
 function sendJson(res: ServerResponse, status: number, body: string) {
@@ -54,11 +53,10 @@ function isAppData(value: unknown): boolean {
  *
  * - `GET /api/db` devolve o ficheiro.
  * - `PUT /api/db` substitui o ficheiro inteiro.
- * - `POST /api/db/reset` repõe os dados de demonstração a partir da cópia original.
  */
 export function jsonDb(options: Options): Plugin {
   let file = ''
-  let original = ''
+  let temp = ''
   let queue: Promise<unknown> = Promise.resolve()
 
   /** Fila simples: leituras e escritas correm uma de cada vez, para nunca ler um ficheiro a meio de ser gravado. */
@@ -70,57 +68,33 @@ export function jsonDb(options: Options): Plugin {
     return run
   }
 
-  /** Na primeira utilização guarda uma cópia dos dados de demonstração, antes de o CRUD os alterar. */
-  const ensureOriginal = async () => {
-    if (existsSync(original)) return
-    await mkdir(dirname(original), { recursive: true })
-    await copyFile(file, original)
-  }
-
   /**
    * Grava primeiro num ficheiro temporário e depois renomeia, para o ficheiro final nunca ficar meio escrito.
-   * O temporário fica na pasta `server/`, fora da `public/`, para o Vite nunca o servir.
    */
   const writeAtomic = async (contents: string) => {
-    const temp = resolve(dirname(original), 'data.json.tmp')
     await mkdir(dirname(temp), { recursive: true })
     await writeFile(temp, contents, 'utf-8')
     await rename(temp, file)
   }
 
-  const read = () =>
-    exclusive(async () => {
-      await ensureOriginal()
-      return readFile(file, 'utf-8')
-    })
+  const read = () => exclusive(() => readFile(file, 'utf-8'))
 
-  const write = (contents: string) =>
-    exclusive(async () => {
-      await ensureOriginal()
-      await writeAtomic(contents)
-    })
-
-  const reset = () =>
-    exclusive(async () => {
-      await ensureOriginal()
-      await writeAtomic(await readFile(original, 'utf-8'))
-      return readFile(file, 'utf-8')
-    })
+  const write = (contents: string) => exclusive(() => writeAtomic(contents))
 
   return {
     name: 'upb-connect:json-db',
     apply: 'serve',
     configResolved(config) {
       file = resolve(config.root, options.file)
-      original = resolve(config.root, options.original)
+      temp = resolve(config.root, TEMP_FILE)
     },
     /** Impede o Vite de recarregar a página sempre que o ficheiro de dados é gravado. */
     config() {
-      return { server: { watch: { ignored: [`**/${options.file}`, '**/server/data.json.tmp'] } } }
+      return { server: { watch: { ignored: [`**/${options.file}`, `**/${TEMP_FILE}`] } } }
     },
     configureServer(server) {
       server.middlewares.use(ROUTE, (req, res) => {
-        // O Vite já removeu o prefixo `/api/db`, por isso `path` é `/` ou `/reset`.
+        // O Vite já removeu o prefixo `/api/db`, por isso `path` é `/`.
         const path = (req.url ?? '/').split('?')[0]
         const handle = async () => {
           if (path === '/' && req.method === 'GET') {
@@ -145,10 +119,6 @@ export function jsonDb(options: Options): Plugin {
             await write(`${JSON.stringify(parsed, null, 2)}\n`)
             res.statusCode = 204
             res.end()
-            return
-          }
-          if (path === '/reset' && req.method === 'POST') {
-            sendJson(res, 200, await reset())
             return
           }
           sendJson(res, 405, JSON.stringify({ error: 'Método não suportado.' }))

@@ -16,7 +16,6 @@ import type { MessageKey } from '../../i18n/translate'
 import { PUBLIC_ROUTES } from '../../routeTable'
 import type { Role } from '../../types'
 import AuthLayout from './AuthLayout'
-import ResetDemoData from './ResetDemoData'
 
 /** Email preenchido no login para facilitar a demonstração. */
 const DEMO_EMAIL = 'joao.martins@upb.pt'
@@ -99,7 +98,7 @@ function LoginPage() {
   }
 
   return (
-    <AuthLayout footer={<ResetDemoData />}>
+    <AuthLayout>
       <h1 className="auth__title">{t('login.titulo')}</h1>
       <p className="auth__text">{t('login.texto')}</p>
 

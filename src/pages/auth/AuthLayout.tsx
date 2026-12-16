@@ -13,7 +13,7 @@ const features: { icon: typeof Calendar; labelKey: MessageKey }[] = [
 ]
 
 /** Layout dos ecrãs de autenticação: painel de apresentação à esquerda e formulário à direita. */
-function AuthLayout({ children, footer }: { children: ReactNode; footer?: ReactNode }) {
+function AuthLayout({ children }: { children: ReactNode }) {
   // Antes do login o idioma fica guardado no navegador (ainda não há utilizador onde o guardar).
   const { language, setLanguage, t } = useLanguage()
 
@@ -65,7 +65,6 @@ function AuthLayout({ children, footer }: { children: ReactNode; footer?: ReactN
             ))}
           </div>
         </div>
-        {footer && <div className="auth__footer">{footer}</div>}
       </main>
     </div>
   )

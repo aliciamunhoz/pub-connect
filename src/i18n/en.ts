@@ -74,15 +74,6 @@ export const en: Messages = {
   'recuperar.enviar': 'Send recovery link',
   'recuperar.voltar': 'Back to sign in',
   'recuperar.pedidoEnviado': 'Recovery request sent',
-  'repor.botao': 'Reset demo data',
-  'repor.titulo': 'Reset demo data?',
-  'repor.descricao':
-    'Registrations, events, groups, opportunities, notifications and profiles go back to their initial state. Any changes are lost.',
-  'repor.cancelar': 'Cancel',
-  'repor.confirmar': 'Reset data',
-  'repor.aRepor': 'Resetting…',
-  'repor.sucesso': 'Demo data reset',
-  'repor.erro': 'Could not reset the data.',
 
   'data.agora': 'now',
   'data.haMinutos': '{count} min ago',
@@ -2042,10 +2033,8 @@ export const en: Messages = {
   'paginaVazia.texto': 'This page is still empty.',
   'dados.aCarregar': 'Loading data…',
   'dados.eventosCarregados': '{count} events loaded',
-  'dados.erroCarregar': 'Could not load {url} ({status})',
   'dados.erroLer': 'Could not read the data from the server.',
   'dados.erroGuardar': 'Could not save the data ({status})',
-  'dados.erroRepor': 'Could not reset the data ({status})',
 
   'perfilEst.erroCarregar': 'Could not load the profile: {error}',
   'perfilEst.erroNome': 'Error: enter your name',
