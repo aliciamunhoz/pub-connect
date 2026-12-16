@@ -26,6 +26,7 @@ import { t } from '../i18n/translate'
 import { formatDate, formatTime } from '../utils/format'
 import { FREQUENCY_OPTIONS, horarioLabel } from './formularioGrupo'
 import { PERMISSION_GROUPS } from './formularioUtilizador'
+import { preferenciasDe } from './notificacoes'
 import { BROADCAST_STATUS, numero } from './notificacoesAdmin'
 import { OPPORTUNITY_STATUS } from './oportunidadesAdmin'
 import { IDIOMAS } from './perfilStaff'
@@ -252,11 +253,10 @@ export function resumoUtilizador(db: AppData, user: User): ResumoGravado {
 /** Resumo do perfil do próprio utilizador depois de o guardar. */
 export function resumoPerfil(user: User): ResumoGravado {
   const language = IDIOMAS.find((option) => option.value === user.language)?.label
-  const prefs = user.notificationPrefs
-  // Sem preferências guardadas mostra `—`; `app` está ligado por defeito.
-  const notifications = prefs
-    ? lista([prefs.app !== false && t('resumo.naApp'), prefs.email && t('resumo.porEmail')])
-    : VAZIO
+  // Usa as preferências completadas com os valores por defeito (como o resto da app), para um perfil
+  // sem preferências guardadas não parecer alterado depois da primeira gravação.
+  const prefs = preferenciasDe(user)
+  const notifications = lista([prefs.app && t('resumo.naApp'), prefs.email && t('resumo.porEmail')])
   const specific: ([string, string] | LinhaResumo)[] =
     user.role === 'estudante'
       ? [
