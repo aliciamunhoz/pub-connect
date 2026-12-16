@@ -1,15 +1,16 @@
 import type { AcademicEvent, AppData } from '../types'
 import { toTime } from '../utils/format'
+import { option, t } from '../i18n/translate'
 
 /** Separadores da lista de eventos do administrador. */
 export type SeparadorAdmin = 'todos' | 'publicados' | 'pendentes' | 'cancelados'
 
 /** Rótulos dos separadores. */
 export const SEPARADORES_ADMIN: { value: SeparadorAdmin; label: string }[] = [
-  { value: 'todos', label: 'Todos' },
-  { value: 'publicados', label: 'Publicados' },
-  { value: 'pendentes', label: 'A aguardar aprovação' },
-  { value: 'cancelados', label: 'Cancelados' },
+  option('todos', 'adminEventos.sepTodos'),
+  option('publicados', 'adminEventos.sepPublicados'),
+  option('pendentes', 'adminEventos.sepPendentes'),
+  option('cancelados', 'adminEventos.sepCancelados'),
 ]
 
 /** Estado de evento que cada separador mostra. */
@@ -56,8 +57,10 @@ export function contarSeparadoresAdmin(events: AcademicEvent[]): Record<Separado
 /** Texto curto de inscritos, ex.: "45/100" ou "12 · livre". */
 export function inscritosLabel(event: AcademicEvent): string {
   const registered = event.registered ?? 0
-  if (event.capacity === null) return `${registered} · livre`
-  return `${registered}/${event.capacity}${event.capacityUnit === 'equipas' ? ' equipas' : ''}`
+  if (event.capacity === null) return t('adminEventos.livre', { count: registered })
+  // Nas provas por equipas a capacidade conta equipas, não pessoas.
+  if (event.capacityUnit === 'equipas') return t('adminEventos.equipas', { registered, capacity: event.capacity })
+  return `${registered}/${event.capacity}`
 }
 
 /** Caminho de um evento no admin, com secção opcional. */

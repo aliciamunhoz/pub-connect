@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react'
+import { t } from '../../i18n/translate'
 import './Table.css'
 
 /** Coluna da tabela: cabeçalho e como mostrar o valor de cada linha. */
@@ -29,7 +30,7 @@ function Table<T>({
   rows,
   getRowKey,
   actions,
-  actionsHeader = 'Ações',
+  actionsHeader = t('comum.acoes'),
   emptyMessage = 'Sem resultados.',
   className,
 }: TableProps<T>) {

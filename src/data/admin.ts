@@ -35,8 +35,8 @@ export async function aprovarEvento(userId: string, eventId: string): Promise<Ac
   const db = await loadDb()
   requireRole(db, userId, ['admin'])
   const event = db.events.find((e) => e.id === eventId)
-  if (!event) throw new Error('Evento não encontrado.')
-  if (event.status !== 'pendente') throw new Error('Este evento não está a aguardar aprovação.')
+  if (!event) throw new Error(t('erro.eventoNaoEncontrado'))
+  if (event.status !== 'pendente') throw new Error(t('erro.eventoNaoPendente'))
 
   event.status = 'publicado'
   if (event.createdBy) {

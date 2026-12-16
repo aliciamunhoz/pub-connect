@@ -116,6 +116,8 @@ const AUDIENCE_KEYS: Record<string, MessageKey> = {
   'Todos os cursos': 'publicoAlvo.todos',
   '2.º ano ou superior': 'publicoAlvo.segundoAno',
   Internacionais: 'publicoAlvo.internacionais',
+  'Estudantes internacionais': 'publicoAlvo.internacionaisEvento',
+  Docentes: 'publicoAlvo.docentes',
 }
 
 /** Público-alvo no idioma atual (o valor guardado continua em português). */

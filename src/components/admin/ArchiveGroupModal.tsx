@@ -2,7 +2,7 @@ import { useState } from 'react'
 import Button from '../ui/Button'
 import Checkbox from '../ui/Checkbox'
 import Modal from '../ui/Modal'
-import { membersLabel } from '../../data/grupos'
+import { useLanguage } from '../../context/useLanguage'
 import type { Group } from '../../types'
 import './AdminModals.css'
 
@@ -16,6 +16,7 @@ export type ArchiveGroupModalProps = {
 
 /** Pede confirmação antes de arquivar um grupo, explicando o que acontece aos membros. */
 function ArchiveGroupModal({ group, busy, onClose, onConfirm }: ArchiveGroupModalProps) {
+  const { t, tc } = useLanguage()
   const [notify, setNotify] = useState(true)
   const [shown, setShown] = useState<string | null>(null)
 
@@ -30,16 +31,16 @@ function ArchiveGroupModal({ group, busy, onClose, onConfirm }: ArchiveGroupModa
       open={group !== null}
       onClose={onClose}
       icon="!"
-      title="Arquivar grupo?"
+      title={t('arquivarGrupo.titulo')}
       className="admin-modal"
-      description="O grupo deixa de aparecer aos estudantes e não aceita novos membros. Os membros, as sessões e o histórico são mantidos."
+      description={t('arquivarGrupo.descricao')}
       actions={
         <>
           <Button variant="secondary" onClick={onClose}>
-            Cancelar
+            {t('envio.cancelar')}
           </Button>
           <Button variant="danger" disabled={busy} onClick={() => group && onConfirm(group, notify)}>
-            Arquivar grupo
+            {t('arquivarGrupo.confirmar')}
           </Button>
         </>
       }
@@ -47,11 +48,11 @@ function ArchiveGroupModal({ group, busy, onClose, onConfirm }: ArchiveGroupModa
       {group && (
         <div className="admin-modal__body">
           <p className="admin-modal__target">
-            {group.name} · {membersLabel(group.membersCount)}
+            {group.name} · {tc(group.membersCount, 'comum.membros.um', 'comum.membros.varios')}
           </p>
           {group.managerId && (
             <Checkbox
-              label="Avisar o responsável do grupo"
+              label={t('arquivarGrupo.avisar')}
               checked={notify}
               onChange={(change) => setNotify(change.target.checked)}
             />

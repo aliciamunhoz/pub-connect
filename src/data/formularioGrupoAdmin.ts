@@ -4,6 +4,8 @@ import { GROUP_TYPE_LABELS, NAME_MAX, iniciaisDoGrupo } from './formularioGrupo'
 import { interessadosEm } from './formularioOportunidade'
 import { loadDb, saveDb } from './store'
 import { now, pushNotification, requireRole, uniqueId } from './utils'
+import { t } from '../i18n/translate'
+import type { MessageKey } from '../i18n/translate'
 
 /** Formulário de grupo do administrador, que escolhe também o responsável. */
 export type GrupoAdminForm = {
@@ -33,10 +35,23 @@ export const CAMPOS_GRUPO_ADMIN: CampoGrupoAdmin[] = ['type', 'managerId', 'name
 /** Campos validados ao guardar um rascunho. */
 export const CAMPOS_RASCUNHO_GRUPO_ADMIN: CampoGrupoAdmin[] = ['type', 'managerId', 'name', 'memberLimit', 'contact']
 
+/** Opção de privacidade com os textos lidos na hora (getters), para acompanhar a mudança de idioma. */
+function privacidade(value: GroupVisibility, labelKey: MessageKey, shortKey: MessageKey) {
+  return {
+    value,
+    get label() {
+      return t(labelKey)
+    },
+    get short() {
+      return t(shortKey)
+    },
+  }
+}
+
 /** Opções de privacidade (público ou por convite). */
 export const PRIVACIDADE_OPTIONS: { value: GroupVisibility; label: string; short: string }[] = [
-  { value: 'publico', label: 'Aberto — qualquer pessoa pode entrar', short: 'Aberto' },
-  { value: 'convite', label: 'Privado — só por convite', short: 'Privado' },
+  privacidade('publico', 'formGrupoAdmin.aberto', 'formGrupoAdmin.abertoCurto'),
+  privacidade('convite', 'formGrupoAdmin.privado', 'formGrupoAdmin.privadoCurto'),
 ]
 
 /** Rótulo do tipo de acesso. */
@@ -97,7 +112,7 @@ export function cursosDosGrupos(db: AppData): { value: string; label: string }[]
   for (const group of db.groups) if (group.course) courses.add(group.course)
   // A primeira opção (valor vazio) significa grupo aberto a todos os cursos.
   return [
-    { value: '', label: 'Todos os cursos' },
+    { value: '', label: t('formGrupoAdmin.todosCursos') },
     ...[...courses]
       .sort((a, b) => a.localeCompare(b, 'pt'))
       .map((course) => ({ value: course, label: course.replace(/^Engenharia\b/, 'Eng.') })),
@@ -122,37 +137,37 @@ export function interessadosNoGrupo(db: AppData, form: GrupoAdminForm): { intere
 /** Valida o formulário do administrador. */
 export function validarGrupoAdmin(db: AppData, form: GrupoAdminForm, group?: Group): ErrosGrupoAdmin {
   const errors: ErrosGrupoAdmin = {}
-  if (!form.type) errors.type = 'Erro: escolhe o tipo de grupo'
-  if (!form.managerId) errors.managerId = 'Erro: escolhe o responsável'
+  if (!form.type) errors.type = t('formGrupoAdmin.erroTipo')
+  if (!form.managerId) errors.managerId = t('formGrupoAdmin.erroResponsavel')
   // O responsável pode ter sido desativado depois de escolhido.
   else if (!db.users.some((user) => user.id === form.managerId && user.status === 'ativo')) {
-    errors.managerId = 'Erro: o responsável tem de ter uma conta ativa'
+    errors.managerId = t('formGrupoAdmin.erroResponsavelInativo')
   }
 
   const name = form.name.trim()
-  if (!name) errors.name = 'Erro: indica o nome do grupo'
-  else if (name.length < 3) errors.name = 'Erro: o nome tem de ter pelo menos 3 caracteres'
-  else if (name.length > NAME_MAX) errors.name = `Erro: o nome pode ter no máximo ${NAME_MAX} caracteres`
+  if (!name) errors.name = t('formGrupoAdmin.erroNome')
+  else if (name.length < 3) errors.name = t('formGrupoAdmin.erroNomeCurto')
+  else if (name.length > NAME_MAX) errors.name = t('formGrupoAdmin.erroNomeLongo', { max: NAME_MAX })
   // Nomes iguais ignorando maiúsculas e acentos contam como repetidos.
   else if (db.groups.some((item) => item.id !== group?.id && normalizeText(item.name) === normalizeText(name))) {
-    errors.name = 'Erro: já existe um grupo com este nome'
+    errors.name = t('formGrupoAdmin.erroNomeRepetido')
   }
 
-  if (!form.description.trim()) errors.description = 'Erro: descreve o grupo'
+  if (!form.description.trim()) errors.description = t('formGrupoAdmin.erroDescricao')
 
   const limit = form.memberLimit.trim()
   // O limite de membros é opcional; vazio significa sem limite.
   if (limit) {
     const value = Number(limit)
-    if (!Number.isInteger(value) || value <= 0) errors.memberLimit = 'Erro: indica um número inteiro positivo ou deixa vazio'
+    if (!Number.isInteger(value) || value <= 0) errors.memberLimit = t('formGrupoAdmin.erroLimite')
     // Ao editar, o limite não pode ficar abaixo dos membros atuais.
     else if (group && value < group.membersCount) {
-      errors.memberLimit = `Erro: o grupo já tem ${group.membersCount} membros; o máximo não pode ser menor`
+      errors.memberLimit = t('formGrupoAdmin.erroLimiteMenor', { count: group.membersCount })
     }
   }
 
   const contact = form.contact.trim()
-  if (contact && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(contact)) errors.contact = 'Erro: indica um email válido'
+  if (contact && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(contact)) errors.contact = t('formGrupoAdmin.erroEmail')
   return errors
 }
 
@@ -163,7 +178,7 @@ export function nomeDoResponsavel(db: AppData, managerId: string): string {
 
 /** Converte o formulário nos campos do grupo. */
 function camposDoGrupoAdmin(form: GrupoAdminForm) {
-  if (!form.type) throw new Error('Escolhe o tipo de grupo.')
+  if (!form.type) throw new Error(t('erro.escolheTipoGrupo'))
   const name = form.name.trim()
   // "Requer aprovação" no formulário corresponde ao acesso por pedido.
   const access = form.requiresApproval ? 'pedido' : 'livre'
@@ -191,7 +206,7 @@ function exigirValido(db: AppData, form: GrupoAdminForm, rascunho: boolean, grou
   const errors = validarGrupoAdmin(db, form, group)
   const required = rascunho ? CAMPOS_RASCUNHO_GRUPO_ADMIN : CAMPOS_GRUPO_ADMIN
   const first = required.map((field) => errors[field]).find(Boolean)
-  if (first) throw new Error(first.replace(/^Erro: /, ''))
+  if (first) throw new Error(first.replace(/^(Erro|Error): /, ''))
 }
 
 /** Avisa o novo responsável, exceto se for o próprio administrador. */
@@ -259,8 +274,8 @@ export async function editarGrupoAdmin(adminId: string, groupId: string, form: G
   const db = await loadDb()
   const admin = requireRole(db, adminId, ['admin'])
   const group = db.groups.find((item) => item.id === groupId)
-  if (!group) throw new Error('Grupo não encontrado.')
-  if (group.status === 'arquivado') throw new Error('Este grupo está arquivado.')
+  if (!group) throw new Error(t('erro.grupoNaoEncontrado'))
+  if (group.status === 'arquivado') throw new Error(t('erro.grupoArquivado'))
   exigirValido(db, form, group.status === 'rascunho', group)
 
   // Guarda o responsável anterior para saber se mudou.

@@ -21,22 +21,24 @@ import type { Participante } from '../../data/participantes'
 import { useDb } from '../../data/useDb'
 import { paginar, paginasVisiveis } from '../../data/utilizadores'
 import { useDocumentTitle } from '../../hooks/useDocumentTitle'
+import { useLanguage } from '../../context/useLanguage'
+import type { MessageKey, TranslateFn } from '../../i18n/translate'
 import { formatDate, formatTime, joinMeta } from '../../utils/format'
 import NotFoundPage from '../NotFoundPage'
 import '../../components/admin/UserForm.css'
 import './UsersPage.css'
 import './EventParticipantsPage.css'
 
-/** Colunas da tabela de participantes. */
-const columns: TableColumn<Participante>[] = [
-  { key: 'nome', header: 'Nome', emphasis: true, render: ({ user }) => user.name },
-  { key: 'curso', header: 'Curso', render: ({ user }) => cursoCurto(user) },
-  { key: 'ano', header: 'Ano', render: ({ user }) => anoDe(user) },
-  { key: 'email', header: 'Email', render: ({ user }) => user.email },
-  { key: 'inscricao', header: 'Inscrição', render: ({ registration }) => formatDate(registration.registeredAt) },
+/** Colunas da tabela de participantes, com os cabeçalhos no idioma atual. */
+const buildColumns = (t: TranslateFn): TableColumn<Participante>[] => [
+  { key: 'nome', header: t('adminParticipantes.colNome'), emphasis: true, render: ({ user }) => user.name },
+  { key: 'curso', header: t('adminParticipantes.colCurso'), render: ({ user }) => cursoCurto(user) },
+  { key: 'ano', header: t('adminParticipantes.colAno'), render: ({ user }) => anoDe(user) },
+  { key: 'email', header: t('adminParticipantes.colEmail'), render: ({ user }) => user.email },
+  { key: 'inscricao', header: t('adminParticipantes.colInscricao'), render: ({ registration }) => formatDate(registration.registeredAt) },
   {
     key: 'estado',
-    header: 'Estado',
+    header: t('adminParticipantes.colEstado'),
     render: ({ registration }) => {
       const status = ESTADO_PARTICIPANTE[registration.status]
       return <Badge tone={status.tone}>{status.label}</Badge>
@@ -45,11 +47,11 @@ const columns: TableColumn<Participante>[] = [
 ]
 
 /** Mensagem de lista vazia em cada separador. */
-const EMPTY: Record<SeparadorAdminParticipantes, string> = {
-  inscritos: 'Ainda não há inscrições confirmadas.',
-  'por-validar': 'Não há inscrições por validar.',
-  'lista-espera': 'Ninguém está em lista de espera.',
-  cancelados: 'Não há inscrições canceladas.',
+const EMPTY: Record<SeparadorAdminParticipantes, MessageKey> = {
+  inscritos: 'adminParticipantes.vazioInscritos',
+  'por-validar': 'adminParticipantes.vazioPorValidar',
+  'lista-espera': 'adminParticipantes.vazioEspera',
+  cancelados: 'adminParticipantes.vazioCancelados',
 }
 
 /** Participantes de um evento para o administrador: separadores por estado, pesquisa e paginação. */
@@ -57,12 +59,13 @@ function EventParticipantsPage() {
   const { eventId = '' } = useParams()
   const { db, error } = useDb()
   const [params, setParams] = useSearchParams()
+  const { t, tc } = useLanguage()
   const event = db?.events.find((item) => item.id === eventId) ?? null
-  useDocumentTitle(event ? `Participantes · ${event.title}` : 'Participantes do evento')
+  useDocumentTitle(event ? t('adminParticipantes.tituloDe', { title: event.title }) : t('adminParticipantes.doEvento'))
 
   // Enquanto os dados não estão prontos, mostra o erro ou a mensagem de carregamento.
-  if (error) return <p className="user-form__muted">Não foi possível carregar os dados: {error}</p>
-  if (!db) return <p className="user-form__muted">A carregar…</p>
+  if (error) return <p className="user-form__muted">{t('comum.erroCarregar', { error })}</p>
+  if (!db) return <p className="user-form__muted">{t('comum.aCarregar')}</p>
   if (!event) return <NotFoundPage />
 
   const groups = participantesAdmin(db, event.id)
@@ -95,62 +98,64 @@ function EventParticipantsPage() {
   // Sem limite de vagas mostra só o número de inscritos.
   const occupied = event.capacity === null ? `${event.registered ?? 0}` : `${event.registered ?? 0}/${event.capacity}`
   const summary =
-    page.total === 0 ? 'Sem participantes' : `A mostrar ${page.from}–${page.to} de ${page.total}`
+    page.total === 0
+      ? t('adminParticipantes.semParticipantes')
+      : t('listaUtilizadores.aMostrar', { from: page.from, to: page.to, total: page.total })
 
   return (
     <div className="user-form">
-      <nav className="user-form__breadcrumb" aria-label="Caminho">
+      <nav className="user-form__breadcrumb" aria-label={t('evento.caminho')}>
         <ol>
           <li>
-            <Link to="/admin/eventos">Eventos</Link>
+            <Link to="/admin/eventos">{t('adminEventos.titulo')}</Link>
           </li>
           <li>
             <Link to={adminEventPath(event.id)}>{event.title}</Link>
           </li>
-          <li aria-current="page">Participantes</li>
+          <li aria-current="page">{t('adminParticipantes.titulo')}</li>
         </ol>
       </nav>
 
       <header className="user-form__header">
-        <h1 className="user-form__title">Participantes</h1>
+        <h1 className="user-form__title">{t('adminParticipantes.titulo')}</h1>
         <p className="user-form__subtitle">
-          {joinMeta(event.title, formatDate(event.date), formatTime(event.date), `Vagas ocupadas: ${occupied}`)}
+          {joinMeta(event.title, formatDate(event.date), formatTime(event.date), t('adminParticipantes.vagasOcupadas', { occupied }))}
         </p>
       </header>
 
       <SearchField
         className="event-participants__search"
-        label="Pesquisar participantes"
-        placeholder="Pesquisar participantes…"
+        label={t('adminParticipantes.pesquisar')}
+        placeholder={t('adminParticipantes.pesquisarPlaceholder')}
         value={query}
         onValueChange={(value) => updateParams({ q: value })}
       />
 
       <Tabs
-        label="Participantes por estado"
+        label={t('adminParticipantes.porEstado')}
         items={SEPARADORES_ADMIN_PARTICIPANTES.map((item) => ({ ...item, count: groups[item.value].length }))}
         value={tab}
         onChange={(value) => updateParams({ separador: value as SeparadorAdminParticipantes })}
       >
         <p className="sr-only" role="status">
-          {filtered.length === 1 ? '1 participante encontrado' : `${filtered.length} participantes encontrados`}
+          {tc(filtered.length, 'adminParticipantes.encontrados.um', 'adminParticipantes.encontrados.varios')}
         </p>
         <Table
-          caption={`Participantes · ${SEPARADORES_ADMIN_PARTICIPANTES.find((item) => item.value === tab)?.label}`}
-          columns={columns}
+          caption={t('adminParticipantes.tituloDe', { title: SEPARADORES_ADMIN_PARTICIPANTES.find((item) => item.value === tab)?.label ?? '' })}
+          columns={buildColumns(t)}
           rows={page.items}
           getRowKey={({ registration }) => registration.id}
-          emptyMessage={query ? `Nenhum participante corresponde a “${query}”.` : EMPTY[tab]}
+          emptyMessage={query ? t('adminParticipantes.vazioPesquisa', { query }) : t(EMPTY[tab])}
         />
         <div className="users__footer">
           <p className="users__muted users__summary">{summary}</p>
           {page.pages > 1 && (
-            <nav className="users__pagination" aria-label="Paginação">
+            <nav className="users__pagination" aria-label={t('listaUtilizadores.paginacao')}>
               <button
                 type="button"
                 className="users__page"
                 disabled={page.page === 1}
-                aria-label="Página anterior"
+                aria-label={t('listaUtilizadores.paginaAnterior')}
                 onClick={() => updateParams({ pagina: page.page - 1 })}
               >
                 <ChevronLeft size={14} strokeWidth={2.25} aria-hidden="true" />
@@ -165,7 +170,7 @@ function EventParticipantsPage() {
                     key={item}
                     type="button"
                     className={['users__page', item === page.page ? 'is-current' : null].filter(Boolean).join(' ')}
-                    aria-label={`Página ${item}`}
+                    aria-label={t('listaUtilizadores.pagina', { page: item })}
                     aria-current={item === page.page ? 'page' : undefined}
                     onClick={() => updateParams({ pagina: item })}
                   >
@@ -177,7 +182,7 @@ function EventParticipantsPage() {
                 type="button"
                 className="users__page"
                 disabled={page.page === page.pages}
-                aria-label="Página seguinte"
+                aria-label={t('listaUtilizadores.paginaSeguinte')}
                 onClick={() => updateParams({ pagina: page.page + 1 })}
               >
                 <ChevronRight size={14} strokeWidth={2.25} aria-hidden="true" />

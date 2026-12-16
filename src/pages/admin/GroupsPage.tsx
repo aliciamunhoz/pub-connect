@@ -7,6 +7,7 @@ import Button from '../../components/ui/Button'
 import Card from '../../components/ui/Card'
 import Chip from '../../components/ui/Chip'
 import SearchField from '../../components/ui/SearchField'
+import { useLanguage } from '../../context/useLanguage'
 import { useSession } from '../../context/useSession'
 import { useToast } from '../../context/useToast'
 import { GROUP_FILTERS, filtrarGrupos, isGroupFilter } from '../../data/grupos'
@@ -23,7 +24,8 @@ import './GroupsPage.css'
 
 /** Grupos ativos e pedidos de criação de grupos, com aprovação, recusa e arquivo. */
 function AdminGroupsPage() {
-  useDocumentTitle('Grupos e Comunidades')
+  const { t, tc } = useLanguage()
+  useDocumentTitle(t('adminGrupos.titulo'))
   const { user } = useSession()
   const { db, error } = useDb()
   const toast = useToast()
@@ -51,8 +53,8 @@ function AdminGroupsPage() {
   }
 
   // Enquanto os dados não estão prontos, mostra o erro ou a mensagem de carregamento.
-  if (error) return <p className="groups__empty">Não foi possível carregar os grupos: {error}</p>
-  if (!db || !user) return <p className="groups__empty">A carregar…</p>
+  if (error) return <p className="groups__empty">{t('adminGrupos.erroCarregar', { error })}</p>
+  if (!db || !user) return <p className="groups__empty">{t('comum.aCarregar')}</p>
 
   const groups = filtrarGrupos(gruposDoAdmin(db), type, query)
   const requests = pedidosDeCriacao(db)
@@ -62,11 +64,11 @@ function AdminGroupsPage() {
     setBusy(request.id)
     try {
       await aprovarPedido(user.id, request)
-      toast.success(`Grupo “${request.group.name}” aprovado e visível para os estudantes`)
+      toast.success(t('adminGrupos.aprovado', { name: request.group.name }))
       // Devolve o foco ao título da lista, porque o botão clicado desapareceu.
       requestsTitle.current?.focus()
     } catch (err) {
-      toast.info(err instanceof Error ? err.message : 'Não foi possível aprovar o pedido.')
+      toast.info(err instanceof Error ? err.message : t('adminGrupos.erroAprovar'))
     } finally {
       setBusy(null)
     }
@@ -80,10 +82,10 @@ function AdminGroupsPage() {
     try {
       const notified = await recusarPedido(user.id, request, recusa)
       setRefusing(null)
-      toast.success(notified ? 'Pedido recusado. Quem o submeteu foi avisado.' : 'Pedido recusado.')
+      toast.success(notified ? t('adminGrupos.recusadoAvisado') : t('adminGrupos.recusado'))
       requestsTitle.current?.focus()
     } catch (err) {
-      toast.info(err instanceof Error ? err.message : 'Não foi possível recusar o pedido.')
+      toast.info(err instanceof Error ? err.message : t('adminGrupos.erroRecusar'))
     } finally {
       setBusy(null)
     }
@@ -94,9 +96,9 @@ function AdminGroupsPage() {
     try {
       await arquivarGrupo(user.id, group.id, avisar)
       setArchiving(null)
-      toast.success(`Grupo “${group.name}” arquivado`)
+      toast.success(t('adminGrupos.arquivado', { name: group.name }))
     } catch (err) {
-      toast.info(err instanceof Error ? err.message : 'Não foi possível arquivar o grupo.')
+      toast.info(err instanceof Error ? err.message : t('adminGrupos.erroArquivar'))
     } finally {
       setBusy(null)
     }
@@ -104,18 +106,18 @@ function AdminGroupsPage() {
 
   const renderActions = (group: Group) => (
     <div className="admin-groups__actions">
-      <Link to={adminGroupPath(group.id)} className="btn btn--secondary btn--sm" aria-label={`Editar ${group.name}`}>
-        Editar
+      <Link to={adminGroupPath(group.id)} className="btn btn--secondary btn--sm" aria-label={t('adminGrupos.editarDe', { name: group.name })}>
+        {t('adminGrupos.editar')}
       </Link>
       <Button
         variant="link"
         size="sm"
         className="admin-groups__archive"
         disabled={busy !== null}
-        aria-label={`Arquivar ${group.name}`}
+        aria-label={t('adminGrupos.arquivarDe', { name: group.name })}
         onClick={() => setArchiving(group)}
       >
-        Arquivar
+        {t('adminGrupos.arquivar')}
       </Button>
     </div>
   )
@@ -124,23 +126,23 @@ function AdminGroupsPage() {
     <div className="groups">
       <header className="groups__header">
         <div className="groups__heading">
-          <h1 className="groups__title">Grupos e Comunidades</h1>
-          <p className="groups__subtitle">Grupos de estudo, núcleos, associações e clubes</p>
+          <h1 className="groups__title">{t('adminGrupos.titulo')}</h1>
+          <p className="groups__subtitle">{t('adminGrupos.subtitulo')}</p>
         </div>
         <Link to="/admin/grupos/novo" className="btn btn--primary btn--md">
-          + Novo grupo
+          {t('adminGrupos.novo')}
         </Link>
       </header>
 
       <div className="groups__filters">
         <SearchField
           className="groups__search"
-          label="Pesquisar grupos"
-          placeholder="Pesquisar grupos…"
+          label={t('adminGrupos.pesquisar')}
+          placeholder={t('adminGrupos.pesquisarPlaceholder')}
           value={query}
           onValueChange={(value) => updateParams({ q: value })}
         />
-        <div className="groups__chips" role="group" aria-label="Filtrar por tipo de grupo">
+        <div className="groups__chips" role="group" aria-label={t('adminGrupos.filtrarTipo')}>
           {GROUP_FILTERS.map((filter) => (
             <Chip key={filter.value} active={type === filter.value} onClick={() => updateParams({ tipo: filter.value })}>
               {filter.label}
@@ -150,19 +152,21 @@ function AdminGroupsPage() {
       </div>
 
       <div className="admin-groups__layout">
-        <section aria-label="Grupos ativos" className="admin-groups__main">
+        <section aria-label={t('adminGrupos.ativos')} className="admin-groups__main">
           <p className="sr-only" role="status">
-            {groups.length === 1 ? '1 grupo encontrado' : `${groups.length} grupos encontrados`}
+            {tc(groups.length, 'adminGrupos.encontrados.um', 'adminGrupos.encontrados.varios')}
           </p>
           {groups.length === 0 ? (
             <div className="groups__empty-state">
               <p className="groups__empty">
                 {query
-                  ? `Nenhum grupo corresponde a “${query}”${type !== 'todos' ? ` em ${activeFilter?.label}` : ''}.`
-                  : `Ainda não há ${activeFilter?.label.toLowerCase()} ativos.`}
+                  ? type !== 'todos'
+                    ? t('adminGrupos.vazioPesquisaTipo', { query, type: activeFilter?.label ?? '' })
+                    : t('adminGrupos.vazioPesquisa', { query })
+                  : t('adminGrupos.vazioTipo', { type: activeFilter?.label.toLowerCase() ?? '' })}
               </p>
               <Button variant="secondary" size="sm" onClick={() => setParams({}, { replace: true })}>
-                Limpar filtros
+                {t('adminGrupos.limparFiltros')}
               </Button>
             </div>
           ) : (
@@ -178,10 +182,10 @@ function AdminGroupsPage() {
 
         <Card as="section" aria-labelledby="admin-pedidos-criacao" className="admin-groups__requests">
           <h2 id="admin-pedidos-criacao" ref={requestsTitle} tabIndex={-1} className="admin-groups__requests-title">
-            Pedidos de criação ({requests.length})
+            {t('adminGrupos.pedidos', { count: requests.length })}
           </h2>
           {requests.length === 0 ? (
-            <p className="groups__empty">Não há pedidos de criação a aguardar aprovação.</p>
+            <p className="groups__empty">{t('adminGrupos.semPedidos')}</p>
           ) : (
             <ul className="admin-groups__request-list">
               {requests.map((request) => (
@@ -190,7 +194,7 @@ function AdminGroupsPage() {
                     <span className="admin-groups__request-name">{request.group.name}</span>
                     <span className="admin-groups__request-meta">{request.requester}</span>
                     {request.kind === 'permissao' && (
-                      <span className="admin-groups__request-meta">Inclui permissão de organizador</span>
+                      <span className="admin-groups__request-meta">{t('adminGrupos.incluiPermissao')}</span>
                     )}
                   </div>
                   <div className="admin-groups__request-actions">
@@ -198,18 +202,18 @@ function AdminGroupsPage() {
                       variant="secondary"
                       size="sm"
                       disabled={busy !== null}
-                      aria-label={`Recusar pedido: ${request.group.name}`}
+                      aria-label={t('adminGrupos.recusarDe', { name: request.group.name })}
                       onClick={() => setRefusing(request)}
                     >
-                      Recusar
+                      {t('adminGrupos.recusar')}
                     </Button>
                     <Button
                       size="sm"
                       disabled={busy !== null}
-                      aria-label={`Aprovar pedido: ${request.group.name}`}
+                      aria-label={t('adminGrupos.aprovarDe', { name: request.group.name })}
                       onClick={() => approve(request)}
                     >
-                      Aprovar
+                      {t('adminGrupos.aprovar')}
                     </Button>
                   </div>
                 </li>

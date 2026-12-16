@@ -5,6 +5,7 @@ import { interessadosEm } from './formularioOportunidade'
 import { loadDb, saveDb } from './store'
 import { EVENT_TYPE_LABELS, pushNotification, requireRole, uniqueId } from './utils'
 import { formatDate, formatTime } from '../utils/format'
+import { t } from '../i18n/translate'
 
 /**
  * Formulário de evento do administrador (mais completo do que o do organizador: organizador, público-alvo, prazo de inscrição, …).
@@ -172,42 +173,42 @@ export function validarEventoAdmin(
   const today = hojeLocal(reference)
   const before = event ? formularioDoEventoAdmin(event) : null
 
-  if (!form.type) errors.type = 'Erro: escolhe o tipo de evento'
-  if (!form.organizer.trim()) errors.organizer = 'Erro: escolhe o organizador'
+  if (!form.type) errors.type = t('formEventoAdmin.erroTipo')
+  if (!form.organizer.trim()) errors.organizer = t('formEventoAdmin.erroOrganizador')
 
-  if (!form.title.trim()) errors.title = 'Erro: indica o título do evento'
-  else if (form.title.trim().length < 3) errors.title = 'Erro: o título tem de ter pelo menos 3 caracteres'
+  if (!form.title.trim()) errors.title = t('formEventoAdmin.erroTitulo')
+  else if (form.title.trim().length < 3) errors.title = t('formEventoAdmin.erroTituloCurto')
 
-  if (!form.description.trim()) errors.description = 'Erro: descreve o evento'
+  if (!form.description.trim()) errors.description = t('formEventoAdmin.erroDescricao')
 
   const dateChanged = !before || before.date !== form.date
-  if (!form.date) errors.date = 'Erro: indica a data do evento'
-  else if (dateChanged && form.date < today.date) errors.date = 'Erro: a data não pode ser anterior a hoje'
+  if (!form.date) errors.date = t('formEventoAdmin.erroData')
+  else if (dateChanged && form.date < today.date) errors.date = t('formEventoAdmin.erroDataPassada')
 
-  if (!form.start) errors.start = 'Erro: indica a hora de início'
-  else if (dateChanged && form.date === today.date && form.start < today.time) errors.start = 'Erro: a hora de início já passou'
+  if (!form.start) errors.start = t('formEventoAdmin.erroInicio')
+  else if (dateChanged && form.date === today.date && form.start < today.time) errors.start = t('formEventoAdmin.erroInicioPassou')
 
-  if (form.end && form.start && form.end <= form.start) errors.end = 'Erro: o fim tem de ser depois do início'
+  if (form.end && form.start && form.end <= form.start) errors.end = t('formEventoAdmin.erroFim')
 
-  if (!form.locationId) errors.locationId = 'Erro: escolhe o local'
+  if (!form.locationId) errors.locationId = t('formEventoAdmin.erroLocal')
   else if (form.date && (!before || before.locationId !== form.locationId || before.date !== form.date)) {
     const conflict = conflitoNoDia(db, form.locationId, form.date, event?.id)
-    if (conflict) errors.locationId = `Erro: o local já está reservado nesse dia (${conflict.title})`
+    if (conflict) errors.locationId = t('formEventoAdmin.erroLocalReservado', { title: conflict.title })
   }
 
   const capacity = Number(form.capacity)
   const taken = event ? (event.registered ?? 0) : 0
-  if (!form.capacity.trim()) errors.capacity = 'Erro: indica a capacidade máxima'
-  else if (!Number.isInteger(capacity) || capacity <= 0) errors.capacity = 'Erro: a capacidade tem de ser um número inteiro positivo'
-  else if (capacity < taken) errors.capacity = `Erro: já há ${taken} inscritos; a capacidade não pode ser menor`
+  if (!form.capacity.trim()) errors.capacity = t('formEventoAdmin.erroCapacidade')
+  else if (!Number.isInteger(capacity) || capacity <= 0) errors.capacity = t('formEventoAdmin.erroCapacidadeInteiro')
+  else if (capacity < taken) errors.capacity = t('formEventoAdmin.erroCapacidadeMenor', { count: taken })
 
   if (form.deadlineDate || form.deadlineTime) {
     const deadline = `${form.deadlineDate}T${form.deadlineTime || '23:59'}`
     const changed = !before || before.deadlineDate !== form.deadlineDate || before.deadlineTime !== form.deadlineTime
-    if (!form.deadlineDate) errors.deadline = 'Erro: indica a data limite das inscrições'
+    if (!form.deadlineDate) errors.deadline = t('formEventoAdmin.erroPrazo')
     else if (form.date && form.start && deadline > `${form.date}T${form.start}`) {
-      errors.deadline = 'Erro: as inscrições têm de fechar antes do início do evento'
-    } else if (changed && deadline < `${today.date}T${today.time}`) errors.deadline = 'Erro: a data limite não pode ser anterior a hoje'
+      errors.deadline = t('formEventoAdmin.erroPrazoDepois')
+    } else if (changed && deadline < `${today.date}T${today.time}`) errors.deadline = t('formEventoAdmin.erroPrazoPassado')
   }
 
   return errors
@@ -217,16 +218,16 @@ export function validarEventoAdmin(
 export function metaDoEventoAdmin(db: AppData, form: EventoAdminForm, registered = 0): string {
   const capacity = form.capacity.trim()
   return [
-    form.date ? formatDate(`${form.date}T00:00`) : 'Data',
-    form.start || 'Hora',
-    localDoEvento(db, form.locationId) || 'Local',
-    `${registered}/${capacity || '—'} inscritos`,
+    form.date ? formatDate(`${form.date}T00:00`) : t('formEventoAdmin.metaData'),
+    form.start || t('formEventoAdmin.metaHora'),
+    localDoEvento(db, form.locationId) || t('formEventoAdmin.metaLocal'),
+    t('formEventoAdmin.metaInscritos', { registered, capacity: capacity || '—' }),
   ].join(' · ')
 }
 
 /** Converte o formulário (texto) nos campos do evento. */
 function camposDoFormulario(db: AppData, form: EventoAdminForm, interest: string) {
-  if (!form.type) throw new Error('Escolhe o tipo de evento.')
+  if (!form.type) throw new Error(t('erro.escolheTipoEvento'))
   const capacity = Number(form.capacity)
   return {
     title: form.title.trim(),
@@ -283,7 +284,7 @@ export async function criarEventoAdmin(
   const required = rascunho ? CAMPOS_RASCUNHO_ADMIN : CAMPOS_EVENTO_ADMIN
   const first = required.map((field) => errors[field]).find(Boolean)
   // Mostra só o primeiro erro, sem o prefixo "Erro:" usado nos campos.
-  if (first) throw new Error(first.replace(/^Erro: /, ''))
+  if (first) throw new Error(first.replace(/^(Erro|Error): /, ''))
 
   const interest = interesseDoEvento(form)
   const event: AcademicEvent = {
@@ -332,13 +333,13 @@ export async function editarEventoAdmin(
   const db = await loadDb()
   exigirAdmin(db, adminId)
   const event = db.events.find((item) => item.id === eventId)
-  if (!event) throw new Error('Evento não encontrado.')
+  if (!event) throw new Error(t('erro.eventoNaoEncontrado'))
   // Eventos que já terminaram ou foram cancelados ficam só de leitura.
-  if (['cancelado', 'concluido'].includes(event.status)) throw new Error('Este evento já não pode ser editado.')
+  if (['cancelado', 'concluido'].includes(event.status)) throw new Error(t('erro.eventoNaoEditavel'))
   const errors = validarEventoAdmin(db, form, event)
   const required = event.status === 'rascunho' ? CAMPOS_RASCUNHO_ADMIN : CAMPOS_EVENTO_ADMIN
   const first = required.map((field) => errors[field]).find(Boolean)
-  if (first) throw new Error(first.replace(/^Erro: /, ''))
+  if (first) throw new Error(first.replace(/^(Erro|Error): /, ''))
 
   const interest = interesseDoEvento(form, event)
   Object.assign(event, camposDoFormulario(db, form, interest))

@@ -1,4 +1,6 @@
 import type { AppData, Group } from '../types'
+import { groupTypeLabel } from '../i18n/labels'
+import { t } from '../i18n/translate'
 import { joinMeta } from '../utils/format'
 import { pedidosAprovacao, requerente } from './painelAdmin'
 import type { PedidoAprovacao } from './painelAdmin'
@@ -25,7 +27,7 @@ export function pedidosDeCriacao(db: AppData): PedidoCriacao[] {
       {
         ...pedido,
         group,
-        requester: joinMeta(user?.name, group.typeLabel),
+        requester: joinMeta(user?.name, groupTypeLabel(group)),
       },
     ]
   })
@@ -41,8 +43,8 @@ export async function arquivarGrupo(adminId: string, groupId: string, avisar: bo
   const db = await loadDb()
   requireRole(db, adminId, ['admin'])
   const group = db.groups.find((item) => item.id === groupId)
-  if (!group) throw new Error('Grupo não encontrado.')
-  if (group.status !== 'ativo') throw new Error('Este grupo já não está ativo.')
+  if (!group) throw new Error(t('erro.grupoNaoEncontrado'))
+  if (group.status !== 'ativo') throw new Error(t('erro.grupoNaoAtivo'))
 
   // Arquivar não apaga: membros, sessões e histórico mantêm-se.
   group.status = 'arquivado'

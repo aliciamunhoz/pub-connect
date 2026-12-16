@@ -12,6 +12,7 @@ import Modal from '../ui/Modal'
 import Select from '../ui/Select'
 import Textarea from '../ui/Textarea'
 import { EVENT_TYPE_TONE } from '../ui/status'
+import { useLanguage } from '../../context/useLanguage'
 import { useSavedSummary } from '../../context/useSavedSummary'
 import { useToast } from '../../context/useToast'
 import { resumoEvento } from '../../data/resumos'
@@ -35,7 +36,9 @@ import {
 } from '../../data/formularioEventoAdmin'
 import type { CampoEventoAdmin, ErrosEventoAdmin, EventoAdminForm } from '../../data/formularioEventoAdmin'
 import { numero } from '../../data/notificacoesAdmin'
-import { EVENT_TYPE_LABELS } from '../../data/utils'
+import { audienceLabel, interestLabel } from '../../i18n/labels'
+import { tc } from '../../i18n/translate'
+import type { MessageKey } from '../../i18n/translate'
 import type { AcademicEvent, AppData, EventCover, EventType, User } from '../../types'
 import { formatBytes } from '../../utils/format'
 import '../../pages/estudante/OpportunitiesPage.css'
@@ -56,13 +59,14 @@ const fieldId = (field: CampoEventoAdmin) => `evento-admin-${field}`
 /** Diálogo de capa aberto (com os ficheiros largados, se houver) ou fechado. */
 type Dialog = { files?: File[] } | null
 
-/** Escolhe o texto no singular ou no plural. */
-function plural(count: number, one: string, many: string) {
-  return count === 1 ? one : many.replace('{n}', numero(count))
+/** Escolhe o texto no singular ou no plural, no idioma atual, com o número já formatado. */
+function plural(count: number, one: MessageKey, many: MessageKey) {
+  return tc(count, one, many, { count: numero(count) })
 }
 
 /** Pré-visualização do evento ao lado do formulário, atualizada enquanto se escreve. */
 function EventPreview({ db, form, registered }: { db: AppData; form: EventoAdminForm; registered: number }) {
+  const { t } = useLanguage()
   return (
     <Card as="article" className="opportunity-card opportunity-preview__card">
       <span className="opportunity-card__icon" aria-hidden="true">
@@ -70,9 +74,9 @@ function EventPreview({ db, form, registered }: { db: AppData; form: EventoAdmin
       </span>
       <div className="opportunity-card__body">
         <Chip tone={form.type ? EVENT_TYPE_TONE[form.type] : 'neutral'} className="opportunity-card__type">
-          {form.type ? EVENT_TYPE_LABELS[form.type] : 'Tipo'}
+          {form.type ? t(`tipoEvento.${form.type}`) : t('formEventoAdmin.tipoPreview')}
         </Chip>
-        <h3 className="opportunity-card__title">{form.title.trim() || 'Título do evento'}</h3>
+        <h3 className="opportunity-card__title">{form.title.trim() || t('formEventoAdmin.tituloPreview')}</h3>
         <p className="opportunity-card__meta">{metaDoEventoAdmin(db, form, registered)}</p>
       </div>
     </Card>
@@ -117,7 +121,10 @@ function AdminEventForm({ db, admin, event }: AdminEventFormProps) {
   const navigate = useNavigate()
   const toast = useToast()
   const saved = useSavedSummary()
+  const { t } = useLanguage()
   const editing = !!event
+  // Tipos de evento no idioma atual (o valor guardado continua a ser o código do tipo).
+  const typeOptions = EVENT_TYPE_OPTIONS.map((item) => ({ value: item.value, label: t(`tipoEvento.${item.value}`) }))
   const [form, setForm] = useState<EventoAdminForm>(() =>
     event ? formularioDoEventoAdmin(event) : formularioEventoAdminVazio(),
   )
@@ -166,8 +173,8 @@ function AdminEventForm({ db, admin, event }: AdminEventFormProps) {
     setSubmitted(rascunho ? 'rascunho' : 'publicar')
     const required = rascunho ? CAMPOS_RASCUNHO_ADMIN : CAMPOS_EVENTO_ADMIN
     const message = rascunho
-      ? 'Para guardar o rascunho indica o tipo, o organizador, o título e a data.'
-      : 'Corrige os campos assinalados antes de publicar.'
+      ? t('formEventoAdmin.rascunhoIncompleto')
+      : t('formEventoAdmin.corrigePublicar')
     if (fail(errors, required, message)) return
     setBusy(true)
     try {
@@ -175,16 +182,16 @@ function AdminEventForm({ db, admin, event }: AdminEventFormProps) {
       // Vai para o evento e abre o resumo do que foi gravado (o modal sobrevive à navegação).
       navigate(adminEventPath(result.event.id))
       saved.show({
-        title: rascunho ? 'Rascunho guardado' : 'Evento publicado',
+        title: rascunho ? t('formEventoAdmin.rascunhoGuardado') : t('formEventoAdmin.publicado'),
         description: rascunho
-          ? 'Fica nos rascunhos até o publicares na agenda.'
+          ? t('formEventoAdmin.ficaRascunhos')
           : result.notified > 0
-            ? `Já está na agenda académica. ${plural(result.notified, '1 estudante foi avisado.', '{n} estudantes foram avisados.')}`
-            : 'Já está na agenda académica.',
+            ? plural(result.notified, 'formEventoAdmin.naAgendaAvisados.um', 'formEventoAdmin.naAgendaAvisados.varios')
+            : t('formEventoAdmin.naAgenda'),
         summary: resumoEvento(result.event),
       })
     } catch (err) {
-      toast.info(err instanceof Error ? err.message : 'Não foi possível guardar o evento.')
+      toast.info(err instanceof Error ? err.message : t('formEventoAdmin.erroGuardar'))
       setBusy(false)
     }
   }
@@ -192,7 +199,7 @@ function AdminEventForm({ db, admin, event }: AdminEventFormProps) {
   const requestSave = () => {
     setSubmitted('publicar')
     const required = event?.status === 'rascunho' ? CAMPOS_RASCUNHO_ADMIN : CAMPOS_EVENTO_ADMIN
-    if (fail(errors, required, 'Corrige os campos assinalados antes de guardar.')) return
+    if (fail(errors, required, t('formEventoAdmin.corrigeGuardar'))) return
     // Num evento existente, pede confirmação antes de guardar (os inscritos vão ser avisados).
     setConfirming(true)
   }
@@ -203,18 +210,18 @@ function AdminEventForm({ db, admin, event }: AdminEventFormProps) {
     try {
       const result = await editarEventoAdmin(admin.id, event.id, form, cover)
       const parts = [result.event.title]
-      if (result.alerted > 0) parts.push(plural(result.alerted, '1 inscrito avisado', '{n} inscritos avisados'))
-      if (result.notified > 0) parts.push(plural(result.notified, '1 interessado avisado', '{n} interessados avisados'))
+      if (result.alerted > 0) parts.push(plural(result.alerted, 'formEventoAdmin.inscritosAvisados.um', 'formEventoAdmin.inscritosAvisados.varios'))
+      if (result.notified > 0) parts.push(plural(result.notified, 'formEventoAdmin.interessadosAvisados.um', 'formEventoAdmin.interessadosAvisados.varios'))
       navigate(adminEventPath(event.id))
       saved.show({
-        title: 'Alterações guardadas',
+        title: t('formEventoAdmin.alteracoesGuardadas'),
         description: parts.join(' · '),
         before: resumoEvento(event),
         summary: resumoEvento(result.event),
       })
     } catch (err) {
       setConfirming(false)
-      toast.info(err instanceof Error ? err.message : 'Não foi possível guardar as alterações.')
+      toast.info(err instanceof Error ? err.message : t('formEventoAdmin.erroAlteracoes'))
       setBusy(false)
     }
   }
@@ -229,20 +236,20 @@ function AdminEventForm({ db, admin, event }: AdminEventFormProps) {
     const previous = cover
     setCover(value)
     setDialog(null)
-    toast.show('Cartaz carregado', {
+    toast.show(t('formEventoAdmin.cartazCarregado'), {
       tone: 'success',
       duration: 6000,
-      action: { label: 'Anular', onClick: () => setCover(previous) },
+      action: { label: t('formEventoAdmin.anular'), onClick: () => setCover(previous) },
     })
   }
 
   const removeCover = () => {
     const previous = cover
     setCover(null)
-    toast.show('Cartaz removido', {
+    toast.show(t('formEventoAdmin.cartazRemovido'), {
       tone: 'info',
       duration: 6000,
-      action: { label: 'Anular', onClick: () => setCover(previous) },
+      action: { label: t('formEventoAdmin.anular'), onClick: () => setCover(previous) },
     })
   }
 
@@ -257,28 +264,28 @@ function AdminEventForm({ db, admin, event }: AdminEventFormProps) {
   const whenField: CampoEventoAdmin = shown('date') ? 'date' : shown('start') ? 'start' : 'end'
   const subtitle = editing
     ? published
-      ? `As alterações são comunicadas aos ${numero(registered)} inscritos${waitlist > 0 ? ' e à lista de espera' : ''}`
-      : 'As alterações ficam guardadas no evento'
-    : 'Será publicado na agenda académica da UPB'
+      ? t(waitlist > 0 ? 'formEventoAdmin.subComunicadasEspera' : 'formEventoAdmin.subComunicadas', { count: numero(registered) })
+      : t('formEventoAdmin.subGuardadas')
+    : t('formEventoAdmin.subPublicado')
 
   return (
     <div className="user-form">
-      <nav className="user-form__breadcrumb" aria-label="Caminho">
+      <nav className="user-form__breadcrumb" aria-label={t('evento.caminho')}>
         <ol>
           <li>
-            <Link to="/admin/eventos">Eventos</Link>
+            <Link to="/admin/eventos">{t('adminEventos.titulo')}</Link>
           </li>
           {event && (
             <li>
               <Link to={adminEventPath(event.id)}>{event.title}</Link>
             </li>
           )}
-          <li aria-current="page">{editing ? 'Editar' : 'Criar evento'}</li>
+          <li aria-current="page">{editing ? t('formEventoAdmin.editar') : t('adminEventos.criarTitulo')}</li>
         </ol>
       </nav>
 
       <header className="user-form__header">
-        <h1 className="user-form__title">{editing ? 'Editar evento' : 'Criar evento'}</h1>
+        <h1 className="user-form__title">{editing ? t('adminEventos.editarEvento') : t('adminEventos.criarTitulo')}</h1>
         <p className="user-form__subtitle">{subtitle}</p>
       </header>
 
@@ -286,15 +293,15 @@ function AdminEventForm({ db, admin, event }: AdminEventFormProps) {
         <Card as="section" className="user-form__card" aria-labelledby="evento-admin-detalhes">
           <form className="user-form__card" noValidate onSubmit={submit}>
             <h2 id="evento-admin-detalhes" className="user-form__card-title">
-              Detalhes do evento
+              {t('formEventoAdmin.detalhes')}
             </h2>
             <div className="user-form__row user-form__row--2">
               <Select
                 id={fieldId('type')}
-                label="Tipo de evento"
+                label={t('formEventoAdmin.tipo')}
                 required
-                placeholder="Escolhe o tipo"
-                options={EVENT_TYPE_OPTIONS}
+                placeholder={t('formEventoAdmin.escolheTipo')}
+                options={typeOptions}
                 value={form.type}
                 error={shown('type')}
                 onChange={(changeEvent) => update('type', changeEvent.target.value as EventType)}
@@ -302,9 +309,9 @@ function AdminEventForm({ db, admin, event }: AdminEventFormProps) {
               />
               <Select
                 id={fieldId('organizer')}
-                label="Organizador"
+                label={t('formEventoAdmin.organizador')}
                 required
-                placeholder="Escolhe o organizador"
+                placeholder={t('formEventoAdmin.escolheOrganizador')}
                 options={organizers.map((value) => ({ value, label: value }))}
                 value={form.organizer}
                 error={shown('organizer')}
@@ -314,9 +321,9 @@ function AdminEventForm({ db, admin, event }: AdminEventFormProps) {
             </div>
             <Input
               id={fieldId('title')}
-              label="Título do evento"
+              label={t('formEventoAdmin.titulo')}
               required
-              placeholder="Ex.: Workshop de Inteligência Artificial"
+              placeholder={t('formEventoAdmin.tituloPlaceholder')}
               value={form.title}
               error={shown('title')}
               onChange={(changeEvent) => update('title', changeEvent.target.value)}
@@ -324,22 +331,22 @@ function AdminEventForm({ db, admin, event }: AdminEventFormProps) {
             />
             <Textarea
               id={fieldId('description')}
-              label="Descrição"
+              label={t('formEventoAdmin.descricao')}
               required
               rows={4}
-              placeholder="Descreve o evento, o programa e o que os participantes devem trazer…"
+              placeholder={t('formEventoAdmin.descricaoPlaceholder')}
               value={form.description}
               error={shown('description')}
               onChange={(changeEvent) => update('description', changeEvent.target.value)}
               onBlur={blur('description')}
             />
             <div className="user-form__row user-form__row--2">
-              <Group legend="Data e hora" required error={whenError} errorFor={fieldId(whenField)}>
+              <Group legend={t('formEventoAdmin.dataHora')} required error={whenError} errorFor={fieldId(whenField)}>
                 <input
                   id={fieldId('date')}
                   type="date"
                   className="field__control admin-event__date"
-                  aria-label="Data do evento"
+                  aria-label={t('formEventoAdmin.dataEvento')}
                   aria-invalid={shown('date') ? true : undefined}
                   aria-describedby={shown('date') ? `${fieldId('date')}-error` : undefined}
                   value={form.date}
@@ -350,7 +357,7 @@ function AdminEventForm({ db, admin, event }: AdminEventFormProps) {
                   id={fieldId('start')}
                   type="time"
                   className="field__control"
-                  aria-label="Hora de início"
+                  aria-label={t('formEventoAdmin.horaInicio')}
                   aria-invalid={shown('start') ? true : undefined}
                   aria-describedby={shown('start') ? `${fieldId('start')}-error` : undefined}
                   value={form.start}
@@ -364,7 +371,7 @@ function AdminEventForm({ db, admin, event }: AdminEventFormProps) {
                   id={fieldId('end')}
                   type="time"
                   className="field__control"
-                  aria-label="Hora de fim"
+                  aria-label={t('formEventoAdmin.horaFim')}
                   aria-invalid={shown('end') ? true : undefined}
                   aria-describedby={shown('end') ? `${fieldId('end')}-error` : undefined}
                   value={form.end}
@@ -374,9 +381,9 @@ function AdminEventForm({ db, admin, event }: AdminEventFormProps) {
               </Group>
               <Select
                 id={fieldId('locationId')}
-                label="Local"
+                label={t('formEventoAdmin.local')}
                 required
-                placeholder="Escolhe o local"
+                placeholder={t('formEventoAdmin.escolheLocal')}
                 options={locations}
                 value={form.locationId}
                 error={shown('locationId')}
@@ -387,24 +394,24 @@ function AdminEventForm({ db, admin, event }: AdminEventFormProps) {
             <div className="user-form__row user-form__row--2">
               <Input
                 id={fieldId('capacity')}
-                label="Capacidade máxima"
+                label={t('formEventoAdmin.capacidade')}
                 required
                 type="number"
                 inputMode="numeric"
                 min={1}
                 step={1}
-                placeholder="Ex.: 150"
+                placeholder={t('formEventoAdmin.capacidadePlaceholder')}
                 value={form.capacity}
                 error={shown('capacity')}
                 onChange={(changeEvent) => update('capacity', changeEvent.target.value)}
                 onBlur={blur('capacity')}
               />
-              <Group legend="Inscrições até" error={shown('deadline')} errorFor={fieldId('deadline')}>
+              <Group legend={t('formEventoAdmin.inscricoesAte')} error={shown('deadline')} errorFor={fieldId('deadline')}>
                 <input
                   id={fieldId('deadline')}
                   type="date"
                   className="field__control admin-event__date"
-                  aria-label="Data limite das inscrições"
+                  aria-label={t('formEventoAdmin.dataLimite')}
                   aria-invalid={shown('deadline') ? true : undefined}
                   aria-describedby={shown('deadline') ? `${fieldId('deadline')}-error` : undefined}
                   max={form.date || undefined}
@@ -415,7 +422,7 @@ function AdminEventForm({ db, admin, event }: AdminEventFormProps) {
                 <input
                   type="time"
                   className="field__control"
-                  aria-label="Hora limite das inscrições"
+                  aria-label={t('formEventoAdmin.horaLimite')}
                   value={form.deadlineTime}
                   placeholder="23:59"
                   onChange={(changeEvent) => update('deadlineTime', changeEvent.target.value)}
@@ -426,7 +433,7 @@ function AdminEventForm({ db, admin, event }: AdminEventFormProps) {
 
             <div className="admin-event__cover-field">
               <span className="field__label" id="evento-admin-cartaz">
-                Cartaz do evento
+                {t('formEventoAdmin.cartaz')}
               </span>
               {cover ? (
                 <div className="admin-event__cover">
@@ -437,10 +444,10 @@ function AdminEventForm({ db, admin, event }: AdminEventFormProps) {
                     </span>
                     <div className="admin-event__cover-actions">
                       <button type="button" className="admin-event__link" onClick={() => setDialog({})}>
-                        Substituir
+                        {t('formEventoAdmin.substituir')}
                       </button>
                       <button type="button" className="admin-event__link" onClick={removeCover}>
-                        Remover
+                        {t('formEventoAdmin.remover')}
                       </button>
                     </div>
                   </div>
@@ -458,13 +465,13 @@ function AdminEventForm({ db, admin, event }: AdminEventFormProps) {
                   onDragLeave={() => setDropping(false)}
                   onDrop={dropCover}
                 >
-                  Arrastar imagem ou clicar para carregar · JPG/PNG até 5 MB
+                  {t('formEventoAdmin.arrastar')}
                 </button>
               )}
             </div>
 
             <fieldset className="user-form__fieldset">
-              <legend className="user-form__legend">Público-alvo</legend>
+              <legend className="user-form__legend">{t('formEventoAdmin.publicoAlvo')}</legend>
               <div className="user-form__chips">
                 {PUBLICO_EVENTO.map((option) => (
                   <Chip
@@ -472,7 +479,7 @@ function AdminEventForm({ db, admin, event }: AdminEventFormProps) {
                     active={form.audience.includes(option)}
                     onClick={() => update('audience', alternarPublicoEvento(form.audience, option))}
                   >
-                    {option}
+                    {audienceLabel(option)}
                   </Chip>
                 ))}
               </div>
@@ -480,13 +487,13 @@ function AdminEventForm({ db, admin, event }: AdminEventFormProps) {
 
             <div className="admin-event__checks">
               <Checkbox
-                label="Inscrição com validação pelo organizador"
+                label={t('formEventoAdmin.validacao')}
                 checked={form.requiresValidation}
                 onChange={(changeEvent) => update('requiresValidation', changeEvent.target.checked)}
               />
               {interest && (
                 <Checkbox
-                  label={`Notificar utilizadores com interesse em “${interest}” (${numero(interested)})`}
+                  label={t('formEventoAdmin.notificarInteresse', { interest: interestLabel(interest), count: numero(interested) })}
                   checked={form.notify}
                   onChange={(changeEvent) => update('notify', changeEvent.target.checked)}
                 />
@@ -497,19 +504,19 @@ function AdminEventForm({ db, admin, event }: AdminEventFormProps) {
               {editing ? (
                 <>
                   <Link to={back} className="btn btn--secondary btn--md">
-                    Cancelar
+                    {t('envio.cancelar')}
                   </Link>
                   <Button type="submit" disabled={busy}>
-                    Guardar alterações
+                    {t('formEventoAdmin.guardarAlteracoes')}
                   </Button>
                 </>
               ) : (
                 <>
                   <Button type="submit" disabled={busy}>
-                    Publicar evento
+                    {t('formEventoAdmin.publicar')}
                   </Button>
                   <Button variant="secondary" disabled={busy} onClick={() => create(true)}>
-                    Guardar rascunho
+                    {t('formEventoAdmin.guardarRascunho')}
                   </Button>
                 </>
               )}
@@ -519,7 +526,7 @@ function AdminEventForm({ db, admin, event }: AdminEventFormProps) {
 
         <Card as="section" className="user-form__card opportunity-preview" aria-labelledby="evento-admin-previsualizacao">
           <h2 id="evento-admin-previsualizacao" className="user-form__card-title">
-            Pré-visualização
+            {t('envio.preVisualizacao')}
           </h2>
           <EventPreview db={db} form={form} registered={registered} />
         </Card>
@@ -534,23 +541,28 @@ function AdminEventForm({ db, admin, event }: AdminEventFormProps) {
           open={confirming}
           onClose={() => setConfirming(false)}
           icon="!"
-          title="Guardar alterações?"
+          title={t('formEventoAdmin.confirmarTitulo')}
           description={
             published
-              ? `As alterações ao evento “${form.title.trim()}” vão ser publicadas na agenda académica. ${
-                  registered > 0
-                    ? `Os ${numero(registered)} inscritos${waitlist > 0 ? ` e as ${numero(waitlist)} pessoas em lista de espera` : ''} serão avisados.`
-                    : 'Ainda não há inscritos para avisar.'
-                }`
-              : `As alterações ao evento “${form.title.trim()}” ficam guardadas. Como o evento ainda não está publicado, ninguém é avisado.`
+              ? t('formEventoAdmin.confirmarPublicado', {
+                  title: form.title.trim(),
+                  // Quem vai ser avisado: inscritos e, se houver, a lista de espera.
+                  who:
+                    registered > 0
+                      ? waitlist > 0
+                        ? t('formEventoAdmin.avisadosInscritosEspera', { count: numero(registered), waitlist: numero(waitlist) })
+                        : t('formEventoAdmin.avisadosInscritos', { count: numero(registered) })
+                      : t('formEventoAdmin.semInscritos'),
+                })
+              : t('formEventoAdmin.confirmarNaoPublicado', { title: form.title.trim() })
           }
           actions={
             <>
               <Button variant="secondary" onClick={() => setConfirming(false)}>
-                Continuar a editar
+                {t('formEventoAdmin.continuarEditar')}
               </Button>
               <Button disabled={busy} onClick={save}>
-                {busy ? 'A guardar…' : 'Guardar alterações'}
+                {busy ? t('formEventoAdmin.aGuardar') : t('formEventoAdmin.guardarAlteracoes')}
               </Button>
             </>
           }

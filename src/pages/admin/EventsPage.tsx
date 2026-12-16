@@ -8,6 +8,7 @@ import Table from '../../components/ui/Table'
 import type { TableColumn } from '../../components/ui/Table'
 import Tabs from '../../components/ui/Tabs'
 import { EVENT_STATUS } from '../../components/ui/status'
+import { useLanguage } from '../../context/useLanguage'
 import { useSession } from '../../context/useSession'
 import { useToast } from '../../context/useToast'
 import { aprovarEvento } from '../../data/admin'
@@ -26,15 +27,17 @@ import type { SeparadorAdmin } from '../../data/eventosAdmin'
 import { useDb } from '../../data/useDb'
 import { useDocumentTitle } from '../../hooks/useDocumentTitle'
 import type { AcademicEvent } from '../../types'
+import { eventTypeLabel } from '../../i18n/labels'
 import { formatDate, formatTime, joinMeta } from '../../utils/format'
 import './EventsPage.css'
 
 /** Lista de eventos do administrador, com separadores por estado e pesquisa. */
 function AdminEventsPage() {
-  useDocumentTitle('Eventos')
   const { user } = useSession()
   const { db, error } = useDb()
   const toast = useToast()
+  const { t, tc } = useLanguage()
+  useDocumentTitle(t('adminEventos.titulo'))
   const [params, setParams] = useSearchParams()
   const [busy, setBusy] = useState<string | null>(null)
 
@@ -59,8 +62,8 @@ function AdminEventsPage() {
   }
 
   // Enquanto os dados não estão prontos, mostra o erro ou a mensagem de carregamento.
-  if (error) return <p className="admin-events__muted">Não foi possível carregar os eventos: {error}</p>
-  if (!db || !user) return <p className="admin-events__muted">A carregar…</p>
+  if (error) return <p className="admin-events__muted">{t('adminEventos.erroCarregar', { error })}</p>
+  if (!db || !user) return <p className="admin-events__muted">{t('comum.aCarregar')}</p>
 
   const filtered = filtrarEventos(eventosDoAdmin(db), type, query)
   // Os contadores dos separadores respeitam o tipo e a pesquisa.
@@ -71,9 +74,9 @@ function AdminEventsPage() {
     setBusy(event.id)
     try {
       await aprovarEvento(user.id, event.id)
-      toast.success(`Evento “${event.title}” aprovado e publicado na agenda`)
+      toast.success(t('adminEventos.aprovado', { title: event.title }))
     } catch (err) {
-      toast.info(err instanceof Error ? err.message : 'Não foi possível aprovar o evento.')
+      toast.info(err instanceof Error ? err.message : t('adminEventos.erroAprovar'))
     } finally {
       setBusy(null)
     }
@@ -82,7 +85,7 @@ function AdminEventsPage() {
   const columns: TableColumn<AcademicEvent>[] = [
     {
       key: 'evento',
-      header: 'Evento',
+      header: t('adminEventos.colEvento'),
       emphasis: true,
       render: (event) => (
         <Link to={adminEventPath(event.id)} className="admin-events__title">
@@ -90,13 +93,13 @@ function AdminEventsPage() {
         </Link>
       ),
     },
-    { key: 'tipo', header: 'Tipo', render: (event) => event.typeLabel },
-    { key: 'data', header: 'Data', render: (event) => joinMeta(formatDate(event.date), formatTime(event.date)) },
-    { key: 'organizador', header: 'Organizador', render: (event) => event.organizer },
-    { key: 'inscritos', header: 'Inscritos', render: (event) => inscritosLabel(event) },
+    { key: 'tipo', header: t('adminEventos.colTipo'), render: (event) => eventTypeLabel(event) },
+    { key: 'data', header: t('adminEventos.colData'), render: (event) => joinMeta(formatDate(event.date), formatTime(event.date)) },
+    { key: 'organizador', header: t('adminEventos.colOrganizador'), render: (event) => event.organizer },
+    { key: 'inscritos', header: t('adminEventos.colInscritos'), render: (event) => inscritosLabel(event) },
     {
       key: 'estado',
-      header: 'Estado',
+      header: t('adminEventos.colEstado'),
       render: (event) => <Badge tone={EVENT_STATUS[event.status].tone}>{EVENT_STATUS[event.status].label}</Badge>,
     },
   ]
@@ -104,16 +107,16 @@ function AdminEventsPage() {
   const renderActions = (event: AcademicEvent) => (
     <>
       {event.status === 'pendente' && (
-        <Button size="sm" disabled={busy !== null} aria-label={`Aprovar ${event.title}`} onClick={() => approve(event)}>
-          Aprovar
+        <Button size="sm" disabled={busy !== null} aria-label={t('adminEventos.aprovarDe', { title: event.title })} onClick={() => approve(event)}>
+          {t('adminEventos.aprovar')}
         </Button>
       )}
-      <Link to={adminEventPath(event.id)} className="admin-events__link" aria-label={`Ver ${event.title}`}>
-        Ver
+      <Link to={adminEventPath(event.id)} className="admin-events__link" aria-label={t('adminEventos.verDe', { title: event.title })}>
+        {t('adminEventos.ver')}
       </Link>
       {event.status === 'publicado' && (
-        <Link to={adminEventPath(event.id, 'editar')} className="admin-events__link" aria-label={`Editar ${event.title}`}>
-          Editar
+        <Link to={adminEventPath(event.id, 'editar')} className="admin-events__link" aria-label={t('adminEventos.editarDe', { title: event.title })}>
+          {t('adminEventos.editar')}
         </Link>
       )}
     </>
@@ -122,34 +125,37 @@ function AdminEventsPage() {
   const activeFilter = EVENT_FILTERS.find((item) => item.value === type)
   // Mensagem de lista vazia adaptada à pesquisa ou ao separador.
   const emptyMessage = query
-    ? `Nenhum evento corresponde a “${query}”.`
+    ? t('adminEventos.vazioPesquisa', { query })
     : tab === 'pendentes'
-      ? 'Não há eventos a aguardar aprovação.'
+      ? t('adminEventos.vazioPendentes')
       : tab === 'cancelados'
-        ? 'Não há eventos cancelados.'
-        : `Não há ${activeFilter?.label.toLowerCase() ?? 'eventos'} nesta lista.`
+        ? t('adminEventos.vazioCancelados')
+        : // Com um tipo escolhido diz qual (ex.: "workshops"); com "Todos" usa a frase genérica.
+          activeFilter && type !== 'todos'
+          ? t('adminEventos.vazioTipo', { type: activeFilter.label.toLowerCase() })
+          : t('adminEventos.vazio')
 
   return (
     <div className="admin-events">
       <header className="admin-events__header">
         <div className="admin-events__heading">
-          <h1 className="admin-events__heading-title">Eventos</h1>
-          <p className="admin-events__muted">Agenda académica da UPB — moderar, aprovar e acompanhar</p>
+          <h1 className="admin-events__heading-title">{t('adminEventos.titulo')}</h1>
+          <p className="admin-events__muted">{t('adminEventos.subtitulo')}</p>
         </div>
         <Link to="/admin/eventos/novo" className="btn btn--primary btn--md">
-          + Criar evento
+          {t('adminEventos.criar')}
         </Link>
       </header>
 
       <div className="admin-events__filters">
         <SearchField
           className="admin-events__search"
-          label="Pesquisar eventos"
-          placeholder="Pesquisar eventos…"
+          label={t('adminEventos.pesquisar')}
+          placeholder={t('adminEventos.pesquisarPlaceholder')}
           value={query}
           onValueChange={(value) => updateParams({ q: value })}
         />
-        <div className="admin-events__chips" role="group" aria-label="Filtrar por tipo de evento">
+        <div className="admin-events__chips" role="group" aria-label={t('adminEventos.filtrarTipo')}>
           {EVENT_FILTERS.map((item) => (
             <Chip key={item.value} active={type === item.value} onClick={() => updateParams({ tipo: item.value })}>
               {item.label}
@@ -159,16 +165,16 @@ function AdminEventsPage() {
       </div>
 
       <Tabs
-        label="Estado dos eventos"
+        label={t('adminEventos.estados')}
         items={SEPARADORES_ADMIN.map((item) => ({ value: item.value, label: `${item.label} (${counts[item.value]})` }))}
         value={tab}
         onChange={(value) => updateParams({ estado: isSeparadorAdmin(value) ? value : 'todos' })}
       >
         <p className="sr-only" role="status">
-          {rows.length === 1 ? '1 evento na lista' : `${rows.length} eventos na lista`}
+          {tc(rows.length, 'adminEventos.naLista.um', 'adminEventos.naLista.varios')}
         </p>
         <Table
-          caption="Eventos da agenda académica"
+          caption={t('adminEventos.tabela')}
           columns={columns}
           rows={rows}
           getRowKey={(event) => event.id}

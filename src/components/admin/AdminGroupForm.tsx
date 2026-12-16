@@ -11,10 +11,11 @@ import Modal from '../ui/Modal'
 import Select from '../ui/Select'
 import Textarea from '../ui/Textarea'
 import { InterestsField } from './UserFormFields'
+import { useLanguage } from '../../context/useLanguage'
 import { useSavedSummary } from '../../context/useSavedSummary'
 import { useToast } from '../../context/useToast'
 import { resumoGrupo } from '../../data/resumos'
-import { GROUP_TYPE_LABELS, GROUP_TYPE_OPTIONS } from '../../data/formularioGrupo'
+import { GROUP_TYPE_OPTIONS } from '../../data/formularioGrupo'
 import {
   CAMPOS_GRUPO_ADMIN,
   CAMPOS_RASCUNHO_GRUPO_ADMIN,
@@ -31,8 +32,9 @@ import {
   validarGrupoAdmin,
 } from '../../data/formularioGrupoAdmin'
 import type { CampoGrupoAdmin, ErrosGrupoAdmin, GrupoAdminForm } from '../../data/formularioGrupoAdmin'
-import { LOGO_ACCEPT, erroDoLogo, gerarLogo, membrosLabel } from '../../data/nucleo'
+import { LOGO_ACCEPT, erroDoLogo, gerarLogo } from '../../data/nucleo'
 import { numero } from '../../data/notificacoesAdmin'
+import { interestLabel } from '../../i18n/labels'
 import type { AppData, Group, GroupType, GroupVisibility, User } from '../../types'
 import '../../pages/estudante/OpportunitiesPage.css'
 import '../../pages/admin/CreateOpportunityPage.css'
@@ -51,9 +53,10 @@ const fieldId = (field: CampoGrupoAdmin) => `grupo-admin-${field}`
 
 /** Pré-visualização do cartão do grupo, atualizada enquanto se escreve. */
 function GroupPreview({ db, form, members }: { db: AppData; form: GrupoAdminForm; members: number }) {
+  const { t, tc } = useLanguage()
   const manager = nomeDoResponsavel(db, form.managerId)
   // Versão curta do rótulo de privacidade, para a pré-visualização.
-  const privacy = PRIVACIDADE_OPTIONS.find((item) => item.value === form.visibility)?.short ?? 'Aberto'
+  const privacy = PRIVACIDADE_OPTIONS.find((item) => item.value === form.visibility)?.short ?? t('formGrupoAdmin.abertoCurto')
   return (
     <Card as="article" className="opportunity-card opportunity-preview__card">
       {form.logo ? (
@@ -65,11 +68,11 @@ function GroupPreview({ db, form, members }: { db: AppData; form: GrupoAdminForm
       )}
       <div className="opportunity-card__body">
         <Chip tone="accent" className="opportunity-card__type">
-          {form.type ? GROUP_TYPE_LABELS[form.type] : 'Tipo'}
+          {form.type ? t(`tipoGrupo.${form.type}`) : t('formGrupoAdmin.tipoPreview')}
         </Chip>
-        <h3 className="opportunity-card__title">{form.name.trim() || 'Nome do grupo'}</h3>
+        <h3 className="opportunity-card__title">{form.name.trim() || t('formGrupoAdmin.nomePreview')}</h3>
         <p className="opportunity-card__meta">
-          {[`Responsável: ${manager || '—'}`, membrosLabel(members), privacy].join(' · ')}
+          {[t('formGrupoAdmin.responsavelPreview', { name: manager || '—' }), tc(members, 'comum.membros.um', 'comum.membros.varios'), privacy].join(' · ')}
         </p>
       </div>
     </Card>
@@ -81,7 +84,10 @@ function AdminGroupForm({ db, admin, group }: AdminGroupFormProps) {
   const navigate = useNavigate()
   const toast = useToast()
   const saved = useSavedSummary()
+  const { t, tc } = useLanguage()
   const editing = !!group
+  // Tipos de grupo no idioma atual (o valor guardado continua a ser o código do tipo).
+  const typeOptions = GROUP_TYPE_OPTIONS.map((item) => ({ value: item.value, label: t(`tipoGrupo.${item.value}`) }))
   const [form, setForm] = useState<GrupoAdminForm>(() => (group ? formularioDoGrupoAdmin(group) : formularioGrupoAdminVazio()))
   const [touched, setTouched] = useState<Partial<Record<CampoGrupoAdmin, boolean>>>({})
   const [submitted, setSubmitted] = useState<'publicar' | 'rascunho' | null>(null)
@@ -132,7 +138,7 @@ function AdminGroupForm({ db, admin, group }: AdminGroupFormProps) {
     try {
       update('logo', await gerarLogo(file))
     } catch (err) {
-      setLogoError(err instanceof Error ? err.message : 'Erro: não foi possível ler a imagem.')
+      setLogoError(err instanceof Error ? err.message : t('formGrupoAdmin.erroImagem'))
     }
   }
 
@@ -140,8 +146,8 @@ function AdminGroupForm({ db, admin, group }: AdminGroupFormProps) {
     setSubmitted(rascunho ? 'rascunho' : 'publicar')
     const required = rascunho ? CAMPOS_RASCUNHO_GRUPO_ADMIN : CAMPOS_GRUPO_ADMIN
     const message = rascunho
-      ? 'Para guardar o rascunho indica o tipo, o responsável e o nome.'
-      : 'Corrige os campos assinalados antes de criar o grupo.'
+      ? t('formGrupoAdmin.rascunhoIncompleto')
+      : t('formGrupoAdmin.corrigeCriar')
     if (fail(errors, required, message)) return
     setBusy(true)
     try {
@@ -149,16 +155,16 @@ function AdminGroupForm({ db, admin, group }: AdminGroupFormProps) {
       const result = await criarGrupoAdmin(admin.id, form, rascunho)
       navigate(`/admin/grupos?q=${encodeURIComponent(result.group.name)}`)
       saved.show({
-        title: rascunho ? 'Rascunho guardado' : 'Grupo criado',
+        title: rascunho ? t('formEventoAdmin.rascunhoGuardado') : t('formGrupoAdmin.criado'),
         description: rascunho
-          ? 'Fica nos rascunhos até o publicares.'
+          ? t('formGrupoAdmin.ficaRascunhos')
           : result.notified > 0
-            ? `Já está visível em Grupos e Comunidades. ${result.notified === 1 ? '1 estudante foi avisado.' : `${numero(result.notified)} estudantes foram avisados.`}`
-            : 'Já está visível em Grupos e Comunidades.',
+            ? tc(result.notified, 'formGrupoAdmin.visivelAvisados.um', 'formGrupoAdmin.visivelAvisados.varios', { count: numero(result.notified) })
+            : t('formGrupoAdmin.visivel'),
         summary: resumoGrupo(db, result.group),
       })
     } catch (err) {
-      toast.info(err instanceof Error ? err.message : 'Não foi possível guardar o grupo.')
+      toast.info(err instanceof Error ? err.message : t('formGrupoAdmin.erroGuardar'))
       setBusy(false)
     }
   }
@@ -166,7 +172,7 @@ function AdminGroupForm({ db, admin, group }: AdminGroupFormProps) {
   const requestSave = () => {
     setSubmitted('publicar')
     const required = draft ? CAMPOS_RASCUNHO_GRUPO_ADMIN : CAMPOS_GRUPO_ADMIN
-    if (fail(errors, required, 'Corrige os campos assinalados antes de guardar.')) return
+    if (fail(errors, required, t('formEventoAdmin.corrigeGuardar'))) return
     // Na edição, pede confirmação antes de gravar (os membros podem ser avisados).
     setConfirming(true)
   }
@@ -178,17 +184,17 @@ function AdminGroupForm({ db, admin, group }: AdminGroupFormProps) {
       const result = await editarGrupoAdmin(admin.id, group.id, form)
       navigate(`/admin/grupos?q=${encodeURIComponent(result.group.name)}`)
       saved.show({
-        title: 'Alterações guardadas',
+        title: t('formEventoAdmin.alteracoesGuardadas'),
         description:
           result.notified > 0
-            ? `${result.group.name} · ${result.notified === 1 ? '1 membro avisado' : `${numero(result.notified)} membros avisados`}`
+            ? `${result.group.name} · ${tc(result.notified, 'formGrupoAdmin.membrosAvisados.um', 'formGrupoAdmin.membrosAvisados.varios', { count: numero(result.notified) })}`
             : result.group.name,
         before: resumoGrupo(db, group),
         summary: resumoGrupo(db, result.group),
       })
     } catch (err) {
       setConfirming(false)
-      toast.info(err instanceof Error ? err.message : 'Não foi possível guardar as alterações.')
+      toast.info(err instanceof Error ? err.message : t('formEventoAdmin.erroAlteracoes'))
       setBusy(false)
     }
   }
@@ -208,24 +214,24 @@ function AdminGroupForm({ db, admin, group }: AdminGroupFormProps) {
 
   const subtitle = group
     ? group.status === 'ativo'
-      ? `As alterações ficam visíveis para os ${numero(members)} membros do grupo`
-      : 'As alterações ficam guardadas no grupo'
-    : 'Grupos de estudo, núcleos, associações e clubes temáticos'
+      ? t('formGrupoAdmin.subVisiveis', { count: numero(members) })
+      : t('formGrupoAdmin.subGuardadas')
+    : t('formGrupoAdmin.subNovo')
 
   return (
     <div className="user-form">
-      <nav className="user-form__breadcrumb" aria-label="Caminho">
+      <nav className="user-form__breadcrumb" aria-label={t('evento.caminho')}>
         <ol>
           <li>
-            <Link to="/admin/grupos">Grupos e Comunidades</Link>
+            <Link to="/admin/grupos">{t('adminGrupos.titulo')}</Link>
           </li>
           {group && <li>{group.name}</li>}
-          <li aria-current="page">{editing ? 'Editar' : 'Novo grupo'}</li>
+          <li aria-current="page">{editing ? t('adminGrupos.editar') : t('adminGrupos.novoTitulo')}</li>
         </ol>
       </nav>
 
       <header className="user-form__header">
-        <h1 className="user-form__title">{editing ? 'Editar grupo' : 'Novo grupo'}</h1>
+        <h1 className="user-form__title">{editing ? t('adminGrupos.editarGrupo') : t('adminGrupos.novoTitulo')}</h1>
         <p className="user-form__subtitle">{subtitle}</p>
       </header>
 
@@ -233,15 +239,15 @@ function AdminGroupForm({ db, admin, group }: AdminGroupFormProps) {
         <Card as="section" className="user-form__card" aria-labelledby="grupo-admin-detalhes">
           <form className="user-form__card" noValidate onSubmit={submit}>
             <h2 id="grupo-admin-detalhes" className="user-form__card-title">
-              Detalhes do grupo
+              {t('formGrupoAdmin.detalhes')}
             </h2>
             <div className="user-form__row user-form__row--2">
               <Select
                 id={fieldId('type')}
-                label="Tipo de grupo"
+                label={t('formGrupoAdmin.tipo')}
                 required
-                placeholder="Escolhe o tipo"
-                options={GROUP_TYPE_OPTIONS}
+                placeholder={t('formEventoAdmin.escolheTipo')}
+                options={typeOptions}
                 value={form.type}
                 error={shown('type')}
                 onChange={(event) => update('type', event.target.value as GroupType)}
@@ -249,9 +255,9 @@ function AdminGroupForm({ db, admin, group }: AdminGroupFormProps) {
               />
               <Select
                 id={fieldId('managerId')}
-                label="Responsável"
+                label={t('formGrupoAdmin.responsavel')}
                 required
-                placeholder="Escolhe o responsável"
+                placeholder={t('formGrupoAdmin.escolheResponsavel')}
                 options={managers}
                 value={form.managerId}
                 error={shown('managerId')}
@@ -261,9 +267,9 @@ function AdminGroupForm({ db, admin, group }: AdminGroupFormProps) {
             </div>
             <Input
               id={fieldId('name')}
-              label="Nome do grupo"
+              label={t('formGrupoAdmin.nome')}
               required
-              placeholder="Ex.: Clube de Xadrez UPB"
+              placeholder={t('formGrupoAdmin.nomePlaceholder')}
               value={form.name}
               error={shown('name')}
               onChange={(event) => update('name', event.target.value)}
@@ -271,10 +277,10 @@ function AdminGroupForm({ db, admin, group }: AdminGroupFormProps) {
             />
             <Textarea
               id={fieldId('description')}
-              label="Descrição"
+              label={t('formEventoAdmin.descricao')}
               required
               rows={4}
-              placeholder="Descreve o grupo, as atividades e quem pode participar…"
+              placeholder={t('formGrupoAdmin.descricaoPlaceholder')}
               value={form.description}
               error={shown('description')}
               onChange={(event) => update('description', event.target.value)}
@@ -282,13 +288,13 @@ function AdminGroupForm({ db, admin, group }: AdminGroupFormProps) {
             />
             <div className="user-form__row user-form__row--2">
               <Select
-                label="Curso / área associada"
+                label={t('formGrupoAdmin.curso')}
                 options={courses}
                 value={form.course}
                 onChange={(event) => update('course', event.target.value)}
               />
               <Select
-                label="Privacidade"
+                label={t('formGrupoAdmin.privacidade')}
                 required
                 options={PRIVACIDADE_OPTIONS}
                 value={form.visibility}
@@ -298,12 +304,12 @@ function AdminGroupForm({ db, admin, group }: AdminGroupFormProps) {
             <div className="user-form__row user-form__row--2">
               <Input
                 id={fieldId('memberLimit')}
-                label="Máximo de membros"
+                label={t('formGrupoAdmin.maxMembros')}
                 type="number"
                 inputMode="numeric"
                 min={1}
                 step={1}
-                placeholder="Sem limite"
+                placeholder={t('formGrupoAdmin.semLimite')}
                 value={form.memberLimit}
                 error={shown('memberLimit')}
                 onChange={(event) => update('memberLimit', event.target.value)}
@@ -311,7 +317,7 @@ function AdminGroupForm({ db, admin, group }: AdminGroupFormProps) {
               />
               <Input
                 id={fieldId('contact')}
-                label="Contacto do grupo"
+                label={t('formGrupoAdmin.contacto')}
                 type="email"
                 placeholder="nome@upb.pt"
                 value={form.contact}
@@ -323,13 +329,13 @@ function AdminGroupForm({ db, admin, group }: AdminGroupFormProps) {
 
             <div className="admin-event__cover-field">
               <span className="field__label" id="grupo-admin-imagem">
-                Imagem do grupo
+                {t('formGrupoAdmin.imagem')}
               </span>
               {form.logo ? (
                 <div className="admin-group__image">
                   <img src={form.logo} alt="" className="admin-group__image-preview" />
                   <button type="button" className="admin-event__link" onClick={() => update('logo', '')}>
-                    Remover imagem
+                    {t('formGrupoAdmin.removerImagem')}
                   </button>
                 </div>
               ) : (
@@ -353,7 +359,7 @@ function AdminGroupForm({ db, admin, group }: AdminGroupFormProps) {
                       event.target.value = ''
                     }}
                   />
-                  Arrastar imagem ou clicar para carregar · JPG/PNG até 2 MB
+                  {t('formGrupoAdmin.arrastar')}
                 </label>
               )}
               {logoError && (
@@ -364,7 +370,7 @@ function AdminGroupForm({ db, admin, group }: AdminGroupFormProps) {
             </div>
 
             <InterestsField
-              legend="Interesses (usados nas recomendações)"
+              legend={t('formGrupoAdmin.interesses')}
               options={interestOptions}
               value={form.interests}
               onChange={(value) => update('interests', value)}
@@ -372,7 +378,7 @@ function AdminGroupForm({ db, admin, group }: AdminGroupFormProps) {
 
             <div className="admin-event__checks">
               <Checkbox
-                label="Pedidos de adesão aprovados pelo responsável"
+                label={t('formGrupoAdmin.aprovacao')}
                 checked={form.requiresApproval}
                 onChange={(event) => update('requiresApproval', event.target.checked)}
               />
@@ -380,14 +386,14 @@ function AdminGroupForm({ db, admin, group }: AdminGroupFormProps) {
                 ? group.status === 'ativo' &&
                   members > 0 && (
                     <Checkbox
-                      label={`Avisar os ${numero(members)} membros das alterações`}
+                      label={t('formGrupoAdmin.avisarMembros', { count: numero(members) })}
                       checked={form.notify}
                       onChange={(event) => update('notify', event.target.checked)}
                     />
                   )
                 : recommendation && (
                     <Checkbox
-                      label={`Notificar utilizadores com interesse em “${recommendation.interest}” (${numero(recommendation.count)})`}
+                      label={t('formEventoAdmin.notificarInteresse', { interest: interestLabel(recommendation.interest), count: numero(recommendation.count) })}
                       checked={form.notify}
                       onChange={(event) => update('notify', event.target.checked)}
                     />
@@ -398,19 +404,19 @@ function AdminGroupForm({ db, admin, group }: AdminGroupFormProps) {
               {editing ? (
                 <>
                   <Link to="/admin/grupos" className="btn btn--secondary btn--md">
-                    Cancelar
+                    {t('envio.cancelar')}
                   </Link>
                   <Button type="submit" disabled={busy}>
-                    Guardar alterações
+                    {t('formEventoAdmin.guardarAlteracoes')}
                   </Button>
                 </>
               ) : (
                 <>
                   <Button type="submit" disabled={busy}>
-                    Criar grupo
+                    {t('formGrupoAdmin.criar')}
                   </Button>
                   <Button variant="secondary" disabled={busy} onClick={() => create(true)}>
-                    Guardar rascunho
+                    {t('formEventoAdmin.guardarRascunho')}
                   </Button>
                 </>
               )}
@@ -420,7 +426,7 @@ function AdminGroupForm({ db, admin, group }: AdminGroupFormProps) {
 
         <Card as="section" className="user-form__card opportunity-preview" aria-labelledby="grupo-admin-previsualizacao">
           <h2 id="grupo-admin-previsualizacao" className="user-form__card-title">
-            Pré-visualização
+            {t('envio.preVisualizacao')}
           </h2>
           <GroupPreview db={db} form={form} members={members} />
         </Card>
@@ -431,17 +437,20 @@ function AdminGroupForm({ db, admin, group }: AdminGroupFormProps) {
           open={confirming}
           onClose={() => setConfirming(false)}
           icon="!"
-          title="Guardar alterações?"
-          description={`As alterações ao grupo “${form.name.trim()}” vão ficar visíveis em Grupos e Comunidades.${
-            form.notify && group.status === 'ativo' && members > 0 ? ` Os ${numero(members)} membros serão avisados.` : ''
-          }`}
+          title={t('formEventoAdmin.confirmarTitulo')}
+          description={
+            // Só fala do aviso quando os membros vão mesmo ser avisados.
+            form.notify && group.status === 'ativo' && members > 0
+              ? t('formGrupoAdmin.confirmarAvisados', { name: form.name.trim(), count: numero(members) })
+              : t('formGrupoAdmin.confirmar', { name: form.name.trim() })
+          }
           actions={
             <>
               <Button variant="secondary" onClick={() => setConfirming(false)}>
-                Continuar a editar
+                {t('formEventoAdmin.continuarEditar')}
               </Button>
               <Button disabled={busy} onClick={save}>
-                {busy ? 'A guardar…' : 'Guardar alterações'}
+                {busy ? t('formEventoAdmin.aGuardar') : t('formEventoAdmin.guardarAlteracoes')}
               </Button>
             </>
           }

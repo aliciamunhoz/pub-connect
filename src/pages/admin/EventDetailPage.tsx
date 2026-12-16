@@ -9,6 +9,7 @@ import Badge from '../../components/ui/Badge'
 import Button from '../../components/ui/Button'
 import Card from '../../components/ui/Card'
 import { EVENT_STATUS } from '../../components/ui/status'
+import { useLanguage } from '../../context/useLanguage'
 import { useSession } from '../../context/useSession'
 import { useToast } from '../../context/useToast'
 import { aprovarEvento } from '../../data/admin'
@@ -22,29 +23,24 @@ import { useDocumentTitle } from '../../hooks/useDocumentTitle'
 import { formatRelative } from '../../utils/format'
 import NotFoundPage from '../NotFoundPage'
 
-/** Escolhe o texto no singular ou no plural. */
-function plural(count: number, one: string, many: string) {
-  // `{n}` é substituído pelo número no plural.
-  return count === 1 ? one : many.replace('{n}', String(count))
-}
-
 /** Detalhe de um evento para o administrador, com aprovação, edição e participantes. */
 function AdminEventDetailPage() {
   const { eventId = '' } = useParams()
   const { user } = useSession()
   const { db, error } = useDb()
   const toast = useToast()
+  const { t, tc } = useLanguage()
   const navigate = useNavigate()
   const [busy, setBusy] = useState(false)
   const [cancelOpen, setCancelOpen] = useState(false)
   const [refusing, setRefusing] = useState(false)
   // Rascunhos são privados do organizador: o administrador vê 404.
   const event = db?.events.find((item) => item.id === eventId && item.status !== 'rascunho') ?? null
-  useDocumentTitle(event?.title ?? (db ? 'Página não encontrada' : 'Detalhe do evento'))
+  useDocumentTitle(event?.title ?? (db ? t('detalheEvento.naoEncontrada') : t('adminEvento.detalhe')))
 
   // Enquanto os dados não estão prontos, mostra o erro ou a mensagem de carregamento.
-  if (error) return <p className="event-detail__muted">Não foi possível carregar o evento: {error}</p>
-  if (!db || !user) return <p className="event-detail__muted">A carregar…</p>
+  if (error) return <p className="event-detail__muted">{t('adminEvento.erroCarregar', { error })}</p>
+  if (!db || !user) return <p className="event-detail__muted">{t('comum.aCarregar')}</p>
   if (!event) return <NotFoundPage />
 
   const status = EVENT_STATUS[event.status]
@@ -75,11 +71,11 @@ function AdminEventDetailPage() {
       setCancelOpen(false)
       toast.success(
         count > 0
-          ? `Evento cancelado. ${plural(count, '1 pessoa foi avisada.', '{n} pessoas foram avisadas.')}`
-          : 'Evento cancelado',
+          ? tc(count, 'adminEvento.canceladoAvisados.um', 'adminEvento.canceladoAvisados.varios')
+          : t('adminEvento.cancelado'),
       )
     } catch (err) {
-      toast.info(err instanceof Error ? err.message : 'Não foi possível cancelar o evento.')
+      toast.info(err instanceof Error ? err.message : t('adminEvento.erroCancelar'))
     } finally {
       setBusy(false)
     }
@@ -87,7 +83,7 @@ function AdminEventDetailPage() {
 
   const confirmRefuse = async (recusa: Recusa) => {
     if (!request) return
-    const done = await run(() => recusarPedido(user.id, request, recusa), 'Evento recusado e devolvido ao organizador', 'Não foi possível recusar o evento.')
+    const done = await run(() => recusarPedido(user.id, request, recusa), t('adminEvento.recusado'), t('adminEvento.erroRecusar'))
     if (!done) return
     setRefusing(false)
     // O evento recusado sai da lista; volta aos pendentes.
@@ -98,7 +94,7 @@ function AdminEventDetailPage() {
     <EventDetailView
       db={db}
       event={event}
-      back={{ to: '/admin/eventos', label: 'Eventos' }}
+      back={{ to: '/admin/eventos', label: t('adminEventos.titulo') }}
       mapBase="/admin/mapa"
       statusBadge={<Badge tone={status.tone}>{status.label}</Badge>}
       aside={
@@ -106,12 +102,13 @@ function AdminEventDetailPage() {
           {event.status === 'pendente' && (
             <Card as="section" aria-labelledby="evento-aprovacao">
               <h2 id="evento-aprovacao" className="event-detail__card-title">
-                A aguardar aprovação
+                {t('adminEvento.aguardar')}
               </h2>
               <p className="event-detail__muted">
-                Submetido por {event.organizer}
-                {event.submittedAt ? ` ${formatRelative(event.submittedAt)}` : ''}. Ao aprovar, o evento é publicado na
-                Agenda Académica e as inscrições abrem.
+                {t('adminEvento.submetidoPor', {
+                  organizer: event.organizer,
+                  when: event.submittedAt ? ` ${formatRelative(event.submittedAt)}` : '',
+                })}
               </p>
               <Button
                 className="event-detail__button"
@@ -119,16 +116,16 @@ function AdminEventDetailPage() {
                 onClick={() =>
                   run(
                     () => aprovarEvento(user.id, event.id),
-                    `Evento “${event.title}” aprovado e publicado na agenda`,
-                    'Não foi possível aprovar o evento.',
+                    t('adminEventos.aprovado', { title: event.title }),
+                    t('adminEventos.erroAprovar'),
                   )
                 }
               >
-                Aprovar evento
+                {t('adminEvento.aprovarEvento')}
               </Button>
               {request && (
                 <Button variant="secondary" className="event-detail__button" disabled={busy} onClick={() => setRefusing(true)}>
-                  Recusar
+                  {t('adminEvento.recusar')}
                 </Button>
               )}
             </Card>
@@ -136,15 +133,17 @@ function AdminEventDetailPage() {
 
           <Card as="section" aria-labelledby="evento-inscricoes">
             <h2 id="evento-inscricoes" className="event-detail__card-title">
-              Inscrições
+              {t('adminEvento.inscricoes')}
             </h2>
             {event.capacity === null ? (
-              <p className="event-detail__strong">Entrada livre</p>
+              <p className="event-detail__strong">{t('evento.entradaLivre')}</p>
             ) : (
               <>
                 <p className="event-detail__strong" id="evento-vagas">
-                  {event.capacityUnit === 'equipas' ? 'Equipas inscritas' : 'Vagas ocupadas'}: {event.registered ?? 0}/
-                  {event.capacity}
+                  {t(event.capacityUnit === 'equipas' ? 'adminEvento.equipasInscritas' : 'detalheEvento.vagasOcupadas', {
+                    registered: event.registered ?? 0,
+                    capacity: event.capacity,
+                  })}
                 </p>
                 <div
                   className="event-detail__progress"
@@ -160,35 +159,35 @@ function AdminEventDetailPage() {
             )}
             <dl className="event-detail__stats">
               <div>
-                <dt>Inscritos</dt>
+                <dt>{t('adminEvento.inscritos')}</dt>
                 <dd>{event.registered ?? 0}</dd>
               </div>
               <div>
-                <dt>Por validar</dt>
+                <dt>{t('adminEvento.porValidar')}</dt>
                 <dd>{event.pendingValidation}</dd>
               </div>
               <div>
-                <dt>Lista de espera</dt>
+                <dt>{t('adminEvento.listaEspera')}</dt>
                 <dd>{event.waitlist}</dd>
               </div>
             </dl>
             {event.status !== 'pendente' && (
               <Link to={adminEventPath(event.id, 'participantes')} className="btn btn--primary btn--md event-detail__button">
-                Ver participantes
+                {t('adminEvento.verParticipantes')}
               </Link>
             )}
             {event.status === 'publicado' && (
               <>
                 <Link to={adminEventPath(event.id, 'editar')} className="btn btn--secondary btn--md event-detail__button">
-                  Editar evento
+                  {t('adminEventos.editarEvento')}
                 </Link>
                 <Button variant="link" className="event-detail__button" onClick={() => setCancelOpen(true)}>
-                  Cancelar evento
+                  {t('adminEvento.cancelarEvento')}
                 </Button>
               </>
             )}
             {event.status === 'cancelado' && (
-              <p className="event-detail__notice">Este evento foi cancelado e já não aparece na Agenda Académica.</p>
+              <p className="event-detail__notice">{t('adminEvento.foiCancelado')}</p>
             )}
           </Card>
 

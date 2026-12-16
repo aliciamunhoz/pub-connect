@@ -1,16 +1,30 @@
 import type { BadgeTone } from '../components/ui/Badge'
 import type { AppData, RegistrationStatus, User } from '../types'
 import type { Participante } from './participantes'
+import { option, t } from '../i18n/translate'
+import type { MessageKey } from '../i18n/translate'
 
 /** Separadores da lista de participantes do administrador. */
 export type SeparadorAdminParticipantes = 'inscritos' | 'por-validar' | 'lista-espera' | 'cancelados'
 
+/**
+ * Estado de inscrição com o rótulo lido na hora (getter), para acompanhar a mudança de idioma.
+ */
+function estado(key: MessageKey, tone: BadgeTone): { label: string; tone: BadgeTone } {
+  return {
+    get label() {
+      return t(key)
+    },
+    tone,
+  }
+}
+
 /** Rótulos dos separadores. */
 export const SEPARADORES_ADMIN_PARTICIPANTES: { value: SeparadorAdminParticipantes; label: string }[] = [
-  { value: 'inscritos', label: 'Inscritos' },
-  { value: 'por-validar', label: 'Por validar' },
-  { value: 'lista-espera', label: 'Lista de espera' },
-  { value: 'cancelados', label: 'Cancelados' },
+  option('inscritos', 'adminParticipantes.sepInscritos'),
+  option('por-validar', 'adminParticipantes.sepPorValidar'),
+  option('lista-espera', 'adminParticipantes.sepEspera'),
+  option('cancelados', 'adminParticipantes.sepCancelados'),
 ]
 
 /** Estados de inscrição incluídos em cada separador. */
@@ -23,11 +37,11 @@ const ESTADOS: Record<SeparadorAdminParticipantes, RegistrationStatus[]> = {
 
 /** Rótulo e cor do badge de cada estado de inscrição. */
 export const ESTADO_PARTICIPANTE: Record<RegistrationStatus, { label: string; tone: BadgeTone }> = {
-  confirmada: { label: 'Inscrito', tone: 'success' },
-  pendente: { label: 'Por validar', tone: 'warning' },
-  'lista-espera': { label: 'Lista de espera', tone: 'info' },
-  cancelada: { label: 'Cancelado', tone: 'danger' },
-  recusada: { label: 'Recusado', tone: 'danger' },
+  confirmada: estado('adminParticipantes.inscrito', 'success'),
+  pendente: estado('adminParticipantes.porValidar', 'warning'),
+  'lista-espera': estado('adminParticipantes.espera', 'info'),
+  cancelada: estado('adminParticipantes.cancelado', 'danger'),
+  recusada: estado('adminParticipantes.recusado', 'danger'),
 }
 
 /** Participantes por página. */
@@ -72,5 +86,5 @@ export function cursoCurto(user: User): string {
 
 /** Ano curricular do estudante ou `—`. */
 export function anoDe(user: User): string {
-  return user.role === 'estudante' ? `${user.year}.º ano` : '—'
+  return user.role === 'estudante' ? t('comum.ano', { year: user.year }) : '—'
 }
