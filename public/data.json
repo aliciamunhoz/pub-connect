@@ -5345,7 +5345,7 @@
       "membersCount": 35,
       "access": "livre",
       "accessLabel": "Acesso livre para estudantes UPB",
-      "managerId": null,
+      "managerId": "u-ana-costa",
       "memberIds": [
         "u-estudante",
         "u-ana-costa",
@@ -5493,7 +5493,7 @@
       "membersCount": 22,
       "access": "pedido",
       "accessLabel": "Adesão sujeita a aprovação",
-      "managerId": null,
+      "managerId": "u-bruno-lima",
       "memberIds": [
         "u-ana-costa",
         "u-bruno-lima",
@@ -5570,7 +5570,7 @@
       "membersCount": 310,
       "access": "livre",
       "accessLabel": "Acesso livre para estudantes UPB",
-      "managerId": null,
+      "managerId": "u-carolina-dias",
       "memberIds": [
         "u-lucas-ferreira",
         "u-marta-gomes",
@@ -5858,7 +5858,7 @@
       "description": "Conversa em pares: tu ajudas com o português, eles ajudam com espanhol, inglês ou alemão.",
       "access": "livre",
       "accessLabel": "Acesso livre para estudantes UPB",
-      "managerId": null,
+      "managerId": "u-lucia-garcia",
       "memberIds": [
         "u-lucia-garcia",
         "u-mateo-fernandez",

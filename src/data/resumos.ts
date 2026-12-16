@@ -34,8 +34,9 @@ import { IDIOMAS } from './perfilStaff'
  * Uma linha do resumo: rótulo e valor já formatado.
  * `compare` é opcional e serve para comparar valores que o texto não distingue
  * (ex.: trocar um logótipo por outro mostra sempre "Com logótipo").
+ * `full` é opcional e guarda o texto completo de uma descrição cortada, para detetar mudanças depois do corte.
  */
-export type LinhaResumo = { label: string; value: string; compare?: string }
+export type LinhaResumo = { label: string; value: string; compare?: string; full?: string }
 
 /** Badge de estado mostrado no topo do resumo. */
 export type EstadoResumo = { label: string; tone: BadgeTone }
@@ -85,6 +86,33 @@ function curto(value: string | null | undefined, max = 90): string {
   return clean.length > max ? `${clean.slice(0, max - 1).trimEnd()}…` : clean
 }
 
+/**
+ * Linha de um texto longo (descrição, resumo, bio…): mostra-o cortado, mas guarda o texto completo
+ * para que uma alteração depois do corte também conte como alteração.
+ */
+function longo(label: string, value: string | null | undefined): LinhaResumo {
+  const full = texto(value).replace(/\s+/g, ' ')
+  return { label, value: curto(value), full }
+}
+
+/**
+ * Excerto à volta da primeira diferença entre dois textos, com reticências antes e depois.
+ * Usado quando os dois textos cortados são iguais e a mudança só aparece mais à frente.
+ */
+function trecho(text: string, from: number, max = 90): string {
+  // Começa um pouco antes da diferença, para dar contexto.
+  const start = Math.max(0, from - 20)
+  const slice = text.slice(start, start + max - 2).trim()
+  return `${start > 0 ? '…' : ''}${slice}${start + max - 2 < text.length ? '…' : ''}`
+}
+
+/** Posição do primeiro carácter diferente entre dois textos. */
+function primeiraDiferenca(a: string, b: string): number {
+  let index = 0
+  while (index < a.length && index < b.length && a[index] === b[index]) index += 1
+  return index
+}
+
 /** Valores separados por vírgulas, ignorando os vazios. */
 function lista(values: (string | null | undefined | false)[] | undefined): string {
   // Ignora valores vazios ou `false` (ex.: opções desligadas).
@@ -103,9 +131,14 @@ function numeroOu(value: number | null | undefined, fallback: string): string {
 }
 
 /** Converte pares `[rótulo, valor]` em linhas do resumo. */
-function linhas(entries: ([string, string] | [string, string, string])[]): LinhaResumo[] {
-  // O terceiro elemento, quando existe, é a chave de comparação (`compare`).
-  return entries.map(([label, value, compare]) => (compare === undefined ? { label, value } : { label, value, compare }))
+function linhas(entries: ([string, string] | [string, string, string] | LinhaResumo)[]): LinhaResumo[] {
+  return entries.map((entry) => {
+    // Linhas já construídas (ex.: textos longos com `longo`) passam tal como estão.
+    if (!Array.isArray(entry)) return entry
+    // O terceiro elemento, quando existe, é a chave de comparação (`compare`).
+    const [label, value, compare] = entry
+    return compare === undefined ? { label, value } : { label, value, compare }
+  })
 }
 
 /** Linha de uma imagem (foto ou logótipo): mostra se existe e compara pela própria imagem. */
@@ -149,7 +182,7 @@ export function resumoEvento(event: AcademicEvent): ResumoGravado {
         ]),
       ],
       [t('resumo.imagemCapa'), texto(event.cover?.fileName)],
-      [t('resumo.descricao'), curto(event.description)],
+      longo(t('resumo.descricao'), event.description),
     ]),
   }
 }
@@ -181,7 +214,7 @@ export function resumoGrupo(db: AppData, group: Group): ResumoGravado {
       [t('resumo.emailContacto'), texto(group.contactEmail)],
       [t('resumo.sede'), group.headquartersId ? texto(db.locations.find((item) => item.id === group.headquartersId)?.name) : t('resumo.semSede')],
       [t('resumo.etiquetas'), lista(group.tags?.map(interestLabel))],
-      [t('resumo.descricao'), curto(group.description)],
+      longo(t('resumo.descricao'), group.description),
       imagem(t('resumo.logo'), group.logo, t('resumo.comLogo'), t('resumo.semLogo')),
     ]),
   }
@@ -190,7 +223,7 @@ export function resumoGrupo(db: AppData, group: Group): ResumoGravado {
 /** Resumo de uma conta: interesses no estudante; permissões e âmbito no staff. */
 export function resumoUtilizador(db: AppData, user: User): ResumoGravado {
   // Linhas próprias do papel: dados académicos no estudante, permissões e âmbito no staff.
-  const specific: [string, string][] =
+  const specific: ([string, string] | LinhaResumo)[] =
     user.role === 'estudante'
       ? [
           [t('resumo.curso'), texto(user.course)],
@@ -224,7 +257,7 @@ export function resumoPerfil(user: User): ResumoGravado {
   const notifications = prefs
     ? lista([prefs.app !== false && t('resumo.naApp'), prefs.email && t('resumo.porEmail')])
     : VAZIO
-  const specific: [string, string][] =
+  const specific: ([string, string] | LinhaResumo)[] =
     user.role === 'estudante'
       ? [
           [t('resumo.curso'), texto(user.course)],
@@ -237,7 +270,7 @@ export function resumoPerfil(user: User): ResumoGravado {
           [t('resumo.entidade'), texto(user.entity)],
           [t('resumo.contacto'), texto(user.contact)],
           [t('resumo.linkedin'), texto(user.linkedin)],
-          [t('resumo.bio'), curto(user.bio)],
+          longo(t('resumo.bio'), user.bio),
           [t('resumo.perfilVisivel'), simNao(user.privacy?.visible ?? true)],
           [t('resumo.mostrarContacto'), simNao(user.privacy?.showContact ?? true)],
         ]
@@ -274,7 +307,7 @@ export function resumoLocal(db: AppData, location: CampusLocation): ResumoGravad
       [t('resumo.acessibilidade'), lista(location.amenities?.map(amenityLabel))],
       [t('resumo.visivelMapa'), simNao(location.visible ?? true)],
       [t('resumo.recebeEventos'), simNao(location.eventVenue)],
-      [t('resumo.descricao'), curto(location.description)],
+      longo(t('resumo.descricao'), location.description),
     ]),
   }
 }
@@ -292,7 +325,7 @@ export function resumoOportunidade(opportunity: Opportunity): ResumoGravado {
       [t('resumo.local'), texto(opportunity.details.location)],
       [t('resumo.publicoAlvo'), lista(opportunity.audience?.map(audienceLabel))],
       [t('resumo.linkCandidatura'), texto(opportunity.applyUrl)],
-      [t('resumo.resumo'), curto(opportunity.summary)],
+      longo(t('resumo.resumo'), opportunity.summary),
     ]),
   }
 }
@@ -307,7 +340,7 @@ export function resumoNotificacao(broadcast: Broadcast): ResumoGravado {
       [t('resumo.destinatarios'), `${texto(broadcastAudienceLabel(broadcast.audience))} (${numero(broadcast.recipients)})`],
       [t('resumo.canal'), texto(broadcastChannelLabel(broadcast))],
       [t('resumo.envio'), dataEHora(broadcast.sendAt)],
-      [t('resumo.mensagem'), curto(broadcast.message)],
+      longo(t('resumo.mensagem'), broadcast.message),
     ]),
   }
 }
@@ -326,6 +359,10 @@ export function alteracoes(before: ResumoGravado, after: ResumoGravado): Alterac
     const old = oldRow?.value ?? VAZIO
     if (old !== row.value) {
       changes.push({ label: row.label, before: old, after: row.value })
+    } else if (oldRow?.full !== undefined && row.full !== undefined && oldRow.full !== row.full) {
+      // O texto cortado é igual mas a mudança está depois do corte: mostra o excerto onde os textos diferem.
+      const from = primeiraDiferenca(oldRow.full, row.full)
+      changes.push({ label: row.label, before: trecho(oldRow.full, from), after: trecho(row.full, from) })
     } else if (oldRow?.compare !== undefined && row.compare !== undefined && oldRow.compare !== row.compare) {
       // O texto é igual mas a imagem mudou (ex.: um logótipo trocado por outro): conta como substituída.
       changes.push({ label: row.label, before: old, after: t('resumo.substituido') })
