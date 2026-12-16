@@ -4,6 +4,8 @@ import { csvBlob, pdfBlob, xlsxBlob } from '../utils/exportFiles'
 import { cursoLabel } from './participantes'
 import type { Participante } from './participantes'
 import { slugify } from './utils'
+import { t, tc } from '../i18n/translate'
+import type { MessageKey } from '../i18n/translate'
 
 /** Formatos de ficheiro disponíveis na exportação de participantes. */
 export type FormatoExportacao = 'xlsx' | 'csv' | 'pdf'
@@ -18,19 +20,32 @@ export const FORMATOS_EXPORTACAO: { value: FormatoExportacao; label: string; sho
   { value: 'pdf', label: 'PDF', short: 'PDF' },
 ]
 
+/** Coluna com rótulo e cabeçalho lidos na hora (getters), para seguirem o idioma atual. */
+function coluna(value: ColunaExportacao, labelKey: MessageKey, headerKey: MessageKey) {
+  return {
+    value,
+    get label() {
+      return t(labelKey)
+    },
+    get header() {
+      return t(headerKey)
+    },
+  }
+}
+
 /** Opções de colunas, com o cabeçalho usado no ficheiro. */
 export const COLUNAS_EXPORTACAO: { value: ColunaExportacao; label: string; header: string }[] = [
-  { value: 'nome', label: 'Nome', header: 'Nome' },
-  { value: 'curso', label: 'Curso', header: 'Curso' },
-  { value: 'data', label: 'Data de inscrição', header: 'Data de inscrição' },
-  { value: 'estado', label: 'Estado da inscrição', header: 'Estado' },
+  coluna('nome', 'exportar.colNome', 'exportar.colNome'),
+  coluna('curso', 'exportar.colCurso', 'exportar.colCurso'),
+  coluna('data', 'exportar.colData', 'exportar.colData'),
+  coluna('estado', 'exportar.colEstadoLabel', 'exportar.colEstado'),
 ]
 
 /** Texto de cada estado de inscrição no ficheiro. */
-const ESTADO: Partial<Record<RegistrationStatus, string>> = {
-  pendente: 'Por validar',
-  confirmada: 'Confirmado',
-  'lista-espera': 'Lista de espera',
+const ESTADO: Partial<Record<RegistrationStatus, MessageKey>> = {
+  pendente: 'exportar.porValidar',
+  confirmada: 'exportar.confirmado',
+  'lista-espera': 'exportar.espera',
 }
 
 /** Valor de uma célula para um participante e uma coluna. */
@@ -39,8 +54,9 @@ function celula({ registration, user }: Participante, coluna: ColunaExportacao):
   if (coluna === 'curso') return cursoLabel(user)
   if (coluna === 'data') return joinMeta(formatDate(registration.registeredAt), formatTime(registration.registeredAt))
   // Coluna de estado: junta a presença quando já foi registada.
-  const estado = ESTADO[registration.status] ?? registration.status
-  return registration.attendance === 'presente' ? `${estado} · presente` : estado
+  const key = ESTADO[registration.status]
+  const estado = key ? t(key) : registration.status
+  return registration.attendance === 'presente' ? t('exportar.presente', { status: estado }) : estado
 }
 
 /** Tabela a exportar: cabeçalho e uma linha por participante, só com as colunas escolhidas. */
@@ -55,7 +71,7 @@ export function linhasExportacao(rows: Participante[], colunas: ColunaExportacao
 
 /** É preciso escolher pelo menos uma coluna. */
 export function validarExportacao(colunas: ColunaExportacao[]): string | undefined {
-  return colunas.length === 0 ? 'Erro: escolhe pelo menos uma coluna' : undefined
+  return colunas.length === 0 ? t('exportar.erroColuna') : undefined
 }
 
 /** Gera o ficheiro (XLSX, CSV ou PDF) e o nome com que é descarregado. */
@@ -66,17 +82,17 @@ export function ficheiroExportacao(
   colunas: ColunaExportacao[],
 ): { blob: Blob; filename: string } {
   const erro = validarExportacao(colunas)
-  if (erro) throw new Error(erro.replace(/^Erro: /, ''))
+  if (erro) throw new Error(erro.replace(/^(Erro|Error): /, ''))
   const linhas = linhasExportacao(rows, colunas)
   // O nome do ficheiro usa o título do evento sem acentos nem espaços.
-  const filename = `participantes-${slugify(event.title)}.${formato}`
+  const filename = `${t('exportar.ficheiro')}-${slugify(event.title)}.${formato}`
   if (formato === 'csv') return { blob: csvBlob(linhas), filename }
-  if (formato === 'xlsx') return { blob: xlsxBlob('Participantes', linhas), filename }
+  if (formato === 'xlsx') return { blob: xlsxBlob(t('exportar.folha'), linhas), filename }
   // Só o PDF tem título e subtítulo; CSV e XLSX levam apenas a tabela.
   const subtitle = joinMeta(
     formatDate(event.date),
     formatTime(event.date),
-    rows.length === 1 ? '1 participante' : `${rows.length} participantes`,
+    tc(rows.length, 'exportar.participantes.um', 'exportar.participantes.varios'),
   )
   return { blob: pdfBlob({ title: event.title, subtitle, rows: linhas }), filename }
 }

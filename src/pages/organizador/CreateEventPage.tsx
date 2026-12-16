@@ -12,6 +12,7 @@ import Select from '../../components/ui/Select'
 import Textarea from '../../components/ui/Textarea'
 import Toggle from '../../components/ui/Toggle'
 import { EVENT_TYPE_TONE } from '../../components/ui/status'
+import { useLanguage } from '../../context/useLanguage'
 import { useSession } from '../../context/useSession'
 import { useSavedSummary } from '../../context/useSavedSummary'
 import { useToast } from '../../context/useToast'
@@ -29,10 +30,10 @@ import type { CampoEvento, ErrosEvento, EventoForm } from '../../data/formulario
 import { atualizarRascunho, criarEvento, rascunhoDe } from '../../data/organizador'
 import { resumoEvento } from '../../data/resumos'
 import { useDb } from '../../data/useDb'
-import { EVENT_TYPE_LABELS } from '../../data/utils'
 import { useDocumentTitle } from '../../hooks/useDocumentTitle'
 import type { AcademicEvent, AppData, EventCover, User } from '../../types'
 import { formatBytes, formatDate, joinMeta } from '../../utils/format'
+import { t } from '../../i18n/translate'
 import '../../components/events/EventCard.css'
 import NotFoundPage from '../NotFoundPage'
 import './CreateEventPage.css'
@@ -68,7 +69,7 @@ function focusFirst(errors: ErrosEvento, fields: CampoEvento[]) {
 function EventPreview({ db, form, cover }: { db: AppData; form: EventoForm; cover: EventCover | null }) {
   const location = db.locations.find((item) => item.id === form.locationId)
   // Texto de exemplo enquanto a data não está escolhida.
-  const when = form.date ? joinMeta(formatDate(`${form.date}T00:00`), form.start || null) : 'Data · hora'
+  const when = form.date ? joinMeta(formatDate(`${form.date}T00:00`), form.start || null) : t('criarEvento.dataHora')
 
   return (
     <div className="create-event__preview card">
@@ -77,16 +78,16 @@ function EventPreview({ db, form, cover }: { db: AppData; form: EventoForm; cove
       ) : (
         <div className="event-card__image" aria-hidden="true">
           <Image size={28} strokeWidth={2} />
-          <span>Imagem do evento</span>
+          <span>{t('criarEvento.imagem')}</span>
         </div>
       )}
       <Chip tone={form.type ? EVENT_TYPE_TONE[form.type] : 'neutral'} className="event-card__type">
-        {form.type ? EVENT_TYPE_LABELS[form.type] : 'Tipo'}
+        {form.type ? t(`tipoEvento.${form.type}`) : t('formEventoAdmin.tipoPreview')}
       </Chip>
-      <p className="event-card__title">{form.title.trim() || 'Título do evento'}</p>
+      <p className="event-card__title">{form.title.trim() || t('formEventoAdmin.tituloPreview')}</p>
       <p className="event-card__meta">{when}</p>
-      <p className="event-card__meta">{location?.name ?? 'Local'}</p>
-      <p className="event-card__capacity">Vagas: {form.capacity.trim() ? `0/${form.capacity.trim()}` : '—'}</p>
+      <p className="event-card__meta">{location?.name ?? t('campo.local')}</p>
+      <p className="event-card__capacity">{t('criarEvento.vagas', { value: form.capacity.trim() ? `0/${form.capacity.trim()}` : '—' })}</p>
     </div>
   )
 }
@@ -96,6 +97,8 @@ function EventForm({ db, user, draft, initialLocation }: EventFormProps) {
   const navigate = useNavigate()
   const toast = useToast()
   const confirmation = useSavedSummary()
+  // Volta a desenhar o formulário quando o idioma muda.
+  const { t } = useLanguage()
   const [form, setForm] = useState<EventoForm>(() => (draft ? formularioDoEvento(draft) : formularioVazio(initialLocation)))
   const [touched, setTouched] = useState<Touched>({})
   const [submitted, setSubmitted] = useState<'rascunho' | 'submeter' | null>(null)
@@ -128,20 +131,20 @@ function EventForm({ db, user, draft, initialLocation }: EventFormProps) {
     const previous = cover
     setCover({ value, source })
     setDialog(null)
-    toast.show('Imagem de capa carregada com sucesso', {
+    toast.show(t('criarEvento.capaCarregada'), {
       tone: 'success',
       duration: 6000,
-      action: { label: 'Anular', onClick: () => setCover(previous) },
+      action: { label: t('formEventoAdmin.anular'), onClick: () => setCover(previous) },
     })
   }
 
   const removeCover = () => {
     const previous = cover
     setCover(null)
-    toast.show('Imagem de capa removida', {
+    toast.show(t('criarEvento.capaRemovida'), {
       tone: 'info',
       duration: 6000,
-      action: { label: 'Anular', onClick: () => setCover(previous) },
+      action: { label: t('formEventoAdmin.anular'), onClick: () => setCover(previous) },
     })
   }
 
@@ -161,7 +164,7 @@ function EventForm({ db, user, draft, initialLocation }: EventFormProps) {
     // Rascunho exige só os campos mínimos; submeter exige todos.
     if (required.some((field) => errors[field])) {
       focusFirst(errors, required)
-      toast.info(mode === 'submeter' ? 'Corrige os campos assinalados antes de submeter.' : 'Para guardar o rascunho indica pelo menos o título, o tipo e a data.')
+      toast.info(mode === 'submeter' ? t('criarEvento.corrigeSubmeter') : t('criarEvento.rascunhoIncompleto'))
       return
     }
     if (!form.type) return
@@ -193,14 +196,14 @@ function EventForm({ db, user, draft, initialLocation }: EventFormProps) {
       } else {
         navigate('/organizador/eventos?separador=rascunhos')
         confirmation.show({
-          title: 'Rascunho guardado',
-          description: 'Fica nos rascunhos até o submeteres para aprovação.',
+          title: t('formEventoAdmin.rascunhoGuardado'),
+          description: t('criarEvento.ficaRascunhos'),
           before: draft ? resumoEvento(draft) : undefined,
           summary: resumoEvento(saved),
         })
       }
     } catch (err) {
-      toast.info(err instanceof Error ? err.message : 'Não foi possível guardar o evento.')
+      toast.info(err instanceof Error ? err.message : t('formEventoAdmin.erroGuardar'))
     } finally {
       setBusy(false)
     }
@@ -213,19 +216,19 @@ function EventForm({ db, user, draft, initialLocation }: EventFormProps) {
 
   return (
     <div className="create-event">
-      <nav className="create-event__breadcrumb" aria-label="Caminho">
+      <nav className="create-event__breadcrumb" aria-label={t('evento.caminho')}>
         <ol>
           <li>
-            <Link to="/organizador/eventos">Os meus eventos</Link>
+            <Link to="/organizador/eventos">{t('meusEventos.titulo')}</Link>
           </li>
-          <li aria-current="page">{draft ? 'Continuar rascunho' : 'Criar evento'}</li>
+          <li aria-current="page">{draft ? t('criarEvento.continuarRascunho') : t('criarEvento.titulo')}</li>
         </ol>
       </nav>
 
       <header className="create-event__header">
-        <h1 className="create-event__title">{draft ? 'Continuar rascunho' : 'Criar evento'}</h1>
+        <h1 className="create-event__title">{draft ? t('criarEvento.continuarRascunho') : t('criarEvento.titulo')}</h1>
         <p className="create-event__muted">
-          {draft ? `${draft.title} · os campos com * são obrigatórios` : 'Os campos com * são obrigatórios'}
+          {draft ? t('criarEvento.obrigatoriosDe', { title: draft.title }) : t('criarEvento.obrigatorios')}
         </p>
       </header>
 
@@ -233,14 +236,14 @@ function EventForm({ db, user, draft, initialLocation }: EventFormProps) {
         <Card as="section" aria-labelledby="criar-evento-info">
           <form className="create-event__form" noValidate onSubmit={submit}>
             <h2 id="criar-evento-info" className="create-event__card-title">
-              Informação do evento
+              {t('criarEvento.informacao')}
             </h2>
 
             <Input
               id={fieldId('title')}
-              label="Título"
+              label={t('campo.titulo')}
               required
-              placeholder="Escreve o título do evento"
+              placeholder={t('criarEvento.tituloPlaceholder')}
               value={form.title}
               error={shown('title')}
               onChange={(event) => update('title', event.target.value)}
@@ -250,9 +253,9 @@ function EventForm({ db, user, draft, initialLocation }: EventFormProps) {
             <div className="create-event__row create-event__row--2">
               <Select
                 id={fieldId('type')}
-                label="Tipo"
+                label={t('criarGrupo.tipo')}
                 required
-                placeholder="Selecionar tipo"
+                placeholder={t('criarEvento.selecionarTipo')}
                 options={EVENT_TYPE_OPTIONS}
                 value={form.type}
                 error={shown('type')}
@@ -261,13 +264,13 @@ function EventForm({ db, user, draft, initialLocation }: EventFormProps) {
               />
               <Input
                 id={fieldId('capacity')}
-                label="Capacidade"
+                label={t('criarEvento.capacidade')}
                 required
                 type="number"
                 inputMode="numeric"
                 min={1}
                 step={1}
-                placeholder="Ex.: 80"
+                placeholder={t('criarEvento.capacidadePlaceholder')}
                 value={form.capacity}
                 error={shown('capacity')}
                 onChange={(event) => update('capacity', event.target.value)}
@@ -278,7 +281,7 @@ function EventForm({ db, user, draft, initialLocation }: EventFormProps) {
             <div className="create-event__row create-event__row--3">
               <Input
                 id={fieldId('date')}
-                label="Data"
+                label={t('eventoGrupo.data')}
                 required
                 type="date"
                 min={hojeLocal().date}
@@ -289,7 +292,7 @@ function EventForm({ db, user, draft, initialLocation }: EventFormProps) {
               />
               <Input
                 id={fieldId('start')}
-                label="Início"
+                label={t('criarEvento.inicio')}
                 required
                 type="time"
                 value={form.start}
@@ -299,7 +302,7 @@ function EventForm({ db, user, draft, initialLocation }: EventFormProps) {
               />
               <Input
                 id={fieldId('end')}
-                label="Fim"
+                label={t('criarEvento.fim')}
                 required
                 type="time"
                 value={form.end}
@@ -311,23 +314,23 @@ function EventForm({ db, user, draft, initialLocation }: EventFormProps) {
 
             <Select
               id={fieldId('locationId')}
-              label="Local"
+              label={t('campo.local')}
               required
-              placeholder="Selecionar local"
+              placeholder={t('criarEvento.selecionarLocal')}
               options={locationOptions}
               value={form.locationId}
               error={shown('locationId')}
-              hint={locationReady ? 'Disponível na data e hora escolhidas' : 'Locais do mapa do campus'}
+              hint={locationReady ? t('criarEvento.disponivel') : t('criarGrupo.locaisMapa')}
               onChange={(event) => update('locationId', event.target.value)}
               onBlur={blur('locationId')}
             />
 
             <Textarea
               id={fieldId('description')}
-              label="Descrição"
+              label={t('formEventoAdmin.descricao')}
               required
               rows={3}
-              placeholder="Descreve o evento…"
+              placeholder={t('criarEvento.descricaoPlaceholder')}
               value={form.description}
               error={shown('description')}
               onChange={(event) => update('description', event.target.value)}
@@ -343,20 +346,20 @@ function EventForm({ db, user, draft, initialLocation }: EventFormProps) {
                       cover.value.fileName,
                       formatBytes(cover.value.sizeBytes),
                       `${cover.value.width} × ${cover.value.height} px`,
-                      'carregada',
+                      t('criarEvento.capaCarregadaMeta'),
                     )}
                   </span>
                   <div className="create-event__cover-actions">
                     {cover.source && (
                       <button type="button" className="create-event__link" onClick={() => setDialog({ mode: 'editar' })}>
-                        Editar recorte
+                        {t('criarEvento.editarRecorte')}
                       </button>
                     )}
                     <button type="button" className="create-event__link" onClick={() => setDialog({ mode: 'novo' })}>
-                      Substituir
+                      {t('formEventoAdmin.substituir')}
                     </button>
                     <button type="button" className="create-event__link" onClick={removeCover}>
-                      Remover
+                      {t('formEventoAdmin.remover')}
                     </button>
                   </div>
                 </div>
@@ -373,24 +376,24 @@ function EventForm({ db, user, draft, initialLocation }: EventFormProps) {
                 onDragLeave={() => setDropping(false)}
                 onDrop={dropCover}
               >
-                Arrasta a imagem de capa (JPG/PNG, até 5 MB)
+                {t('criarEvento.arrastaCapa')}
               </button>
             )}
 
             <fieldset className="create-event__options">
-              <legend className="create-event__legend">Opções</legend>
+              <legend className="create-event__legend">{t('criarEvento.opcoes')}</legend>
               <Toggle
-                label="Inscrições requerem validação do organizador"
+                label={t('criarEvento.validacao')}
                 checked={form.requiresValidation}
                 onChange={(event) => update('requiresValidation', event.target.checked)}
               />
               <Toggle
-                label="Emitir certificado de participação"
+                label={t('criarEvento.certificado')}
                 checked={form.certificate}
                 onChange={(event) => update('certificate', event.target.checked)}
               />
               <Toggle
-                label="Enviar lembrete 24 h antes"
+                label={t('criarEvento.lembrete')}
                 checked={form.reminder24h}
                 onChange={(event) => update('reminder24h', event.target.checked)}
               />
@@ -398,13 +401,13 @@ function EventForm({ db, user, draft, initialLocation }: EventFormProps) {
 
             <div className="create-event__actions">
               <Link to="/organizador/eventos" className="btn btn--link btn--md">
-                Cancelar
+                {t('envio.cancelar')}
               </Link>
               <Button type="button" variant="secondary" disabled={busy} onClick={() => save('rascunho')}>
-                Guardar rascunho
+                {t('formEventoAdmin.guardarRascunho')}
               </Button>
               <Button type="submit" disabled={busy}>
-                Submeter para aprovação
+                {t('criarEvento.submeter')}
               </Button>
             </div>
           </form>
@@ -413,21 +416,21 @@ function EventForm({ db, user, draft, initialLocation }: EventFormProps) {
         <div className="create-event__aside">
           <Card as="section" aria-labelledby="criar-evento-preview">
             <h2 id="criar-evento-preview" className="create-event__card-title">
-              Pré-visualização
+              {t('criarEvento.preVisualizacao')}
             </h2>
             <EventPreview db={db} form={form} cover={cover?.value ?? null} />
           </Card>
 
           <Card as="section" aria-labelledby="criar-evento-checklist">
             <h2 id="criar-evento-checklist" className="create-event__card-title">
-              Checklist
+              {t('criarEvento.checklist')}
             </h2>
             <ul className="create-event__checklist">
               {checklist.map((item) => (
                 <li key={item.id} className={item.done ? 'is-done' : undefined}>
                   <span className="create-event__check" aria-hidden="true" />
                   {item.label}
-                  <span className="sr-only">{item.done ? ' — concluído' : ' — por completar'}</span>
+                  <span className="sr-only">{item.done ? t('criarGrupo.concluido') : t('criarGrupo.porCompletar')}</span>
                 </li>
               ))}
             </ul>
@@ -456,11 +459,12 @@ function CreateEventPage() {
   const draftId = params.get('rascunho')
   const user = db && sessionUser ? (db.users.find((item) => item.id === sessionUser.id) ?? sessionUser) : null
   const draft = db && user && draftId ? rascunhoDe(db, user, draftId) : null
-  useDocumentTitle(draft ? 'Continuar rascunho' : 'Criar evento')
+  const { t } = useLanguage()
+  useDocumentTitle(draft ? t('criarEvento.continuarRascunho') : t('criarEvento.titulo'))
 
   // Enquanto os dados não estão prontos, mostra o erro ou a mensagem de carregamento.
-  if (error) return <p className="create-event__muted">Não foi possível carregar os dados: {error}</p>
-  if (!db || !user) return <p className="create-event__muted">A carregar…</p>
+  if (error) return <p className="create-event__muted">{t('comum.erroCarregar', { error })}</p>
+  if (!db || !user) return <p className="create-event__muted">{t('comum.aCarregar')}</p>
   if (draftId && !draft) return <NotFoundPage />
 
   return (

@@ -1,16 +1,17 @@
 import type { AcademicEvent, AppData, Registration, User } from '../types'
 import { toTime } from '../utils/format'
 import { isOwnEvent } from './organizador'
+import { option, t } from '../i18n/translate'
 
 /** Separadores da gestão de participantes do organizador. */
 export type SeparadorParticipantes = 'por-validar' | 'confirmados' | 'presencas' | 'lista-espera'
 
 /** Rótulos dos separadores. */
 export const SEPARADORES_PARTICIPANTES: { value: SeparadorParticipantes; label: string }[] = [
-  { value: 'por-validar', label: 'Por validar' },
-  { value: 'confirmados', label: 'Confirmados' },
-  { value: 'presencas', label: 'Presenças' },
-  { value: 'lista-espera', label: 'Lista de espera' },
+  option('por-validar', 'participantes.sepPorValidar'),
+  option('confirmados', 'participantes.sepConfirmados'),
+  option('presencas', 'participantes.sepPresencas'),
+  option('lista-espera', 'participantes.sepEspera'),
 ]
 
 /** Valida o separador lido do URL. */
@@ -55,7 +56,7 @@ export function cursoLabel(user: User): string {
   if (user.role !== 'estudante') return user.roleLabel
   // Abrevia "Engenharia" para caber na tabela.
   const course = user.course.replace(/^Engenharia\b/, 'Eng.')
-  return [course, `${user.year}.º ano`, user.international ? 'Internacional' : null].filter(Boolean).join(' · ')
+  return [course, t('comum.ano', { year: user.year }), user.international ? t('participantes.internacional') : null].filter(Boolean).join(' · ')
 }
 
 /** Presentes e ausentes entre os confirmados. */

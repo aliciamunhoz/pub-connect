@@ -21,6 +21,7 @@ import {
 import type { ImagemCarregada, Recorte } from '../../data/imagemCapa'
 import type { EventCover } from '../../types'
 import { formatBytes } from '../../utils/format'
+import { useLanguage } from '../../context/useLanguage'
 import './CoverUploadDialog.css'
 
 /** Imagem original e recorte, para voltar a editar a capa sem novo upload. */
@@ -45,6 +46,7 @@ type Rejected = { id: number; name: string; error: string }
 function CoverUploadDialog({ initial, initialFiles, onClose, onConfirm }: CoverUploadDialogProps) {
   const inputRef = useRef<HTMLInputElement>(null)
   const canvasRef = useRef<HTMLCanvasElement>(null)
+  const { t } = useLanguage()
   // Ids para a lista de ficheiros recusados.
   const nextId = useRef(0)
   const zoomId = useId()
@@ -96,7 +98,7 @@ function CoverUploadDialog({ initial, initialFiles, onClose, onConfirm }: CoverU
         })
         setRecorte(RECORTE_INICIAL)
       } catch (err) {
-        reject(file.name, err instanceof Error ? err.message : 'Erro: não foi possível ler a imagem.')
+        reject(file.name, err instanceof Error ? err.message : t('nucleo.erroLer'))
       } finally {
         setReading(null)
       }
@@ -142,27 +144,27 @@ function CoverUploadDialog({ initial, initialFiles, onClose, onConfirm }: CoverU
     onConfirm(gerarCapa(loaded, recorte, alt), { loaded, recorte, alt: alt.trim() })
   }
 
-  const altError = tried && loaded && !alt.trim() ? 'Erro: descreve a imagem para quem usa leitor de ecrã' : undefined
+  const altError = tried && loaded && !alt.trim() ? t('capa.erroAlt') : undefined
 
   return (
     <Modal
       open
       onClose={cancel}
-      title="Carregar imagem de capa"
+      title={t('capa.titulo')}
       className="cover-dialog"
       actions={
         <>
           <Button variant="secondary" onClick={cancel}>
-            Cancelar
+            {t('envio.cancelar')}
           </Button>
           <Button disabled={!loaded} onClick={confirm}>
-            Usar esta imagem
+            {t('capa.usar')}
           </Button>
         </>
       }
     >
       <button type="button" className="cover-dialog__close" onClick={cancel}>
-        Fechar <X size={14} strokeWidth={2.25} aria-hidden="true" />
+        {t('comum.fechar')} <X size={14} strokeWidth={2.25} aria-hidden="true" />
       </button>
 
       <div
@@ -177,10 +179,10 @@ function CoverUploadDialog({ initial, initialFiles, onClose, onConfirm }: CoverU
         <span className="cover-dialog__drop-icon" aria-hidden="true">
           <Upload size={16} strokeWidth={2.25} />
         </span>
-        <p className="cover-dialog__drop-title">Arrasta a imagem para aqui</p>
-        <p className="cover-dialog__small">ou</p>
+        <p className="cover-dialog__drop-title">{t('capa.arrasta')}</p>
+        <p className="cover-dialog__small">{t('capa.ou')}</p>
         <Button variant="secondary" size="sm" onClick={() => inputRef.current?.click()}>
-          Escolher ficheiro
+          {t('capa.escolher')}
         </Button>
         <input
           ref={inputRef}
@@ -191,7 +193,7 @@ function CoverUploadDialog({ initial, initialFiles, onClose, onConfirm }: CoverU
           aria-hidden="true"
           onChange={pick}
         />
-        <p className="cover-dialog__small">JPG ou PNG · até 5 MB · mínimo 1200 × 600 px</p>
+        <p className="cover-dialog__small">{t('capa.requisitos')}</p>
       </div>
 
       {(loaded || reading || rejected.length > 0) && (
@@ -203,7 +205,7 @@ function CoverUploadDialog({ initial, initialFiles, onClose, onConfirm }: CoverU
               </span>
               <div className="cover-dialog__file-text">
                 <span className="cover-dialog__file-name">{reading}</span>
-                <span className="cover-dialog__small">A carregar…</span>
+                <span className="cover-dialog__small">{t('comum.aCarregar')}</span>
               </div>
             </li>
           )}
@@ -215,11 +217,11 @@ function CoverUploadDialog({ initial, initialFiles, onClose, onConfirm }: CoverU
               <div className="cover-dialog__file-text">
                 <span className="cover-dialog__file-name">{loaded.file.name}</span>
                 <span className="cover-dialog__small">
-                  Carregada · {formatBytes(loaded.file.size)} · {loaded.width} × {loaded.height} px
+                  {t('capa.carregada', { size: formatBytes(loaded.file.size), width: loaded.width, height: loaded.height })}
                 </span>
               </div>
               <button type="button" className="cover-dialog__link" onClick={removeLoaded}>
-                Remover<span className="sr-only"> {loaded.file.name}</span>
+                {t('capa.remover')}<span className="sr-only"> {loaded.file.name}</span>
               </button>
             </li>
           )}
@@ -239,7 +241,7 @@ function CoverUploadDialog({ initial, initialFiles, onClose, onConfirm }: CoverU
                 className="cover-dialog__link"
                 onClick={() => setRejected((current) => current.filter((entry) => entry.id !== item.id))}
               >
-                Remover<span className="sr-only"> {item.name}</span>
+                {t('capa.remover')}<span className="sr-only"> {item.name}</span>
               </button>
             </li>
           ))}
@@ -248,8 +250,8 @@ function CoverUploadDialog({ initial, initialFiles, onClose, onConfirm }: CoverU
 
       {loaded && (
         <>
-          <section className="cover-dialog__crop" aria-label="Pré-visualização e recorte">
-            <p className="cover-dialog__label">Pré-visualização e recorte (2:1)</p>
+          <section className="cover-dialog__crop" aria-label={t('capa.recorte')}>
+            <p className="cover-dialog__label">{t('capa.recorteProporcao')}</p>
             <div className="cover-dialog__stage">
               <canvas
                 ref={canvasRef}
@@ -257,12 +259,12 @@ function CoverUploadDialog({ initial, initialFiles, onClose, onConfirm }: CoverU
                 height={COVER_OUTPUT_HEIGHT}
                 className="cover-dialog__canvas"
                 role="img"
-                aria-label={alt.trim() || `Recorte de ${loaded.file.name}`}
+                aria-label={alt.trim() || t('capa.recorteDe', { name: loaded.file.name })}
               />
             </div>
             <div className="cover-dialog__controls">
               <label htmlFor={zoomId} className="cover-dialog__label">
-                Zoom
+                {t('capa.zoom')}
               </label>
               <input
                 id={zoomId}
@@ -279,19 +281,19 @@ function CoverUploadDialog({ initial, initialFiles, onClose, onConfirm }: CoverU
                 className="cover-dialog__link"
                 onClick={() => setRecorte((current) => ({ ...current, rotation: (current.rotation + 90) % 360 }))}
               >
-                Rodar
+                {t('capa.rodar')}
               </button>
               <button type="button" className="cover-dialog__link" onClick={() => setRecorte(RECORTE_INICIAL)}>
-                Repor
+                {t('capa.repor')}
               </button>
             </div>
           </section>
 
           <Input
-            label="Texto alternativo (acessibilidade)"
+            label={t('capa.alt')}
             required
-            placeholder="Ex.: Estudantes a programar em equipa no laboratório"
-            hint="Descreve a imagem para leitores de ecrã"
+            placeholder={t('capa.altPlaceholder')}
+            hint={t('capa.altHint')}
             value={alt}
             error={altError}
             onChange={(event) => setAlt(event.target.value)}

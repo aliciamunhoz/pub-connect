@@ -2,6 +2,7 @@ import { useId, useState } from 'react'
 import Button from '../ui/Button'
 import Checkbox from '../ui/Checkbox'
 import Modal from '../ui/Modal'
+import { useLanguage } from '../../context/useLanguage'
 import { COLUNAS_EXPORTACAO, FORMATOS_EXPORTACAO, validarExportacao } from '../../data/exportarParticipantes'
 import type { ColunaExportacao, FormatoExportacao } from '../../data/exportarParticipantes'
 import './ExportParticipantsModal.css'
@@ -22,6 +23,7 @@ function ExportParticipantsModal({ open, summary, onClose, onExport }: ExportPar
   const formatId = useId()
   const columnsId = useId()
   const errorId = useId()
+  const { t } = useLanguage()
   const [formato, setFormato] = useState<FormatoExportacao>('xlsx')
   const [colunas, setColunas] = useState<ColunaExportacao[]>(TODAS)
   const [tried, setTried] = useState(false)
@@ -60,22 +62,22 @@ function ExportParticipantsModal({ open, summary, onClose, onExport }: ExportPar
     <Modal
       open={open}
       onClose={onClose}
-      title="Exportar lista de participantes"
+      title={t('exportar.titulo')}
       description={summary}
       className="export-modal"
       actions={
         <>
           <Button variant="secondary" onClick={onClose}>
-            Cancelar
+            {t('envio.cancelar')}
           </Button>
-          <Button onClick={submit}>Exportar lista</Button>
+          <Button onClick={submit}>{t('exportar.exportar')}</Button>
         </>
       }
     >
       <div className="export-modal__body">
         <div className="export-modal__group">
           <p className="export-modal__label" id={formatId}>
-            Formato
+            {t('exportar.formato')}
           </p>
           <div className="export-modal__formats" role="group" aria-labelledby={formatId}>
             {FORMATOS_EXPORTACAO.map((option) => (
@@ -96,7 +98,7 @@ function ExportParticipantsModal({ open, summary, onClose, onExport }: ExportPar
           aria-describedby={error ? errorId : undefined}
           aria-invalid={error ? true : undefined}
         >
-          <legend className="export-modal__label">Incluir na lista</legend>
+          <legend className="export-modal__label">{t('exportar.incluir')}</legend>
           {COLUNAS_EXPORTACAO.map((coluna, index) => (
             <Checkbox
               key={coluna.value}

@@ -9,6 +9,7 @@ import KpiCard from '../../components/ui/KpiCard'
 import SearchField from '../../components/ui/SearchField'
 import Table from '../../components/ui/Table'
 import type { TableColumn } from '../../components/ui/Table'
+import { useLanguage } from '../../context/useLanguage'
 import { useSession } from '../../context/useSession'
 import { useToast } from '../../context/useToast'
 import { eventLocationName } from '../../data/agenda'
@@ -32,16 +33,18 @@ import { useDb } from '../../data/useDb'
 import { useDocumentTitle } from '../../hooks/useDocumentTitle'
 import { organizerGroupPath } from '../../routeTable'
 import { formatDate, formatShortDate, formatTime, joinMeta } from '../../utils/format'
+import type { MessageKey } from '../../i18n/translate'
 import NotFoundPage from '../NotFoundPage'
 import './EditGroupPage.css'
 import './EventRegistrantsPage.css'
 
 /** Rótulo e cor de cada estado na lista de inscritos. */
-const ESTADOS: Record<Inscrito['estado'], { label: string; tone: BadgeTone }> = {
-  confirmado: { label: 'Confirmado', tone: 'success' },
-  'check-in': { label: 'Check-in feito', tone: 'info' },
-  'lista-espera': { label: 'Lista de espera', tone: 'warning' },
-  pendente: { label: 'Por validar', tone: 'warning' },
+const ESTADOS: Record<Inscrito['estado'], { label: MessageKey; tone: BadgeTone }> = {
+  // `label` é uma chave de tradução, lida na renderização.
+  confirmado: { label: 'inscritos.confirmado', tone: 'success' },
+  'check-in': { label: 'inscritos.checkin', tone: 'info' },
+  'lista-espera': { label: 'inscritos.espera', tone: 'warning' },
+  pendente: { label: 'inscritos.porValidar', tone: 'warning' },
 }
 
 /** Inscritos de um evento de grupo: filtros, pesquisa, remoção, promoção da lista de espera e CSV. */
@@ -52,15 +55,16 @@ function EventRegistrantsPage() {
   const { db, error } = useDb()
   const toast = useToast()
   const [busy, setBusy] = useState<string | null>(null)
+  const { t, tc } = useLanguage()
   const user = db && sessionUser ? (db.users.find((item) => item.id === sessionUser.id) ?? sessionUser) : null
   const group = db && user ? grupoGerido(db, user, groupId) : null
   // O evento tem de pertencer a um grupo gerido pelo utilizador.
   const event = group && db && group.eventIds.includes(eventId) ? (db.events.find((item) => item.id === eventId) ?? null) : null
-  useDocumentTitle(event ? `Inscritos · ${event.title}` : 'Inscritos do evento')
+  useDocumentTitle(event ? t('inscritosPag.tituloPagina', { title: event.title }) : t('inscritosPag.tituloEvento'))
 
   // Enquanto os dados não estão prontos, mostra o erro ou a mensagem de carregamento.
-  if (error) return <p className="registrants__muted">Não foi possível carregar os inscritos: {error}</p>
-  if (!db || !user) return <p className="registrants__muted">A carregar…</p>
+  if (error) return <p className="registrants__muted">{t('inscritosPag.erroCarregar', { error })}</p>
+  if (!db || !user) return <p className="registrants__muted">{t('comum.aCarregar')}</p>
   if (!group || !event || event.status === 'rascunho') return <NotFoundPage />
 
   // Filtro e pesquisa vêm do URL.
@@ -99,10 +103,10 @@ function EventRegistrantsPage() {
           tone: 'success',
           duration: 6000,
           action: {
-            label: 'Desfazer',
+            label: t('gerirGrupo.desfazer'),
             onClick: () => {
               undo().catch((err: unknown) =>
-                toast.info(err instanceof Error ? err.message : 'Não foi possível desfazer.'),
+                toast.info(err instanceof Error ? err.message : t('gerirGrupo.erroDesfazer')),
               )
             },
           },
@@ -111,7 +115,7 @@ function EventRegistrantsPage() {
         toast.success(message)
       }
     } catch (err) {
-      toast.info(err instanceof Error ? err.message : 'Não foi possível concluir a ação.')
+      toast.info(err instanceof Error ? err.message : t('comum.erroAcao'))
     } finally {
       setBusy(null)
     }
@@ -123,10 +127,10 @@ function EventRegistrantsPage() {
     const url = URL.createObjectURL(blob)
     const link = document.createElement('a')
     link.href = url
-    link.download = `inscritos-${slugify(event.title)}.csv`
+    link.download = `${t('inscritosPag.ficheiro')}-${slugify(event.title)}.csv`
     link.click()
     URL.revokeObjectURL(url)
-    toast.success(all.length === 1 ? 'Lista exportada com 1 inscrito' : `Lista exportada com ${all.length} inscritos`)
+    toast.success(tc(all.length, 'inscritosPag.exportada.um', 'inscritosPag.exportada.varios'))
   }
 
   const renderActions = (row: Inscrito) => {
@@ -139,10 +143,10 @@ function EventRegistrantsPage() {
         type="button"
         className="registrants__link registrants__link--danger"
         disabled={disabled || row.registration.certificate?.status === 'valido'}
-        aria-label={`Remover ${name}`}
-        onClick={() => run(row, () => removerInscricao(user.id, id), `Inscrição de ${name} removida`)}
+        aria-label={t('inscritosPag.removerDe', { name })}
+        onClick={() => run(row, () => removerInscricao(user.id, id), t('inscritosPag.removida', { name }))}
       >
-        Remover
+        {t('capa.remover')}
       </button>
     )
 
@@ -153,17 +157,17 @@ function EventRegistrantsPage() {
           type="button"
           className="registrants__link"
           disabled={disabled || row.registration.certificate?.status === 'valido'}
-          aria-label={`Anular presença de ${name}`}
+          aria-label={t('inscritosPag.anularDe', { name })}
           onClick={() =>
             run(
               row,
               () => registarPresencas(user.id, event.id, [id], false),
-              `Presença de ${name} anulada`,
+              t('inscritosPag.presencaAnulada', { name }),
               () => registarPresencas(user.id, event.id, [id], true),
             )
           }
         >
-          Anular presença
+          {t('inscritosPag.anular')}
         </button>
       )
     }
@@ -174,10 +178,10 @@ function EventRegistrantsPage() {
             variant="secondary"
             size="sm"
             disabled={disabled || free === 0}
-            aria-label={`Promover ${name} a inscrito`}
-            onClick={() => run(row, () => promoverInscricao(user.id, id), `${name} passou a inscrito`)}
+            aria-label={t('inscritosPag.promoverDe', { name })}
+            onClick={() => run(row, () => promoverInscricao(user.id, id), t('inscritosPag.promovido', { name }))}
           >
-            Promover a inscrito
+            {t('inscritosPag.promover')}
           </Button>
           {remove}
         </>
@@ -187,7 +191,7 @@ function EventRegistrantsPage() {
       return (
         <>
           <Link to={`/organizador/eventos/${encodeURIComponent(event.id)}/participantes`} className="btn btn--secondary btn--sm">
-            Validar
+            {t('inscritosPag.validar')}
           </Link>
           {remove}
         </>
@@ -199,17 +203,17 @@ function EventRegistrantsPage() {
           variant="secondary"
           size="sm"
           disabled={disabled}
-          aria-label={`Marcar presença de ${name}`}
+          aria-label={t('inscritosPag.marcarDe', { name })}
           onClick={() =>
             run(
               row,
               () => registarPresencas(user.id, event.id, [id], true),
-              `Presença de ${name} registada`,
+              t('inscritosPag.presencaRegistada', { name }),
               () => registarPresencas(user.id, event.id, [id], false),
             )
           }
         >
-          Marcar presença
+          {t('inscritosPag.marcar')}
         </Button>
         {remove}
       </>
@@ -219,7 +223,7 @@ function EventRegistrantsPage() {
   const columns: TableColumn<Inscrito>[] = [
     {
       key: 'estudante',
-      header: 'Estudante',
+      header: t('inscritosPag.colEstudante'),
       render: ({ user: student }) => (
         <span className="registrants__person">
           <span className="registrants__avatar" aria-hidden="true">
@@ -232,20 +236,20 @@ function EventRegistrantsPage() {
         </span>
       ),
     },
-    { key: 'curso', header: 'Curso', render: ({ user: student }) => cursoLabel(student) },
+    { key: 'curso', header: t('exportar.colCurso'), render: ({ user: student }) => cursoLabel(student) },
     {
       key: 'inscricao',
-      header: 'Inscrição',
+      header: t('inscritosPag.colInscricao'),
       render: ({ registration }) => joinMeta(formatShortDate(registration.registeredAt), formatTime(registration.registeredAt)),
     },
     {
       key: 'estado',
-      header: 'Estado',
-      render: ({ estado }) => <Badge tone={ESTADOS[estado].tone}>{ESTADOS[estado].label}</Badge>,
+      header: t('adminEventos.colEstado'),
+      render: ({ estado }) => <Badge tone={ESTADOS[estado].tone}>{t(ESTADOS[estado].label)}</Badge>,
     },
     {
       key: 'acoes',
-      header: 'Ações',
+      header: t('comum.acoes'),
       render: (row) => <span className="registrants__actions">{renderActions(row)}</span>,
     },
   ]
@@ -253,41 +257,45 @@ function EventRegistrantsPage() {
   return (
     <div className="registrants">
       <Link to={`${back}?separador=eventos`} className="group-settings__back">
-        ← Voltar a {group.name}
+        {t('definicoes.voltar', { name: group.name })}
       </Link>
 
       <header className="registrants__header">
         <div className="registrants__heading">
-          <h1 className="registrants__title">Inscritos — {event.title}</h1>
+          <h1 className="registrants__title">{t('inscritosPag.titulo', { title: event.title })}</h1>
           <p className="registrants__muted">
-            {joinMeta(formatDate(event.date), formatTime(event.date), eventLocationName(db, event), 'gestão rápida de presenças')}
+            {joinMeta(formatDate(event.date), formatTime(event.date), eventLocationName(db, event), t('inscritosPag.gestaoRapida'))}
           </p>
         </div>
         <Button variant="secondary" disabled={all.length === 0} onClick={exportCsv}>
           <Download size={16} strokeWidth={2.25} aria-hidden="true" />
-          Exportar CSV
+          {t('inscritosPag.exportarCsv')}
         </Button>
       </header>
 
       <div className="registrants__kpis">
         <KpiCard
-          label="Inscritos confirmados"
+          label={t('inscritosPag.kpiConfirmados')}
           value={event.capacity === null ? taken : `${taken} / ${event.capacity}`}
-          note={event.capacity === null ? 'entrada livre' : 'vagas preenchidas'}
+          note={event.capacity === null ? t('inscritosPag.entradaLivre') : t('inscritosPag.vagasPreenchidas')}
         />
-        <KpiCard label="Presenças validadas" value={totals.presencas} note="check-ins feitos" />
-        <KpiCard label="Vagas disponíveis" value={free ?? '—'} note={free === null ? 'sem limite' : 'lugares livres'} />
+        <KpiCard label={t('inscritosPag.kpiPresencas')} value={totals.presencas} note={t('inscritosPag.checkinsFeitos')} />
+        <KpiCard
+          label={t('inscritosPag.kpiVagas')}
+          value={free ?? '—'}
+          note={free === null ? t('inscritosPag.semLimite') : t('inscritosPag.lugaresLivres')}
+        />
       </div>
 
       <div className="registrants__filters">
         <SearchField
           className="registrants__search"
-          label="Pesquisar inscritos"
-          placeholder="Pesquisar por nome, email ou n.º de estudante…"
+          label={t('inscritosPag.pesquisar')}
+          placeholder={t('inscritosPag.pesquisarPlaceholder')}
           value={query}
           onValueChange={(value) => updateParams({ q: value })}
         />
-        <div className="registrants__chips" role="group" aria-label="Filtrar inscritos">
+        <div className="registrants__chips" role="group" aria-label={t('inscritosPag.filtrar')}>
           {FILTROS_INSCRITOS.map((item) => (
             <Chip key={item.value} active={filter === item.value} onClick={() => updateParams({ filtro: item.value })}>
               {item.label} ({counts[item.value]})
@@ -297,16 +305,16 @@ function EventRegistrantsPage() {
       </div>
 
       <p className="sr-only" role="status">
-        {rows.length === 1 ? '1 inscrito na lista' : `${rows.length} inscritos na lista`}
+        {tc(rows.length, 'inscritosPag.naLista.um', 'inscritosPag.naLista.varios')}
       </p>
 
       <Table
-        caption={`Inscritos em ${event.title}`}
+        caption={t('inscritosPag.legenda', { title: event.title })}
         columns={columns}
         rows={rows}
         getRowKey={(row) => row.registration.id}
         emptyMessage={
-          query || filter !== 'todos' ? 'Nenhum inscrito corresponde aos filtros.' : 'Ainda não há inscritos neste evento.'
+          query || filter !== 'todos' ? t('inscritosPag.vazioFiltros') : t('inscritosPag.vazio')
         }
       />
     </div>

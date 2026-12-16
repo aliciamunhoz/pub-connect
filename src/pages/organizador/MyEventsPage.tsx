@@ -6,6 +6,7 @@ import Table from '../../components/ui/Table'
 import type { TableColumn } from '../../components/ui/Table'
 import Tabs from '../../components/ui/Tabs'
 import { EVENT_STATUS } from '../../components/ui/status'
+import { useLanguage } from '../../context/useLanguage'
 import { useSession } from '../../context/useSession'
 import { eventLocationName } from '../../data/agenda'
 import {
@@ -20,13 +21,16 @@ import { useDocumentTitle } from '../../hooks/useDocumentTitle'
 import { organizerEventPath, organizerManagePath } from '../../routeTable'
 import type { AcademicEvent, AppData } from '../../types'
 import { formatDate, formatTime, joinMeta } from '../../utils/format'
+import { t } from '../../i18n/translate'
+import type { MessageKey } from '../../i18n/translate'
 import './MyEventsPage.css'
 
 /** Mensagem de lista vazia em cada separador. */
-const EMPTY: Record<SeparadorEventos, string> = {
-  ativos: 'Não tens eventos ativos. Cria um evento para começar.',
-  rascunhos: 'Não tens rascunhos guardados.',
-  terminados: 'Ainda não tens eventos terminados.',
+const EMPTY: Record<SeparadorEventos, MessageKey> = {
+  // Chaves de tradução, lidas na renderização.
+  ativos: 'meusEventos.vazioAtivos',
+  rascunhos: 'meusEventos.vazioRascunhos',
+  terminados: 'meusEventos.vazioTerminados',
 }
 
 /** Célula de inscritos (`—` quando não se aplica). */
@@ -36,7 +40,7 @@ function registeredCell(event: AcademicEvent) {
   if (event.capacity === null) {
     return event.registered === null || event.status === 'rascunho' ? '—' : String(event.registered)
   }
-  const unit = event.capacityUnit === 'equipas' ? ' equipas' : ''
+  const unit = event.capacityUnit === 'equipas' ? t('meusEventos.equipas') : ''
   return `${event.registered ?? 0}/${event.capacity}${unit}`
 }
 
@@ -51,7 +55,7 @@ function buildColumns(db: AppData, tab: SeparadorEventos): TableColumn<AcademicE
   return [
     {
       key: 'evento',
-      header: 'Evento',
+      header: t('adminEventos.colEvento'),
       emphasis: true,
       render: (event) => (
         <Link to={organizerEventPath(event.id)} className="my-events__title" title={event.title}>
@@ -61,21 +65,21 @@ function buildColumns(db: AppData, tab: SeparadorEventos): TableColumn<AcademicE
     },
     {
       key: 'data',
-      header: 'Data',
+      header: t('adminEventos.colData'),
       render: (event) => (
         <span className="my-events__nowrap">{joinMeta(formatDate(event.date), formatTime(event.date))}</span>
       ),
     },
     {
       key: 'local',
-      header: 'Local',
+      header: t('meusEventos.colLocal'),
       render: (event) => <span className="my-events__clip">{eventLocationName(db, event)}</span>,
     },
-    { key: 'inscritos', header: 'Inscritos', render: registeredCell },
-    { key: 'validar', header: 'Por validar', render: (event) => pendingCell(event, tab) },
+    { key: 'inscritos', header: t('adminEventos.colInscritos'), render: registeredCell },
+    { key: 'validar', header: t('adminEvento.porValidar'), render: (event) => pendingCell(event, tab) },
     {
       key: 'estado',
-      header: 'Estado',
+      header: t('adminEventos.colEstado'),
       render: (event) => <Badge tone={EVENT_STATUS[event.status].tone}>{EVENT_STATUS[event.status].label}</Badge>,
     },
   ]
@@ -89,9 +93,9 @@ function renderActions(event: AcademicEvent, tab: SeparadorEventos) {
       <Link
         to={organizerEventPath(event.id)}
         className="btn btn--link btn--sm"
-        aria-label={`Ver resumo de ${event.title}`}
+        aria-label={t('meusEventos.verResumoDe', { title: event.title })}
       >
-        Ver resumo
+        {t('meusEventos.verResumo')}
       </Link>
     )
   }
@@ -100,9 +104,9 @@ function renderActions(event: AcademicEvent, tab: SeparadorEventos) {
       <Link
         to={`/organizador/eventos/novo?rascunho=${encodeURIComponent(event.id)}`}
         className="btn btn--link btn--sm"
-        aria-label={`Continuar ${event.title}`}
+        aria-label={t('meusEventos.continuarDe', { title: event.title })}
       >
-        Continuar
+        {t('grupos.continuar')}
       </Link>
     )
   }
@@ -112,17 +116,17 @@ function renderActions(event: AcademicEvent, tab: SeparadorEventos) {
         <Link
           to={organizerManagePath(event.id, 'participantes')}
           className="btn btn--primary btn--sm"
-          aria-label={`Gerir participantes de ${event.title}`}
+          aria-label={t('meusEventos.gerirDe', { title: event.title })}
         >
-          Gerir
+          {t('grupos.gerir')}
         </Link>
       )}
       <Link
         to={organizerManagePath(event.id, 'editar')}
         className="btn btn--link btn--sm"
-        aria-label={`Editar ${event.title}`}
+        aria-label={t('meusEventos.editarDe', { title: event.title })}
       >
-        Editar
+        {t('adminEventos.editar')}
       </Link>
     </>
   )
@@ -130,7 +134,9 @@ function renderActions(event: AcademicEvent, tab: SeparadorEventos) {
 
 /** Os eventos do organizador: ativos, rascunhos e terminados. */
 function MyEventsPage() {
-  useDocumentTitle('Os Meus Eventos')
+  // Componente volta a desenhar-se quando o idioma muda.
+  const { t } = useLanguage()
+  useDocumentTitle(t('menu.meusEventos'))
   const { user: sessionUser } = useSession()
   const { db, error } = useDb()
   const [params, setParams] = useSearchParams()
@@ -140,8 +146,8 @@ function MyEventsPage() {
   const submittedId = (location.state as { submetido?: string } | null)?.submetido
 
   // Enquanto os dados não estão prontos, mostra o erro ou a mensagem de carregamento.
-  if (error) return <p className="my-events__empty">Não foi possível carregar os eventos: {error}</p>
-  if (!db || !sessionUser) return <p className="my-events__empty">A carregar…</p>
+  if (error) return <p className="my-events__empty">{t('meusEventos.erroCarregar', { error })}</p>
+  if (!db || !sessionUser) return <p className="my-events__empty">{t('comum.aCarregar')}</p>
 
   const user = db.users.find((item) => item.id === sessionUser.id) ?? sessionUser
   const groups = meusEventosPorSeparador(db, user)
@@ -164,27 +170,27 @@ function MyEventsPage() {
     <div className="my-events">
       <header className="my-events__header">
         <div className="my-events__heading">
-          <h1 className="my-events__title-page">Os meus eventos</h1>
-          <p className="my-events__subtitle">Criar, gerir e acompanhar os teus eventos</p>
+          <h1 className="my-events__title-page">{t('meusEventos.titulo')}</h1>
+          <p className="my-events__subtitle">{t('meusEventos.subtitulo')}</p>
         </div>
         <Link to="/organizador/eventos/novo" className="btn btn--primary btn--md">
-          + Criar evento
+          {t('meusEventos.criar')}
         </Link>
       </header>
 
       <Tabs
-        label="Os meus eventos"
+        label={t('meusEventos.titulo')}
         value={tab}
         onChange={changeTab}
-        items={SEPARADORES_EVENTOS.map((item) => ({ ...item, count: groups[item.value].length }))}
+        items={SEPARADORES_EVENTOS.map((item) => ({ value: item.value, label: item.label, count: groups[item.value].length }))}
       >
         <Table
-          caption={`Os meus eventos · ${SEPARADORES_EVENTOS.find((item) => item.value === tab)?.label}`}
+          caption={t('meusEventos.legenda', { tab: SEPARADORES_EVENTOS.find((item) => item.value === tab)?.label ?? '' })}
           columns={buildColumns(db, tab)}
           rows={groups[tab]}
           getRowKey={(event) => event.id}
           actions={(event) => renderActions(event, tab)}
-          emptyMessage={EMPTY[tab]}
+          emptyMessage={t(EMPTY[tab])}
         />
       </Tabs>
 
@@ -192,21 +198,21 @@ function MyEventsPage() {
         open={!!submittedEvent}
         onClose={closeSubmitted}
         icon="OK"
-        title="Evento submetido!"
+        title={t('meusEventos.submetido')}
         description={
           submittedEvent &&
           (submittedEvent.status === 'publicado'
-            ? `O ${submittedEvent.title} foi publicado na agenda.`
-            : `O ${submittedEvent.title} foi enviado para aprovação da administração. Vais receber uma notificação quando for publicado na agenda.`)
+            ? t('meusEventos.publicadoNaAgenda', { title: submittedEvent.title })
+            : t('meusEventos.enviadoAprovacao', { title: submittedEvent.title }))
         }
         actions={
           submittedEvent && (
             <>
               <Link to={organizerEventPath(submittedEvent.id)} className="btn btn--secondary btn--md">
-                Ver evento
+                {t('eventoGrupo.verEvento')}
               </Link>
               <button type="button" className="btn btn--primary btn--md" onClick={closeSubmitted}>
-                Voltar aos meus eventos
+                {t('meusEventos.voltar')}
               </button>
             </>
           )

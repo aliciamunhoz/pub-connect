@@ -3,6 +3,8 @@ import Button from '../ui/Button'
 import Checkbox from '../ui/Checkbox'
 import Modal from '../ui/Modal'
 import Textarea from '../ui/Textarea'
+import { useLanguage } from '../../context/useLanguage'
+import { t, tc } from '../../i18n/translate'
 import type { AcademicEvent } from '../../types'
 import { formatDate, formatTime, joinMeta } from '../../utils/format'
 import './CancelEventModal.css'
@@ -21,23 +23,19 @@ export type CancelEventModalProps = {
   onConfirm: (motivo: string, options: CancelOptions) => void
 }
 
-/** Escolhe o texto no singular ou no plural. */
-function plural(count: number, one: string, many: string) {
-  // `{n}` é substituído pelo número no plural.
-  return count === 1 ? one : many.replace('{n}', String(count))
-}
-
 /** Frase com quantas pessoas vão ser afetadas pelo cancelamento. */
 function audienceText(inscritos: number, listaEspera: number) {
   const parts = [
-    inscritos > 0 ? plural(inscritos, 'o inscrito', 'os {n} inscritos') : null,
-    listaEspera > 0 ? plural(listaEspera, 'a pessoa em lista de espera', 'as {n} pessoas em lista de espera') : null,
+    inscritos > 0 ? tc(inscritos, 'cancelar.inscritos.um', 'cancelar.inscritos.varios') : null,
+    listaEspera > 0 ? tc(listaEspera, 'cancelar.espera.um', 'cancelar.espera.varios') : null,
   ].filter(Boolean)
   // Ninguém para avisar: não mostra a frase.
   if (parts.length === 0) return ''
-  const text = parts.join(' e ')
-  const verb = inscritos + listaEspera === 1 ? 'será avisado' : 'serão avisados'
-  return `${text.charAt(0).toUpperCase()}${text.slice(1)} ${verb} se mantiveres a opção ativa. `
+  const text = parts.join(t('cancelar.e'))
+  // Primeira letra em maiúscula, porque a frase começa pelo sujeito.
+  const who = `${text.charAt(0).toUpperCase()}${text.slice(1)}`
+  // O verbo concorda com o total de pessoas avisadas (singular ou plural).
+  return tc(inscritos + listaEspera, 'cancelar.avisado.um', 'cancelar.avisado.varios', { who })
 }
 
 /** Pede o motivo e confirmação antes de cancelar um evento. */
@@ -47,6 +45,8 @@ function CancelEventModal({ event, open, inscritos, listaEspera, busy, onClose, 
   const [notify, setNotify] = useState(true)
   const [includeReason, setIncludeReason] = useState(true)
   const [wasOpen, setWasOpen] = useState(open)
+  // Volta a desenhar o modal quando o idioma muda.
+  const { t } = useLanguage()
 
   // Ao reabrir, limpa o formulário durante a renderização (sem efeito, como recomenda o React).
   if (open !== wasOpen) {
@@ -75,19 +75,20 @@ function CancelEventModal({ event, open, inscritos, listaEspera, busy, onClose, 
       open={open}
       onClose={onClose}
       icon="!"
-      title="Cancelar evento?"
+      title={t('cancelar.titulo')}
       className="cancel-event"
-      description={`O evento “${event.title}” (${joinMeta(formatDate(event.date), formatTime(event.date))}) passa para Cancelados. ${audienceText(
-        inscritos,
-        listaEspera,
-      )}Esta ação não pode ser anulada.`}
+      description={t('cancelar.descricao', {
+        title: event.title,
+        when: joinMeta(formatDate(event.date), formatTime(event.date)),
+        audience: audienceText(inscritos, listaEspera),
+      })}
       actions={
         <>
           <Button variant="secondary" onClick={onClose}>
-            Manter evento
+            {t('cancelar.manter')}
           </Button>
           <Button variant="danger" disabled={busy} onClick={confirm}>
-            Sim, cancelar evento
+            {t('cancelar.confirmar')}
           </Button>
         </>
       }
@@ -95,21 +96,21 @@ function CancelEventModal({ event, open, inscritos, listaEspera, busy, onClose, 
       <div className="cancel-event__body">
         <Textarea
           id="cancelar-motivo"
-          label="Motivo do cancelamento"
+          label={t('cancelar.motivo')}
           required
           rows={3}
-          placeholder="Ex.: Indisponibilidade do orador convidado…"
+          placeholder={t('cancelar.motivoPlaceholder')}
           value={reason}
-          error={tried && !reason.trim() ? 'Erro: indica o motivo do cancelamento' : undefined}
+          error={tried && !reason.trim() ? t('cancelar.erroMotivo') : undefined}
           onChange={(change) => setReason(change.target.value)}
         />
         <Checkbox
-          label="Notificar inscritos e lista de espera (app + email)"
+          label={t('cancelar.notificar')}
           checked={notify}
           onChange={(change) => setNotify(change.target.checked)}
         />
         <Checkbox
-          label="Incluir o motivo na notificação"
+          label={t('cancelar.incluirMotivo')}
           checked={notify && includeReason}
           disabled={!notify}
           onChange={(change) => setIncludeReason(change.target.checked)}

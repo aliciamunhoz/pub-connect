@@ -1,5 +1,5 @@
 import type { AcademicEvent, AppData, User } from '../types'
-import { t, tc } from '../i18n/translate'
+import { option, t, tc } from '../i18n/translate'
 import { interestLabel } from '../i18n/labels'
 import { toTime } from '../utils/format'
 import { interessadosPorConvidar } from './admin'
@@ -145,9 +145,9 @@ export type SeparadorEventos = 'ativos' | 'rascunhos' | 'terminados'
 
 /** Rótulos dos separadores. */
 export const SEPARADORES_EVENTOS: { value: SeparadorEventos; label: string }[] = [
-  { value: 'ativos', label: 'Ativos' },
-  { value: 'rascunhos', label: 'Rascunhos' },
-  { value: 'terminados', label: 'Terminados' },
+  option('ativos', 'meusEventos.sepAtivos'),
+  option('rascunhos', 'meusEventos.sepRascunhos'),
+  option('terminados', 'meusEventos.sepTerminados'),
 ]
 
 /** Valida o separador lido do URL. */

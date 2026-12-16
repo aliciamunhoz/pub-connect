@@ -1,4 +1,5 @@
 import type { EventCover } from '../types'
+import { t } from '../i18n/translate'
 
 /** Regras da imagem de capa: formatos, tamanho máximo, dimensões mínimas e tamanho final. */
 export const COVER_TYPES = ['image/jpeg', 'image/png']
@@ -29,8 +30,8 @@ export type ImagemCarregada = {
 /** Valida o formato e o tamanho do ficheiro antes de o ler. */
 export function erroDoFicheiro(file: File): string | null {
   const byExtension = /\.(jpe?g|png)$/i.test(file.name)
-  if (!COVER_TYPES.includes(file.type) && !byExtension) return 'Erro: formato não suportado. Usa JPG ou PNG.'
-  if (file.size > COVER_MAX_BYTES) return 'Erro: a imagem tem mais de 5 MB.'
+  if (!COVER_TYPES.includes(file.type) && !byExtension) return t('capa.erroFormato')
+  if (file.size > COVER_MAX_BYTES) return t('capa.erroTamanho')
   return null
 }
 
@@ -44,7 +45,7 @@ export function lerImagem(file: File): Promise<ImagemCarregada> {
     }
     image.onerror = () => {
       URL.revokeObjectURL(url)
-      reject(new Error('Erro: não foi possível ler a imagem.'))
+      reject(new Error(t('nucleo.erroLer')))
     }
     image.src = url
   })
@@ -61,7 +62,7 @@ export function erroDeDimensoes(loaded: ImagemCarregada): string | null {
   const rotatedWidth = Math.max(loaded.width, loaded.height)
   const rotatedHeight = Math.min(loaded.width, loaded.height)
   if (rotatedWidth < COVER_MIN_WIDTH || rotatedHeight < COVER_MIN_HEIGHT) {
-    return `Erro: a imagem tem ${loaded.width} × ${loaded.height} px. O mínimo é 1200 × 600 px.`
+    return t('capa.erroDimensoes', { width: loaded.width, height: loaded.height })
   }
   return null
 }

@@ -1,5 +1,6 @@
 import type { AcademicEvent, AppData, EventType } from '../types'
 import { EVENT_TYPE_LABELS } from './utils'
+import { t } from '../i18n/translate'
 
 /** Formulário de criação de evento do organizador. Todos os campos são texto, tal como vêm dos inputs. */
 export type EventoForm = {
@@ -40,7 +41,10 @@ export const CAMPOS_RASCUNHO: CampoEvento[] = ['title', 'type', 'date']
 /** Opções do select de tipo de evento. */
 export const EVENT_TYPE_OPTIONS = (Object.keys(EVENT_TYPE_LABELS) as EventType[]).map((value) => ({
   value,
-  label: EVENT_TYPE_LABELS[value],
+  // Getter: o rótulo segue o idioma atual (o tipo gravado no evento continua em português).
+  get label() {
+    return t(`tipoEvento.${value}`)
+  },
 }))
 
 /** Estados de evento que ocupam o local. */
@@ -95,34 +99,34 @@ export function validarEvento(db: AppData, form: EventoForm, reference = new Dat
   const errors: ErrosEvento = {}
   const today = hojeLocal(reference)
 
-  if (!form.title.trim()) errors.title = 'Erro: indica o título do evento'
-  else if (form.title.trim().length < 3) errors.title = 'Erro: o título tem de ter pelo menos 3 caracteres'
+  if (!form.title.trim()) errors.title = t('formEventoAdmin.erroTitulo')
+  else if (form.title.trim().length < 3) errors.title = t('formEventoAdmin.erroTituloCurto')
 
-  if (!form.type) errors.type = 'Erro: seleciona o tipo de evento'
+  if (!form.type) errors.type = t('formEvento.erroTipo')
 
   // A capacidade vem do input como texto.
   const capacity = Number(form.capacity)
-  if (!form.capacity.trim()) errors.capacity = 'Erro: indica a capacidade'
-  else if (!Number.isInteger(capacity) || capacity <= 0) errors.capacity = 'Erro: a capacidade tem de ser um número inteiro positivo'
+  if (!form.capacity.trim()) errors.capacity = t('formEvento.erroCapacidade')
+  else if (!Number.isInteger(capacity) || capacity <= 0) errors.capacity = t('formEventoAdmin.erroCapacidadeInteiro')
 
-  if (!form.date) errors.date = 'Erro: indica a data do evento'
-  else if (form.date < today.date) errors.date = 'Erro: a data não pode ser anterior a hoje'
+  if (!form.date) errors.date = t('formEventoAdmin.erroData')
+  else if (form.date < today.date) errors.date = t('formEventoAdmin.erroDataPassada')
 
-  if (!form.start) errors.start = 'Erro: indica a hora de início'
+  if (!form.start) errors.start = t('formEventoAdmin.erroInicio')
   // Num evento para hoje, a hora de início não pode já ter passado.
-  else if (form.date === today.date && form.start < today.time) errors.start = 'Erro: a hora de início já passou'
+  else if (form.date === today.date && form.start < today.time) errors.start = t('formEventoAdmin.erroInicioPassou')
 
-  if (!form.end) errors.end = 'Erro: indica a hora de fim'
+  if (!form.end) errors.end = t('formEvento.erroFim')
   // Só compara as horas quando a de início está preenchida.
-  else if (form.start && form.end <= form.start) errors.end = 'Erro: o fim tem de ser depois do início'
+  else if (form.start && form.end <= form.start) errors.end = t('formEventoAdmin.erroFim')
 
-  if (!form.locationId) errors.locationId = 'Erro: seleciona o local'
+  if (!form.locationId) errors.locationId = t('formGrupo.erroLocal')
   else {
     const conflict = conflitoDeLocal(db, form)
-    if (conflict) errors.locationId = `Erro: o local já está reservado nesse dia (${conflict.title})`
+    if (conflict) errors.locationId = t('formEventoAdmin.erroLocalReservado', { title: conflict.title })
   }
 
-  if (!form.description.trim()) errors.description = 'Erro: descreve o evento'
+  if (!form.description.trim()) errors.description = t('formEventoAdmin.erroDescricao')
 
   return errors
 }
@@ -131,11 +135,11 @@ export function validarEvento(db: AppData, form: EventoForm, reference = new Dat
 export function checklistEvento(errors: ErrosEvento, hasCover: boolean) {
   // A capa é recomendada, mas não obrigatória: aparece na lista sem bloquear a submissão.
   return [
-    { id: 'titulo', label: 'Título e tipo', done: !errors.title && !errors.type },
-    { id: 'data', label: 'Data válida', done: !errors.date && !errors.start && !errors.end },
-    { id: 'local', label: 'Local disponível', done: !errors.locationId },
-    { id: 'descricao', label: 'Descrição', done: !errors.description },
-    { id: 'capa', label: 'Imagem de capa', done: hasCover },
+    { id: 'titulo', label: t('formEvento.checkTitulo'), done: !errors.title && !errors.type },
+    { id: 'data', label: t('formEvento.checkData'), done: !errors.date && !errors.start && !errors.end },
+    { id: 'local', label: t('formEvento.checkLocal'), done: !errors.locationId },
+    { id: 'descricao', label: t('formEvento.checkDescricao'), done: !errors.description },
+    { id: 'capa', label: t('formEvento.checkCapa'), done: hasCover },
   ]
 }
 

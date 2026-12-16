@@ -1,3 +1,5 @@
+import { t } from '../i18n/translate'
+
 /** Tabela a exportar: título, subtítulo e linhas (a primeira é o cabeçalho). */
 export type Tabela = { title: string; subtitle: string; rows: string[][] }
 
@@ -238,7 +240,7 @@ export function pdfBlob({ title, subtitle, rows }: Tabela): Blob {
       y -= rowHeight
       row.forEach((value, c) => ops.push(text(xs[c], y, 'F1', 9, fit(value, widths[c] - 6, 9))))
     })
-    ops.push(text(pageWidth - margin - 60, margin - 16, 'F1', 8, `Página ${index + 1} de ${pages.length}`))
+    ops.push(text(pageWidth - margin - 60, margin - 16, 'F1', 8, t('exportar.pagina', { page: index + 1, total: pages.length })))
     return ops.join('\n')
   })
 

@@ -1,6 +1,7 @@
 import type { AcademicEvent, AppData, CapacityUnit, Certificate, EventCover, EventType, ProgramItem, User } from '../types'
 import { loadDb, saveDb } from './store'
 import { EVENT_TYPE_LABELS, now, pushNotification, requireRole, requireText, uniqueId } from './utils'
+import { t } from '../i18n/translate'
 
 /** Dados para criar um evento ou rascunho do organizador. */
 export type NovoEvento = {
@@ -33,15 +34,15 @@ export function isOwnEvent(user: User, event: AcademicEvent): boolean {
 
 /** Valida os dados do evento (num rascunho, o local é opcional). */
 function validarNovoEvento(db: AppData, input: NovoEvento) {
-  const title = requireText(input.title, 'Título')
-  const location = input.rascunho ? input.location?.trim() || null : requireText(input.location, 'Local')
-  if (Number.isNaN(Date.parse(input.date))) throw new Error('A data do evento não é válida.')
-  if (!input.rascunho && input.date < now()) throw new Error('A data não pode ser anterior a hoje.')
+  const title = requireText(input.title, t('campo.titulo'))
+  const location = input.rascunho ? input.location?.trim() || null : requireText(input.location, t('campo.local'))
+  if (Number.isNaN(Date.parse(input.date))) throw new Error(t('erro.dataInvalida'))
+  if (!input.rascunho && input.date < now()) throw new Error(t('erro.dataPassada'))
   const capacityRequired = !input.rascunho || input.capacity !== null
   if (capacityRequired && (input.capacity === null || !Number.isInteger(input.capacity) || input.capacity <= 0)) {
-    throw new Error('As vagas têm de ser um número positivo.')
+    throw new Error(t('erro.vagasPositivas'))
   }
-  if (input.locationId && !db.locations.some((l) => l.id === input.locationId)) throw new Error('Local do mapa não encontrado.')
+  if (input.locationId && !db.locations.some((l) => l.id === input.locationId)) throw new Error(t('erro.localMapa'))
   return { title, location }
 }
 
@@ -113,7 +114,7 @@ export async function atualizarRascunho(userId: string, eventId: string, input: 
   const db = await loadDb()
   const user = requireRole(db, userId, ['organizador', 'admin'])
   const event = rascunhoDe(db, user, eventId)
-  if (!event) throw new Error('Este rascunho já não existe ou não te pertence.')
+  if (!event) throw new Error(t('erro.rascunhoEvento'))
   const { title, location } = validarNovoEvento(db, input)
 
   Object.assign(event, camposDoEvento(input, title, location))
@@ -137,18 +138,18 @@ export type DecisaoInscricoes = {
 /** Inscrições pendentes escolhidas, todas do mesmo evento do organizador. */
 function inscricoesPorValidar(db: AppData, userId: string, registrationIds: string[]) {
   const user = requireRole(db, userId, ['organizador', 'admin'])
-  if (registrationIds.length === 0) throw new Error('Seleciona pelo menos uma inscrição.')
+  if (registrationIds.length === 0) throw new Error(t('erro.selecionaInscricao'))
   const registrations = registrationIds.map((id) => {
     const registration = db.registrations.find((r) => r.id === id)
-    if (!registration) throw new Error('Inscrição não encontrada.')
-    if (registration.status !== 'pendente') throw new Error('Esta inscrição já não está a aguardar validação.')
+    if (!registration) throw new Error(t('erro.inscricaoNaoEncontrada'))
+    if (registration.status !== 'pendente') throw new Error(t('erro.inscricaoNaoPendente'))
     return registration
   })
   const eventIds = new Set(registrations.map((r) => r.eventId))
-  if (eventIds.size > 1) throw new Error('As inscrições têm de ser do mesmo evento.')
+  if (eventIds.size > 1) throw new Error(t('erro.mesmoEvento'))
   const event = db.events.find((e) => e.id === registrations[0].eventId)
-  if (!event) throw new Error('Evento não encontrado.')
-  if (!isOwnEvent(user, event)) throw new Error('Só podes gerir inscrições dos teus eventos.')
+  if (!event) throw new Error(t('erro.eventoNaoEncontrado'))
+  if (!isOwnEvent(user, event)) throw new Error(t('erro.soInscricoesTeus'))
   return { registrations, event }
 }
 
@@ -196,12 +197,12 @@ export async function desfazerDecisao(userId: string, decisao: DecisaoInscricoes
   const db = await loadDb()
   const user = requireRole(db, userId, ['organizador', 'admin'])
   const event = db.events.find((e) => e.id === decisao.eventId)
-  if (!event || !isOwnEvent(user, event)) throw new Error('Só podes gerir inscrições dos teus eventos.')
+  if (!event || !isOwnEvent(user, event)) throw new Error(t('erro.soInscricoesTeus'))
   const registrations = db.registrations.filter(
     // Só anula as inscrições que ainda estão no estado da decisão (ninguém mexeu entretanto).
     (r) => decisao.registrationIds.includes(r.id) && r.eventId === event.id && r.status === decisao.status,
   )
-  if (registrations.length === 0) throw new Error('Já não é possível desfazer esta ação.')
+  if (registrations.length === 0) throw new Error(t('erro.naoDesfazer'))
 
   registrations.forEach((registration) => {
     registration.status = 'pendente'
@@ -219,8 +220,8 @@ export async function desfazerDecisao(userId: string, decisao: DecisaoInscricoes
 function eventoProprio(db: AppData, userId: string, eventId: string) {
   const user = requireRole(db, userId, ['organizador', 'admin'])
   const event = db.events.find((e) => e.id === eventId)
-  if (!event) throw new Error('Evento não encontrado.')
-  if (!isOwnEvent(user, event)) throw new Error('Só podes gerir participantes dos teus eventos.')
+  if (!event) throw new Error(t('erro.eventoNaoEncontrado'))
+  if (!isOwnEvent(user, event)) throw new Error(t('erro.soParticipantesTeus'))
   return event
 }
 
@@ -233,14 +234,14 @@ export async function registarPresencas(
 ): Promise<number> {
   const db = await loadDb()
   const event = eventoProprio(db, userId, eventId)
-  if (registrationIds.length === 0) throw new Error('Seleciona pelo menos um participante.')
+  if (registrationIds.length === 0) throw new Error(t('erro.selecionaParticipante'))
   const registrations = db.registrations.filter(
     (r) => registrationIds.includes(r.id) && r.eventId === event.id && r.status === 'confirmada',
   )
-  if (registrations.length === 0) throw new Error('Só podes registar presenças de inscrições confirmadas.')
+  if (registrations.length === 0) throw new Error(t('erro.presencasConfirmadas'))
   // Um certificado emitido prova a presença, por isso esta não pode ser retirada.
   if (!presente && registrations.some((r) => r.certificate?.status === 'valido')) {
-    throw new Error('Não podes anular a presença de quem já tem certificado emitido.')
+    throw new Error(t('erro.anularPresenca'))
   }
 
   const checkIn = now()
@@ -281,9 +282,9 @@ export async function emitirCertificados(
 ): Promise<number> {
   const db = await loadDb()
   const event = eventoProprio(db, userId, eventId)
-  if (!event.certificate) throw new Error('Este evento não inclui certificado de participação.')
-  if (!Number.isFinite(durationHours) || durationHours <= 0) throw new Error('Indica a carga horária em horas.')
-  if (registrationIds.length === 0) throw new Error('Seleciona pelo menos um destinatário.')
+  if (!event.certificate) throw new Error(t('erro.semCertificado'))
+  if (!Number.isFinite(durationHours) || durationHours <= 0) throw new Error(t('erro.cargaHoraria'))
+  if (registrationIds.length === 0) throw new Error(t('erro.selecionaDestinatario'))
   const registrations = db.registrations.filter(
     (r) =>
       registrationIds.includes(r.id) &&
@@ -293,7 +294,7 @@ export async function emitirCertificados(
       // Só presentes confirmados e sem certificado; quem já tem não recebe outro.
       r.certificate?.status !== 'valido',
   )
-  if (registrations.length === 0) throw new Error('Só recebem certificado os participantes com presença confirmada.')
+  if (registrations.length === 0) throw new Error(t('erro.certificadoPresenca'))
 
   const link = { type: 'event' as const, id: event.id }
   registrations.forEach((registration) => {
@@ -311,9 +312,9 @@ export async function enviarLembrete(userId: string, eventId: string): Promise<n
   const db = await loadDb()
   const user = requireRole(db, userId, ['organizador', 'admin'])
   const event = db.events.find((e) => e.id === eventId)
-  if (!event) throw new Error('Evento não encontrado.')
-  if (!isOwnEvent(user, event)) throw new Error('Só podes enviar lembretes dos teus eventos.')
-  if (event.status !== 'publicado') throw new Error('Só podes enviar lembretes de eventos publicados.')
+  if (!event) throw new Error(t('erro.eventoNaoEncontrado'))
+  if (!isOwnEvent(user, event)) throw new Error(t('erro.lembretesTeus'))
+  if (event.status !== 'publicado') throw new Error(t('erro.lembretesPublicados'))
   const recipients = [
     ...new Set(db.registrations.filter((r) => r.eventId === event.id && r.status === 'confirmada').map((r) => r.userId)),
   ]
