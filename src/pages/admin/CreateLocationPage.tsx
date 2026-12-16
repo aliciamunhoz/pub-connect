@@ -4,6 +4,7 @@ import LocationForm from '../../components/admin/LocationForm'
 import Button from '../../components/ui/Button'
 import Modal from '../../components/ui/Modal'
 import SavedSummary from '../../components/ui/SavedSummary'
+import { useLanguage } from '../../context/useLanguage'
 import { useSession } from '../../context/useSession'
 import { resumoLocal } from '../../data/resumos'
 import { useDb } from '../../data/useDb'
@@ -14,7 +15,8 @@ import './CreateLocationPage.css'
 
 /** Página de novo local do mapa. Depois de publicar, mostra o resumo do local criado. */
 function CreateLocationPage() {
-  useDocumentTitle('Adicionar local')
+  const { t } = useLanguage()
+  useDocumentTitle(t('paginaLocal.adicionar'))
   const navigate = useNavigate()
   const { user } = useSession()
   const { db, error } = useDb()
@@ -22,8 +24,8 @@ function CreateLocationPage() {
   const [formKey, setFormKey] = useState(0)
 
   // Enquanto os dados não estão prontos, mostra o erro ou a mensagem de carregamento.
-  if (error) return <p className="user-form__muted">Não foi possível carregar o mapa: {error}</p>
-  if (!db || !user) return <p className="user-form__muted">A carregar…</p>
+  if (error) return <p className="user-form__muted">{t('mapa.erroCarregar', { error })}</p>
+  if (!db || !user) return <p className="user-form__muted">{t('comum.aCarregar')}</p>
 
   const addAnother = () => {
     setPublished(null)
@@ -34,26 +36,28 @@ function CreateLocationPage() {
 
   // Texto da confirmação depois de publicar.
   const description = published
-    ? `${published.code ? `O ${published.name} (${published.code})` : `O local “${published.name}”`} já aparece no Mapa do Campus${
-        published.eventVenue ? ' e pode ser escolhido como local de eventos' : ''
-      }.`
+    ? `${
+        published.code
+          ? t('paginaLocal.jaApareceCodigo', { name: published.name, code: published.code })
+          : t('paginaLocal.jaAparece', { name: published.name })
+      }${published.eventVenue ? t('paginaLocal.localEventos') : ''}.`
     : undefined
 
   return (
     <div className="user-form">
-      <nav className="user-form__breadcrumb" aria-label="Caminho">
+      <nav className="user-form__breadcrumb" aria-label={t('evento.caminho')}>
         <ol>
           <li>
-            <Link to="/admin/mapa">Mapa do Campus</Link>
+            <Link to="/admin/mapa">{t('mapa.titulo')}</Link>
           </li>
-          <li aria-current="page">Adicionar local</li>
+          <li aria-current="page">{t('paginaLocal.adicionar')}</li>
         </ol>
       </nav>
 
       <header className="user-form__header">
-        <h1 className="user-form__title">Adicionar local</h1>
+        <h1 className="user-form__title">{t('paginaLocal.adicionar')}</h1>
         <p className="user-form__subtitle">
-          Os campos com * são obrigatórios · o local fica visível no mapa para toda a comunidade
+          {t('paginaLocal.subtituloNovo')}
         </p>
       </header>
 
@@ -64,15 +68,15 @@ function CreateLocationPage() {
         onClose={addAnother}
         icon="OK"
         className="location-modal"
-        title="Local publicado!"
+        title={t('paginaLocal.publicado')}
         description={description}
         actions={
           <>
             <Button variant="secondary" onClick={addAnother}>
-              Adicionar outro local
+              {t('paginaLocal.adicionarOutro')}
             </Button>
             <Button onClick={() => published && navigate(`/admin/mapa?local=${encodeURIComponent(published.id)}`)}>
-              Ver no mapa
+              {t('paginaLocal.verNoMapa')}
             </Button>
           </>
         }

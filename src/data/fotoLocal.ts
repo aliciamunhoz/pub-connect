@@ -1,3 +1,4 @@
+import { t } from '../i18n/translate'
 import { erroDoFicheiro, lerImagem, libertarImagem } from './imagemCapa'
 
 /** Tamanho final da fotografia de um local. */
@@ -14,7 +15,7 @@ export async function fotoParaDataUrl(file: File): Promise<string> {
     canvas.width = FOTO_LARGURA
     canvas.height = FOTO_ALTURA
     const context = canvas.getContext('2d')
-    if (!context) throw new Error('Erro: não foi possível processar a imagem.')
+    if (!context) throw new Error(t('erroLocal.imagem'))
     // Escala que cobre a área toda (como `object-fit: cover`); o excesso é cortado ao centro.
     const scale = Math.max(FOTO_LARGURA / loaded.width, FOTO_ALTURA / loaded.height)
     const width = loaded.width * scale

@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import type { KeyboardEvent } from 'react'
+import { useLanguage } from '../../context/useLanguage'
 import { LOCATION_FILTERS } from '../../data/mapa'
 import type { CampusLocation, CampusMap } from '../../types'
 import CampusGrounds from './CampusGrounds'
@@ -25,6 +26,7 @@ const ZOOM_STEPS = [1, 1.25, 1.5, 1.75, 2]
 /** Mapa do campus em SVG: o terreno real à volta, os edifícios clicáveis com etiqueta, zoom e legenda. */
 function CampusMapView({ map, locations, matches, selectedId, onSelect }: CampusMapViewProps) {
   const [zoomIndex, setZoomIndex] = useState(0)
+  const { t } = useLanguage()
   // O zoom alarga o SVG; o contentor tem scroll para navegar.
   const zoom = ZOOM_STEPS[zoomIndex]
   // As posições estão em percentagem; estas funções convertem-nas para coordenadas do SVG.
@@ -55,7 +57,7 @@ function CampusMapView({ map, locations, matches, selectedId, onSelect }: Campus
           viewBox={`0 0 ${map.width} ${map.height}`}
           style={{ width: `${zoom * 100}%` }}
           role="group"
-          aria-label="Mapa interativo do campus"
+          aria-label={t('mapa.interativo')}
         >
           <CampusGrounds width={map.width} height={map.height} />
           {ordered.map((location) => {
@@ -75,7 +77,7 @@ function CampusMapView({ map, locations, matches, selectedId, onSelect }: Campus
                 role="button"
                 tabIndex={0}
                 aria-pressed={isSelected}
-                aria-label={location.planId ? `${location.name}, ver as salas por piso` : location.name}
+                aria-label={location.planId ? t('mapa.verSalas', { name: location.name }) : location.name}
                 onClick={() => onSelect(location.id)}
                 onKeyDown={(event) => handleKey(event, location.id)}
               >
@@ -86,10 +88,10 @@ function CampusMapView({ map, locations, matches, selectedId, onSelect }: Campus
         </svg>
       </div>
 
-      <div className="campus-map__zoom" role="group" aria-label="Zoom do mapa">
+      <div className="campus-map__zoom" role="group" aria-label={t('mapa.zoom')}>
         <button
           type="button"
-          aria-label="Aproximar"
+          aria-label={t('planta.aproximar')}
           disabled={zoomIndex === ZOOM_STEPS.length - 1}
           onClick={() => setZoomIndex((value) => Math.min(ZOOM_STEPS.length - 1, value + 1))}
         >
@@ -97,7 +99,7 @@ function CampusMapView({ map, locations, matches, selectedId, onSelect }: Campus
         </button>
         <button
           type="button"
-          aria-label="Afastar"
+          aria-label={t('planta.afastar')}
           disabled={zoomIndex === 0}
           onClick={() => setZoomIndex((value) => Math.max(0, value - 1))}
         >
@@ -106,7 +108,7 @@ function CampusMapView({ map, locations, matches, selectedId, onSelect }: Campus
       </div>
 
       {/* Legenda: cor e ícone de cada tipo de local. */}
-      <ul className="campus-map__legend" aria-label="Legenda do mapa">
+      <ul className="campus-map__legend" aria-label={t('mapa.legenda')}>
         {LOCATION_FILTERS.map(({ value, label }) => {
           const Icon = CATEGORY_ICONS[value]
           return (
@@ -118,7 +120,7 @@ function CampusMapView({ map, locations, matches, selectedId, onSelect }: Campus
             </li>
           )
         })}
-        <li className="campus-map__legend-item campus-map__legend-note">Clica na ESTiG para ver as salas de cada piso</li>
+        <li className="campus-map__legend-item campus-map__legend-note">{t('mapa.cliqueEstig')}</li>
       </ul>
     </div>
   )

@@ -1,4 +1,5 @@
 import type { AppData } from '../types'
+import { t } from '../i18n/translate'
 
 /**
  * Chave do `localStorage` com os dados (modo sem servidor). Muda de versão quando o seed muda de forma incompatível.
@@ -55,7 +56,7 @@ channel?.addEventListener('message', () => {
 async function fetchSeed(): Promise<AppData> {
   const response = await fetch(SEED_URL, { cache: 'no-store' })
   if (!response.ok) {
-    throw new Error(`Não foi possível carregar ${SEED_URL} (${response.status})`)
+    throw new Error(t('dados.erroCarregar', { url: SEED_URL, status: response.status }))
   }
   return (await response.json()) as AppData
 }
@@ -112,7 +113,7 @@ async function fetchCurrent(): Promise<AppData> {
       return db
     }
     // A API respondia antes e agora falhou: é um erro real, não falta de servidor.
-    if (backend === 'file') throw new Error('Não foi possível ler os dados do servidor.')
+    if (backend === 'file') throw new Error(t('dados.erroLer'))
     backend = 'local'
   }
   // Sem servidor (ex.: `npm run preview`), os dados vivem no localStorage.
@@ -126,7 +127,7 @@ async function writeToFile(body: string): Promise<void> {
     headers: { 'Content-Type': 'application/json' },
     body,
   })
-  if (!response.ok) throw new Error(`Não foi possível guardar os dados (${response.status})`)
+  if (!response.ok) throw new Error(t('dados.erroGuardar', { status: response.status }))
 }
 
 /** Devolve uma cópia dos dados. É uma cópia para que as alterações só tenham efeito depois de `saveDb`. */
@@ -198,7 +199,7 @@ export async function resetDb(): Promise<AppData> {
     // Espera pelas gravações pendentes, para não sobreporem os dados repostos.
     await writes
     const response = await fetch(`${API_URL}/reset`, { method: 'POST' })
-    if (!isJson(response)) throw new Error(`Não foi possível repor os dados (${response.status})`)
+    if (!isJson(response)) throw new Error(t('dados.erroRepor', { status: response.status }))
     db = (await response.json()) as AppData
     channel?.postMessage('change')
   } else {

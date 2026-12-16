@@ -1,7 +1,14 @@
 import type { AppData, User } from '../types'
+import { t } from '../i18n/translate'
 
 /** Opções de ano curricular. */
-export const YEAR_OPTIONS = [1, 2, 3, 4, 5].map((year) => ({ value: String(year), label: `${year}.º ano` }))
+export const YEAR_OPTIONS = [1, 2, 3, 4, 5].map((year) => ({
+  value: String(year),
+  // Getter: o rótulo segue o idioma atual.
+  get label() {
+    return t('comum.ano', { year })
+  },
+}))
 
 /** Interesses que o estudante pode escolher (os seus e os de eventos e grupos). */
 export function interessesDisponiveis(db: AppData, user: User): string[] {

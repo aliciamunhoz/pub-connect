@@ -1,6 +1,7 @@
 import { useNavigate } from 'react-router-dom'
 import { ROLE_HOME } from '../components/layout/nav'
 import Button from '../components/ui/Button'
+import { useLanguage } from '../context/useLanguage'
 import { useSession } from '../context/useSession'
 import { useDocumentTitle } from '../hooks/useDocumentTitle'
 import { PUBLIC_ROUTES } from '../routeTable'
@@ -10,7 +11,8 @@ import './NotFoundPage.css'
 function NotFoundPage({ standalone = false }: { standalone?: boolean }) {
   const navigate = useNavigate()
   const { user } = useSession()
-  useDocumentTitle('Página não encontrada')
+  const { t } = useLanguage()
+  useDocumentTitle(t('naoEncontrada.titulo'))
 
   // Sem sessão, o "início" é o login.
   const home = user ? ROLE_HOME[user.role] : PUBLIC_ROUTES.login
@@ -37,16 +39,16 @@ function NotFoundPage({ standalone = false }: { standalone?: boolean }) {
       </div>
       <p className="not-found__code">404</p>
       <h1 id="not-found-title" className="not-found__title">
-        Página não encontrada
+        {t('naoEncontrada.titulo')}
       </h1>
       <p className="not-found__text">
-        A página que procuras não existe ou foi movida. Verifica o endereço ou volta à página inicial.
+        {t('naoEncontrada.texto')}
       </p>
       <div className="not-found__actions">
         <Button variant="secondary" onClick={() => (canGoBack ? navigate(-1) : navigate(home, { replace: true }))}>
-          Voltar atrás
+          {t('naoEncontrada.voltar')}
         </Button>
-        <Button onClick={() => navigate(home)}>{user ? 'Ir para a página inicial' : 'Ir para o login'}</Button>
+        <Button onClick={() => navigate(home)}>{user ? t('naoEncontrada.inicio') : t('naoEncontrada.login')}</Button>
       </div>
     </section>
   )

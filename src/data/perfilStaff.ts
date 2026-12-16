@@ -4,6 +4,7 @@ import { LOGO_MAX_BYTES } from './nucleo'
 import { preferenciasDe } from './notificacoes'
 import { loadDb, saveDb } from './store'
 import { requireRole } from './utils'
+import { t } from '../i18n/translate'
 
 /** Comprimento máximo da biografia. */
 export const BIO_MAX = 160
@@ -56,19 +57,19 @@ export function rotulosDoPerfil(user: StaffUser): RotulosPerfilStaff {
   // O administrador representa um serviço; o organizador, uma entidade (núcleo, associação, …).
   if (user.role === 'admin') {
     return {
-      entity: 'Serviço',
-      position: 'Cargo',
-      contact: 'Telefone / extensão',
-      contactPlaceholder: 'Ext. 0000',
-      showContact: 'Mostrar email e extensão no perfil',
+      entity: t('perfilStaff.servico'),
+      position: t('perfilStaff.cargo'),
+      contact: t('perfilStaff.telefone'),
+      contactPlaceholder: t('perfilStaff.extensao'),
+      showContact: t('perfilStaff.mostrarExtensao'),
     }
   }
   return {
-    entity: 'Núcleo / entidade',
-    position: 'Função no núcleo',
-    contact: 'Contacto do núcleo',
+    entity: t('perfilStaff.entidade'),
+    position: t('perfilStaff.funcao'),
+    contact: t('perfilStaff.contactoNucleo'),
     contactPlaceholder: 'nucleo@upb.pt',
-    showContact: 'Mostrar email e contacto do núcleo no perfil',
+    showContact: t('perfilStaff.mostrarContacto'),
   }
 }
 
@@ -128,7 +129,7 @@ export function interessesDoPerfil(user: StaffUser, form: PerfilStaffForm): stri
 
 /** Nome do perfil mostrado no cartão. */
 export function papelDoPerfil(user: StaffUser): string {
-  return user.role === 'admin' ? 'Administrador' : 'Organizador'
+  return t(user.role === 'admin' ? 'perfil.admin' : 'perfil.organizador')
 }
 
 /** Iniciais para o avatar. */
@@ -143,22 +144,22 @@ export function iniciais(name: string, fallback: string): string {
 
 /** Resumo da atividade mostrado no perfil público. */
 export function resumoDeAtividade(db: AppData, user: StaffUser, reference = Date.now()): string {
-  if (user.role === 'admin') return 'Gere: agenda académica · Centro de Oportunidades'
+  if (user.role === 'admin') return t('perfilStaff.gereAdmin')
   // Mostra até dois próximos eventos publicados do organizador.
   const events = db.events
     .filter((event) => event.createdBy === user.id && event.status === 'publicado' && toTime(event.date) >= reference)
     .sort((a, b) => toTime(a.date) - toTime(b.date))
     .slice(0, 2)
     .map((event) => event.title)
-  return events.length ? `Organiza: ${events.join(' · ')}` : 'Sem eventos agendados'
+  return events.length ? t('perfilStaff.organiza', { events: events.join(' · ') }) : t('perfilStaff.semEventos')
 }
 
 /** Valida o formato e o tamanho da fotografia. */
 export function erroDaFoto(file: File): string | null {
   // Alguns browsers não indicam o tipo do ficheiro; a extensão serve de alternativa.
   const byExtension = /\.(jpe?g|png)$/i.test(file.name)
-  if (!['image/jpeg', 'image/png'].includes(file.type) && !byExtension) return 'Erro: formato não suportado. Usa PNG ou JPG.'
-  if (file.size > LOGO_MAX_BYTES) return 'Erro: a foto tem mais de 2 MB.'
+  if (!['image/jpeg', 'image/png'].includes(file.type) && !byExtension) return t('nucleo.erroFormato')
+  if (file.size > LOGO_MAX_BYTES) return t('perfilStaff.erroFotoTamanho')
   return null
 }
 
@@ -166,18 +167,18 @@ export function erroDaFoto(file: File): string | null {
 export function validarPerfilStaff(form: PerfilStaffForm): ErrosPerfilStaff {
   const errors: ErrosPerfilStaff = {}
   const name = form.name.trim()
-  if (!name) errors.name = 'Erro: indica o teu nome completo'
-  else if (name.length < 3) errors.name = 'Erro: o nome tem de ter pelo menos 3 caracteres'
-  else if (name.length > 80) errors.name = 'Erro: o nome pode ter no máximo 80 caracteres'
+  if (!name) errors.name = t('formUtilizador.erroNome')
+  else if (name.length < 3) errors.name = t('perfilStaff.erroNomeCurto')
+  else if (name.length > 80) errors.name = t('perfilStaff.erroNomeLongo')
 
-  if (form.bio.trim().length > BIO_MAX) errors.bio = `Erro: a bio pode ter no máximo ${BIO_MAX} caracteres`
+  if (form.bio.trim().length > BIO_MAX) errors.bio = t('perfilStaff.erroBio', { max: BIO_MAX })
 
-  if (form.contact.trim().length > 60) errors.contact = 'Erro: o contacto pode ter no máximo 60 caracteres'
+  if (form.contact.trim().length > 60) errors.contact = t('perfilStaff.erroContacto')
 
   const linkedin = form.linkedin.trim()
   // Aceita o endereço com ou sem `https://`, mas sem espaços.
   if (linkedin && (/\s/.test(linkedin) || !/^(https?:\/\/)?[\w-]+(\.[\w-]+)+(\/\S*)?$/i.test(linkedin))) {
-    errors.linkedin = 'Erro: indica um endereço válido, por exemplo linkedin.com/in/nome'
+    errors.linkedin = t('perfilStaff.erroLinkedin')
   }
   return errors
 }
@@ -186,7 +187,7 @@ export function validarPerfilStaff(form: PerfilStaffForm): ErrosPerfilStaff {
 export async function atualizarPerfilStaff(userId: string, form: PerfilStaffForm): Promise<StaffUser> {
   const db = await loadDb()
   const user = requireRole(db, userId, ['admin', 'organizador'])
-  if (user.role === 'estudante') throw new Error('Não tens permissão para esta ação.')
+  if (user.role === 'estudante') throw new Error(t('perfilStaff.semPermissao'))
   const errors = validarPerfilStaff(form)
   const first = CAMPOS_PERFIL_STAFF.find((field) => errors[field])
   if (first) throw new Error(errors[first])

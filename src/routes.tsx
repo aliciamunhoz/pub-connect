@@ -61,6 +61,7 @@ import StudentParticipationsPage from './pages/estudante/ParticipationsPage'
 import StudentProfilePage from './pages/estudante/ProfilePage'
 import { PUBLIC_ROUTES, ROLE_ROUTES, studentEventPath } from './routeTable'
 import type { Role } from './types'
+import { t } from './i18n/translate'
 
 // Perfis com rotas definidas em ROLE_ROUTES.
 const roles = Object.keys(ROLE_ROUTES) as Role[]
@@ -147,7 +148,7 @@ function StyleGuidePage() {
   return (
     <>
       <p className="db-status" data-testid="event-count">
-        {error ?? (eventCount === null ? 'A carregar dados…' : `${eventCount} eventos carregados`)}
+        {error ?? (eventCount === null ? t('dados.aCarregar') : t('dados.eventosCarregados', { count: eventCount }))}
       </p>
       <StyleGuide />
     </>

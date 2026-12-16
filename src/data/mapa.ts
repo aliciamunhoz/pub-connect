@@ -1,11 +1,15 @@
 import type { CampusLocation, LocationCategory, MapArea } from '../types'
 import { normalizeText } from './agenda'
 import { LOCATION_CATEGORY_LABELS } from './utils'
+import { locationCategoryLabel } from '../i18n/labels'
 
 /** Chips de filtro do mapa, um por categoria. */
 export const LOCATION_FILTERS = (Object.keys(LOCATION_CATEGORY_LABELS) as LocationCategory[]).map((value) => ({
   value,
-  label: LOCATION_CATEGORY_LABELS[value],
+  // Getter: o rótulo segue o idioma atual.
+  get label() {
+    return locationCategoryLabel(value)
+  },
 }))
 
 /** Todos os retângulos que formam o edifício: a área principal e as partes extra (`shape`). */

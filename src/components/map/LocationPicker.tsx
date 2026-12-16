@@ -1,6 +1,7 @@
 import { useRef, useState } from 'react'
 import type { KeyboardEvent, PointerEvent } from 'react'
 import type { CampusLocation, CampusMap } from '../../types'
+import { useLanguage } from '../../context/useLanguage'
 import CampusGrounds from './CampusGrounds'
 import MapFootprint from './MapFootprint'
 import './CampusMapView.css'
@@ -23,6 +24,7 @@ export type LocationPickerProps = {
 /** Escolha da posição de um local clicando no mapa ou com as setas do teclado. */
 function LocationPicker({ id, map, areas, parentId, label, x, y, invalid, describedBy, onChange }: LocationPickerProps) {
   const svgRef = useRef<SVGSVGElement>(null)
+  const { t } = useLanguage()
   const [dragging, setDragging] = useState(false)
   const px = (value: number) => (value / 100) * map.width
   const py = (value: number) => (value / 100) * map.height
@@ -107,8 +109,8 @@ function LocationPicker({ id, map, areas, parentId, label, x, y, invalid, descri
         className="location-picker__handle"
         role="slider"
         tabIndex={0}
-        aria-label="Posição do local no mapa"
-        aria-valuetext={hasPoint ? `${Math.round(x)}% da esquerda, ${Math.round(y)}% do topo` : 'Posição por marcar'}
+        aria-label={t('mapa.posicao')}
+        aria-valuetext={hasPoint ? t('mapa.posicaoValor', { x: Math.round(x), y: Math.round(y) }) : t('mapa.posicaoPorMarcar')}
         aria-valuenow={hasPoint ? Math.round(x) : undefined}
         aria-valuemin={0}
         aria-valuemax={100}
@@ -117,7 +119,8 @@ function LocationPicker({ id, map, areas, parentId, label, x, y, invalid, descri
         onKeyDown={handleKey}
       >
         <span className="location-picker__hint">
-          {hasPoint ? 'Arrasta o marcador para a posição exata' : 'Clica no mapa para marcar a posição'} · setas do teclado para ajustar
+          {hasPoint ? t('mapa.arrasta') : t('mapa.clica')}
+          {t('mapa.setas')}
         </span>
       </div>
     </div>

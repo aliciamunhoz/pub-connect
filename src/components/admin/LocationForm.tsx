@@ -12,7 +12,9 @@ import Select from '../ui/Select'
 import Textarea from '../ui/Textarea'
 import Toggle from '../ui/Toggle'
 import { useSavedSummary } from '../../context/useSavedSummary'
+import { useLanguage } from '../../context/useLanguage'
 import { useToast } from '../../context/useToast'
+import { amenityLabel, buildingLabel, capacityLabel, dayLabel, hoursLabel } from '../../i18n/labels'
 import { resumoLocal } from '../../data/resumos'
 import { adicionarLocal, editarLocal } from '../../data/admin'
 import { fotoParaDataUrl } from '../../data/fotoLocal'
@@ -23,7 +25,6 @@ import {
   DIAS,
   PISOS,
   TIPOS_LOCAL,
-  TIPO_CURTO,
   checklist,
   coordenadas,
   edificios,
@@ -37,6 +38,7 @@ import {
   posicaoDentro,
   precisaDeEdificio,
   salasDoEdificio,
+  tipoCurto,
   validarLocal,
 } from '../../data/locaisAdmin'
 import type { CampoLocal, LocalForm } from '../../data/locaisAdmin'
@@ -63,6 +65,7 @@ export type LocationFormProps = {
 function LocationForm({ db, admin, location, onPublished }: LocationFormProps) {
   const navigate = useNavigate()
   const toast = useToast()
+  const { t } = useLanguage()
   const confirmation = useSavedSummary()
   const editingId = location?.id
   // Um local novo ou em rascunho ainda pode ser guardado como rascunho.
@@ -122,7 +125,7 @@ function LocationForm({ db, admin, location, onPublished }: LocationFormProps) {
     try {
       update('photo', await fotoParaDataUrl(file))
     } catch (err) {
-      setPhotoError(err instanceof Error ? err.message : 'Erro: não foi possível ler a imagem.')
+      setPhotoError(err instanceof Error ? err.message : t('nucleo.erroLer'))
     }
   }
 
@@ -137,7 +140,7 @@ function LocationForm({ db, admin, location, onPublished }: LocationFormProps) {
           ? document.querySelector<HTMLElement>('.location-form__types button')
           : document.getElementById(fieldId(first))
       target?.focus()
-      toast.info(rascunho ? 'Indica o nome e o tipo para guardar o rascunho.' : 'Corrige os campos assinalados antes de publicar.')
+      toast.info(rascunho ? t('formLocal.rascunhoNomeTipo') : t('formEventoAdmin.corrigePublicar'))
       return
     }
     setBusy(true)
@@ -149,8 +152,8 @@ function LocationForm({ db, admin, location, onPublished }: LocationFormProps) {
       if (rascunho || (location && location.status !== 'rascunho')) {
         navigate(`/admin/mapa?local=${encodeURIComponent(saved.id)}`)
         confirmation.show({
-          title: rascunho ? 'Rascunho guardado' : 'Alterações guardadas',
-          description: rascunho ? 'Fica nos rascunhos até o publicares no mapa.' : saved.name,
+          title: rascunho ? t('formEventoAdmin.rascunhoGuardado') : t('formEventoAdmin.alteracoesGuardadas'),
+          description: rascunho ? t('formLocal.rascunhoDescricao') : saved.name,
           before: location ? resumoLocal(db, location) : undefined,
           summary: resumoLocal(db, saved),
         })
@@ -158,7 +161,7 @@ function LocationForm({ db, admin, location, onPublished }: LocationFormProps) {
       }
       onPublished(saved)
     } catch (err) {
-      toast.info(err instanceof Error ? err.message : 'Não foi possível guardar o local.')
+      toast.info(err instanceof Error ? err.message : t('formLocal.erroGuardar'))
     } finally {
       setBusy(false)
     }
@@ -181,13 +184,13 @@ function LocationForm({ db, admin, location, onPublished }: LocationFormProps) {
       <form className="user-form__main" noValidate onSubmit={submit}>
         <Card as="section" className="user-form__card" aria-labelledby="local-identificacao">
           <h2 id="local-identificacao" className="user-form__card-title">
-            Identificação
+            {t('formLocal.identificacao')}
           </h2>
           <Input
             id={fieldId('name')}
-            label="Nome do local"
+            label={t('formLocal.nome')}
             required
-            placeholder="Ex.: Laboratório de Robótica"
+            placeholder={t('formLocal.nomePlaceholder')}
             value={form.name}
             error={shown('name')}
             onChange={(event) => update('name', event.target.value)}
@@ -195,7 +198,7 @@ function LocationForm({ db, admin, location, onPublished }: LocationFormProps) {
           />
           <fieldset className="user-form__fieldset" aria-describedby={shown('category') ? 'local-category-error' : undefined}>
             <legend className="user-form__legend">
-              Tipo de local <span aria-hidden="true">*</span>
+              {t('formLocal.tipo')} <span aria-hidden="true">*</span>
             </legend>
             <div className="user-form__chips location-form__types">
               {TIPOS_LOCAL.map((item) => (
@@ -214,9 +217,9 @@ function LocationForm({ db, admin, location, onPublished }: LocationFormProps) {
             <div className="user-form__row user-form__row--3">
               <Select
                 id={fieldId('parentId')}
-                label="Edifício"
+                label={t('formLocal.edificio')}
                 required
-                placeholder="Escolhe o edifício"
+                placeholder={t('formLocal.escolheEdificio')}
                 options={buildings.map((item) => ({ value: item.id, label: item.name }))}
                 value={form.parentId}
                 error={shown('parentId')}
@@ -225,9 +228,9 @@ function LocationForm({ db, admin, location, onPublished }: LocationFormProps) {
               />
               <Select
                 id={fieldId('floor')}
-                label="Piso"
+                label={t('formLocal.piso')}
                 required
-                placeholder="Escolhe o piso"
+                placeholder={t('formLocal.escolhePiso')}
                 options={PISOS}
                 value={form.floor}
                 error={shown('floor')}
@@ -236,12 +239,12 @@ function LocationForm({ db, admin, location, onPublished }: LocationFormProps) {
               />
               <Input
                 id={fieldId('code')}
-                label="Código da sala"
+                label={t('formLocal.codigo')}
                 required
-                placeholder="Ex.: B2.08"
+                placeholder={t('formLocal.codigoPlaceholder')}
                 value={form.code}
                 error={codeError}
-                hint={code.available ? 'Código disponível' : undefined}
+                hint={code.available ? t('formLocal.codigoDisponivel') : undefined}
                 onChange={(event) => update('code', event.target.value.toUpperCase())}
                 onBlur={blur('code')}
               />
@@ -249,9 +252,9 @@ function LocationForm({ db, admin, location, onPublished }: LocationFormProps) {
           )}
           <Textarea
             id="local-descricao"
-            label="Descrição"
+            label={t('formEventoAdmin.descricao')}
             rows={3}
-            placeholder="O que existe neste local e para que é usado…"
+            placeholder={t('formLocal.descricaoPlaceholder')}
             value={form.description}
             onChange={(event) => update('description', event.target.value)}
           />
@@ -259,14 +262,14 @@ function LocationForm({ db, admin, location, onPublished }: LocationFormProps) {
 
         <Card as="section" className="user-form__card" aria-labelledby="local-localizacao">
           <h2 id="local-localizacao" className="user-form__card-title">
-            Localização no mapa
+            {t('formLocal.localizacao')}
           </h2>
           <LocationPicker
             id={fieldId('position')}
             map={db.campusMap}
             areas={buildings}
             parentId={inBuilding ? form.parentId : ''}
-            label={form.name.trim() || 'Novo local'}
+            label={form.name.trim() || t('formLocal.novoLocal')}
             x={form.x}
             y={form.y}
             invalid={!!shown('position')}
@@ -283,8 +286,8 @@ function LocationForm({ db, admin, location, onPublished }: LocationFormProps) {
             <Input id="local-longitude" label="Longitude" value={coords?.longitude ?? ''} placeholder="—" readOnly />
             <Select
               id="local-entrada"
-              label="Entrada mais próxima"
-              options={[{ value: '', label: 'Sem indicação' }, ...entradas(parent)]}
+              label={t('formLocal.entrada')}
+              options={[{ value: '', label: t('formLocal.semIndicacao') }, ...entradas(parent)]}
               value={form.entrance}
               onChange={(event) => update('entrance', event.target.value)}
             />
@@ -293,14 +296,14 @@ function LocationForm({ db, admin, location, onPublished }: LocationFormProps) {
 
         <Card as="section" className="user-form__card" aria-labelledby="local-informacoes">
           <h2 id="local-informacoes" className="user-form__card-title">
-            Informações para a comunidade
+            {t('formLocal.informacoes')}
           </h2>
           <div className="user-form__row user-form__row--3">
             <Input
               id={fieldId('capacity')}
-              label="Capacidade (pessoas)"
+              label={t('formLocal.capacidade')}
               inputMode="numeric"
-              placeholder="Ex.: 30"
+              placeholder={t('formLocal.capacidadePlaceholder')}
               value={form.capacity}
               error={shown('capacity')}
               onChange={(event) => update('capacity', event.target.value)}
@@ -309,14 +312,14 @@ function LocationForm({ db, admin, location, onPublished }: LocationFormProps) {
             <Input
               id="local-abre"
               type="time"
-              label="Abre às"
+              label={t('formLocal.abre')}
               value={form.opens}
               onChange={(event) => update('opens', event.target.value)}
             />
             <Input
               id={fieldId('closes')}
               type="time"
-              label="Fecha às"
+              label={t('formLocal.fecha')}
               value={form.closes}
               error={shown('closes')}
               onChange={(event) => update('closes', event.target.value)}
@@ -324,22 +327,22 @@ function LocationForm({ db, admin, location, onPublished }: LocationFormProps) {
             />
           </div>
           <fieldset className="user-form__fieldset">
-            <legend className="user-form__legend">Dias de funcionamento</legend>
+            <legend className="user-form__legend">{t('formLocal.dias')}</legend>
             <div className="user-form__chips">
               {DIAS.map((day) => (
                 <Chip key={day} active={form.days.includes(day)} onClick={() => update('days', toggle(form.days, day))}>
-                  {day}
+                  {dayLabel(day)}
                 </Chip>
               ))}
             </div>
           </fieldset>
           <fieldset className="user-form__fieldset">
-            <legend className="user-form__legend">Acessibilidade e serviços</legend>
+            <legend className="user-form__legend">{t('formLocal.acessibilidade')}</legend>
             <div className="location-form__checks">
               {ACESSIBILIDADE.map((item) => (
                 <Checkbox
                   key={item}
-                  label={item}
+                  label={amenityLabel(item)}
                   checked={form.amenities.includes(item)}
                   onChange={() => update('amenities', toggle(form.amenities, item))}
                 />
@@ -349,8 +352,8 @@ function LocationForm({ db, admin, location, onPublished }: LocationFormProps) {
           <Input
             id={fieldId('contact')}
             type="email"
-            label="Contacto do responsável"
-            placeholder="Ex.: robotica@upb.pt"
+            label={t('formLocal.contacto')}
+            placeholder={t('formLocal.contactoPlaceholder')}
             value={form.contact}
             error={shown('contact')}
             onChange={(event) => update('contact', event.target.value)}
@@ -358,13 +361,13 @@ function LocationForm({ db, admin, location, onPublished }: LocationFormProps) {
           />
           <div className="user-form__fieldset">
             <p className="user-form__legend" id="local-foto-label">
-              Fotografia do local
+              {t('formLocal.foto')}
             </p>
             {form.photo ? (
               <div className="location-form__photo">
-                <img src={form.photo} alt="Fotografia escolhida para o local" />
+                <img src={form.photo} alt={t('formLocal.fotoAlt')} />
                 <Button variant="secondary" size="sm" onClick={() => update('photo', '')}>
-                  Remover fotografia
+                  {t('formLocal.removerFoto')}
                 </Button>
               </div>
             ) : (
@@ -388,7 +391,7 @@ function LocationForm({ db, admin, location, onPublished }: LocationFormProps) {
                     event.target.value = ''
                   }}
                 />
-                Arrasta uma fotografia (JPG/PNG, até 5 MB) ou clica para escolher
+                {t('formLocal.arrastaFoto')}
               </label>
             )}
             {photoError && (
@@ -401,20 +404,20 @@ function LocationForm({ db, admin, location, onPublished }: LocationFormProps) {
 
         <Card as="section" className="user-form__card" aria-labelledby="local-visibilidade">
           <h2 id="local-visibilidade" className="user-form__card-title">
-            Visibilidade e utilização
+            {t('formLocal.visibilidade')}
           </h2>
           <Toggle
-            label="Visível no mapa para estudantes e organizadores"
+            label={t('formLocal.visivel')}
             checked={form.visible}
             onChange={(event) => update('visible', event.target.checked)}
           />
           <Toggle
-            label="Pode ser escolhido como local de eventos"
+            label={t('formLocal.localEventos')}
             checked={form.eventVenue}
             onChange={(event) => update('eventVenue', event.target.checked)}
           />
           <Toggle
-            label="Aparece nas sugestões de espaços de estudo"
+            label={t('formLocal.sugestoesEstudo')}
             checked={form.studySuggestion}
             onChange={(event) => update('studySuggestion', event.target.checked)}
           />
@@ -422,20 +425,20 @@ function LocationForm({ db, admin, location, onPublished }: LocationFormProps) {
 
         <div className="user-form__actions location-form__actions">
           <Link to="/admin/mapa" className="location-form__cancel">
-            Cancelar
+            {t('envio.cancelar')}
           </Link>
           {draft ? (
             <>
               <Button variant="secondary" disabled={busy} onClick={() => save(true)}>
-                Guardar rascunho
+                {t('formEventoAdmin.guardarRascunho')}
               </Button>
               <Button type="submit" disabled={busy}>
-                Publicar local
+                {t('formLocal.publicar')}
               </Button>
             </>
           ) : (
             <Button type="submit" disabled={busy}>
-              Guardar alterações
+              {t('formEventoAdmin.guardarAlteracoes')}
             </Button>
           )}
         </div>
@@ -445,9 +448,9 @@ function LocationForm({ db, admin, location, onPublished }: LocationFormProps) {
         <Card as="section" className="user-form__card" aria-labelledby="local-previsualizacao">
           <div className="location-form__aside-head">
             <h2 id="local-previsualizacao" className="user-form__card-title">
-              Pré-visualização
+              {t('formLocal.previsualizacao')}
             </h2>
-            <span className="user-form__muted">Como a comunidade vê</span>
+            <span className="user-form__muted">{t('formLocal.comoVe')}</span>
           </div>
           <div className="location-preview">
             {form.photo ? (
@@ -455,26 +458,26 @@ function LocationForm({ db, admin, location, onPublished }: LocationFormProps) {
             ) : (
               <div className="location-preview__photo location-preview__photo--empty">
                 <ImageIcon size={22} strokeWidth={1.75} aria-hidden="true" />
-                <span>Fotografia do local</span>
+                <span>{t('formLocal.foto')}</span>
               </div>
             )}
             {form.category && (
               <Chip tone="accent" className="location-preview__type">
-                {TIPO_CURTO[form.category]}
+                {tipoCurto(form.category)}
               </Chip>
             )}
-            <p className="location-preview__name">{form.name.trim() || 'Nome do local'}</p>
+            <p className="location-preview__name">{form.name.trim() || t('formLocal.nome')}</p>
             <ul className="location-preview__lines">
-              {lines.building && <li>{lines.building}</li>}
-              {lines.hours && <li>{lines.hours}</li>}
-              {lines.capacity && <li>{lines.capacity}</li>}
+              {lines.building && <li>{buildingLabel(lines.building)}</li>}
+              {lines.hours && <li>{hoursLabel(lines.hours)}</li>}
+              {lines.capacity && <li>{capacityLabel(lines.capacity)}</li>}
             </ul>
           </div>
         </Card>
 
         <Card as="section" className="user-form__card" aria-labelledby="local-checklist">
           <h2 id="local-checklist" className="user-form__card-title">
-            Checklist
+            {t('formLocal.checklist')}
           </h2>
           <ul className="location-checklist">
             {items.map((item) => (
@@ -483,7 +486,7 @@ function LocationForm({ db, admin, location, onPublished }: LocationFormProps) {
                   {item.done && <Check size={12} strokeWidth={3} />}
                 </span>
                 {item.label}
-                <span className="sr-only">{item.done ? ' · concluído' : ' · em falta'}</span>
+                <span className="sr-only">{item.done ? t('criarGrupo.concluido') : t('criarGrupo.porCompletar')}</span>
               </li>
             ))}
           </ul>
@@ -492,10 +495,10 @@ function LocationForm({ db, admin, location, onPublished }: LocationFormProps) {
         {parent && inBuilding && (
           <Card as="section" className="user-form__card" aria-labelledby="local-no-edificio">
             <h2 id="local-no-edificio" className="user-form__card-title">
-              Locais neste edifício ({rooms.length})
+              {t('formLocal.noEdificio', { count: rooms.length })}
             </h2>
             {rooms.length === 0 ? (
-              <p className="user-form__muted">Ainda não há salas registadas neste edifício.</p>
+              <p className="user-form__muted">{t('formLocal.semSalas')}</p>
             ) : (
               <ul className="location-rooms">
                 {rooms.map((room) => (

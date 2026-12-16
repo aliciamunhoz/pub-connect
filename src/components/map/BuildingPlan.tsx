@@ -8,6 +8,8 @@ import {
   pisosDoEdificio,
   procurarSalas,
 } from '../../data/plantas'
+import { useLanguage } from '../../context/useLanguage'
+import { floorLabel, hoursLabel } from '../../i18n/labels'
 import type { CampusLocation, CampusMap } from '../../types'
 import Button from '../ui/Button'
 import Card from '../ui/Card'
@@ -46,6 +48,7 @@ const ROOM_FILTERS: TipoSala[] = ['anfiteatro', 'wc', 'incubadora', 'nucleo']
  */
 function BuildingPlan({ building, map, locations, floorId, roomId, query, onChange, onBack }: BuildingPlanProps) {
   const floors = pisosDoEdificio(building.planId)
+  const { t, tc } = useLanguage()
   const linked = locaisPorSala(locations)
   const selected = encontrarSala(floors, roomId)
   // Piso mostrado: o do URL, senão o da sala escolhida, senão o da entrada principal.
@@ -59,25 +62,28 @@ function BuildingPlan({ building, map, locations, floorId, roomId, query, onChan
       <div className="campus-page__aside">
         <Button variant="secondary" size="sm" className="campus-page__back" onClick={onBack}>
           <ArrowLeft size={16} aria-hidden="true" />
-          Voltar ao mapa do campus
+          {t('planta.voltar')}
         </Button>
 
         <Card as="section" aria-labelledby="planta-procurar">
           <h2 id="planta-procurar" className="campus-page__card-title">
-            Procurar sala
+            {t('planta.procurar')}
           </h2>
           <p className="campus-page__small">
-            {building.shortName ?? building.name} · {floors.length} pisos ·{' '}
-            {floors.reduce((total, item) => total + item.salas.length, 0)} divisões numeradas
+            {t('planta.resumo', {
+              building: building.shortName ?? building.name,
+              floors: floors.length,
+              rooms: floors.reduce((total, item) => total + item.salas.length, 0),
+            })}
           </p>
           <SearchField
-            label="Pesquisar salas"
-            placeholder="Ex.: 105, anfiteatro"
+            label={t('planta.pesquisar')}
+            placeholder={t('planta.pesquisarPlaceholder')}
             value={query}
             onValueChange={(value) => onChange({ qs: value })}
           />
           {/* Cada filtro é uma pesquisa pelo nome do tipo; clicar outra vez limpa a pesquisa. */}
-          <div className="campus-page__chips" role="group" aria-label="Filtrar por tipo de divisão">
+          <div className="campus-page__chips" role="group" aria-label={t('planta.filtrar')}>
             {ROOM_FILTERS.map((tipo) => {
               const active = query === TIPO_SALA_LABELS[tipo]
               return (
@@ -87,14 +93,14 @@ function BuildingPlan({ building, map, locations, floorId, roomId, query, onChan
               )
             })}
           </div>
-          {searching && results.length === 0 && <p className="campus-page__small">Nenhuma sala corresponde à pesquisa.</p>}
+          {searching && results.length === 0 && <p className="campus-page__small">{t('planta.semResultados')}</p>}
           {searching && results.length > 0 && (
             <>
               <p className="campus-page__small">
-                {results.length === 1 ? '1 sala encontrada' : `${results.length} salas encontradas`}
-                {results.length > MAX_RESULTS ? ` · a mostrar as primeiras ${MAX_RESULTS}` : ''}
+                {tc(results.length, 'planta.encontradas.um', 'planta.encontradas.varios')}
+                {results.length > MAX_RESULTS ? t('planta.primeiras', { max: MAX_RESULTS }) : ''}
               </p>
-              <ul className="campus-page__results" aria-label="Salas encontradas">
+              <ul className="campus-page__results" aria-label={t('planta.salasEncontradas')}>
                 {results.slice(0, MAX_RESULTS).map(({ piso, sala }) => (
                   <li key={sala.id}>
                     <button
@@ -103,7 +109,7 @@ function BuildingPlan({ building, map, locations, floorId, roomId, query, onChan
                       aria-pressed={sala.id === roomId}
                       onClick={() => onChange({ piso: piso.id, sala: sala.id })}
                     >
-                      {nomeDaSala(sala)} · {piso.nome}
+                      {nomeDaSala(sala)} · {floorLabel(piso.nome)}
                       {linked.get(sala.id) && <span className="campus-page__result-meta"> · {linked.get(sala.id)?.name}</span>}
                     </button>
                   </li>
@@ -121,21 +127,21 @@ function BuildingPlan({ building, map, locations, floorId, roomId, query, onChan
               </h2>
               <ul className="campus-page__details">
                 <li>
-                  {building.shortName ?? building.name} · {selected.piso.nome}
+                  {building.shortName ?? building.name} · {floorLabel(selected.piso.nome)}
                   {location ? ` · ${nomeDaSala(selected.sala)}` : ''}
                 </li>
                 <li>{TIPO_SALA_LABELS[selected.sala.tipo]}</li>
-                {location?.hours && <li>Horário: {location.hours}</li>}
-                {location?.capacity ? <li>Capacidade: {location.capacity} pessoas</li> : null}
+                {location?.hours && <li>{t('planta.horario', { hours: hoursLabel(location.hours) })}</li>}
+                {location?.capacity ? <li>{t('planta.capacidade', { capacity: location.capacity })}</li> : null}
                 {location?.info?.map((line) => <li key={line}>{line}</li>)}
               </ul>
             </>
           ) : (
             <>
               <h2 id="planta-sala" className="campus-page__card-title">
-                Nenhuma sala selecionada
+                {t('planta.nenhumaSala')}
               </h2>
-              <p className="campus-page__small">Escolhe um piso e clica numa sala da planta para veres os detalhes.</p>
+              <p className="campus-page__small">{t('planta.escolhe')}</p>
             </>
           )}
         </Card>

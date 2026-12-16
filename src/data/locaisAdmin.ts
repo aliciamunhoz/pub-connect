@@ -3,29 +3,34 @@ import { joinMeta } from '../utils/format'
 import { localComCodigo } from './admin'
 import type { NovoLocal } from './admin'
 import { normalizeText } from './agenda'
+import { buildingLabel, entranceLabel, floorLabel, hoursLabel } from '../i18n/labels'
+import { t } from '../i18n/translate'
 
 /** Opções do select de tipo de local. */
-export const TIPOS_LOCAL: { value: LocationCategory; label: string }[] = [
-  { value: 'edificios', label: 'Edifício' },
-  { value: 'salas', label: 'Sala de aula / laboratório' },
-  { value: 'bibliotecas', label: 'Biblioteca' },
-  { value: 'servicos', label: 'Serviço académico' },
-  { value: 'cantinas', label: 'Cantina' },
-  { value: 'estudo', label: 'Espaço de estudo' },
-]
+export const TIPOS_LOCAL: { value: LocationCategory; label: string }[] = (
+  ['edificios', 'salas', 'bibliotecas', 'servicos', 'cantinas', 'estudo'] as LocationCategory[]
+).map((value) => ({
+  value,
+  // Getter: o rótulo segue o idioma atual.
+  get label() {
+    return t(`tipoLocal.${value}`)
+  },
+}))
 
 /** Rótulo curto de cada tipo, usado nas listas. */
-export const TIPO_CURTO: Record<LocationCategory, string> = {
-  edificios: 'Edifício',
-  salas: 'Sala / laboratório',
-  bibliotecas: 'Biblioteca',
-  servicos: 'Serviço académico',
-  cantinas: 'Cantina',
-  estudo: 'Espaço de estudo',
+export function tipoCurto(category: LocationCategory): string {
+  // Só as salas têm um rótulo curto diferente do da lista de tipos.
+  return category === 'salas' ? t('tipoLocalCurto.salas') : t(`tipoLocal.${category}`)
 }
 
 /** Opções de piso. */
-export const PISOS = ['Piso 0', '1.º piso', '2.º piso', '3.º piso'].map((value) => ({ value, label: value }))
+export const PISOS = ['Piso 0', '1.º piso', '2.º piso', '3.º piso'].map((value) => ({
+  // O valor guardado fica em português; o rótulo segue o idioma atual.
+  value,
+  get label() {
+    return floorLabel(value)
+  },
+}))
 
 /** Dias da semana, pela ordem do horário de funcionamento. */
 export const DIAS = ['Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb', 'Dom']
@@ -77,11 +82,11 @@ export function nomeNoEdificio(room: CampusLocation): string {
 
 /** Entradas sugeridas para um local, conforme o edifício onde está. */
 export function entradas(parent: CampusLocation | undefined): { value: string; label: string }[] {
-  if (!parent) return [{ value: 'Entrada principal do campus', label: 'Entrada principal do campus' }]
+  if (!parent) return [{ value: 'Entrada principal do campus', label: entranceLabel('Entrada principal do campus') }]
   const name = nomeCurto(parent)
   return [`Porta norte do ${name}`, `Porta sul do ${name}`, `Entrada principal do ${name}`].map((value) => ({
     value,
-    label: value,
+    label: entranceLabel(value),
   }))
 }
 
@@ -123,7 +128,7 @@ export function filtrarLocaisAdmin(
 
 /** Linha secundária de um local na lista. */
 export function metaDoLocal(location: CampusLocation): string {
-  return joinMeta(TIPO_CURTO[location.category], location.building ?? location.hours)
+  return joinMeta(tipoCurto(location.category), location.building ? buildingLabel(location.building) : location.hours ? hoursLabel(location.hours) : null)
 }
 
 /** Formulário de local do mapa. */
@@ -227,26 +232,26 @@ export function estadoDoCodigo(
 export function validarLocal(db: AppData, form: LocalForm, rascunho = false, ignoreId?: string): ErrosLocal {
   const errors: ErrosLocal = {}
   const name = form.name.trim()
-  if (!name) errors.name = 'Erro: indica o nome do local'
+  if (!name) errors.name = t('erroLocal.nome')
   else if (db.locations.some((item) => item.id !== ignoreId && normalizeText(item.name) === normalizeText(name))) {
-    errors.name = 'Erro: já existe um local com este nome'
+    errors.name = t('erroLocal.nomeRepetido')
   }
-  if (!form.category) errors.category = 'Erro: escolhe o tipo de local'
+  if (!form.category) errors.category = t('erroLocal.tipo')
   const { taken } = estadoDoCodigo(db, form, ignoreId)
-  if (taken) errors.code = `Erro: já existe um local com este código (${taken.name})`
+  if (taken) errors.code = t('erroLocal.codigoRepetido', { name: taken.name })
   if (rascunho) return errors
 
   if (precisaDeEdificio(form)) {
-    if (!form.parentId) errors.parentId = 'Erro: escolhe o edifício'
-    if (!form.floor) errors.floor = 'Erro: escolhe o piso'
-    if (!form.code.trim()) errors.code = 'Erro: indica o código da sala'
+    if (!form.parentId) errors.parentId = t('erroLocal.edificio')
+    if (!form.floor) errors.floor = t('erroLocal.piso')
+    if (!form.code.trim()) errors.code = t('erroLocal.codigo')
   }
-  if (form.x === null || form.y === null) errors.position = 'Erro: marca a posição no mapa'
+  if (form.x === null || form.y === null) errors.position = t('erroLocal.posicao')
   const capacity = form.capacity.trim()
-  if (capacity && !/^\d+$/.test(capacity)) errors.capacity = 'Erro: indica um número de pessoas'
-  if (form.opens && form.closes && form.closes <= form.opens) errors.closes = 'Erro: a hora de fecho tem de ser depois da abertura'
+  if (capacity && !/^\d+$/.test(capacity)) errors.capacity = t('erroLocal.capacidade')
+  if (form.opens && form.closes && form.closes <= form.opens) errors.closes = t('erroLocal.horas')
   const contact = form.contact.trim()
-  if (contact && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(contact)) errors.contact = 'Erro: indica um email válido'
+  if (contact && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(contact)) errors.contact = t('erroLocal.contacto')
   return errors
 }
 
@@ -257,11 +262,11 @@ export type ItemChecklist = { label: string; done: boolean }
 export function checklist(db: AppData, form: LocalForm, ignoreId?: string): ItemChecklist[] {
   const { available, taken } = estadoDoCodigo(db, form, ignoreId)
   return [
-    { label: 'Nome e tipo', done: !!form.name.trim() && !!form.category },
-    { label: 'Código único', done: precisaDeEdificio(form) ? available : !taken },
-    { label: 'Posição no mapa', done: form.x !== null && form.y !== null },
-    { label: 'Horário', done: !!form.opens && !!form.closes && form.days.length > 0 },
-    { label: 'Fotografia', done: !!form.photo },
+    { label: t('checkLocal.nomeTipo'), done: !!form.name.trim() && !!form.category },
+    { label: t('checkLocal.codigo'), done: precisaDeEdificio(form) ? available : !taken },
+    { label: t('checkLocal.posicao'), done: form.x !== null && form.y !== null },
+    { label: t('checkLocal.horario'), done: !!form.opens && !!form.closes && form.days.length > 0 },
+    { label: t('checkLocal.foto'), done: !!form.photo },
   ]
 }
 
@@ -291,7 +296,7 @@ export function linhasDoLocal(db: AppData, form: LocalForm): LinhasLocal {
 
 /** Converte o formulário nos dados esperados por `adicionarLocal`/`editarLocal`. */
 export function paraNovoLocal(db: AppData, form: LocalForm, rascunho: boolean): NovoLocal {
-  if (!form.category) throw new Error('Escolhe o tipo de local.')
+  if (!form.category) throw new Error(t('erroLocal.tipoEmFalta'))
   const parent = db.locations.find((item) => item.id === form.parentId)
   const fallback = parent ?? null
   const x = form.x ?? (fallback ? fallback.x : 50)

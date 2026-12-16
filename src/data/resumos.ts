@@ -21,6 +21,7 @@ import {
   interestLabel,
   opportunityTypeLabel,
 } from '../i18n/labels'
+import { amenityLabel, buildingLabel, dayLabel, floorLabel, hoursLabel, locationCategoryLabel } from '../i18n/labels'
 import { t } from '../i18n/translate'
 import { formatDate, formatTime } from '../utils/format'
 import { FREQUENCY_OPTIONS, horarioLabel } from './formularioGrupo'
@@ -247,19 +248,19 @@ export function resumoLocal(db: AppData, location: CampusLocation): ResumoGravad
   // Prefere o horário estruturado (dias e horas); senão, o texto livre.
   const schedule =
     location.opens && location.closes
-      ? lista([location.days?.join(', '), `${location.opens}–${location.closes}`])
-      : texto(location.hours)
+      ? lista([location.days?.map(dayLabel).join(', '), `${location.opens}–${location.closes}`])
+      : texto(location.hours ? hoursLabel(location.hours) : location.hours)
   return {
     status: locationStatus(location.status ?? 'publicado'),
     rows: linhas([
       [t('resumo.nome'), texto(location.name)],
-      [t('resumo.categoria'), texto(location.categoryLabel)],
+      [t('resumo.categoria'), texto(locationCategoryLabel(location.category))],
       [t('resumo.codigo'), texto(location.code)],
-      [t('resumo.edificio'), texto(parent ?? location.building)],
-      [t('resumo.piso'), texto(location.floor)],
+      [t('resumo.edificio'), texto(parent ?? (location.building ? buildingLabel(location.building) : location.building))],
+      [t('resumo.piso'), texto(location.floor ? floorLabel(location.floor) : location.floor)],
       [t('resumo.capacidade'), numeroOu(location.capacity, VAZIO)],
       [t('resumo.horario'), schedule],
-      [t('resumo.acessibilidade'), lista(location.amenities)],
+      [t('resumo.acessibilidade'), lista(location.amenities?.map(amenityLabel))],
       [t('resumo.visivelMapa'), simNao(location.visible ?? true)],
       [t('resumo.recebeEventos'), simNao(location.eventVenue)],
       [t('resumo.descricao'), curto(location.description)],

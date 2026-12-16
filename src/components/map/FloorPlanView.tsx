@@ -1,6 +1,8 @@
 import { useState } from 'react'
 import type { KeyboardEvent } from 'react'
-import { TIPO_SALA_LABELS, nomeDaSala } from '../../data/plantas'
+import { TIPO_SALA_LABELS, descricaoDoPiso, nomeDaSala } from '../../data/plantas'
+import { useLanguage } from '../../context/useLanguage'
+import { floorLabel, planTextLabel } from '../../i18n/labels'
 import type { CampusLocation, CampusMap } from '../../types'
 import type { PisoPlanta, TipoSala } from './plantasEstig'
 import './FloorPlanView.css'
@@ -34,6 +36,7 @@ const LEGEND: TipoSala[] = ['sala', 'anfiteatro', 'wc', 'incubadora', 'nucleo']
  */
 function FloorPlanView({ buildingName, frame, floors, floorId, selectedRoomId, matches, linked, onFloorChange, onSelectRoom }: FloorPlanViewProps) {
   const [zoomIndex, setZoomIndex] = useState(0)
+  const { t } = useLanguage()
   const zoom = ZOOM_STEPS[zoomIndex]
   const floor = floors.find((item) => item.id === floorId) ?? floors[0]
   const { caixa } = floor
@@ -72,7 +75,7 @@ function FloorPlanView({ buildingName, frame, floors, floorId, selectedRoomId, m
             // O zoom alarga o SVG nos dois sentidos; o desenho fica centrado e o contentor tem scroll.
             style={{ width: `${zoom * 100}%`, height: `${zoom * 100}%` }}
             role="group"
-            aria-label={`Planta da ${buildingName}, ${floor.nome}`}
+            aria-label={t('planta.desenho', { building: buildingName, floor: floorLabel(floor.nome) })}
           >
             {floor.salas.map((sala) => {
               const location = linked.get(sala.id)
@@ -116,7 +119,7 @@ function FloorPlanView({ buildingName, frame, floors, floorId, selectedRoomId, m
                   y={legenda.y}
                   fontSize={legenda.tamanho}
                 >
-                  {legenda.texto}
+                  {planTextLabel(legenda.texto)}
                 </text>
               ))}
             </g>
@@ -125,7 +128,7 @@ function FloorPlanView({ buildingName, frame, floors, floorId, selectedRoomId, m
 
         {/* Separadores dos pisos por cima do desenho, no canto superior esquerdo (como os controlos do mapa). */}
         <div className="floor-plan__floors">
-          <div className="floor-plan__tabs" role="tablist" aria-label={`Pisos da ${buildingName}`}>
+          <div className="floor-plan__tabs" role="tablist" aria-label={t('planta.pisosDe', { building: buildingName })}>
             {floors.map((item, index) => {
               const count = countOn(item)
               return (
@@ -141,19 +144,19 @@ function FloorPlanView({ buildingName, frame, floors, floorId, selectedRoomId, m
                   onClick={() => onFloorChange(item.id)}
                   onKeyDown={(event) => handleTabKey(event, index)}
                 >
-                  <span className="floor-plan__tab-name">{item.nome}</span>
-                  <span className="floor-plan__tab-meta">{count === null ? `${item.salas.length} divisões` : `${count} encontradas`}</span>
+                  <span className="floor-plan__tab-name">{floorLabel(item.nome)}</span>
+                  <span className="floor-plan__tab-meta">{count === null ? t('planta.divisoes', { count: item.salas.length }) : t('planta.encontradasPiso', { count })}</span>
                 </button>
               )
             })}
           </div>
-          <p className="floor-plan__caption">{floor.descricao}</p>
+          <p className="floor-plan__caption">{descricaoDoPiso(floor)}</p>
         </div>
 
-        <div className="floor-plan__zoom" role="group" aria-label="Zoom da planta">
+        <div className="floor-plan__zoom" role="group" aria-label={t('planta.zoom')}>
           <button
             type="button"
-            aria-label="Aproximar"
+            aria-label={t('planta.aproximar')}
             disabled={zoomIndex === ZOOM_STEPS.length - 1}
             onClick={() => setZoomIndex((value) => Math.min(ZOOM_STEPS.length - 1, value + 1))}
           >
@@ -161,7 +164,7 @@ function FloorPlanView({ buildingName, frame, floors, floorId, selectedRoomId, m
           </button>
           <button
             type="button"
-            aria-label="Afastar"
+            aria-label={t('planta.afastar')}
             disabled={zoomIndex === 0}
             onClick={() => setZoomIndex((value) => Math.max(0, value - 1))}
           >
@@ -170,7 +173,7 @@ function FloorPlanView({ buildingName, frame, floors, floorId, selectedRoomId, m
         </div>
       </div>
 
-      <ul className="floor-plan__legend" aria-label="Legenda da planta">
+      <ul className="floor-plan__legend" aria-label={t('planta.legenda')}>
         {LEGEND.map((tipo) => (
           <li key={tipo} className="floor-plan__legend-item">
             <span className={`floor-plan__swatch floor-plan__swatch--${tipo}`} aria-hidden="true" />
@@ -179,9 +182,9 @@ function FloorPlanView({ buildingName, frame, floors, floorId, selectedRoomId, m
         ))}
         <li className="floor-plan__legend-item">
           <span className="floor-plan__swatch floor-plan__swatch--linked" aria-hidden="true" />
-          Com horário e informação
+          {t('planta.comHorario')}
         </li>
-        <li className="floor-plan__legend-item floor-plan__legend-note">Planta simplificada, fora de escala</li>
+        <li className="floor-plan__legend-item floor-plan__legend-note">{t('planta.simplificada')}</li>
       </ul>
     </div>
   )

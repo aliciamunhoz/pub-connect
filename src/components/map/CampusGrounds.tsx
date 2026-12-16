@@ -1,3 +1,5 @@
+import { useLanguage } from '../../context/useLanguage'
+import { planTextLabel } from '../../i18n/labels'
 import { CENARIO } from './cenario'
 import type { CamadaCampus } from './cenario'
 
@@ -17,6 +19,7 @@ const CAMADAS: CamadaCampus[] = ['citybld', 'avenue', 'road', 'campus', 'park', 
  */
 function CampusGrounds({ width, height }: CampusGroundsProps) {
   const { entradas, paragem, parques, capela, nomes, pixeisPor100m } = CENARIO
+  const { t } = useLanguage()
   // Cantos para a escala (em baixo à esquerda) e para o norte (em baixo à direita).
   const scaleX = 24
   const scaleY = height - 28
@@ -47,7 +50,7 @@ function CampusGrounds({ width, height }: CampusGroundsProps) {
       <g className="campus-grounds__chapel">
         <path d={`M${capela.x} ${capela.y - 9}v18M${capela.x - 5} ${capela.y - 4}h10`} />
         <text className="campus-grounds__caption" x={capela.x + 9} y={capela.y + 4}>
-          Capela
+          {t('mapa.capela')}
         </text>
       </g>
 
@@ -66,7 +69,7 @@ function CampusGrounds({ width, height }: CampusGroundsProps) {
           BUS
         </text>
         <text className="campus-grounds__caption" x={paragem.x + 26} y={paragem.y + 4}>
-          {paragem.nome}
+          {planTextLabel(paragem.nome)}
         </text>
       </g>
 
@@ -76,7 +79,7 @@ function CampusGrounds({ width, height }: CampusGroundsProps) {
           <circle cx={entrada.x} cy={entrada.y} r={10} />
           <path d={`M${entrada.x - 3} ${entrada.y - 5}l7 5l-7 5z`} />
           <text className="campus-grounds__caption" x={entrada.x + 15} y={entrada.y + 4}>
-            Entrada
+            {t('mapa.entrada')}
           </text>
         </g>
       ))}

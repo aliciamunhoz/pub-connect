@@ -1,6 +1,7 @@
 import { CalendarDays } from 'lucide-react'
 import { Suspense, lazy } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
+import { useLanguage } from '../../context/useLanguage'
 import CampusMapView from '../../components/map/CampusMapView'
 import Badge from '../../components/ui/Badge'
 import Button from '../../components/ui/Button'
@@ -24,7 +25,8 @@ type MapParams = { tipo?: LocationCategory | null; q?: string; local?: string | 
 
 /** Mapa do campus do administrador: lista de locais, filtros e acesso à edição. */
 function AdminCampusMapPage() {
-  useDocumentTitle('Mapa do Campus')
+  const { t } = useLanguage()
+  useDocumentTitle(t('mapa.titulo'))
   const { db, error } = useDb()
   const [params, setParams] = useSearchParams()
   // Planta dos pisos (ex.: ESTiG), igual à dos outros perfis.
@@ -37,8 +39,8 @@ function AdminCampusMapPage() {
   const localParam = params.get('local')
 
   // Enquanto os dados não estão prontos, mostra o erro ou a mensagem de carregamento.
-  if (error) return <p className="campus-page__muted">Não foi possível carregar o mapa: {error}</p>
-  if (!db) return <p className="campus-page__muted">A carregar…</p>
+  if (error) return <p className="campus-page__muted">{t('mapa.erroCarregar', { error })}</p>
+  if (!db) return <p className="campus-page__muted">{t('comum.aCarregar')}</p>
 
   // A lista mostra todos os locais (incluindo rascunhos e escondidos); o mapa só os visíveis.
   const all = locaisDoAdmin(db)
@@ -68,17 +70,17 @@ function AdminCampusMapPage() {
     <div className="campus-page">
       <header className="admin-map__header">
         <div className="campus-page__header">
-          <h1 className="campus-page__title">Mapa do Campus</h1>
-          <p className="campus-page__muted">Gerir edifícios, salas, bibliotecas, serviços, cantinas e espaços de estudo</p>
+          <h1 className="campus-page__title">{t('mapa.titulo')}</h1>
+          <p className="campus-page__muted">{t('mapaAdmin.subtitulo')}</p>
         </div>
         <Link to="/admin/mapa/locais/novo" className="btn btn--primary btn--md">
-          + Adicionar local
+          {t('mapaAdmin.adicionar')}
         </Link>
       </header>
 
       <div className="campus-page__layout">
         {planBuilding ? (
-          <Suspense fallback={<p className="campus-page__muted">A carregar a planta…</p>}>
+          <Suspense fallback={<p className="campus-page__muted">{t('mapa.aCarregarPlanta')}</p>}>
             <BuildingPlan
               building={planBuilding}
               map={db.campusMap}
@@ -95,15 +97,15 @@ function AdminCampusMapPage() {
             <div className="campus-page__aside">
               <Card as="section" aria-labelledby="admin-mapa-procurar">
                 <h2 id="admin-mapa-procurar" className="campus-page__card-title">
-                  Locais do campus
+                  {t('mapaAdmin.locais')}
                 </h2>
                 <SearchField
-                  label="Pesquisar locais"
-                  placeholder="Edifício, sala, serviço…"
+                  label={t('mapa.pesquisar')}
+                  placeholder={t('mapaAdmin.pesquisarPlaceholder')}
                   value={query}
                   onValueChange={(value) => update({ q: value })}
                 />
-                <div className="campus-page__chips" role="group" aria-label="Filtrar por tipo de local">
+                <div className="campus-page__chips" role="group" aria-label={t('mapa.filtrar')}>
                   {LOCATION_FILTERS.map((filter) => (
                     <Chip
                       key={filter.value}
@@ -118,13 +120,13 @@ function AdminCampusMapPage() {
 
               <Card as="section" aria-labelledby="admin-mapa-registados">
                 <h2 id="admin-mapa-registados" className="campus-page__card-title">
-                  Locais registados ({listed.length})
+                  {t('mapaAdmin.registados', { count: listed.length })}
                 </h2>
                 {listed.length === 0 ? (
                   <div className="campus-page__empty">
-                    <p className="campus-page__small">Nenhum local corresponde à pesquisa.</p>
+                    <p className="campus-page__small">{t('mapa.semResultados')}</p>
                     <Button variant="secondary" size="sm" onClick={() => setParams({}, { replace: true })}>
-                      Limpar filtros
+                      {t('mapa.limpar')}
                     </Button>
                   </div>
                 ) : (
@@ -148,13 +150,13 @@ function AdminCampusMapPage() {
                           </button>
                           <span className="admin-map__meta">{metaDoLocal(location)}</span>
                         </div>
-                        {location.status === 'rascunho' && <Badge tone="warning">Rascunho</Badge>}
+                        {location.status === 'rascunho' && <Badge tone="warning">{t('mapaAdmin.rascunho')}</Badge>}
                         <Link
                           to={`/admin/mapa/locais/${encodeURIComponent(location.id)}/editar`}
                           className="admin-map__edit"
-                          aria-label={`Editar ${location.name}`}
+                          aria-label={t('mapaAdmin.editarDe', { name: location.name })}
                         >
-                          Editar
+                          {t('mapaAdmin.editar')}
                         </Link>
                       </li>
                     ))}
@@ -180,7 +182,7 @@ function AdminCampusMapPage() {
       </div>
 
       <p className="sr-only" role="status">
-        {selected ? `${selected.name} destacado no mapa` : `${listed.length} locais na lista`}
+        {selected ? t('mapa.destacado', { name: selected.name }) : t('mapaAdmin.naLista', { count: listed.length })}
       </p>
     </div>
   )

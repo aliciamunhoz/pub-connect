@@ -8,10 +8,12 @@ import Input from '../ui/Input'
 import Select from '../ui/Select'
 import Textarea from '../ui/Textarea'
 import Toggle from '../ui/Toggle'
+import { useLanguage } from '../../context/useLanguage'
 import { useSavedSummary } from '../../context/useSavedSummary'
 import { useToast } from '../../context/useToast'
 import { resumoPerfil } from '../../data/resumos'
 import { LOGO_ACCEPT, gerarLogo } from '../../data/nucleo'
+import { interestLabel } from '../../i18n/labels'
 import {
   BIO_MAX,
   CAMPOS_PERFIL_STAFF,
@@ -69,6 +71,7 @@ function StaffProfileForm({ db, user, homePath }: StaffProfileFormProps) {
   const [newInterest, setNewInterest] = useState('')
   const [interestError, setInterestError] = useState<string | undefined>()
   const [busy, setBusy] = useState(false)
+  const { t, language } = useLanguage()
 
   // Rótulos dos campos mudam com o papel (serviço no admin, entidade no organizador).
   const labels = rotulosDoPerfil(user)
@@ -79,7 +82,8 @@ function StaffProfileForm({ db, user, homePath }: StaffProfileFormProps) {
   // Opções de interesses: os do utilizador mais os escolhidos no formulário.
   const interests = interessesDoPerfil(user, form)
   const role = papelDoPerfil(user)
-  const roleLabel = user.roleLabel || role
+  // O cargo guardado (ex.: "Organizadora") está em português; em inglês usa o nome do perfil.
+  const roleLabel = language === 'pt' ? user.roleLabel || role : role
 
   const update = <K extends keyof PerfilStaffForm>(key: K, value: PerfilStaffForm[K]) =>
     setForm((current) => ({ ...current, [key]: value }))
@@ -100,11 +104,11 @@ function StaffProfileForm({ db, user, homePath }: StaffProfileFormProps) {
   const addInterest = () => {
     const value = newInterest.trim()
     if (!value) {
-      setInterestError('Erro: escreve um interesse')
+      setInterestError(t('perfilStaff.erroInteresse'))
       return
     }
     if (value.length > 30) {
-      setInterestError('Erro: usa no máximo 30 caracteres')
+      setInterestError(t('perfilStaff.erroInteresseLongo'))
       return
     }
     // Se já existe (ignorando maiúsculas), usa o existente.
@@ -137,7 +141,7 @@ function StaffProfileForm({ db, user, homePath }: StaffProfileFormProps) {
       update('avatar', await gerarLogo(file))
       setPhotoError(null)
     } catch {
-      setPhotoError('Erro: não foi possível ler a imagem. Experimenta outro ficheiro.')
+      setPhotoError(t('perfilStaff.erroLerFoto'))
     }
   }
 
@@ -147,7 +151,7 @@ function StaffProfileForm({ db, user, homePath }: StaffProfileFormProps) {
     const first = CAMPOS_PERFIL_STAFF.find((field) => errors[field])
     if (first) {
       document.getElementById(fieldId(first))?.focus()
-      toast.info('Corrige os campos assinalados antes de guardar.')
+      toast.info(t('formEventoAdmin.corrigeGuardar'))
       return
     }
     setBusy(true)
@@ -158,12 +162,12 @@ function StaffProfileForm({ db, user, homePath }: StaffProfileFormProps) {
       setSubmitted(false)
       setTouched({})
       confirmation.show({
-        title: 'Perfil guardado',
+        title: t('perfilStaff.guardado'),
         before: resumoPerfil(user),
         summary: resumoPerfil(saved),
       })
     } catch (err) {
-      toast.info(err instanceof Error ? err.message : 'Não foi possível guardar o perfil.')
+      toast.info(err instanceof Error ? err.message : t('perfilStaff.erroGuardar'))
     } finally {
       setBusy(false)
     }
@@ -174,29 +178,29 @@ function StaffProfileForm({ db, user, homePath }: StaffProfileFormProps) {
 
   return (
     <div className="user-form">
-      <nav className="user-form__breadcrumb" aria-label="Caminho">
+      <nav className="user-form__breadcrumb" aria-label={t('evento.caminho')}>
         <ol>
-          <li>Conta</li>
-          <li aria-current="page">O meu perfil</li>
+          <li>{t('perfilStaff.conta')}</li>
+          <li aria-current="page">{t('perfilStaff.meuPerfil')}</li>
         </ol>
       </nav>
 
       <header className="user-form__header">
-        <h1 className="user-form__title">Editar o meu perfil</h1>
-        <p className="user-form__subtitle">Personaliza como apareces na UPB Connect · campos com * são obrigatórios</p>
+        <h1 className="user-form__title">{t('perfilStaff.titulo')}</h1>
+        <p className="user-form__subtitle">{t('perfilStaff.subtitulo')}</p>
       </header>
 
       <form className="user-form__layout staff-profile__layout" noValidate onSubmit={submit}>
         <Card as="section" className="user-form__card" aria-labelledby="perfil-staff-publico">
           <h2 id="perfil-staff-publico" className="user-form__card-title">
-            Perfil público
+            {t('perfilStaff.publico')}
           </h2>
 
           <div className="staff-profile__photo">
             <Avatar src={form.avatar} initials={initials} size="lg" />
             <div className="staff-profile__photo-text">
-              <span className="staff-profile__photo-title">Foto de perfil</span>
-              <span className="user-form__muted">JPG ou PNG, quadrada, até 2 MB</span>
+              <span className="staff-profile__photo-title">{t('perfilStaff.foto')}</span>
+              <span className="user-form__muted">{t('perfilStaff.fotoRequisitos')}</span>
               {photoError && (
                 <span className="staff-profile__error" role="alert">
                   {photoError}
@@ -214,7 +218,7 @@ function StaffProfileForm({ db, user, homePath }: StaffProfileFormProps) {
                 onChange={choosePhoto}
               />
               <Button variant="secondary" onClick={() => fileRef.current?.click()}>
-                Alterar foto
+                {t('perfilStaff.alterarFoto')}
               </Button>
               <button
                 type="button"
@@ -225,7 +229,7 @@ function StaffProfileForm({ db, user, homePath }: StaffProfileFormProps) {
                   setPhotoError(null)
                 }}
               >
-                Remover
+                {t('capa.remover')}
               </button>
             </div>
           </div>
@@ -233,7 +237,7 @@ function StaffProfileForm({ db, user, homePath }: StaffProfileFormProps) {
           <div className="user-form__row user-form__row--2">
             <Input
               id={fieldId('name')}
-              label="Nome completo"
+              label={t('perfilStaff.nome')}
               required
               autoComplete="name"
               value={form.name}
@@ -243,18 +247,18 @@ function StaffProfileForm({ db, user, homePath }: StaffProfileFormProps) {
             />
             <Input
               className="staff-profile__readonly"
-              label="Email institucional"
+              label={t('perfilStaff.email')}
               required
               type="email"
               value={user.email}
               readOnly
-              hint="Gerido pelos Serviços Académicos — não editável"
+              hint={t('perfilStaff.emailHint')}
             />
           </div>
 
           <div className="user-form__row user-form__row--3">
             <Select
-              label="Papel"
+              label={t('perfilStaff.papel')}
               value={role}
               disabled
               options={[{ value: role, label: role }]}
@@ -275,18 +279,18 @@ function StaffProfileForm({ db, user, homePath }: StaffProfileFormProps) {
 
           <Textarea
             id={fieldId('bio')}
-            label={`Bio (até ${BIO_MAX} caracteres)`}
+            label={t('perfilStaff.bio', { max: BIO_MAX })}
             rows={3}
             value={form.bio}
             error={errorOf('bio')}
-            hint={`${form.bio.trim().length}/${BIO_MAX} caracteres`}
+            hint={t('envio.caracteres', { count: form.bio.trim().length, max: BIO_MAX })}
             onBlur={() => touch('bio')}
             onChange={(event) => update('bio', event.target.value)}
           />
 
           <div className="user-form__row user-form__row--3">
             <Select
-              label="Idioma preferido"
+              label={t('perfilStaff.idioma')}
               value={form.language}
               options={IDIOMAS}
               onChange={(event) => update('language', event.target.value as Language)}
@@ -302,8 +306,8 @@ function StaffProfileForm({ db, user, homePath }: StaffProfileFormProps) {
             />
             <Input
               id={fieldId('linkedin')}
-              label="LinkedIn / portefólio"
-              placeholder="linkedin.com/in/nome"
+              label={t('perfilStaff.linkedin')}
+              placeholder={t('perfilStaff.linkedinPlaceholder')}
               value={form.linkedin}
               error={errorOf('linkedin')}
               onBlur={() => touch('linkedin')}
@@ -312,19 +316,19 @@ function StaffProfileForm({ db, user, homePath }: StaffProfileFormProps) {
           </div>
 
           <fieldset className="user-form__fieldset">
-            <legend className="user-form__legend">Interesses (usados nas recomendações)</legend>
+            <legend className="user-form__legend">{t('perfilStaff.interesses')}</legend>
             <div className="user-form__chips">
               {interests.map((interest) => (
                 <Chip key={interest} active={form.interests.includes(interest)} onClick={() => toggleInterest(interest)}>
-                  {interest}
+                  {interestLabel(interest)}
                 </Chip>
               ))}
-              {!adding && <Chip onClick={() => setAdding(true)}>+ Adicionar</Chip>}
+              {!adding && <Chip onClick={() => setAdding(true)}>{t('camposUtilizador.adicionarChip')}</Chip>}
             </div>
             {adding && (
               <div className="staff-profile__add">
                 <Input
-                  label="Novo interesse"
+                  label={t('camposUtilizador.novoInteresse')}
                   autoFocus
                   maxLength={30}
                   value={newInterest}
@@ -334,10 +338,10 @@ function StaffProfileForm({ db, user, homePath }: StaffProfileFormProps) {
                 />
                 <div className="staff-profile__add-actions">
                   <Button size="sm" onClick={addInterest}>
-                    Adicionar
+                    {t('camposUtilizador.adicionar')}
                   </Button>
                   <Button size="sm" variant="secondary" onClick={closeAdd}>
-                    Cancelar
+                    {t('envio.cancelar')}
                   </Button>
                 </div>
               </div>
@@ -345,10 +349,10 @@ function StaffProfileForm({ db, user, homePath }: StaffProfileFormProps) {
           </fieldset>
 
           <fieldset className="user-form__fieldset">
-            <legend className="user-form__legend">Privacidade e visibilidade</legend>
+            <legend className="user-form__legend">{t('perfilStaff.privacidade')}</legend>
             <div className="staff-profile__toggles">
               <Toggle
-                label="Perfil visível para outros membros"
+                label={t('perfilStaff.visivel')}
                 checked={form.visible}
                 onChange={(event) => update('visible', event.target.checked)}
               />
@@ -358,7 +362,7 @@ function StaffProfileForm({ db, user, homePath }: StaffProfileFormProps) {
                 onChange={(event) => update('showContact', event.target.checked)}
               />
               <Toggle
-                label="Aparecer em “Pessoas que talvez conheças”"
+                label={t('perfilStaff.sugestoes')}
                 checked={form.suggestions}
                 onChange={(event) => update('suggestions', event.target.checked)}
               />
@@ -367,10 +371,10 @@ function StaffProfileForm({ db, user, homePath }: StaffProfileFormProps) {
 
           <div className="user-form__actions">
             <Button variant="secondary" disabled={busy} onClick={() => navigate(homePath)}>
-              Cancelar
+              {t('envio.cancelar')}
             </Button>
             <Button type="submit" disabled={busy}>
-              Guardar perfil
+              {t('perfilStaff.guardar')}
             </Button>
           </div>
         </Card>
@@ -378,7 +382,7 @@ function StaffProfileForm({ db, user, homePath }: StaffProfileFormProps) {
         <div className="user-form__aside staff-profile__aside">
           <Card as="section" className="user-form__card" aria-labelledby="perfil-staff-previsualizacao">
             <h2 id="perfil-staff-previsualizacao" className="user-form__card-title">
-              Pré-visualização do perfil
+              {t('perfilStaff.preVisualizacao')}
             </h2>
             <div className="staff-profile__person">
               <Avatar src={form.avatar} initials={initials} size="md" />
@@ -394,33 +398,33 @@ function StaffProfileForm({ db, user, homePath }: StaffProfileFormProps) {
               <div className="user-form__chips">
                 {previewInterests.map((interest) => (
                   <Chip key={interest} active>
-                    {interest}
+                    {interestLabel(interest)}
                   </Chip>
                 ))}
               </div>
             )}
             <p className="user-form__muted">{resumoDeAtividade(db, user)}</p>
-            {!form.visible && <p className="user-form__muted">O perfil está oculto para outros membros.</p>}
+            {!form.visible && <p className="user-form__muted">{t('perfilStaff.oculto')}</p>}
           </Card>
 
           <Card as="section" className="user-form__card" aria-labelledby="perfil-staff-notificacoes">
             <h2 id="perfil-staff-notificacoes" className="user-form__card-title">
-              Notificações
+              {t('menu.notificacoes')}
             </h2>
-            <p className="user-form__muted">Escolhe como recebes alertas e recomendações.</p>
+            <p className="user-form__muted">{t('perfilStaff.notificacoesTexto')}</p>
             <div className="staff-profile__toggles">
               <Toggle
-                label="Notificações na app"
+                label={t('perfilStaff.notificacoesApp')}
                 checked={form.notifyApp}
                 onChange={(event) => update('notifyApp', event.target.checked)}
               />
               <Toggle
-                label="Resumo semanal por email"
+                label={t('perfilStaff.resumoSemanal')}
                 checked={form.weeklyEmail}
                 onChange={(event) => update('weeklyEmail', event.target.checked)}
               />
               <Toggle
-                label="Recomendações personalizadas"
+                label={t('perfilStaff.recomendacoes')}
                 checked={form.recommendations}
                 onChange={(event) => update('recommendations', event.target.checked)}
               />

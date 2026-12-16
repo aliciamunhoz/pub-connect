@@ -4,6 +4,7 @@ import LocationForm from '../../components/admin/LocationForm'
 import Button from '../../components/ui/Button'
 import Modal from '../../components/ui/Modal'
 import SavedSummary from '../../components/ui/SavedSummary'
+import { useLanguage } from '../../context/useLanguage'
 import { useSession } from '../../context/useSession'
 import { resumoLocal } from '../../data/resumos'
 import { useDb } from '../../data/useDb'
@@ -17,15 +18,16 @@ import './CreateLocationPage.css'
 function EditLocationPage() {
   const { locationId = '' } = useParams()
   const navigate = useNavigate()
+  const { t } = useLanguage()
   const { user } = useSession()
   const { db, error } = useDb()
   const [published, setPublished] = useState<CampusLocation | null>(null)
   const location = db?.locations.find((item) => item.id === locationId) ?? null
-  useDocumentTitle(location ? `Editar · ${location.name}` : 'Editar local')
+  useDocumentTitle(location ? t('paginaLocal.editarDe', { name: location.name }) : t('paginaLocal.editarLocal'))
 
   // Enquanto os dados não estão prontos, mostra o erro ou a mensagem de carregamento.
-  if (error) return <p className="user-form__muted">Não foi possível carregar o mapa: {error}</p>
-  if (!db || !user) return <p className="user-form__muted">A carregar…</p>
+  if (error) return <p className="user-form__muted">{t('mapa.erroCarregar', { error })}</p>
+  if (!db || !user) return <p className="user-form__muted">{t('comum.aCarregar')}</p>
   // Só dá 404 se o local não existir e não tiver acabado de ser publicado aqui.
   if (!location && !published) return <NotFoundPage />
 
@@ -34,20 +36,20 @@ function EditLocationPage() {
 
   return (
     <div className="user-form">
-      <nav className="user-form__breadcrumb" aria-label="Caminho">
+      <nav className="user-form__breadcrumb" aria-label={t('evento.caminho')}>
         <ol>
           <li>
-            <Link to="/admin/mapa">Mapa do Campus</Link>
+            <Link to="/admin/mapa">{t('mapa.titulo')}</Link>
           </li>
           {target && <li>{target.name}</li>}
-          <li aria-current="page">Editar</li>
+          <li aria-current="page">{t('mapaAdmin.editar')}</li>
         </ol>
       </nav>
 
       <header className="user-form__header">
-        <h1 className="user-form__title">Editar local</h1>
+        <h1 className="user-form__title">{t('paginaLocal.editarLocal')}</h1>
         <p className="user-form__subtitle">
-          Os campos com * são obrigatórios · as alterações ficam visíveis no mapa para toda a comunidade
+          {t('paginaLocal.subtituloEditar')}
         </p>
       </header>
 
@@ -58,9 +60,9 @@ function EditLocationPage() {
         onClose={openOnMap}
         icon="OK"
         className="location-modal"
-        title="Local publicado!"
-        description={published ? `O local “${published.name}” já aparece no Mapa do Campus.` : undefined}
-        actions={<Button onClick={openOnMap}>Ver no mapa</Button>}
+        title={t('paginaLocal.publicado')}
+        description={published ? `${t('paginaLocal.jaAparece', { name: published.name })}.` : undefined}
+        actions={<Button onClick={openOnMap}>{t('paginaLocal.verNoMapa')}</Button>}
       >
         {published && <SavedSummary summary={resumoLocal(db, published)} />}
       </Modal>

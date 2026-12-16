@@ -8,6 +8,8 @@ import SearchField from '../../components/ui/SearchField'
 import { locaisVisiveis } from '../../data/locaisAdmin'
 import { filtrarLocais, isLocationCategory, LOCATION_FILTERS } from '../../data/mapa'
 import { useDb } from '../../data/useDb'
+import { useLanguage } from '../../context/useLanguage'
+import { buildingLabel, hoursLabel, locationCategoryLabel } from '../../i18n/labels'
 import { useDocumentTitle } from '../../hooks/useDocumentTitle'
 import { usePlantaNoUrl } from '../../hooks/usePlantaNoUrl'
 import type { CampusLocation, LocationCategory } from '../../types'
@@ -24,7 +26,8 @@ type MapParams = { tipo?: LocationCategory | null; q?: string; local?: string | 
  * planta (a ESTiG) abrem a planta dos pisos, com `planta`, `piso`, `sala` e `qs` (pesquisa de salas) no URL.
  */
 function CampusMapPage() {
-  useDocumentTitle('Mapa do Campus')
+  const { t, tc } = useLanguage()
+  useDocumentTitle(t('mapa.titulo'))
   const { db, error } = useDb()
   const [params, setParams] = useSearchParams()
   // Estado da planta dos pisos no URL; o hook é chamado antes de os dados estarem prontos (regras dos hooks).
@@ -37,8 +40,8 @@ function CampusMapPage() {
   const localParam = params.get('local')
 
   // Enquanto os dados não estão prontos, mostra o erro ou a mensagem de carregamento.
-  if (error) return <p className="campus-page__muted">Não foi possível carregar o mapa: {error}</p>
-  if (!db) return <p className="campus-page__muted">A carregar…</p>
+  if (error) return <p className="campus-page__muted">{t('mapa.erroCarregar', { error })}</p>
+  if (!db) return <p className="campus-page__muted">{t('comum.aCarregar')}</p>
 
   const locations = locaisVisiveis(db)
   const matches = filtrarLocais(locations, category, query)
@@ -76,22 +79,22 @@ function CampusMapPage() {
   // Texto anunciado aos leitores de ecrã com o resultado da pesquisa.
   const status = filtering
     ? matches.length === 0
-      ? 'Nenhum local encontrado.'
-      : `${matches.length === 1 ? '1 local encontrado' : `${matches.length} locais encontrados`}${selected ? ` · ${selected.name} destacado no mapa` : ''}`
+      ? t('mapa.nenhumEncontrado')
+      : `${tc(matches.length, 'mapa.encontrados.um', 'mapa.encontrados.varios')}${selected ? ` · ${t('mapa.destacado', { name: selected.name })}` : ''}`
     : selected
-      ? `${selected.name} destacado no mapa`
+      ? t('mapa.destacado', { name: selected.name })
       : ''
 
   return (
     <div className="campus-page">
       <header className="campus-page__header">
-        <h1 className="campus-page__title">Mapa do Campus</h1>
-        <p className="campus-page__muted">Encontra edifícios, salas, bibliotecas, serviços, cantinas e espaços de estudo</p>
+        <h1 className="campus-page__title">{t('mapa.titulo')}</h1>
+        <p className="campus-page__muted">{t('mapa.subtitulo')}</p>
       </header>
 
       <div className="campus-page__layout">
         {planBuilding ? (
-          <Suspense fallback={<p className="campus-page__muted">A carregar a planta…</p>}>
+          <Suspense fallback={<p className="campus-page__muted">{t('mapa.aCarregarPlanta')}</p>}>
             <BuildingPlan
               building={planBuilding}
               map={db.campusMap}
@@ -108,15 +111,15 @@ function CampusMapPage() {
             <div className="campus-page__aside">
               <Card as="section" aria-labelledby="mapa-procurar">
                 <h2 id="mapa-procurar" className="campus-page__card-title">
-                  Procurar local
+                  {t('mapa.procurar')}
                 </h2>
                 <SearchField
-                  label="Pesquisar locais"
-                  placeholder="Ex.: Biblioteca"
+                  label={t('mapa.pesquisar')}
+                  placeholder={t('mapa.pesquisarPlaceholder')}
                   value={query}
                   onValueChange={(value) => update({ q: value })}
                 />
-                <div className="campus-page__chips" role="group" aria-label="Filtrar por tipo de local">
+                <div className="campus-page__chips" role="group" aria-label={t('mapa.filtrar')}>
                   {LOCATION_FILTERS.map((filter) => (
                     <Chip
                       key={filter.value}
@@ -129,14 +132,14 @@ function CampusMapPage() {
                 </div>
                 {filtering && matches.length === 0 && (
                   <div className="campus-page__empty">
-                    <p className="campus-page__small">Nenhum local corresponde à pesquisa.</p>
+                    <p className="campus-page__small">{t('mapa.semResultados')}</p>
                     <Button variant="secondary" size="sm" onClick={() => setParams({}, { replace: true })}>
-                      Limpar filtros
+                      {t('mapa.limpar')}
                     </Button>
                   </div>
                 )}
                 {filtering && matches.length > 1 && (
-                  <ul className="campus-page__results" aria-label="Locais encontrados">
+                  <ul className="campus-page__results" aria-label={t('mapa.locaisEncontrados')}>
                     {matches.map((location) => (
                       <li key={location.id}>
                         <button
@@ -160,28 +163,28 @@ function CampusMapPage() {
                       {selected.name}
                     </h2>
                     <ul className="campus-page__details">
-                      <li>{selected.building ?? selected.categoryLabel}</li>
-                      {selected.hours && <li>Horário: {selected.hours}</li>}
+                      <li>{selected.building ? buildingLabel(selected.building) : locationCategoryLabel(selected.category)}</li>
+                      {selected.hours && <li>{t('planta.horario', { hours: hoursLabel(selected.hours) })}</li>}
                       {selected.info?.map((line) => <li key={line}>{line}</li>)}
                     </ul>
                     {selected.planId && (
                       <Button className="campus-page__button" onClick={() => openPlan(selected)}>
-                        Ver salas por piso
+                        {t('mapa.verSalasBotao')}
                       </Button>
                     )}
                     {selected.planRoom && parentOf(selected)?.planId && (
                       <Button className="campus-page__button" onClick={() => openPlan(parentOf(selected) as CampusLocation, selected.planRoom)}>
-                        Ver na planta da {parentOf(selected)?.shortName ?? parentOf(selected)?.name}
+                        {t('mapa.verNaPlanta', { name: parentOf(selected)?.shortName ?? parentOf(selected)?.name ?? '' })}
                       </Button>
                     )}
                   </>
                 ) : (
                   <>
                     <h2 id="mapa-local" className="campus-page__card-title">
-                      Nenhum local selecionado
+                      {t('mapa.nenhumLocal')}
                     </h2>
                     <p className="campus-page__small">
-                      Pesquisa ou escolhe um edifício no mapa para veres o horário e as informações.
+                      {t('mapa.escolhe')}
                     </p>
                   </>
                 )}
