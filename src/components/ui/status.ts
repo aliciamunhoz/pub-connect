@@ -1,3 +1,4 @@
+import type { MessageKey } from '../../i18n/translate'
 import type { EventStatus, EventType, RegistrationStatus, Role, UserStatus } from '../../types'
 import type { BadgeTone } from './Badge'
 import type { ChipTone } from './Chip'
@@ -52,4 +53,11 @@ export const ROLE_LABELS: Record<Role, string> = {
   estudante: 'Estudante',
   organizador: 'Organizador',
   admin: 'Administrador',
+}
+
+/** Chave de tradução do nome de cada perfil (para os ecrãs já traduzidos). */
+export const ROLE_LABEL_KEYS: Record<Role, MessageKey> = {
+  estudante: 'perfil.estudante',
+  organizador: 'perfil.organizador',
+  admin: 'perfil.admin',
 }

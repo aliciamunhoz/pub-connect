@@ -3,7 +3,7 @@ import type { ReactNode } from 'react'
 import { ROLE_LABELS } from '../components/ui/status'
 import { loadDb } from '../data/store'
 import type { Role, User } from '../types'
-import { SESSION_KEY, SessionContext } from './sessionContext'
+import { LoginError, SESSION_KEY, SessionContext } from './sessionContext'
 import type { SessionApi, SessionStatus } from './sessionContext'
 
 /** Sessão guardada no `localStorage`: só o id do utilizador e quando entrou. */
@@ -86,14 +86,18 @@ function SessionProvider({ children }: { children: ReactNode }) {
 
   const login = useCallback(async (email: string, role?: Role) => {
     const normalized = email.trim().toLowerCase()
-    if (!normalized) throw new Error('Indica o teu email institucional.')
+    if (!normalized) throw new LoginError('email-vazio', 'Indica o teu email institucional.')
     const db = await loadDb()
     // Login simulado: basta o email existir; a palavra-passe não é verificada (SSO fica para o back-end).
     const found = db.users.find((item) => item.email.toLowerCase() === normalized)
-    if (!found) throw new Error('Não existe nenhuma conta com este email.')
-    if (found.status !== 'ativo') throw new Error('Esta conta não está ativa. Contacta os Serviços Académicos.')
+    if (!found) throw new LoginError('sem-conta', 'Não existe nenhuma conta com este email.')
+    if (found.status !== 'ativo') {
+      throw new LoginError('conta-inativa', 'Esta conta não está ativa. Contacta os Serviços Académicos.')
+    }
     // Quando o login é feito para um perfil específico, a conta tem de ter esse perfil.
-    if (role && found.role !== role) throw new Error(`Esta conta não tem o perfil ${ROLE_LABELS[role]}.`)
+    if (role && found.role !== role) {
+      throw new LoginError('perfil-errado', `Esta conta não tem o perfil ${ROLE_LABELS[role]}.`, role)
+    }
     writeStoredSession(found.id)
     setUser(found)
     setStatus('authenticated')

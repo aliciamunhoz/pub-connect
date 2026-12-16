@@ -15,6 +15,23 @@ export type SessionApi = {
   logout: () => void
 }
 
+/** Motivo de um login recusado, para o ecrã mostrar a mensagem no idioma certo. */
+export type LoginErrorCode = 'email-vazio' | 'sem-conta' | 'conta-inativa' | 'perfil-errado'
+
+/** Erro de login: a mensagem fica em português (para quem só a mostra) e o `code` permite traduzi-la. */
+export class LoginError extends Error {
+  code: LoginErrorCode
+  // Perfil pedido, para a mensagem de `perfil-errado`.
+  role?: Role
+
+  constructor(code: LoginErrorCode, message: string, role?: Role) {
+    super(message)
+    this.name = 'LoginError'
+    this.code = code
+    this.role = role
+  }
+}
+
 /** Chave do `localStorage` onde a sessão é guardada. */
 export const SESSION_KEY = 'upb-connect:session'
 

@@ -1,8 +1,9 @@
-import { useState } from 'react'
+import { Fragment, useState } from 'react'
 import type { FormEvent } from 'react'
 import { useNavigate } from 'react-router-dom'
 import Button from '../../components/ui/Button'
 import Input from '../../components/ui/Input'
+import { useLanguage } from '../../context/useLanguage'
 import { useToast } from '../../context/useToast'
 import { PUBLIC_ROUTES } from '../../routeTable'
 import AuthLayout from './AuthLayout'
@@ -14,6 +15,7 @@ const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 function RecoverPasswordPage() {
   const navigate = useNavigate()
   const toast = useToast()
+  const { t } = useLanguage()
   const [email, setEmail] = useState('')
   const [error, setError] = useState<string>()
   const [sentTo, setSentTo] = useState<string | null>(null)
@@ -22,9 +24,9 @@ function RecoverPasswordPage() {
     event.preventDefault()
     const value = email.trim()
     const message = !value
-      ? 'Erro: indica o teu email institucional'
+      ? t('auth.erroEmailVazio')
       : !EMAIL_PATTERN.test(value)
-        ? 'Erro: indica um email válido, por exemplo nome.apelido@upb.pt'
+        ? t('auth.erroEmailInvalido')
         : undefined
     if (message) {
       setError(message)
@@ -34,23 +36,21 @@ function RecoverPasswordPage() {
     setError(undefined)
     // Demonstração: não envia email; só mostra a confirmação com o endereço indicado.
     setSentTo(value)
-    toast.success('Pedido de recuperação enviado')
+    toast.success(t('recuperar.pedidoEnviado'))
   }
 
   return (
     <AuthLayout>
-      <h1 className="auth__title">Recuperar palavra-passe</h1>
-      <p className="auth__text">
-        Indica o teu email institucional e enviamos-te um link para criares uma nova palavra-passe.
-      </p>
+      <h1 className="auth__title">{t('recuperar.titulo')}</h1>
+      <p className="auth__text">{t('recuperar.texto')}</p>
 
       <form className="auth__form" noValidate onSubmit={handleSubmit}>
         <Input
           id="recuperar-email"
-          label="Email institucional"
+          label={t('auth.emailInstitucional')}
           type="email"
           autoComplete="username"
-          placeholder="nome.apelido@upb.pt"
+          placeholder={t('auth.emailPlaceholder')}
           value={email}
           error={error}
           onChange={(event) => {
@@ -62,21 +62,25 @@ function RecoverPasswordPage() {
         <div role="status">
           {sentTo ? (
             <p className="auth__notice">
-              Se <strong>{sentTo}</strong> estiver registado, vais receber o link nos próximos minutos. Verifica
-              também a pasta de spam.
+              {/* O email fica a negrito: a frase é partida no marcador `{email}` para o inserir como elemento. */}
+              {t('recuperar.enviadoPara')
+                .split('{email}')
+                .map((part, index) => (
+                  <Fragment key={index}>
+                    {index > 0 && <strong>{sentTo}</strong>}
+                    {part}
+                  </Fragment>
+                ))}
             </p>
           ) : (
-            <p className="auth__text">
-              Se o email estiver registado, vais receber o link nos próximos minutos. Verifica também a pasta de
-              spam.
-            </p>
+            <p className="auth__text">{t('recuperar.aviso')}</p>
           )}
         </div>
 
         <div className="auth__actions">
-          <Button type="submit">Enviar link de recuperação</Button>
+          <Button type="submit">{t('recuperar.enviar')}</Button>
           <Button variant="secondary" onClick={() => navigate(PUBLIC_ROUTES.login)}>
-            Voltar ao login
+            {t('recuperar.voltar')}
           </Button>
         </div>
       </form>

@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react'
 import type { ReactNode } from 'react'
 import { Outlet, useLocation } from 'react-router-dom'
+import { useLanguage } from '../../context/useLanguage'
 import type { Role } from '../../types'
 import Sidebar from './Sidebar'
 import Topbar from './Topbar'
@@ -20,6 +21,7 @@ export type AppShellProps = Omit<TopbarProps, 'className'> & {
  */
 function AppShell({ role, onLogout, children, ...topbar }: AppShellProps) {
   const { pathname } = useLocation()
+  const { t } = useLanguage()
   const mainRef = useRef<HTMLElement>(null)
   const previous = useRef(pathname)
 
@@ -39,7 +41,7 @@ function AppShell({ role, onLogout, children, ...topbar }: AppShellProps) {
     <div className="app-shell">
       {/* Link escondido até receber foco, para saltar a navegação com o teclado. */}
       <a className="app-shell__skip" href="#conteudo">
-        Saltar para o conteúdo
+        {t('layout.saltarConteudo')}
       </a>
       <Sidebar role={role} onLogout={onLogout} />
       <div className="app-shell__main">

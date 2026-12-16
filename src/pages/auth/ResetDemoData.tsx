@@ -2,12 +2,14 @@ import { useState } from 'react'
 import { RotateCcw } from 'lucide-react'
 import Button from '../../components/ui/Button'
 import Modal from '../../components/ui/Modal'
+import { useLanguage } from '../../context/useLanguage'
 import { useToast } from '../../context/useToast'
 import { resetDb } from '../../data/store'
 
 /** Botão do login que repõe os dados de demonstração, com confirmação. */
 function ResetDemoData() {
   const toast = useToast()
+  const { t } = useLanguage()
   const [open, setOpen] = useState(false)
   const [busy, setBusy] = useState(false)
 
@@ -17,9 +19,9 @@ function ResetDemoData() {
       // Repõe os dados iniciais do seed (no ficheiro do servidor ou no localStorage).
       await resetDb()
       setOpen(false)
-      toast.success('Dados de demonstração repostos')
+      toast.success(t('repor.sucesso'))
     } catch (err) {
-      toast.info(err instanceof Error ? err.message : 'Não foi possível repor os dados.')
+      toast.info(err instanceof Error ? err.message : t('repor.erro'))
     } finally {
       setBusy(false)
     }
@@ -29,21 +31,21 @@ function ResetDemoData() {
     <div className="auth__reset">
       <button type="button" className="auth__reset-button" onClick={() => setOpen(true)}>
         <RotateCcw size={14} strokeWidth={2} aria-hidden="true" />
-        Repor dados de demonstração
+        {t('repor.botao')}
       </button>
       <Modal
         open={open}
         onClose={() => setOpen(false)}
         icon="!"
-        title="Repor dados de demonstração?"
-        description="Inscrições, eventos, grupos, oportunidades, notificações e perfis voltam ao estado inicial. As alterações feitas perdem-se."
+        title={t('repor.titulo')}
+        description={t('repor.descricao')}
         actions={
           <>
             <Button variant="secondary" onClick={() => setOpen(false)}>
-              Cancelar
+              {t('repor.cancelar')}
             </Button>
             <Button variant="danger" disabled={busy} onClick={confirm}>
-              {busy ? 'A repor…' : 'Repor dados'}
+              {busy ? t('repor.aRepor') : t('repor.confirmar')}
             </Button>
           </>
         }

@@ -1,7 +1,8 @@
 import { Link, NavLink, useLocation } from 'react-router-dom'
+import { useLanguage } from '../../context/useLanguage'
 import type { Role } from '../../types'
 import Chip from '../ui/Chip'
-import { NAV, PROFILE_LABELS, ROLE_HOME } from './nav'
+import { NAV, PROFILE_LABEL_KEYS, ROLE_HOME } from './nav'
 import './Sidebar.css'
 
 /** Props do menu lateral. */
@@ -15,13 +16,14 @@ export type SidebarProps = {
 function Sidebar({ role, onLogout, className }: SidebarProps) {
   const classes = ['sidebar', className].filter(Boolean).join(' ')
   const { pathname } = useLocation()
+  const { t } = useLanguage()
   // Marca o item como ativo também em sub-rotas que não estão debaixo do seu caminho (ex.: detalhe do evento).
   const matchesAlso = (paths?: string[]) =>
     paths?.some((path) => pathname === path || pathname.startsWith(`${path}/`)) ?? false
 
   return (
     <aside className={classes}>
-      <Link to={ROLE_HOME[role]} className="sidebar__logo" aria-label="UPB Connect · Página inicial">
+      <Link to={ROLE_HOME[role]} className="sidebar__logo" aria-label={t('layout.logoInicio')}>
         <span className="sidebar__wordmark" aria-hidden="true">
           upb
         </span>
@@ -29,11 +31,11 @@ function Sidebar({ role, onLogout, className }: SidebarProps) {
       </Link>
 
       <Chip tone="primary" className="sidebar__profile">
-        {PROFILE_LABELS[role]}
+        {t(PROFILE_LABEL_KEYS[role])}
       </Chip>
 
-      <nav className="sidebar__nav" aria-label="Navegação principal">
-        {NAV[role].map(({ label, path, icon: Icon, also }) => (
+      <nav className="sidebar__nav" aria-label={t('layout.navegacao')}>
+        {NAV[role].map(({ labelKey, path, icon: Icon, also }) => (
           <NavLink
             key={path}
             to={path}
@@ -43,13 +45,13 @@ function Sidebar({ role, onLogout, className }: SidebarProps) {
             }
           >
             <Icon className="sidebar__icon" size={20} strokeWidth={2} aria-hidden="true" />
-            <span>{label}</span>
+            <span>{t(labelKey)}</span>
           </NavLink>
         ))}
       </nav>
 
       <button type="button" className="sidebar__logout" onClick={onLogout}>
-        Terminar sessão
+        {t('layout.terminarSessao')}
       </button>
     </aside>
   )

@@ -2222,7 +2222,7 @@
       "locationId": "lab-informatica-2"
     },
     {
-      "title": "Exemplo",
+      "title": "Exemplo 2",
       "type": "palestra",
       "typeLabel": "Palestra",
       "organizer": "Associação Académica",
@@ -2242,7 +2242,7 @@
       ],
       "id": "exemplo",
       "createdBy": "u-admin",
-      "status": "publicado",
+      "status": "cancelado",
       "registered": 0,
       "capacityUnit": "vagas",
       "pendingValidation": 0,
@@ -9020,6 +9020,201 @@
       "category": "recomendacao",
       "categoryLabel": "Recomendação",
       "createdAt": "2026-12-13T23:52",
+      "read": false,
+      "link": {
+        "type": "event",
+        "id": "exemplo"
+      }
+    },
+    {
+      "id": "n-mxmio3i9-48",
+      "userId": "u-estudante",
+      "title": "Recomendado para ti: Exemplo 2",
+      "category": "recomendacao",
+      "categoryLabel": "Recomendação",
+      "createdAt": "2026-12-14T00:10",
+      "read": false,
+      "link": {
+        "type": "event",
+        "id": "exemplo"
+      }
+    },
+    {
+      "id": "n-mxmio3i9-49",
+      "userId": "u-lucas-ferreira",
+      "title": "Recomendado para ti: Exemplo 2",
+      "category": "recomendacao",
+      "categoryLabel": "Recomendação",
+      "createdAt": "2026-12-14T00:10",
+      "read": false,
+      "link": {
+        "type": "event",
+        "id": "exemplo"
+      }
+    },
+    {
+      "id": "n-mxmio3i9-50",
+      "userId": "u-pedro-santos",
+      "title": "Recomendado para ti: Exemplo 2",
+      "category": "recomendacao",
+      "categoryLabel": "Recomendação",
+      "createdAt": "2026-12-14T00:10",
+      "read": false,
+      "link": {
+        "type": "event",
+        "id": "exemplo"
+      }
+    },
+    {
+      "id": "n-mxmio3i9-51",
+      "userId": "u-tiago-faria",
+      "title": "Recomendado para ti: Exemplo 2",
+      "category": "recomendacao",
+      "categoryLabel": "Recomendação",
+      "createdAt": "2026-12-14T00:10",
+      "read": false,
+      "link": {
+        "type": "event",
+        "id": "exemplo"
+      }
+    },
+    {
+      "id": "n-mxmio3i9-52",
+      "userId": "u-carolina-dias",
+      "title": "Recomendado para ti: Exemplo 2",
+      "category": "recomendacao",
+      "categoryLabel": "Recomendação",
+      "createdAt": "2026-12-14T00:10",
+      "read": false,
+      "link": {
+        "type": "event",
+        "id": "exemplo"
+      }
+    },
+    {
+      "id": "n-mxmio3i9-53",
+      "userId": "u-afonso-ribeiro",
+      "title": "Recomendado para ti: Exemplo 2",
+      "category": "recomendacao",
+      "categoryLabel": "Recomendação",
+      "createdAt": "2026-12-14T00:10",
+      "read": false,
+      "link": {
+        "type": "event",
+        "id": "exemplo"
+      }
+    },
+    {
+      "id": "n-mxmio3i9-54",
+      "userId": "u-matilde-barros",
+      "title": "Recomendado para ti: Exemplo 2",
+      "category": "recomendacao",
+      "categoryLabel": "Recomendação",
+      "createdAt": "2026-12-14T00:10",
+      "read": false,
+      "link": {
+        "type": "event",
+        "id": "exemplo"
+      }
+    },
+    {
+      "id": "n-mxmio3i9-55",
+      "userId": "u-clara-antunes",
+      "title": "Recomendado para ti: Exemplo 2",
+      "category": "recomendacao",
+      "categoryLabel": "Recomendação",
+      "createdAt": "2026-12-14T00:10",
+      "read": false,
+      "link": {
+        "type": "event",
+        "id": "exemplo"
+      }
+    },
+    {
+      "id": "n-mxmio3i9-56",
+      "userId": "u-henrique-sa",
+      "title": "Recomendado para ti: Exemplo 2",
+      "category": "recomendacao",
+      "categoryLabel": "Recomendação",
+      "createdAt": "2026-12-14T00:10",
+      "read": false,
+      "link": {
+        "type": "event",
+        "id": "exemplo"
+      }
+    },
+    {
+      "id": "n-mxmio3i9-57",
+      "userId": "u-laura-vieira",
+      "title": "Recomendado para ti: Exemplo 2",
+      "category": "recomendacao",
+      "categoryLabel": "Recomendação",
+      "createdAt": "2026-12-14T00:10",
+      "read": false,
+      "link": {
+        "type": "event",
+        "id": "exemplo"
+      }
+    },
+    {
+      "id": "n-mxmio3i9-58",
+      "userId": "u-joana-quintas",
+      "title": "Recomendado para ti: Exemplo 2",
+      "category": "recomendacao",
+      "categoryLabel": "Recomendação",
+      "createdAt": "2026-12-14T00:10",
+      "read": false,
+      "link": {
+        "type": "event",
+        "id": "exemplo"
+      }
+    },
+    {
+      "id": "n-mxmio3i9-59",
+      "userId": "u-martim-paiva",
+      "title": "Recomendado para ti: Exemplo 2",
+      "category": "recomendacao",
+      "categoryLabel": "Recomendação",
+      "createdAt": "2026-12-14T00:10",
+      "read": false,
+      "link": {
+        "type": "event",
+        "id": "exemplo"
+      }
+    },
+    {
+      "id": "n-mxmio3i9-60",
+      "userId": "u-alice-seabra",
+      "title": "Recomendado para ti: Exemplo 2",
+      "category": "recomendacao",
+      "categoryLabel": "Recomendação",
+      "createdAt": "2026-12-14T00:10",
+      "read": false,
+      "link": {
+        "type": "event",
+        "id": "exemplo"
+      }
+    },
+    {
+      "id": "n-mxmio3i9-61",
+      "userId": "u-yusuf-demir",
+      "title": "Recomendado para ti: Exemplo 2",
+      "category": "recomendacao",
+      "categoryLabel": "Recomendação",
+      "createdAt": "2026-12-14T00:10",
+      "read": false,
+      "link": {
+        "type": "event",
+        "id": "exemplo"
+      }
+    },
+    {
+      "id": "n-mxmio3i9-62",
+      "userId": "u-ana-clara-souza",
+      "title": "Recomendado para ti: Exemplo 2",
+      "category": "recomendacao",
+      "categoryLabel": "Recomendação",
+      "createdAt": "2026-12-14T00:10",
       "read": false,
       "link": {
         "type": "event",
