@@ -1,6 +1,6 @@
 import type { AcademicEvent, AppData, Broadcast, Group, GroupType, StaffUser, User } from '../types'
 import { groupTypeLabel, interestLabel } from '../i18n/labels'
-import { t, tc } from '../i18n/translate'
+import { option, t, tc } from '../i18n/translate'
 import { formatDate, formatNumber, formatRelative, formatTime, joinMeta, toTime } from '../utils/format'
 import { aprovarEvento } from './admin'
 import { occupancy } from './agenda'
@@ -31,14 +31,17 @@ export type PedidoAprovacao = {
 /** Sugestão de ação no painel do administrador. */
 export type SugestaoAdmin = { id: string; title: string; meta: string; action: string; to: string }
 
-/** Motivos pré-definidos para recusar um pedido. */
+/**
+ * Motivos pré-definidos para recusar um pedido. O valor fica em português (vai para a notificação e o histórico);
+ * o rótulo do select é traduzido no momento em que é lido.
+ */
 export const MOTIVOS_RECUSA = [
-  'Informação insuficiente no pedido',
-  'Data ou local indisponível',
-  'Sobreposição com outro evento ou grupo',
-  'Não cumpre as regras da plataforma',
-  'Outro motivo',
-].map((value) => ({ value, label: value }))
+  option('Informação insuficiente no pedido', 'motivoRecusa.insuficiente'),
+  option('Data ou local indisponível', 'motivoRecusa.indisponivel'),
+  option('Sobreposição com outro evento ou grupo', 'motivoRecusa.sobreposicao'),
+  option('Não cumpre as regras da plataforma', 'motivoRecusa.regras'),
+  option('Outro motivo', 'motivoRecusa.outro'),
+]
 
 /** Artigo de cada tipo de grupo, para frases como "o núcleo" ou "a associação". */
 const ARTIGO: Record<GroupType, string> = {

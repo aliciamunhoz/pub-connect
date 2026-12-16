@@ -11,6 +11,8 @@ import type {
 import type { BadgeTone } from '../components/ui/Badge'
 import { EVENT_STATUS, ROLE_LABELS, USER_STATUS } from '../components/ui/status'
 import {
+  audienceLabel,
+  broadcastAudienceLabel,
   broadcastChannelLabel,
   broadcastTypeLabel,
   eventTypeLabel,
@@ -23,7 +25,7 @@ import { t } from '../i18n/translate'
 import { formatDate, formatTime } from '../utils/format'
 import { FREQUENCY_OPTIONS, horarioLabel } from './formularioGrupo'
 import { PERMISSION_GROUPS } from './formularioUtilizador'
-import { BROADCAST_STATUS } from './notificacoesAdmin'
+import { BROADCAST_STATUS, numero } from './notificacoesAdmin'
 import { OPPORTUNITY_STATUS } from './oportunidadesAdmin'
 import { IDIOMAS } from './perfilStaff'
 
@@ -60,8 +62,10 @@ function locationStatus(status: 'publicado' | 'rascunho'): EstadoResumo {
   return { label: t(`estadoEvento.${status}`), tone: status === 'publicado' ? 'success' : 'warning' }
 }
 
-/** Mapa permissão → rótulo, construído uma vez a partir dos grupos de permissões. */
-const PERMISSION_LABELS = new Map(PERMISSION_GROUPS.flatMap((group) => group.items.map((item) => [item.value, item.label])))
+/** Rótulo de uma permissão no idioma atual (lido na hora, para não ficar fixo no idioma do arranque). */
+function permissionLabel(permission: string): string | undefined {
+  return PERMISSION_GROUPS.flatMap((group) => group.items).find((item) => item.value === permission)?.label
+}
 
 /** Texto aparado ou `—`. */
 function texto(value: string | null | undefined): string {
@@ -185,7 +189,7 @@ export function resumoUtilizador(db: AppData, user: User): ResumoGravado {
       : [
           [t('resumo.entidade'), texto(user.entity)],
           [t('resumo.cargo'), texto(user.position)],
-          [t('resumo.permissoes'), lista((user.permissions ?? []).map((permission) => PERMISSION_LABELS.get(permission)))],
+          [t('resumo.permissoes'), lista((user.permissions ?? []).map((permission) => permissionLabel(permission)))],
           [t('resumo.ambito'), texto(user.scopeGroupId ? db.groups.find((group) => group.id === user.scopeGroupId)?.name : t('resumo.todaPlataforma'))],
         ]
   return {
@@ -274,7 +278,7 @@ export function resumoOportunidade(opportunity: Opportunity): ResumoGravado {
       [t('resumo.prazo'), opportunity.deadline ? formatDate(opportunity.deadline) : VAZIO],
       [t('resumo.duracao'), texto(opportunity.details.duration)],
       [t('resumo.local'), texto(opportunity.details.location)],
-      [t('resumo.publicoAlvo'), lista(opportunity.audience)],
+      [t('resumo.publicoAlvo'), lista(opportunity.audience?.map(audienceLabel))],
       [t('resumo.linkCandidatura'), texto(opportunity.applyUrl)],
       [t('resumo.resumo'), curto(opportunity.summary)],
     ]),
@@ -288,7 +292,7 @@ export function resumoNotificacao(broadcast: Broadcast): ResumoGravado {
     rows: linhas([
       [t('resumo.titulo'), texto(broadcast.title)],
       [t('resumo.tipo'), texto(broadcastTypeLabel(broadcast))],
-      [t('resumo.destinatarios'), `${texto(broadcast.audience)} (${broadcast.recipients})`],
+      [t('resumo.destinatarios'), `${texto(broadcastAudienceLabel(broadcast.audience))} (${numero(broadcast.recipients)})`],
       [t('resumo.canal'), texto(broadcastChannelLabel(broadcast))],
       [t('resumo.envio'), dataEHora(broadcast.sendAt)],
       [t('resumo.mensagem'), curto(broadcast.message)],

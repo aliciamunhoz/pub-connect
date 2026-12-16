@@ -1,4 +1,7 @@
 import type { AcademicEvent, AppData, BroadcastChannel, BroadcastType, RegistrationStatus, User } from '../types'
+import { interestLabel } from '../i18n/labels'
+import { option, t } from '../i18n/translate'
+import type { MessageKey } from '../i18n/translate'
 import { formatDate, formatTime, joinMeta, toTime } from '../utils/format'
 import { resolveAudience } from './admin'
 import type { Audiencia, NovaNotificacao } from './admin'
@@ -10,11 +13,25 @@ export type TipoNotificacaoOrg = 'lembrete' | 'alteracao' | 'aviso-grupo' | 'out
 
 /** Opções de tipo, com o tipo de envio correspondente. */
 export const TIPOS_NOTIFICACAO_ORG: { value: TipoNotificacaoOrg; label: string; type: BroadcastType }[] = [
-  { value: 'lembrete', label: 'Lembrete', type: 'lembrete' },
-  { value: 'alteracao', label: 'Alteração ao evento', type: 'evento' },
-  { value: 'aviso-grupo', label: 'Aviso ao grupo', type: 'aviso' },
-  { value: 'outro', label: 'Outro', type: 'aviso' },
+  tipoOrg('lembrete', 'envio.tipoLembrete', 'lembrete'),
+  tipoOrg('alteracao', 'envio.tipoAlteracao', 'evento'),
+  tipoOrg('aviso-grupo', 'envio.tipoAvisoGrupo', 'aviso'),
+  tipoOrg('outro', 'envio.tipoOutro', 'aviso'),
 ]
+
+/**
+ * Tipo de notificação do organizador com o rótulo traduzido no momento em que é lido.
+ * (Não se usa `...option()`: o spread leria o getter uma só vez e o rótulo ficaria fixo.)
+ */
+function tipoOrg(value: TipoNotificacaoOrg, labelKey: MessageKey, type: BroadcastType) {
+  return {
+    value,
+    get label() {
+      return t(labelKey)
+    },
+    type,
+  }
+}
 
 /** Que inscritos de um evento recebem a notificação. */
 export type FiltroInscritos = 'confirmados-espera' | 'confirmados' | 'lista-espera' | 'por-validar'
@@ -29,10 +46,10 @@ const ESTADOS_POR_FILTRO: Record<FiltroInscritos, RegistrationStatus[]> = {
 
 /** Opções do filtro de inscritos. */
 export const FILTROS_INSCRITOS: { value: FiltroInscritos; label: string }[] = [
-  { value: 'confirmados-espera', label: 'Confirmados ou lista de espera' },
-  { value: 'confirmados', label: 'Só confirmados' },
-  { value: 'lista-espera', label: 'Só lista de espera' },
-  { value: 'por-validar', label: 'Inscrições por validar' },
+  option('confirmados-espera', 'envio.filtroConfirmadosEspera'),
+  option('confirmados', 'envio.filtroConfirmados'),
+  option('lista-espera', 'envio.filtroEspera'),
+  option('por-validar', 'envio.filtroPorValidar'),
 ]
 
 /** Formulário de notificação do organizador. */
@@ -131,7 +148,7 @@ export function destinosDoOrganizador(db: AppData, sender: User, filter: FiltroI
       const count = contar(db, sender, { kind: 'inscritos', eventId: event.id, statuses: ESTADOS_POR_FILTRO[filter] })
       return {
         value: `evento:${event.id}`,
-        label: `Inscritos em ${event.title} (${numero(count)})`,
+        label: t('envio.destInscritosEm', { title: event.title, count: numero(count) }),
         name: event.title,
         kind: 'evento' as const,
         count,
@@ -145,7 +162,11 @@ export function destinosDoOrganizador(db: AppData, sender: User, filter: FiltroI
         const count = contar(db, sender, { kind: 'interesse', interest, eventId: event.id })
         return {
           value: destinoDeInteresse(event.id, interest),
-          label: `Interessados em ${interest} · ${event.title} (${numero(count)})`,
+          label: t('envio.destInteressadosEm', {
+            interest: interestLabel(interest),
+            title: event.title,
+            count: numero(count),
+          }),
           name: event.title,
           kind: 'interesse' as const,
           count,
@@ -162,7 +183,7 @@ export function destinosDoOrganizador(db: AppData, sender: User, filter: FiltroI
       const count = contar(db, sender, { kind: 'membros', groupId: group.id })
       return {
         value: `grupo:${group.id}`,
-        label: `Membros de ${group.name} (${numero(count)})`,
+        label: t('envio.destMembrosDe', { name: group.name, count: numero(count) }),
         name: group.name,
         kind: 'grupo' as const,
         count,
@@ -181,15 +202,15 @@ export function alcanceOrg(db: AppData, sender: User, form: NotificacaoOrgForm):
 export function validarNotificacaoOrg(form: NotificacaoOrgForm): ErrosNotificacaoOrg {
   const errors: ErrosNotificacaoOrg = {}
   const title = form.title.trim()
-  if (!form.type) errors.type = 'Erro: escolhe o tipo de notificação'
-  if (!title) errors.title = 'Erro: indica o título'
-  else if (title.length > TITULO_MAX) errors.title = `Erro: o título não pode ter mais de ${TITULO_MAX} caracteres`
-  if (!form.message.trim()) errors.message = 'Erro: escreve a mensagem'
-  if (!audienciaDe(form.recipients, form.filter)) errors.recipients = 'Erro: escolhe os destinatários'
+  if (!form.type) errors.type = t('envio.erroTipo')
+  if (!title) errors.title = t('envio.erroTitulo')
+  else if (title.length > TITULO_MAX) errors.title = t('envio.erroTituloLongo', { max: TITULO_MAX })
+  if (!form.message.trim()) errors.message = t('envio.erroMensagem')
+  if (!audienciaDe(form.recipients, form.filter)) errors.recipients = t('envio.erroDestinatarios')
   // A data só é obrigatória quando o envio é agendado.
   if (form.when === 'agendar') {
-    if (!form.sendAt) errors.sendAt = 'Erro: indica a data e a hora do envio'
-    else if (form.sendAt <= now()) errors.sendAt = 'Erro: a data de envio tem de ser no futuro'
+    if (!form.sendAt) errors.sendAt = t('envio.erroData')
+    else if (form.sendAt <= now()) errors.sendAt = t('envio.erroDataPassada')
   }
   return errors
 }
@@ -199,7 +220,7 @@ export function paraNotificacaoOrg(form: NotificacaoOrgForm): NovaNotificacao {
   const audience = audienciaDe(form.recipients, form.filter)
   // Converte o tipo do formulário no tipo de envio usado nos dados.
   const type = TIPOS_NOTIFICACAO_ORG.find((item) => item.value === form.type)?.type
-  if (!type || !audience) throw new Error('Completa os campos obrigatórios.')
+  if (!type || !audience) throw new Error(t('envio.completaCampos'))
   return {
     title: form.title,
     message: form.message,
@@ -238,10 +259,11 @@ export function formularioParaDivulgar(
     ...form,
     type: 'outro',
     recipients: interest ? destinoDeInteresse(event.id, interest) : `evento:${event.id}`,
-    title: `Não percas: ${event.title}`.slice(0, TITULO_MAX),
+    // O rascunho sai no idioma do ecrã; o organizador pode editá-lo antes de enviar.
+    title: t('envio.rascunhoTitulo', { title: event.title }).slice(0, TITULO_MAX),
     message: interest
-      ? `Achamos que te pode interessar: ${event.title}, ${when}. Inscreve-te na Agenda Académica.`
-      : `Lembrete: ${event.title}, ${when}.`,
+      ? t('envio.rascunhoInteresse', { title: event.title, when })
+      : t('envio.rascunhoLembrete', { title: event.title, when }),
   }
 }
 

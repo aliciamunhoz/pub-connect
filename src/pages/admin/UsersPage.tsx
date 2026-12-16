@@ -9,7 +9,9 @@ import SearchField from '../../components/ui/SearchField'
 import Table from '../../components/ui/Table'
 import type { TableColumn } from '../../components/ui/Table'
 import { USER_STATUS } from '../../components/ui/status'
+import { useLanguage } from '../../context/useLanguage'
 import { useSession } from '../../context/useSession'
+import { formatNumber } from '../../utils/format'
 import { useToast } from '../../context/useToast'
 import {
   FILTROS_PERFIL,
@@ -32,7 +34,8 @@ import './UsersPage.css'
 
 /** Gestão de utilizadores: filtros por perfil, pesquisa, paginação, desativação e exportação CSV. */
 function UsersPage() {
-  useDocumentTitle('Utilizadores')
+  const { t, tc } = useLanguage()
+  useDocumentTitle(t('listaUtilizadores.titulo'))
   const { user: sessionUser } = useSession()
   const { db, error } = useDb()
   const toast = useToast()
@@ -64,8 +67,8 @@ function UsersPage() {
   }
 
   // Enquanto os dados não estão prontos, mostra o erro ou a mensagem de carregamento.
-  if (error) return <p className="users__muted">Não foi possível carregar os utilizadores: {error}</p>
-  if (!db || !sessionUser) return <p className="users__muted">A carregar…</p>
+  if (error) return <p className="users__muted">{t('listaUtilizadores.erroCarregar', { error })}</p>
+  if (!db || !sessionUser) return <p className="users__muted">{t('comum.aCarregar')}</p>
 
   const counts = contarPerfis(db.users)
   const requests = pedidosDePermissao(db).length
@@ -81,23 +84,23 @@ function UsersPage() {
       setDeactivating(null)
       // Desativar deixa um toast com "Desfazer" durante 6 segundos.
       if (ativo) {
-        toast.success(`Conta de ${target.name} reativada`)
+        toast.success(t('listaUtilizadores.reativada', { name: target.name }))
       } else {
-        toast.show(`Conta de ${target.name} desativada`, {
+        toast.show(t('listaUtilizadores.desativada', { name: target.name }), {
           tone: 'success',
           duration: 6000,
           action: {
-            label: 'Desfazer',
+            label: t('listaUtilizadores.desfazer'),
             onClick: () => {
               alterarEstadoConta(sessionUser.id, target.id, true).catch((err: unknown) =>
-                toast.info(err instanceof Error ? err.message : 'Não foi possível desfazer.'),
+                toast.info(err instanceof Error ? err.message : t('listaUtilizadores.erroDesfazer')),
               )
             },
           },
         })
       }
     } catch (err) {
-      toast.info(err instanceof Error ? err.message : 'Não foi possível alterar o estado da conta.')
+      toast.info(err instanceof Error ? err.message : t('listaUtilizadores.erroEstado'))
     } finally {
       setBusy(null)
     }
@@ -109,20 +112,22 @@ function UsersPage() {
     const url = URL.createObjectURL(blob)
     const link = document.createElement('a')
     link.href = url
-    link.download = perfil === 'todos' ? 'utilizadores.csv' : `utilizadores-${perfil}.csv`
+    // Nome do ficheiro no idioma atual, ex.: "utilizadores.csv" ou "users-estudante.csv".
+    const fileName = t('listaUtilizadores.ficheiro')
+    link.download = perfil === 'todos' ? `${fileName}.csv` : `${fileName}-${perfil}.csv`
     link.click()
     URL.revokeObjectURL(url)
-    toast.success(filtered.length === 1 ? 'Lista exportada com 1 utilizador' : `Lista exportada com ${filtered.length} utilizadores`)
+    toast.success(tc(filtered.length, 'listaUtilizadores.exportada.um', 'listaUtilizadores.exportada.varios'))
   }
 
   const columns: TableColumn<User>[] = [
-    { key: 'nome', header: 'Nome', emphasis: true, render: (user) => user.name },
-    { key: 'email', header: 'Email', render: (user) => user.email },
-    { key: 'papel', header: 'Papel', render: (user) => papelDe(user) },
-    { key: 'curso', header: 'Curso / Serviço', render: (user) => cursoOuServico(user) },
+    { key: 'nome', header: t('listaUtilizadores.colNome'), emphasis: true, render: (user) => user.name },
+    { key: 'email', header: t('listaUtilizadores.colEmail'), render: (user) => user.email },
+    { key: 'papel', header: t('listaUtilizadores.colPapel'), render: (user) => papelDe(user) },
+    { key: 'curso', header: t('listaUtilizadores.colCurso'), render: (user) => cursoOuServico(user) },
     {
       key: 'estado',
-      header: 'Estado',
+      header: t('listaUtilizadores.colEstado'),
       render: (user) => <Badge tone={USER_STATUS[user.status].tone}>{USER_STATUS[user.status].label}</Badge>,
     },
   ]
@@ -135,30 +140,30 @@ function UsersPage() {
         <Link
           to={`/admin/utilizadores/${encodeURIComponent(user.id)}/editar`}
           className="users__link"
-          aria-label={`Editar ${user.name}`}
+          aria-label={t('listaUtilizadores.editarNome', { name: user.name })}
         >
-          Editar
+          {t('listaUtilizadores.editar')}
         </Link>
         {user.status === 'inativo' ? (
           <button
             type="button"
             className="users__link"
             disabled={busy === user.id}
-            aria-label={`Reativar ${user.name}`}
+            aria-label={t('listaUtilizadores.reativarNome', { name: user.name })}
             onClick={() => setStatus(user, true)}
           >
-            Reativar
+            {t('listaUtilizadores.reativar')}
           </button>
         ) : (
           <button
             type="button"
             className="users__link"
             disabled={self || busy === user.id}
-            title={self ? 'Não podes desativar a tua própria conta' : undefined}
-            aria-label={`Desativar ${user.name}`}
+            title={self ? t('listaUtilizadores.naoPropria') : undefined}
+            aria-label={t('listaUtilizadores.desativarNome', { name: user.name })}
             onClick={() => setDeactivating(user)}
           >
-            Desativar
+            {t('listaUtilizadores.desativar')}
           </button>
         )}
       </>
@@ -167,22 +172,22 @@ function UsersPage() {
 
   const summary =
     page.total === 0
-      ? 'Sem resultados'
-      : `A mostrar ${page.from}–${page.to} de ${page.total.toLocaleString('pt-PT')}`
+      ? t('listaUtilizadores.semResultados')
+      : t('listaUtilizadores.aMostrar', { from: page.from, to: page.to, total: formatNumber(page.total) })
 
   return (
     <div className="users">
       <header className="users__header">
         <div className="users__heading">
-          <h1 className="users__title">Utilizadores</h1>
-          <p className="users__muted">Gerir contas, papéis e permissões</p>
+          <h1 className="users__title">{t('listaUtilizadores.titulo')}</h1>
+          <p className="users__muted">{t('listaUtilizadores.subtitulo')}</p>
         </div>
         <div className="users__actions">
           <Button variant="secondary" disabled={filtered.length === 0} onClick={exportCsv}>
-            Exportar CSV
+            {t('listaUtilizadores.exportar')}
           </Button>
           <Link to="/admin/utilizadores/novo" className="btn btn--primary btn--md">
-            + Novo utilizador
+            {t('listaUtilizadores.novo')}
           </Link>
         </div>
       </header>
@@ -190,47 +195,47 @@ function UsersPage() {
       <div className="users__filters">
         <SearchField
           className="users__search"
-          label="Pesquisar utilizadores"
-          placeholder="Pesquisar por nome ou email…"
+          label={t('listaUtilizadores.pesquisar')}
+          placeholder={t('listaUtilizadores.pesquisarPlaceholder')}
           value={query}
           onValueChange={(value) => updateParams({ q: value })}
         />
-        <div className="users__chips" role="group" aria-label="Filtrar por perfil">
+        <div className="users__chips" role="group" aria-label={t('listaUtilizadores.filtrarPerfil')}>
           {FILTROS_PERFIL.map((item) => (
             <Chip key={item.value} active={perfil === item.value} onClick={() => updateParams({ perfil: item.value })}>
-              {item.label} ({counts[item.value].toLocaleString('pt-PT')})
+              {item.label} ({formatNumber(counts[item.value])})
             </Chip>
           ))}
           <Link to="/admin/utilizadores/pedidos" className="chip chip--neutral chip--interactive users__chip-link">
-            Pedidos de permissão ({requests})
+            {t('listaUtilizadores.pedidos', { count: requests })}
           </Link>
         </div>
       </div>
 
       <p className="sr-only" role="status">
-        {filtered.length === 1 ? '1 utilizador encontrado' : `${filtered.length} utilizadores encontrados`}
+        {tc(filtered.length, 'listaUtilizadores.encontrados.um', 'listaUtilizadores.encontrados.varios')}
       </p>
 
       <Table
-        caption="Utilizadores da plataforma"
+        caption={t('listaUtilizadores.tabela')}
         columns={columns}
         rows={page.items}
         getRowKey={(user) => user.id}
         actions={renderActions}
         emptyMessage={
-          query ? `Nenhum utilizador corresponde a “${query}”.` : 'Não há utilizadores com este perfil.'
+          query ? t('listaUtilizadores.nenhum', { query }) : t('listaUtilizadores.semPerfil')
         }
       />
 
       <div className="users__footer">
         <p className="users__muted users__summary">{summary}</p>
         {page.pages > 1 && (
-          <nav className="users__pagination" aria-label="Paginação">
+          <nav className="users__pagination" aria-label={t('listaUtilizadores.paginacao')}>
             <button
               type="button"
               className="users__page"
               disabled={page.page === 1}
-              aria-label="Página anterior"
+              aria-label={t('listaUtilizadores.paginaAnterior')}
               onClick={() => updateParams({ pagina: page.page - 1 })}
             >
               <ChevronLeft size={14} strokeWidth={2.25} aria-hidden="true" />
@@ -245,7 +250,7 @@ function UsersPage() {
                   key={item}
                   type="button"
                   className={['users__page', item === page.page ? 'is-current' : null].filter(Boolean).join(' ')}
-                  aria-label={`Página ${item}`}
+                  aria-label={t('listaUtilizadores.pagina', { page: item })}
                   aria-current={item === page.page ? 'page' : undefined}
                   onClick={() => updateParams({ pagina: item })}
                 >
@@ -257,7 +262,7 @@ function UsersPage() {
               type="button"
               className="users__page"
               disabled={page.page === page.pages}
-              aria-label="Página seguinte"
+              aria-label={t('listaUtilizadores.paginaSeguinte')}
               onClick={() => updateParams({ pagina: page.page + 1 })}
             >
               <ChevronRight size={14} strokeWidth={2.25} aria-hidden="true" />

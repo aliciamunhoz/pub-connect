@@ -1,8 +1,10 @@
 import type { BadgeTone } from '../components/ui/Badge'
 import type { AppData, Broadcast, BroadcastChannel, BroadcastStatus, BroadcastType, Role, User } from '../types'
+import { getCurrentLanguage, option, t } from '../i18n/translate'
 import { formatDate, formatTime, toTime } from '../utils/format'
 import { resolveAudience } from './admin'
 import type { Audiencia, NovaNotificacao } from './admin'
+import { interestLabel } from '../i18n/labels'
 import { COURSE_OPTIONS, interessesDisponiveis } from './formularioUtilizador'
 import { BROADCAST_TYPE_LABELS, now } from './utils'
 
@@ -18,16 +20,31 @@ const STATUS_BY_TAB: Record<SeparadorNotificacoes, BroadcastStatus> = {
 
 /** Rótulos dos separadores. */
 export const SEPARADORES_NOTIFICACOES: { value: SeparadorNotificacoes; label: string }[] = [
-  { value: 'enviadas', label: 'Enviadas' },
-  { value: 'agendadas', label: 'Agendadas' },
-  { value: 'automaticas', label: 'Automáticas' },
+  option('enviadas', 'envio.separadorEnviadas'),
+  option('agendadas', 'envio.separadorAgendadas'),
+  option('automaticas', 'envio.separadorAutomaticas'),
 ]
 
 /** Rótulo e cor do badge de cada estado de envio. */
 export const BROADCAST_STATUS: Record<BroadcastStatus, { label: string; tone: BadgeTone }> = {
-  enviada: { label: 'Enviada', tone: 'success' },
-  agendada: { label: 'Agendada', tone: 'warning' },
-  automatica: { label: 'Automática', tone: 'accent' },
+  enviada: {
+    get label() {
+      return t('envio.estadoEnviada')
+    },
+    tone: 'success',
+  },
+  agendada: {
+    get label() {
+      return t('envio.estadoAgendada')
+    },
+    tone: 'warning',
+  },
+  automatica: {
+    get label() {
+      return t('envio.estadoAutomatica')
+    },
+    tone: 'accent',
+  },
 }
 
 /** Valida o separador lido do URL. */
@@ -62,7 +79,8 @@ export function dataEnvio(sendAt: string): string {
 /** Número com separador de milhares (ponto). */
 export function numero(value: number): string {
   // Insere um ponto a cada três dígitos a contar da direita (1.234).
-  return String(value).replace(/\B(?=(\d{3})+(?!\d))/g, '.')
+  // Separador dos milhares conforme o idioma: ponto em português, vírgula em inglês.
+  return String(value).replace(/\B(?=(\d{3})+(?!\d))/g, getCurrentLanguage() === 'pt' ? '.' : ',')
 }
 
 /** Grupos de destinatários do formulário. */
@@ -70,22 +88,21 @@ export type Destinatarios = 'todos' | 'estudantes' | 'inscritos' | 'interesse'
 
 /** Opções de destinatários. */
 export const DESTINATARIOS: { value: Destinatarios; label: string }[] = [
-  { value: 'todos', label: 'Todos os utilizadores' },
-  { value: 'estudantes', label: 'Todos os estudantes' },
-  { value: 'inscritos', label: 'Inscritos num evento' },
-  { value: 'interesse', label: 'Utilizadores com um interesse' },
+  option('todos', 'envio.destTodos'),
+  option('estudantes', 'envio.destEstudantes'),
+  option('inscritos', 'envio.destInscritos'),
+  option('interesse', 'envio.destInteresse'),
 ]
 
 /** Opções do select de tipo de notificação. */
-export const TIPOS_NOTIFICACAO = (Object.keys(BROADCAST_TYPE_LABELS) as BroadcastType[]).map((value) => ({
-  value,
-  label: BROADCAST_TYPE_LABELS[value],
-}))
+export const TIPOS_NOTIFICACAO = (Object.keys(BROADCAST_TYPE_LABELS) as BroadcastType[]).map((value) =>
+  option(value, `tipoEnvio.${value}`),
+)
 
 /** Opções de canal de envio. */
 export const CANAIS: { value: BroadcastChannel; label: string }[] = [
-  { value: 'app', label: 'App' },
-  { value: 'app-email', label: 'App + email' },
+  option('app', 'canalEnvio.app'),
+  option('app-email', 'canalEnvio.app-email'),
 ]
 
 /** Comprimento máximo do título. */
@@ -93,9 +110,9 @@ export const TITULO_MAX = 60
 
 /** Opções de filtro por perfil quando os destinatários são todos. */
 const ROLE_FILTERS: { value: Role; label: string }[] = [
-  { value: 'estudante', label: 'Papel: Estudantes' },
-  { value: 'organizador', label: 'Papel: Organizadores' },
-  { value: 'admin', label: 'Papel: Administradores' },
+  option('estudante', 'envio.papelEstudantes'),
+  option('organizador', 'envio.papelOrganizadores'),
+  option('admin', 'envio.papelAdmins'),
 ]
 
 /** Formulário de notificação do administrador. */
@@ -141,18 +158,18 @@ export function opcoesFiltro(db: AppData, recipients: Destinatarios): { label: s
   // O segundo select muda conforme os destinatários: perfil, curso, evento ou interesse.
   switch (recipients) {
     case 'todos':
-      return { label: 'Filtrar por', placeholder: 'Sem filtro', options: ROLE_FILTERS, required: false }
+      return { label: t('envio.filtrarPor'), placeholder: t('envio.semFiltro'), options: ROLE_FILTERS, required: false }
     case 'estudantes':
       return {
-        label: 'Filtrar por',
-        placeholder: 'Sem filtro',
-        options: COURSE_OPTIONS.map((item) => ({ value: item.value, label: `Curso: ${item.label}` })),
+        label: t('envio.filtrarPor'),
+        placeholder: t('envio.semFiltro'),
+        options: COURSE_OPTIONS.map((item) => ({ value: item.value, label: t('envio.curso', { course: item.label }) })),
         required: false,
       }
     case 'inscritos':
       return {
-        label: 'Evento',
-        placeholder: 'Escolhe o evento',
+        label: t('envio.evento'),
+        placeholder: t('envio.escolheEvento'),
         options: db.events
           .filter((event) => event.status === 'publicado')
           .sort((a, b) => toTime(a.date) - toTime(b.date))
@@ -161,9 +178,9 @@ export function opcoesFiltro(db: AppData, recipients: Destinatarios): { label: s
       }
     case 'interesse':
       return {
-        label: 'Interesse',
-        placeholder: 'Escolhe o interesse',
-        options: interessesDisponiveis(db).map((value) => ({ value, label: value })),
+        label: t('envio.interesse'),
+        placeholder: t('envio.escolheInteresse'),
+        options: interessesDisponiveis(db).map((value) => ({ value, label: interestLabel(value) })),
         required: true,
       }
   }
@@ -201,18 +218,18 @@ export function alcance(db: AppData, sender: User, form: NotificacaoForm): numbe
 export function validarNotificacao(form: NotificacaoForm): ErrosNotificacao {
   const errors: ErrosNotificacao = {}
   const title = form.title.trim()
-  if (!form.type) errors.type = 'Erro: escolhe o tipo de notificação'
-  if (!title) errors.title = 'Erro: indica o título'
-  else if (title.length > TITULO_MAX) errors.title = `Erro: o título não pode ter mais de ${TITULO_MAX} caracteres`
-  if (!form.message.trim()) errors.message = 'Erro: escreve a mensagem'
+  if (!form.type) errors.type = t('envio.erroTipo')
+  if (!title) errors.title = t('envio.erroTitulo')
+  else if (title.length > TITULO_MAX) errors.title = t('envio.erroTituloLongo', { max: TITULO_MAX })
+  if (!form.message.trim()) errors.message = t('envio.erroMensagem')
   // Público incompleto: o erro aparece no campo de filtro.
   if (!audienciaDoFormulario(form)) {
-    errors.filter = form.recipients === 'inscritos' ? 'Erro: escolhe o evento' : 'Erro: escolhe o interesse'
+    errors.filter = form.recipients === 'inscritos' ? t('envio.erroEvento') : t('envio.erroInteresse')
   }
   // A data só é obrigatória quando o envio é agendado.
   if (form.when === 'agendar') {
-    if (!form.sendAt) errors.sendAt = 'Erro: indica a data e a hora do envio'
-    else if (form.sendAt <= now()) errors.sendAt = 'Erro: a data de envio tem de ser no futuro'
+    if (!form.sendAt) errors.sendAt = t('envio.erroData')
+    else if (form.sendAt <= now()) errors.sendAt = t('envio.erroDataPassada')
   }
   return errors
 }
@@ -220,7 +237,7 @@ export function validarNotificacao(form: NotificacaoForm): ErrosNotificacao {
 /** Converte o formulário nos dados esperados por `enviarNotificacao`. */
 export function paraNovaNotificacao(form: NotificacaoForm): NovaNotificacao {
   const audience = audienciaDoFormulario(form)
-  if (!form.type || !audience) throw new Error('Completa os campos obrigatórios.')
+  if (!form.type || !audience) throw new Error(t('envio.completaCampos'))
   return {
     title: form.title,
     message: form.message,

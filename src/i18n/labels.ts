@@ -80,6 +80,32 @@ const INTERESTS_EN: Record<string, string> = {
   Workshops: 'Workshops',
 }
 
+/** Públicos fixos de um envio, tal como ficam gravados. */
+const BROADCAST_AUDIENCE_KEYS: Record<string, MessageKey> = {
+  Todos: 'publicoEnvio.todos',
+  'Todos os estudantes': 'publicoEnvio.estudantes',
+  Estudantes: 'publicoEnvio.estudantesPapel',
+  'Inscritos no evento': 'publicoEnvio.inscritos',
+  Organizadores: 'publicoEnvio.organizadores',
+  Administradores: 'publicoEnvio.administradores',
+}
+
+/**
+ * Público de um envio no idioma atual. O texto gravado vem de `resolveAudience` ("Membros de X", "Interesse: X", …);
+ * os formatos conhecidos são traduzidos e qualquer outro (ex.: "2.º e 3.º anos") aparece como foi gravado.
+ */
+export function broadcastAudienceLabel(audience: string): string {
+  if (getCurrentLanguage() === 'pt') return audience
+  const key = BROADCAST_AUDIENCE_KEYS[audience]
+  if (key) return t(key)
+  if (audience.startsWith('Membros de ')) return t('publicoEnvio.membrosDe', { name: audience.slice('Membros de '.length) })
+  if (audience.startsWith('Interesse: ')) {
+    return t('publicoEnvio.interesse', { interest: interestLabel(audience.slice('Interesse: '.length)) })
+  }
+  if (audience.startsWith('Estudantes de ')) return t('publicoEnvio.estudantesDe', { course: audience.slice('Estudantes de '.length) })
+  return audience
+}
+
 /** Preço de um evento: o valor por defeito "Gratuito" é traduzido; outros preços ficam como foram escritos. */
 export function priceLabel(price: string | undefined): string | undefined {
   return price === 'Gratuito' ? t('preco.gratuito') : price

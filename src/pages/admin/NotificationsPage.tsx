@@ -12,6 +12,9 @@ import {
   notificacoesPorSeparador,
   numero,
 } from '../../data/notificacoesAdmin'
+import { useLanguage } from '../../context/useLanguage'
+import { broadcastAudienceLabel, broadcastChannelLabel, broadcastTypeLabel } from '../../i18n/labels'
+import type { MessageKey } from '../../i18n/translate'
 import type { SeparadorNotificacoes } from '../../data/notificacoesAdmin'
 import { useDb } from '../../data/useDb'
 import { useDocumentTitle } from '../../hooks/useDocumentTitle'
@@ -20,15 +23,16 @@ import './EventsPage.css'
 import './NotificationsPage.css'
 
 /** Mensagem de lista vazia em cada separador. */
-const EMPTY: Record<SeparadorNotificacoes, string> = {
-  enviadas: 'Ainda não foram enviadas notificações.',
-  agendadas: 'Não há notificações agendadas.',
-  automaticas: 'Não há notificações automáticas.',
+const EMPTY: Record<SeparadorNotificacoes, MessageKey> = {
+  enviadas: 'envio.vazioEnviadas',
+  agendadas: 'envio.vazioAgendadas',
+  automaticas: 'envio.vazioAutomaticas',
 }
 
 /** Envios em massa do administrador: enviados, agendados e automáticos. */
 function AdminNotificationsPage() {
-  useDocumentTitle('Notificações enviadas')
+  const { t } = useLanguage()
+  useDocumentTitle(t('envio.enviadasTitulo'))
   const { db, error } = useDb()
   const [params, setParams] = useSearchParams()
 
@@ -37,8 +41,8 @@ function AdminNotificationsPage() {
   const tab: SeparadorNotificacoes = isSeparadorNotificacoes(tabParam) ? tabParam : 'enviadas'
 
   // Enquanto os dados não estão prontos, mostra o erro ou a mensagem de carregamento.
-  if (error) return <p className="admin-events__muted">Não foi possível carregar as notificações: {error}</p>
-  if (!db) return <p className="admin-events__muted">A carregar…</p>
+  if (error) return <p className="admin-events__muted">{t('notificacoes.erroCarregar', { error })}</p>
+  if (!db) return <p className="admin-events__muted">{t('comum.aCarregar')}</p>
 
   const counts = contarSeparadores(db)
   const rows = notificacoesPorSeparador(db, tab)
@@ -46,7 +50,7 @@ function AdminNotificationsPage() {
   const columns: TableColumn<Broadcast>[] = [
     {
       key: 'titulo',
-      header: 'Título',
+      header: t('envio.titulo'),
       emphasis: true,
       render: (item) => (
         <span className="admin-notifications__cell" title={item.title}>
@@ -54,13 +58,13 @@ function AdminNotificationsPage() {
         </span>
       ),
     },
-    { key: 'tipo', header: 'Tipo', render: (item) => item.typeLabel },
+    { key: 'tipo', header: t('envio.tipo'), render: (item) => broadcastTypeLabel(item) },
     {
       key: 'destinatarios',
-      header: 'Destinatários',
+      header: t('envio.destinatarios'),
       render: (item) => {
         // Público e número de destinatários, ex.: "Estudantes de Informática (120)".
-        const label = `${item.audience} (${numero(item.recipients)})`
+        const label = `${broadcastAudienceLabel(item.audience)} (${numero(item.recipients)})`
         return (
           <span className="admin-notifications__cell" title={label}>
             {label}
@@ -68,11 +72,11 @@ function AdminNotificationsPage() {
         )
       },
     },
-    { key: 'canal', header: 'Canal', render: (item) => item.channelLabel },
-    { key: 'data', header: 'Data', render: (item) => dataEnvio(item.sendAt) },
+    { key: 'canal', header: t('envio.canal'), render: (item) => broadcastChannelLabel(item) },
+    { key: 'data', header: t('envio.colData'), render: (item) => dataEnvio(item.sendAt) },
     {
       key: 'estado',
-      header: 'Estado',
+      header: t('envio.colEstado'),
       render: (item) => <Badge tone={BROADCAST_STATUS[item.status].tone}>{BROADCAST_STATUS[item.status].label}</Badge>,
     },
   ]
@@ -81,16 +85,16 @@ function AdminNotificationsPage() {
     <div className="admin-events">
       <header className="admin-events__header">
         <div className="admin-events__heading">
-          <h1 className="admin-events__heading-title">Notificações</h1>
-          <p className="admin-events__muted">Histórico de alertas, lembretes e recomendações</p>
+          <h1 className="admin-events__heading-title">{t('envio.notificacoes')}</h1>
+          <p className="admin-events__muted">{t('envio.historico')}</p>
         </div>
         <Link to="/admin/notificacoes/nova" className="btn btn--primary btn--md">
-          + Nova notificação
+          {t('envio.novaBotao')}
         </Link>
       </header>
 
       <Tabs
-        label="Notificações por estado"
+        label={t('envio.porEstado')}
         items={SEPARADORES_NOTIFICACOES.map((item) => ({
           value: item.value,
           label: item.label,
@@ -105,11 +109,11 @@ function AdminNotificationsPage() {
         }}
       >
         <Table
-          caption="Histórico de notificações"
+          caption={t('envio.tabela')}
           columns={columns}
           rows={rows}
           getRowKey={(item) => item.id}
-          emptyMessage={EMPTY[tab]}
+          emptyMessage={t(EMPTY[tab])}
         />
       </Tabs>
     </div>

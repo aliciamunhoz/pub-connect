@@ -5,6 +5,8 @@ import Button from '../../components/ui/Button'
 import Card from '../../components/ui/Card'
 import Tabs from '../../components/ui/Tabs'
 import Toggle from '../../components/ui/Toggle'
+import { useLanguage } from '../../context/useLanguage'
+import { notificationCategoryLabel } from '../../i18n/labels'
 import { useSession } from '../../context/useSession'
 import { useToast } from '../../context/useToast'
 import { atualizarPreferenciasNotificacoes, marcarNotificacaoLida, marcarTodasLidas } from '../../data/estudante'
@@ -28,7 +30,8 @@ import './NotificationsPage.css'
  * Notificações agrupadas por semana, com separadores, marcar como lidas e preferências. Também é usada pelo organizador (o administrador tem a sua página de envios).
  */
 function NotificationsPage() {
-  useDocumentTitle('Notificações')
+  const { t, tc } = useLanguage()
+  useDocumentTitle(t('notificacoes.titulo'))
   const navigate = useNavigate()
   const toast = useToast()
   const { user: sessionUser } = useSession()
@@ -37,8 +40,8 @@ function NotificationsPage() {
   const [busy, setBusy] = useState(false)
 
   // Enquanto os dados não estão prontos, mostra o erro ou a mensagem de carregamento.
-  if (error) return <p className="notifications__muted">Não foi possível carregar as notificações: {error}</p>
-  if (!db || !sessionUser) return <p className="notifications__muted">A carregar…</p>
+  if (error) return <p className="notifications__muted">{t('notificacoes.erroCarregar', { error })}</p>
+  if (!db || !sessionUser) return <p className="notifications__muted">{t('comum.aCarregar')}</p>
 
   const user = db.users.find((item) => item.id === sessionUser.id) ?? sessionUser
   // Estudante e organizador têm separadores e preferências diferentes.
@@ -63,7 +66,7 @@ function NotificationsPage() {
     try {
       await marcarNotificacaoLida(user.id, notification.id)
     } catch (err) {
-      toast.info(err instanceof Error ? err.message : 'Não foi possível marcar a notificação como lida.')
+      toast.info(err instanceof Error ? err.message : t('notificacoes.erroLida'))
     }
   }
 
@@ -81,9 +84,9 @@ function NotificationsPage() {
         user.id,
         tab === 'todas' ? undefined : unreadVisible.map((item) => item.id),
       )
-      toast.success(count === 1 ? '1 notificação marcada como lida' : `${count} notificações marcadas como lidas`)
+      toast.success(tc(count, 'notificacoes.marcadas.um', 'notificacoes.marcadas.varios'))
     } catch (err) {
-      toast.info(err instanceof Error ? err.message : 'Não foi possível marcar as notificações como lidas.')
+      toast.info(err instanceof Error ? err.message : t('notificacoes.erroLidas'))
     } finally {
       setBusy(false)
     }
@@ -92,10 +95,10 @@ function NotificationsPage() {
   const changePref = async (key: PrefKey, value: boolean) => {
     try {
       await atualizarPreferenciasNotificacoes(user.id, { ...prefs, [key]: value })
-      const label = config.prefs.find((item) => item.key === key)?.label ?? 'Preferência'
-      toast.info(`${label}: ${value ? 'ativados' : 'desativados'}`)
+      const label = config.prefs.find((item) => item.key === key)?.label ?? t('notificacoes.preferencia')
+      toast.info(t(value ? 'notificacoes.ativados' : 'notificacoes.desativados', { label }))
     } catch (err) {
-      toast.info(err instanceof Error ? err.message : 'Não foi possível guardar a preferência.')
+      toast.info(err instanceof Error ? err.message : t('notificacoes.erroPreferencia'))
     }
   }
 
@@ -103,23 +106,23 @@ function NotificationsPage() {
     <div className="notifications">
       <header className="notifications__header">
         <div className="notifications__heading">
-          <h1 className="notifications__title">Notificações</h1>
+          <h1 className="notifications__title">{t('notificacoes.titulo')}</h1>
           <p className="notifications__muted">{config.subtitle}</p>
         </div>
         <div className="notifications__actions">
           <Button variant="link" disabled={busy || unreadVisible.length === 0} onClick={markAll}>
-            {tab === 'todas' ? 'Marcar todas como lidas' : 'Marcar estas como lidas'}
+            {tab === 'todas' ? t('notificacoes.marcarTodas') : t('notificacoes.marcarEstas')}
           </Button>
           {user.role === 'organizador' && (
             <Link to="/organizador/notificacoes/nova" className="btn btn--primary btn--md">
-              + Nova notificação
+              {t('notificacoes.nova')}
             </Link>
           )}
         </div>
       </header>
 
       <Tabs
-        label="Tipos de notificação"
+        label={t('notificacoes.tipos')}
         value={tab}
         onChange={changeTab}
         items={config.tabs.map((item) => ({
@@ -132,7 +135,7 @@ function NotificationsPage() {
           <div className="notifications__main">
             {groups.length === 0 ? (
               <Card>
-                <p className="notifications__muted">Não tens notificações deste tipo.</p>
+                <p className="notifications__muted">{t('notificacoes.semNotificacoes')}</p>
               </Card>
             ) : (
               groups.map((group) => (
@@ -156,26 +159,26 @@ function NotificationsPage() {
                             className="notifications__item-title"
                             onClick={() => open(notification)}
                           >
-                            {!notification.read && <span className="sr-only">Por ler: </span>}
+                            {!notification.read && <span className="sr-only">{t('notificacoes.porLer')}</span>}
                             {notification.title}
                           </button>
                           {notification.message && (
                             <span className="notifications__message">{notification.message}</span>
                           )}
                           <span className="notifications__meta">
-                            {joinMeta(notification.categoryLabel, formatRelative(notification.createdAt))}
+                            {joinMeta(notificationCategoryLabel(notification), formatRelative(notification.createdAt))}
                           </span>
                         </div>
                         {!notification.read && (
                           <div className="notifications__item-actions">
-                            <Badge tone="accent">Nova</Badge>
+                            <Badge tone="accent">{t('notificacoes.badgeNova')}</Badge>
                             <button
                               type="button"
                               className="notifications__mark"
-                              aria-label={`Marcar como lida: ${notification.title}`}
+                              aria-label={t('notificacoes.marcarLidaDe', { title: notification.title })}
                               onClick={() => markRead(notification)}
                             >
-                              Marcar como lida
+                              {t('notificacoes.marcarLida')}
                             </button>
                           </div>
                         )}
@@ -189,7 +192,7 @@ function NotificationsPage() {
 
           <Card as="section" className="notifications__prefs" aria-labelledby="notificacoes-preferencias">
             <h2 id="notificacoes-preferencias" className="notifications__card-title">
-              Preferências
+              {t('notificacoes.preferencias')}
             </h2>
             {config.prefs.map((item) => (
               <Toggle

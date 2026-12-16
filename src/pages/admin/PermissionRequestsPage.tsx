@@ -6,7 +6,9 @@ import Button from '../../components/ui/Button'
 import SearchField from '../../components/ui/SearchField'
 import Table from '../../components/ui/Table'
 import type { TableColumn } from '../../components/ui/Table'
+import { useLanguage } from '../../context/useLanguage'
 import { useSession } from '../../context/useSession'
+import { formatNumber } from '../../utils/format'
 import { useToast } from '../../context/useToast'
 import { aprovarPedido, recusarPedido } from '../../data/painelAdmin'
 import type { Recusa } from '../../data/painelAdmin'
@@ -24,7 +26,8 @@ import './UsersPage.css'
 
 /** Pedidos de permissão de organizador: pesquisa, aprovação, recusa e exportação CSV. */
 function PermissionRequestsPage() {
-  useDocumentTitle('Pedidos de permissão')
+  const { t, tc } = useLanguage()
+  useDocumentTitle(t('pedidosPermissao.titulo'))
   const { user: sessionUser } = useSession()
   const { db, error } = useDb()
   const toast = useToast()
@@ -50,8 +53,8 @@ function PermissionRequestsPage() {
   }
 
   // Enquanto os dados não estão prontos, mostra o erro ou a mensagem de carregamento.
-  if (error) return <p className="users__muted">Não foi possível carregar os pedidos: {error}</p>
-  if (!db || !sessionUser) return <p className="users__muted">A carregar…</p>
+  if (error) return <p className="users__muted">{t('pedidosPermissao.erroCarregar', { error })}</p>
+  if (!db || !sessionUser) return <p className="users__muted">{t('comum.aCarregar')}</p>
 
   const counts = contarPerfis(db.users)
   const requests = pedidosDePermissaoAdmin(db)
@@ -63,9 +66,9 @@ function PermissionRequestsPage() {
     setBusy(item.pedido.id)
     try {
       await aprovarPedido(sessionUser.id, item.pedido)
-      toast.success(`Pedido de ${item.user.name} aprovado`)
+      toast.success(t('pedidosPermissao.aprovado', { name: item.user.name }))
     } catch (err) {
-      toast.info(err instanceof Error ? err.message : 'Não foi possível aprovar o pedido.')
+      toast.info(err instanceof Error ? err.message : t('editarUtilizador.erroAprovar'))
     } finally {
       setBusy(null)
     }
@@ -77,10 +80,10 @@ function PermissionRequestsPage() {
     try {
       // A ação diz se o requerente foi avisado, para o toast o indicar.
       const notified = await recusarPedido(sessionUser.id, refusing.pedido, recusa)
-      toast.success(notified ? `Pedido de ${refusing.user.name} recusado · aviso enviado` : `Pedido de ${refusing.user.name} recusado`)
+      toast.success(t(notified ? 'pedidosPermissao.recusadoAviso' : 'pedidosPermissao.recusado', { name: refusing.user.name }))
       setRefusing(null)
     } catch (err) {
-      toast.info(err instanceof Error ? err.message : 'Não foi possível recusar o pedido.')
+      toast.info(err instanceof Error ? err.message : t('editarUtilizador.erroRecusar'))
     } finally {
       setBusy(null)
     }
@@ -92,18 +95,18 @@ function PermissionRequestsPage() {
     const url = URL.createObjectURL(blob)
     const link = document.createElement('a')
     link.href = url
-    link.download = 'pedidos-de-permissao.csv'
+    link.download = `${t('pedidosPermissao.ficheiro')}.csv`
     link.click()
     URL.revokeObjectURL(url)
-    toast.success(filtered.length === 1 ? 'Lista exportada com 1 pedido' : `Lista exportada com ${filtered.length} pedidos`)
+    toast.success(tc(filtered.length, 'pedidosPermissao.exportada.um', 'pedidosPermissao.exportada.varios'))
   }
 
   const columns: TableColumn<PedidoPermissao>[] = [
-    { key: 'nome', header: 'Nome', emphasis: true, render: (item) => item.user.name },
-    { key: 'email', header: 'Email', render: (item) => item.user.email },
-    { key: 'pedido', header: 'Pedido', render: (item) => item.tipo },
-    { key: 'ambito', header: 'Âmbito', render: (item) => item.ambito },
-    { key: 'data', header: 'Data', render: (item) => dataDoPedido(item) },
+    { key: 'nome', header: t('listaUtilizadores.colNome'), emphasis: true, render: (item) => item.user.name },
+    { key: 'email', header: t('listaUtilizadores.colEmail'), render: (item) => item.user.email },
+    { key: 'pedido', header: t('pedidosPermissao.csvPedido'), render: (item) => item.tipo },
+    { key: 'ambito', header: t('pedidosPermissao.csvAmbito'), render: (item) => item.ambito },
+    { key: 'data', header: t('pedidosPermissao.csvData'), render: (item) => dataDoPedido(item) },
   ]
 
   const renderActions = (item: PedidoPermissao) => (
@@ -111,46 +114,48 @@ function PermissionRequestsPage() {
       <Link
         to={`/admin/utilizadores/${encodeURIComponent(item.user.id)}/editar`}
         className="users__link"
-        aria-label={`Ver pedido de ${item.user.name}`}
+        aria-label={t('pedidosPermissao.verDe', { name: item.user.name })}
       >
-        Ver
+        {t('pedidosPermissao.ver')}
       </Link>
       <button
         type="button"
         className="users__link"
         disabled={busy !== null}
-        aria-label={`Recusar pedido de ${item.user.name}`}
+        aria-label={t('pedidosPermissao.recusarDe', { name: item.user.name })}
         onClick={() => setRefusing(item)}
       >
-        Recusar
+        {t('editarUtilizador.recusar')}
       </button>
       <Button
         size="sm"
         disabled={busy !== null}
-        aria-label={`Aprovar pedido de ${item.user.name}`}
+        aria-label={t('pedidosPermissao.aprovarDe', { name: item.user.name })}
         onClick={() => approve(item)}
       >
-        Aprovar
+        {t('editarUtilizador.aprovar')}
       </Button>
     </>
   )
 
   const summary =
-    page.total === 0 ? 'Sem resultados' : `A mostrar ${page.from}–${page.to} de ${page.total.toLocaleString('pt-PT')}`
+    page.total === 0
+      ? t('listaUtilizadores.semResultados')
+      : t('listaUtilizadores.aMostrar', { from: page.from, to: page.to, total: formatNumber(page.total) })
 
   return (
     <div className="users">
       <header className="users__header">
         <div className="users__heading">
-          <h1 className="users__title">Utilizadores</h1>
-          <p className="users__muted">Pedidos de permissão a aguardar decisão</p>
+          <h1 className="users__title">{t('listaUtilizadores.titulo')}</h1>
+          <p className="users__muted">{t('pedidosPermissao.subtitulo')}</p>
         </div>
         <div className="users__actions">
           <Button variant="secondary" disabled={filtered.length === 0} onClick={exportCsv}>
-            Exportar CSV
+            {t('listaUtilizadores.exportar')}
           </Button>
           <Link to="/admin/utilizadores/novo" className="btn btn--primary btn--md">
-            + Novo utilizador
+            {t('listaUtilizadores.novo')}
           </Link>
         </div>
       </header>
@@ -158,51 +163,51 @@ function PermissionRequestsPage() {
       <div className="users__filters">
         <SearchField
           className="users__search"
-          label="Pesquisar pedidos"
-          placeholder="Pesquisar por nome ou email…"
+          label={t('pedidosPermissao.pesquisar')}
+          placeholder={t('listaUtilizadores.pesquisarPlaceholder')}
           value={query}
           onValueChange={(value) => updateParams({ q: value })}
         />
-        <div className="users__chips" role="group" aria-label="Filtrar por perfil">
+        <div className="users__chips" role="group" aria-label={t('listaUtilizadores.filtrarPerfil')}>
           {FILTROS_PERFIL.map((item) => (
             <Link
               key={item.value}
               to={item.value === 'todos' ? '/admin/utilizadores' : `/admin/utilizadores?perfil=${item.value}`}
               className="chip chip--neutral chip--interactive users__chip-link"
             >
-              {item.label} ({counts[item.value].toLocaleString('pt-PT')})
+              {item.label} ({formatNumber(counts[item.value])})
             </Link>
           ))}
           <span className="chip chip--active users__chip-link" aria-current="page">
-            Pedidos de permissão ({requests.length})
+            {t('listaUtilizadores.pedidos', { count: requests.length })}
           </span>
         </div>
       </div>
 
       <p className="sr-only" role="status">
-        {filtered.length === 1 ? '1 pedido encontrado' : `${filtered.length} pedidos encontrados`}
+        {tc(filtered.length, 'pedidosPermissao.encontrados.um', 'pedidosPermissao.encontrados.varios')}
       </p>
 
       <Table
-        caption="Pedidos de permissão a aguardar decisão"
+        caption={t('pedidosPermissao.subtitulo')}
         columns={columns}
         rows={page.items}
         getRowKey={(item) => item.pedido.id}
         actions={renderActions}
         emptyMessage={
-          query ? `Nenhum pedido corresponde a “${query}”.` : 'Não há pedidos de permissão a aguardar decisão.'
+          query ? t('pedidosPermissao.nenhum', { query }) : t('pedidosPermissao.vazio')
         }
       />
 
       <div className="users__footer">
         <p className="users__muted users__summary">{summary}</p>
         {page.pages > 1 && (
-          <nav className="users__pagination" aria-label="Paginação">
+          <nav className="users__pagination" aria-label={t('listaUtilizadores.paginacao')}>
             <button
               type="button"
               className="users__page"
               disabled={page.page === 1}
-              aria-label="Página anterior"
+              aria-label={t('listaUtilizadores.paginaAnterior')}
               onClick={() => updateParams({ pagina: page.page - 1 })}
             >
               <ChevronLeft size={14} strokeWidth={2.25} aria-hidden="true" />
@@ -217,7 +222,7 @@ function PermissionRequestsPage() {
                   key={item}
                   type="button"
                   className={['users__page', item === page.page ? 'is-current' : null].filter(Boolean).join(' ')}
-                  aria-label={`Página ${item}`}
+                  aria-label={t('listaUtilizadores.pagina', { page: item })}
                   aria-current={item === page.page ? 'page' : undefined}
                   onClick={() => updateParams({ pagina: item })}
                 >
@@ -229,7 +234,7 @@ function PermissionRequestsPage() {
               type="button"
               className="users__page"
               disabled={page.page === page.pages}
-              aria-label="Página seguinte"
+              aria-label={t('listaUtilizadores.paginaSeguinte')}
               onClick={() => updateParams({ pagina: page.page + 1 })}
             >
               <ChevronRight size={14} strokeWidth={2.25} aria-hidden="true" />

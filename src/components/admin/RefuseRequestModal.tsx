@@ -6,6 +6,8 @@ import Select from '../ui/Select'
 import Textarea from '../ui/Textarea'
 import { MOTIVOS_RECUSA } from '../../data/painelAdmin'
 import type { Recusa } from '../../data/painelAdmin'
+import { useLanguage } from '../../context/useLanguage'
+import type { MessageKey } from '../../i18n/translate'
 import './AdminModals.css'
 
 /** Recusa de um pedido de aprovação (evento/grupo) ou de um pedido de permissão. */
@@ -14,23 +16,21 @@ export type RefuseRequestVariant = 'pedido' | 'permissao'
 /** Textos do modal para cada variante. */
 const COPY: Record<
   RefuseRequestVariant,
-  { title: string; description: string; message: string; placeholder: string; notify: string }
+  { title: MessageKey; description: MessageKey; message: MessageKey; placeholder: MessageKey; notify: MessageKey }
 > = {
   pedido: {
-    title: 'Recusar pedido?',
-    description:
-      'O pedido vai ser recusado e quem o submeteu será avisado. Indica o motivo para que possa corrigir o pedido e voltar a submetê-lo.',
-    message: 'Mensagem para quem fez o pedido (opcional)',
-    placeholder: 'Acrescenta mais detalhes ao pedido e volta a submetê-lo.',
-    notify: 'Avisar por email e na app',
+    title: 'recusa.tituloPedido',
+    description: 'recusa.textoPedido',
+    message: 'recusa.mensagemPedido',
+    placeholder: 'recusa.placeholderPedido',
+    notify: 'recusa.avisarPedido',
   },
   permissao: {
-    title: 'Recusar pedido de permissão?',
-    description:
-      'O pedido vai ser recusado e o utilizador mantém as permissões que já tinha. Indica o motivo para que possa corrigir o pedido e voltar a submetê-lo.',
-    message: 'Mensagem para o utilizador (opcional)',
-    placeholder: 'Acrescenta mais detalhes sobre o que pretendes fazer com esta permissão e volta a submeter o pedido.',
-    notify: 'Avisar o utilizador por email e na app',
+    title: 'recusa.tituloPermissao',
+    description: 'recusa.textoPermissao',
+    message: 'recusa.mensagemPermissao',
+    placeholder: 'recusa.placeholderPermissao',
+    notify: 'recusa.avisarPermissao',
   },
 }
 
@@ -53,26 +53,27 @@ type BodyProps = {
 
 /** Campos da recusa: motivo, mensagem e se o requerente é avisado. */
 function RefuseRequestBody({ target, variant, recusa, onChange }: BodyProps) {
+  const { t } = useLanguage()
   const copy = COPY[variant]
   return (
     <div className="admin-modal__body">
       <p className="admin-modal__target">{target}</p>
       <Select
-        label="Motivo"
+        label={t('recusa.motivo')}
         required
         options={MOTIVOS_RECUSA}
         value={recusa.motivo}
         onChange={(change) => onChange({ ...recusa, motivo: change.target.value })}
       />
       <Textarea
-        label={copy.message}
+        label={t(copy.message)}
         rows={3}
-        placeholder={copy.placeholder}
+        placeholder={t(copy.placeholder)}
         value={recusa.mensagem}
         onChange={(change) => onChange({ ...recusa, mensagem: change.target.value })}
       />
       <Checkbox
-        label={copy.notify}
+        label={t(copy.notify)}
         checked={recusa.notificar}
         onChange={(change) => onChange({ ...recusa, notificar: change.target.checked })}
       />
@@ -85,6 +86,7 @@ const initial = (): Recusa => ({ motivo: MOTIVOS_RECUSA[0].value, mensagem: '', 
 
 /** Modal para recusar um pedido com motivo e mensagem opcional. */
 function RefuseRequestModal({ target, variant = 'pedido', busy, onClose, onConfirm }: RefuseRequestModalProps) {
+  const { t } = useLanguage()
   const [recusa, setRecusa] = useState<Recusa>(initial)
   const [shown, setShown] = useState<string | null>(null)
 
@@ -99,16 +101,16 @@ function RefuseRequestModal({ target, variant = 'pedido', busy, onClose, onConfi
       open={target !== null}
       onClose={onClose}
       icon="!"
-      title={COPY[variant].title}
+      title={t(COPY[variant].title)}
       className="admin-modal"
-      description={COPY[variant].description}
+      description={t(COPY[variant].description)}
       actions={
         <>
           <Button variant="secondary" onClick={onClose}>
-            Cancelar
+            {t('recusa.cancelar')}
           </Button>
           <Button variant="danger" disabled={busy} onClick={() => onConfirm(recusa)}>
-            Recusar pedido
+            {t('recusa.botao')}
           </Button>
         </>
       }

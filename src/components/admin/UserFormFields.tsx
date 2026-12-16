@@ -8,6 +8,8 @@ import Select from '../ui/Select'
 import Toggle from '../ui/Toggle'
 import { COURSE_OPTIONS, PERMISSION_GROUPS, ROLE_OPTIONS, YEAR_OPTIONS } from '../../data/formularioUtilizador'
 import type { CampoUtilizador, UtilizadorForm } from '../../data/formularioUtilizador'
+import { useLanguage } from '../../context/useLanguage'
+import { interestLabel } from '../../i18n/labels'
 import type { Permission, Role } from '../../types'
 import { userFieldId } from './useUserForm'
 import './UserForm.css'
@@ -25,14 +27,15 @@ type FieldsProps = {
 
 /** Campos de nome e email institucional. */
 export function NameEmailFields({ form, shown, update, blur }: FieldsProps) {
+  const { t } = useLanguage()
   return (
     <div className="user-form__row user-form__row--2">
       <Input
         id={userFieldId('name')}
-        label="Nome completo"
+        label={t('camposUtilizador.nome')}
         required
         autoComplete="off"
-        placeholder="Ex.: Rita Alves"
+        placeholder={t('camposUtilizador.nomePlaceholder')}
         value={form.name}
         error={shown('name')}
         onChange={(event) => update('name', event.target.value)}
@@ -40,7 +43,7 @@ export function NameEmailFields({ form, shown, update, blur }: FieldsProps) {
       />
       <Input
         id={userFieldId('email')}
-        label="Email institucional"
+        label={t('camposUtilizador.email')}
         required
         type="email"
         autoComplete="off"
@@ -64,9 +67,10 @@ type RoleSelectProps = {
 
 /** Seletor de papel com a descrição do papel escolhido. */
 export function RoleSelect({ value, disabled, hint, onChange }: RoleSelectProps) {
+  const { t } = useLanguage()
   return (
     <Select
-      label="Papel"
+      label={t('camposUtilizador.papel')}
       required
       options={ROLE_OPTIONS}
       value={value}
@@ -79,14 +83,15 @@ export function RoleSelect({ value, disabled, hint, onChange }: RoleSelectProps)
 
 /** Campos de curso e ano (só estudantes). */
 export function CourseFields({ form, shown, update, blur }: FieldsProps) {
+  const { t } = useLanguage()
   // Staff indica o serviço ou a entidade em vez de curso e ano.
   if (form.role !== 'estudante') {
     return (
       <Input
         id={userFieldId('entity')}
-        label="Serviço / entidade"
+        label={t('camposUtilizador.entidade')}
         required
-        placeholder="Ex.: Serviços Académicos"
+        placeholder={t('camposUtilizador.entidadePlaceholder')}
         value={form.entity}
         error={shown('entity')}
         onChange={(event) => update('entity', event.target.value)}
@@ -99,9 +104,9 @@ export function CourseFields({ form, shown, update, blur }: FieldsProps) {
     <>
       <Select
         id={userFieldId('course')}
-        label="Curso"
+        label={t('camposUtilizador.curso')}
         required
-        placeholder="Selecionar curso"
+        placeholder={t('camposUtilizador.cursoPlaceholder')}
         options={COURSE_OPTIONS}
         value={form.course}
         error={shown('course')}
@@ -110,7 +115,7 @@ export function CourseFields({ form, shown, update, blur }: FieldsProps) {
       />
       <Select
         id={userFieldId('year')}
-        label="Ano"
+        label={t('camposUtilizador.ano')}
         required
         options={YEAR_OPTIONS}
         value={form.year}
@@ -124,10 +129,11 @@ export function CourseFields({ form, shown, update, blur }: FieldsProps) {
 
 /** Checkbox de estudante internacional. */
 export function InternationalField({ form, update }: Pick<FieldsProps, 'form' | 'update'>) {
+  const { t } = useLanguage()
   if (form.role !== 'estudante') return null
   return (
     <Checkbox
-      label="Estudante internacional"
+      label={t('camposUtilizador.internacional')}
       checked={form.international}
       onChange={(event) => update('international', event.target.checked)}
     />
@@ -143,7 +149,8 @@ type InterestsProps = {
 }
 
 /** Chips de interesses, com a opção de acrescentar um interesse novo. */
-export function InterestsField({ legend = 'Interesses', options, value, onChange }: InterestsProps) {
+export function InterestsField({ legend, options, value, onChange }: InterestsProps) {
+  const { t } = useLanguage()
   const [extra, setExtra] = useState<string[]>([])
   const [adding, setAdding] = useState(false)
   const [draft, setDraft] = useState('')
@@ -181,31 +188,31 @@ export function InterestsField({ legend = 'Interesses', options, value, onChange
 
   return (
     <fieldset className="user-form__fieldset">
-      <legend className="user-form__legend">{legend}</legend>
+      <legend className="user-form__legend">{legend ?? t('camposUtilizador.interesses')}</legend>
       <div className="user-form__chips">
         {all.map((interest) => (
           <Chip key={interest} active={value.includes(interest)} onClick={() => toggle(interest)}>
-            {interest}
+            {interestLabel(interest)}
           </Chip>
         ))}
         {!adding && (
           <Chip onClick={() => setAdding(true)} className="user-form__add">
-            + Adicionar
+            {t('camposUtilizador.adicionarChip')}
           </Chip>
         )}
       </div>
       {adding && (
         <div className="user-form__add-row">
           <Input
-            label="Novo interesse"
+            label={t('camposUtilizador.novoInteresse')}
             autoFocus
-            placeholder="Ex.: Robótica"
+            placeholder={t('camposUtilizador.novoInteressePlaceholder')}
             value={draft}
             onChange={(event) => setDraft(event.target.value)}
             onKeyDown={keyDown}
           />
           <Button type="button" variant="secondary" size="sm" disabled={!draft.trim()} onClick={add}>
-            Adicionar
+            {t('camposUtilizador.adicionar')}
           </Button>
           <Button
             type="button"
@@ -216,7 +223,7 @@ export function InterestsField({ legend = 'Interesses', options, value, onChange
               setAdding(false)
             }}
           >
-            Cancelar
+            {t('camposUtilizador.cancelar')}
           </Button>
         </div>
       )}
@@ -234,12 +241,13 @@ type PermissionsProps = {
 
 /** Checkboxes de permissões do staff. */
 export function PermissionsField({ role, value, grouped = true, onChange }: PermissionsProps) {
+  const { t } = useLanguage()
   // Estudantes não têm permissões de gestão.
   if (role === 'estudante') {
     return (
       <div className="user-form__fieldset">
-        <p className="user-form__legend">Permissões</p>
-        <p className="user-form__muted">Os estudantes não têm permissões de gestão. Muda o papel para atribuir permissões.</p>
+        <p className="user-form__legend">{t('camposUtilizador.permissoes')}</p>
+        <p className="user-form__muted">{t('camposUtilizador.semPermissoes')}</p>
       </div>
     )
   }
@@ -251,8 +259,8 @@ export function PermissionsField({ role, value, grouped = true, onChange }: Perm
 
   return (
     <fieldset className="user-form__fieldset">
-      <legend className="user-form__legend">Permissões</legend>
-      {admin && <p className="user-form__muted">O administrador tem todas as permissões da plataforma.</p>}
+      <legend className="user-form__legend">{t('camposUtilizador.permissoes')}</legend>
+      {admin && <p className="user-form__muted">{t('camposUtilizador.adminTodas')}</p>}
       {PERMISSION_GROUPS.map((group) => (
         <div key={group.title} className="user-form__permission-group" role="group" aria-label={group.title}>
           {grouped && <p className="user-form__group-title">{group.title}</p>}

@@ -8,12 +8,16 @@ import Input from '../../components/ui/Input'
 import Modal from '../../components/ui/Modal'
 import Select from '../../components/ui/Select'
 import Textarea from '../../components/ui/Textarea'
+import { useLanguage } from '../../context/useLanguage'
 import { useSession } from '../../context/useSession'
 import { useSavedSummary } from '../../context/useSavedSummary'
 import { useToast } from '../../context/useToast'
 import { resumoNotificacao } from '../../data/resumos'
 import { enviarNotificacao } from '../../data/admin'
 import { CANAIS, TITULO_MAX, dataEnvio, numero } from '../../data/notificacoesAdmin'
+import { interestLabel } from '../../i18n/labels'
+import { tc } from '../../i18n/translate'
+import type { MessageKey, MessageVars } from '../../i18n/translate'
 import {
   CAMPOS_NOTIFICACAO_ORG,
   FILTROS_INSCRITOS,
@@ -35,10 +39,10 @@ import '../admin/NotificationsPage.css'
 /** Id do input de cada campo, usado para focar o primeiro erro. */
 const fieldId = (field: CampoNotificacaoOrg) => `notificacao-org-${field}`
 
-/** Escolhe o texto no singular ou no plural. */
-function plural(count: number, one: string, many: string) {
-  // `{n}` é substituído pelo número formatado.
-  return count === 1 ? one : many.replace('{n}', numero(count))
+/** Escolhe o texto no singular ou no plural, no idioma atual. */
+function plural(count: number, one: MessageKey, many: MessageKey, vars?: MessageVars) {
+  // `{count}` recebe o número já formatado (ex.: "1.234" em português, "1,234" em inglês).
+  return tc(count, one, many, { ...vars, count: numero(count) })
 }
 
 /**
@@ -47,6 +51,7 @@ function plural(count: number, one: string, many: string) {
 function CreateNotificationForm({ db, sender }: { db: AppData; sender: User }) {
   const navigate = useNavigate()
   const toast = useToast()
+  const { t } = useLanguage()
   const saved = useSavedSummary()
   const [params] = useSearchParams()
   const [form, setForm] = useState<NotificacaoOrgForm>(() => formularioParaDivulgar(db, sender, params.get('evento')))
@@ -76,16 +81,14 @@ function CreateNotificationForm({ db, sender }: { db: AppData; sender: User }) {
 
   // Frase do público para o modal de confirmação.
   const audienceText = !destination
-    ? plural(reach, '1 utilizador', '{n} utilizadores')
+    ? plural(reach, 'envio.utilizadores.um', 'envio.utilizadores.varios')
     : isGroup
-      ? `${plural(reach, '1 membro', 'os {n} membros')} de ${destination.name}`
+      ? plural(reach, 'envio.membros.um', 'envio.membros.varios', { name: destination.name })
       : isInterest
-        ? plural(
-            reach,
-            `1 estudante com interesse em ${destination.interest} que ainda não está inscrito`,
-            `os {n} estudantes com interesse em ${destination.interest} que ainda não estão inscritos`,
-          )
-        : `${plural(reach, '1 inscrito', 'os {n} inscritos')} em ${destination.name}`
+        ? plural(reach, 'envio.interessados.um', 'envio.interessados.varios', {
+            interest: interestLabel(destination.interest ?? ''),
+          })
+        : plural(reach, 'envio.inscritos.um', 'envio.inscritos.varios', { name: destination.name })
 
   const review = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
@@ -97,12 +100,12 @@ function CreateNotificationForm({ db, sender }: { db: AppData; sender: User }) {
           ? document.querySelector<HTMLElement>('.notification-form__types button')
           : document.getElementById(fieldId(first))
       target?.focus()
-      toast.info('Corrige os campos assinalados antes de enviar.')
+      toast.info(t('envio.corrige'))
       return
     }
     // Não deixa enviar para um público vazio.
     if (reach === 0) {
-      toast.info('Não há destinatários com este filtro. Escolhe outro público.')
+      toast.info(t('envio.semDestinatariosFiltro'))
       return
     }
     // Tudo certo: pede confirmação antes de enviar.
@@ -113,55 +116,55 @@ function CreateNotificationForm({ db, sender }: { db: AppData; sender: User }) {
     setBusy(true)
     try {
       const broadcast = await enviarNotificacao(sender.id, paraNotificacaoOrg(form))
-      const count = plural(broadcast.recipients, '1 pessoa', '{n} pessoas')
+      const count = plural(broadcast.recipients, 'envio.pessoas.um', 'envio.pessoas.varios')
       navigate('/organizador/notificacoes')
       saved.show({
-        title: broadcast.status === 'agendada' ? 'Notificação agendada' : 'Notificação enviada',
+        title: broadcast.status === 'agendada' ? t('envio.agendada') : t('envio.enviada'),
         description:
           broadcast.status === 'agendada'
-            ? `Vai ser enviada a ${dataEnvio(broadcast.sendAt)} para ${count}.`
-            : `Enviada a ${count}.`,
+            ? t('envio.vaiSerEnviada', { date: dataEnvio(broadcast.sendAt), count })
+            : t('envio.enviadaA', { count }),
         summary: resumoNotificacao(broadcast),
       })
     } catch (err) {
-      toast.info(err instanceof Error ? err.message : 'Não foi possível enviar a notificação.')
+      toast.info(err instanceof Error ? err.message : t('envio.erroEnviar'))
       setBusy(false)
       setConfirming(false)
     }
   }
 
   const modalText = scheduled
-    ? `Esta notificação será enviada a ${dataEnvio(form.sendAt)} para ${audienceText} (${channelLabel}).`
-    : `Esta notificação será enviada agora para ${audienceText} (${channelLabel}). Depois de enviada, não pode ser anulada.`
+    ? t('envio.modalAgendada', { date: dataEnvio(form.sendAt), audience: audienceText, channel: channelLabel })
+    : t('envio.modalAgora', { audience: audienceText, channel: channelLabel })
 
   return (
     <div className="user-form">
-      <nav className="user-form__breadcrumb" aria-label="Caminho">
+      <nav className="user-form__breadcrumb" aria-label={t('evento.caminho')}>
         <ol>
           <li>
-            <Link to="/organizador/notificacoes">Notificações</Link>
+            <Link to="/organizador/notificacoes">{t('envio.notificacoes')}</Link>
           </li>
-          <li aria-current="page">Nova notificação</li>
+          <li aria-current="page">{t('envio.nova')}</li>
         </ol>
       </nav>
 
       <header className="user-form__header">
-        <h1 className="user-form__title">Nova notificação</h1>
-        <p className="user-form__subtitle">Avisos para os inscritos nos teus eventos e membros dos teus grupos</p>
+        <h1 className="user-form__title">{t('envio.nova')}</h1>
+        <p className="user-form__subtitle">{t('envio.subtituloOrg')}</p>
       </header>
 
       <div className="user-form__layout">
         <Card as="section" className="user-form__card" aria-labelledby="notificacao-org-conteudo">
           <form className="user-form__card" noValidate onSubmit={review}>
             <h2 id="notificacao-org-conteudo" className="user-form__card-title">
-              Conteúdo
+              {t('envio.conteudo')}
             </h2>
             <fieldset
               className="user-form__fieldset"
               aria-describedby={shown('type') ? 'notificacao-org-type-error' : undefined}
             >
               <legend className="user-form__legend">
-                Tipo <span aria-hidden="true">*</span>
+                {t('envio.tipo')} <span aria-hidden="true">*</span>
               </legend>
               <div className="notification-form__types">
                 {TIPOS_NOTIFICACAO_ORG.map((item) => (
@@ -178,9 +181,9 @@ function CreateNotificationForm({ db, sender }: { db: AppData; sender: User }) {
             </fieldset>
             <Input
               id={fieldId('title')}
-              label="Título"
+              label={t('envio.titulo')}
               required
-              placeholder="Ex.: Lembrete: o workshop é amanhã às 14:00"
+              placeholder={t('envio.tituloPlaceholderOrg')}
               maxLength={TITULO_MAX + 20}
               value={form.title}
               error={shown('title')}
@@ -191,14 +194,14 @@ function CreateNotificationForm({ db, sender }: { db: AppData; sender: User }) {
               className={`notification-form__counter${titleLength > TITULO_MAX ? ' notification-form__counter--over' : ''}`}
               aria-live="polite"
             >
-              {titleLength}/{TITULO_MAX} caracteres
+              {t('envio.caracteres', { count: titleLength, max: TITULO_MAX })}
             </p>
             <Textarea
               id={fieldId('message')}
-              label="Mensagem"
+              label={t('envio.mensagem')}
               required
               rows={4}
-              placeholder="Escreve a mensagem que os destinatários vão receber…"
+              placeholder={t('envio.mensagemPlaceholderOrg')}
               value={form.message}
               error={shown('message')}
               onChange={(event) => update('message', event.target.value)}
@@ -207,9 +210,9 @@ function CreateNotificationForm({ db, sender }: { db: AppData; sender: User }) {
             <div className="user-form__row user-form__row--2">
               <Select
                 id={fieldId('recipients')}
-                label="Destinatários"
+                label={t('envio.destinatarios')}
                 required
-                placeholder={destinations.length ? 'Escolhe os destinatários' : 'Sem eventos ou grupos ativos'}
+                placeholder={destinations.length ? t('envio.escolheDestinatarios') : t('envio.semEventosGrupos')}
                 options={destinations.map((item) => ({ value: item.value, label: item.label }))}
                 value={form.recipients}
                 error={shown('recipients')}
@@ -218,13 +221,13 @@ function CreateNotificationForm({ db, sender }: { db: AppData; sender: User }) {
               />
               <Select
                 id="notificacao-org-filtro"
-                label="Filtrar por"
+                label={t('envio.filtrarPor')}
                 disabled={isGroup || isInterest}
                 options={
                   isGroup
-                    ? [{ value: form.filter, label: 'Todos os membros' }]
+                    ? [{ value: form.filter, label: t('envio.todosMembros') }]
                     : isInterest
-                      ? [{ value: form.filter, label: 'Ainda não inscritos' }]
+                      ? [{ value: form.filter, label: t('envio.naoInscritos') }]
                       : FILTROS_INSCRITOS
                 }
                 value={form.filter}
@@ -234,17 +237,17 @@ function CreateNotificationForm({ db, sender }: { db: AppData; sender: User }) {
             <div className="user-form__row user-form__row--2">
               <Select
                 id="notificacao-org-envio"
-                label="Envio"
+                label={t('envio.envio')}
                 options={[
-                  { value: 'agora', label: 'Agora' },
-                  { value: 'agendar', label: 'Agendar' },
+                  { value: 'agora', label: t('envio.agora') },
+                  { value: 'agendar', label: t('envio.agendar') },
                 ]}
                 value={form.when}
                 onChange={(event) => update('when', event.target.value === 'agendar' ? 'agendar' : 'agora')}
               />
               <Select
                 id="notificacao-org-canal"
-                label="Canal"
+                label={t('envio.canal')}
                 options={CANAIS}
                 value={form.channel}
                 onChange={(event) => update('channel', event.target.value as BroadcastChannel)}
@@ -254,7 +257,7 @@ function CreateNotificationForm({ db, sender }: { db: AppData; sender: User }) {
               <Input
                 id={fieldId('sendAt')}
                 type="datetime-local"
-                label="Data e hora do envio"
+                label={t('envio.dataHora')}
                 required
                 value={form.sendAt}
                 error={shown('sendAt')}
@@ -264,10 +267,10 @@ function CreateNotificationForm({ db, sender }: { db: AppData; sender: User }) {
             )}
             <div className="user-form__actions">
               <Link to="/organizador/notificacoes" className="btn btn--secondary btn--md">
-                Cancelar
+                {t('envio.cancelar')}
               </Link>
               <Button type="submit" disabled={busy}>
-                {form.when === 'agendar' ? 'Agendar notificação' : 'Enviar notificação'}
+                {form.when === 'agendar' ? t('envio.botaoAgendar') : t('envio.botaoEnviar')}
               </Button>
             </div>
           </form>
@@ -275,19 +278,19 @@ function CreateNotificationForm({ db, sender }: { db: AppData; sender: User }) {
 
         <Card as="section" className="user-form__card" aria-labelledby="notificacao-org-previsualizacao">
           <h2 id="notificacao-org-previsualizacao" className="user-form__card-title">
-            Pré-visualização
+            {t('envio.preVisualizacao')}
           </h2>
           <div className="notification-preview__item">
             <span className="notification-preview__source">
-              {source} · {scheduled ? dataEnvio(form.sendAt) : 'agora'}
+              {source} · {scheduled ? dataEnvio(form.sendAt) : t('envio.agoraMinusculo')}
             </span>
-            <p className="notification-preview__title">{form.title.trim() || 'Título da notificação'}</p>
+            <p className="notification-preview__title">{form.title.trim() || t('envio.tituloExemplo')}</p>
             <p className="notification-preview__message">
-              {resumoDaMensagem(form.message) || 'A mensagem aparece aqui.'}
+              {resumoDaMensagem(form.message) || t('envio.mensagemExemplo')}
             </p>
           </div>
           <p className="notification-preview__reach" aria-live="polite">
-            Alcance estimado: {plural(reach, '1 utilizador', '{n} utilizadores')}
+            {t('envio.alcance', { count: plural(reach, 'envio.utilizadores.um', 'envio.utilizadores.varios') })}
           </p>
         </Card>
       </div>
@@ -296,15 +299,15 @@ function CreateNotificationForm({ db, sender }: { db: AppData; sender: User }) {
         open={confirming}
         onClose={() => !busy && setConfirming(false)}
         icon="!"
-        title={scheduled ? 'Confirmar agendamento?' : 'Confirmar envio?'}
+        title={scheduled ? t('envio.confirmarAgendamento') : t('envio.confirmarEnvio')}
         description={modalText}
         actions={
           <>
             <Button variant="secondary" disabled={busy} onClick={() => setConfirming(false)}>
-              Rever
+              {t('envio.rever')}
             </Button>
             <Button disabled={busy} onClick={send}>
-              {scheduled ? 'Confirmar e agendar' : 'Confirmar e enviar'}
+              {scheduled ? t('envio.confirmarAgendar') : t('envio.confirmarEnviar')}
             </Button>
           </>
         }
@@ -315,13 +318,14 @@ function CreateNotificationForm({ db, sender }: { db: AppData; sender: User }) {
 
 /** Página de nova notificação do organizador. */
 function CreateNotificationPage() {
-  useDocumentTitle('Nova notificação')
+  const { t } = useLanguage()
+  useDocumentTitle(t('envio.nova'))
   const { user } = useSession()
   const { db, error } = useDb()
 
   // Enquanto os dados não estão prontos, mostra o erro ou a mensagem de carregamento.
-  if (error) return <p className="user-form__muted">Não foi possível carregar os dados: {error}</p>
-  if (!db || !user) return <p className="user-form__muted">A carregar…</p>
+  if (error) return <p className="user-form__muted">{t('comum.erroCarregar', { error })}</p>
+  if (!db || !user) return <p className="user-form__muted">{t('comum.aCarregar')}</p>
 
   return <CreateNotificationForm db={db} sender={user} />
 }

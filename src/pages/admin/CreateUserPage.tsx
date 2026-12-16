@@ -13,6 +13,7 @@ import { useUserForm } from '../../components/admin/useUserForm'
 import Button from '../../components/ui/Button'
 import Card from '../../components/ui/Card'
 import Toggle from '../../components/ui/Toggle'
+import { useLanguage } from '../../context/useLanguage'
 import { useSession } from '../../context/useSession'
 import { useSavedSummary } from '../../context/useSavedSummary'
 import { useToast } from '../../context/useToast'
@@ -30,6 +31,7 @@ type FormProps = { db: AppData; admin: User }
 function CreateUserForm({ db, admin }: FormProps) {
   const navigate = useNavigate()
   const toast = useToast()
+  const { t } = useLanguage()
   const saved = useSavedSummary()
   const { form, shown, update, blur, setRole, check } = useUserForm(db, formularioUtilizadorVazio)
   const [busy, setBusy] = useState(false)
@@ -38,7 +40,7 @@ function CreateUserForm({ db, admin }: FormProps) {
   const submit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
     if (!check()) {
-      toast.info('Corrige os campos assinalados antes de guardar.')
+      toast.info(t('novoUtilizador.corrige'))
       return
     }
     setBusy(true)
@@ -47,40 +49,40 @@ function CreateUserForm({ db, admin }: FormProps) {
       const user = await criarUtilizador(admin.id, form)
       navigate(`/admin/utilizadores?q=${encodeURIComponent(user.email)}`)
       saved.show({
-        title: 'Utilizador criado',
+        title: t('novoUtilizador.criado'),
         description:
           form.welcome && user.status === 'ativo'
-            ? `${user.name} recebeu um email de boas-vindas com as instruções de acesso.`
-            : `A conta de ${user.name} já existe na plataforma.`,
+            ? t('novoUtilizador.boasVindas', { name: user.name })
+            : t('novoUtilizador.jaExiste', { name: user.name }),
         summary: resumoUtilizador(db, user),
-        links: [{ label: 'Editar utilizador', to: `/admin/utilizadores/${encodeURIComponent(user.id)}/editar` }],
+        links: [{ label: t('novoUtilizador.editar'), to: `/admin/utilizadores/${encodeURIComponent(user.id)}/editar` }],
       })
     } catch (err) {
-      toast.info(err instanceof Error ? err.message : 'Não foi possível criar o utilizador.')
+      toast.info(err instanceof Error ? err.message : t('novoUtilizador.erro'))
       setBusy(false)
     }
   }
 
   return (
     <div className="user-form">
-      <nav className="user-form__breadcrumb" aria-label="Caminho">
+      <nav className="user-form__breadcrumb" aria-label={t('evento.caminho')}>
         <ol>
           <li>
-            <Link to="/admin/utilizadores">Utilizadores</Link>
+            <Link to="/admin/utilizadores">{t('listaUtilizadores.titulo')}</Link>
           </li>
-          <li aria-current="page">Novo utilizador</li>
+          <li aria-current="page">{t('novoUtilizador.titulo')}</li>
         </ol>
       </nav>
 
       <header className="user-form__header">
-        <h1 className="user-form__title">Novo utilizador</h1>
-        <p className="user-form__subtitle">Os campos com * são obrigatórios</p>
+        <h1 className="user-form__title">{t('novoUtilizador.titulo')}</h1>
+        <p className="user-form__subtitle">{t('novoUtilizador.obrigatorios')}</p>
       </header>
 
       <form className="user-form__layout" noValidate onSubmit={submit}>
         <Card as="section" className="user-form__card" aria-labelledby="novo-dados">
           <h2 id="novo-dados" className="user-form__card-title">
-            Dados da conta
+            {t('novoUtilizador.dadosConta')}
           </h2>
           <NameEmailFields form={form} shown={shown} update={update} blur={blur} />
           <div className={`user-form__row ${form.role === 'estudante' ? 'user-form__row--3' : 'user-form__row--2'}`}>
@@ -97,22 +99,22 @@ function CreateUserForm({ db, admin }: FormProps) {
           />
           <div className="user-form__actions">
             <Link to="/admin/utilizadores" className="btn btn--secondary btn--md">
-              Cancelar
+              {t('novoUtilizador.cancelar')}
             </Link>
             <Button type="submit" disabled={busy}>
-              Guardar utilizador
+              {t('novoUtilizador.guardar')}
             </Button>
           </div>
         </Card>
 
         <Card as="section" className="user-form__card" aria-labelledby="novo-resumo">
           <h2 id="novo-resumo" className="user-form__card-title">
-            Resumo do papel
+            {t('novoUtilizador.resumoPapel')}
           </h2>
           <p className="user-form__muted">{ROLE_SUMMARY[form.role]}</p>
-          <Toggle label="Conta ativa" checked={form.active} onChange={(event) => update('active', event.target.checked)} />
+          <Toggle label={t('novoUtilizador.contaAtiva')} checked={form.active} onChange={(event) => update('active', event.target.checked)} />
           <Toggle
-            label="Enviar email de boas-vindas"
+            label={t('novoUtilizador.enviarBoasVindas')}
             checked={form.welcome && form.active}
             disabled={!form.active}
             onChange={(event) => update('welcome', event.target.checked)}
@@ -125,13 +127,14 @@ function CreateUserForm({ db, admin }: FormProps) {
 
 /** Página de novo utilizador. */
 function CreateUserPage() {
-  useDocumentTitle('Novo utilizador')
+  const { t } = useLanguage()
+  useDocumentTitle(t('novoUtilizador.titulo'))
   const { user: sessionUser } = useSession()
   const { db, error } = useDb()
 
   // Enquanto os dados não estão prontos, mostra o erro ou a mensagem de carregamento.
-  if (error) return <p className="user-form__muted">Não foi possível carregar os dados: {error}</p>
-  if (!db || !sessionUser) return <p className="user-form__muted">A carregar…</p>
+  if (error) return <p className="user-form__muted">{t('comum.erroCarregar', { error })}</p>
+  if (!db || !sessionUser) return <p className="user-form__muted">{t('comum.aCarregar')}</p>
 
   return <CreateUserForm db={db} admin={sessionUser} />
 }

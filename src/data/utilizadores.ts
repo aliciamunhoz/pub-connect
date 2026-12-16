@@ -1,5 +1,6 @@
 import type { AppData, Role, User } from '../types'
 import { ROLE_LABELS, USER_STATUS } from '../components/ui/status'
+import { option, t } from '../i18n/translate'
 import { normalizeText } from './agenda'
 import { loadDb, saveDb } from './store'
 import { registarHistorico } from './formularioUtilizador'
@@ -10,10 +11,10 @@ export type FiltroPerfil = 'todos' | Role
 
 /** Rótulos dos filtros. */
 export const FILTROS_PERFIL: { value: FiltroPerfil; label: string }[] = [
-  { value: 'todos', label: 'Todos' },
-  { value: 'estudante', label: 'Estudantes' },
-  { value: 'organizador', label: 'Organizadores' },
-  { value: 'admin', label: 'Administradores' },
+  option('todos', 'utilizadores.filtroTodos'),
+  option('estudante', 'utilizadores.filtroEstudantes'),
+  option('organizador', 'utilizadores.filtroOrganizadores'),
+  option('admin', 'utilizadores.filtroAdmins'),
 ]
 
 /** Utilizadores por página. */
@@ -26,14 +27,14 @@ export function isFiltroPerfil(value: string | null): value is FiltroPerfil {
 
 /** Nome do perfil mostrado na lista (distingue estudantes internacionais). */
 export function papelDe(user: User): string {
-  if (user.role === 'estudante' && user.international) return 'Estudante internacional'
+  if (user.role === 'estudante' && user.international) return t('utilizadores.estudanteInternacional')
   return ROLE_LABELS[user.role]
 }
 
 /** Curso e ano do estudante, ou entidade do staff. */
 export function cursoOuServico(user: User): string {
   if (user.role !== 'estudante') return user.entity
-  return `${user.course.replace(/^Engenharia\b/, 'Eng.')} · ${user.year}.º ano`
+  return t('utilizadores.anoCurso', { course: user.course.replace(/^Engenharia\b/, 'Eng.'), year: user.year })
 }
 
 /** Contas à espera de aprovação. */
@@ -105,7 +106,13 @@ export function csvCell(value: string) {
 
 /** CSV da lista de utilizadores. */
 export function utilizadoresCsv(users: User[]): string {
-  const header = ['Nome', 'Email', 'Papel', 'Curso / Serviço', 'Estado']
+  const header = [
+    t('utilizadores.csvNome'),
+    t('utilizadores.csvEmail'),
+    t('utilizadores.csvPapel'),
+    t('utilizadores.csvCurso'),
+    t('utilizadores.csvEstado'),
+  ]
   const rows = users.map((user) =>
     [user.name, user.email, papelDe(user), cursoOuServico(user), USER_STATUS[user.status].label].map(csvCell).join(';'),
   )
@@ -116,11 +123,11 @@ export function utilizadoresCsv(users: User[]): string {
 export async function alterarEstadoConta(adminId: string, userId: string, ativo: boolean): Promise<User> {
   const db = await loadDb()
   const admin = requireRole(db, adminId, ['admin'])
-  if (adminId === userId) throw new Error('Não podes desativar a tua própria conta.')
+  if (adminId === userId) throw new Error(t('erro.desativarPropria'))
   const user = db.users.find((item) => item.id === userId)
-  if (!user) throw new Error('Utilizador não encontrado.')
-  if (ativo && user.status !== 'inativo') throw new Error('Esta conta não está desativada.')
-  if (!ativo && user.status === 'inativo') throw new Error('Esta conta já está desativada.')
+  if (!user) throw new Error(t('erro.utilizadorNaoEncontrado'))
+  if (ativo && user.status !== 'inativo') throw new Error(t('erro.contaNaoDesativada'))
+  if (!ativo && user.status === 'inativo') throw new Error(t('erro.contaJaDesativada'))
   user.status = ativo ? 'ativo' : 'inativo'
   registarHistorico(user, ativo ? 'Conta reativada' : 'Conta desativada', admin.name)
   saveDb(db)

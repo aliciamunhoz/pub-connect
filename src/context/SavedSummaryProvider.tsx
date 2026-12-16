@@ -4,6 +4,7 @@ import { Link } from 'react-router-dom'
 import Modal from '../components/ui/Modal'
 import SavedSummary from '../components/ui/SavedSummary'
 import { alteracoes } from '../data/resumos'
+import { t } from '../i18n/translate'
 import { SavedSummaryContext } from './savedSummaryContext'
 import type { Confirmacao, SavedSummaryApi } from './savedSummaryContext'
 
@@ -35,7 +36,7 @@ function SavedSummaryProvider({ children }: { children: ReactNode }) {
                 </Link>
               ))}
               <button type="button" className="btn btn--primary btn--md" onClick={close}>
-                {current.closeLabel ?? 'Fechar'}
+                {current.closeLabel ?? t('comum.fechar')}
               </button>
             </>
           )

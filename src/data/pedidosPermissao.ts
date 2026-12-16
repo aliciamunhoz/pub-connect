@@ -1,5 +1,6 @@
 import type { AppData, User } from '../types'
 import { formatDate, formatRelative, toTime } from '../utils/format'
+import { t } from '../i18n/translate'
 import { normalizeText } from './agenda'
 import { pedidosAprovacao, requerente } from './painelAdmin'
 import type { PedidoAprovacao } from './painelAdmin'
@@ -27,7 +28,7 @@ export function pedidosDePermissaoAdmin(db: AppData): PedidoPermissao[] {
       {
         pedido,
         user,
-        tipo: user.role === 'estudante' ? 'Organizador' : 'Organizador (docente)',
+        tipo: user.role === 'estudante' ? t('pedidosPermissao.tipoOrganizador') : t('pedidosPermissao.tipoDocente'),
         ambito: group.name,
         submittedAt: pedido.submittedAt,
       },
@@ -52,14 +53,20 @@ export function dataDoPedido(item: PedidoPermissao, reference = new Date()): str
   // Dias desde o pedido, contados a partir da meia-noite de hoje.
   const days = Math.ceil((startOfToday - toTime(item.submittedAt)) / 86400000)
   if (days < 7) return formatRelative(item.submittedAt, reference)
-  if (days < 14) return 'há 1 semana'
-  if (days < 31) return `há ${Math.floor(days / 7)} semanas`
+  if (days < 14) return t('pedidosPermissao.haSemana')
+  if (days < 31) return t('pedidosPermissao.haSemanas', { count: Math.floor(days / 7) })
   return formatDate(item.submittedAt)
 }
 
 /** CSV dos pedidos de permissão. */
 export function pedidosPermissaoCsv(items: PedidoPermissao[]): string {
-  const header = ['Nome', 'Email', 'Pedido', 'Âmbito', 'Data']
+  const header = [
+    t('utilizadores.csvNome'),
+    t('utilizadores.csvEmail'),
+    t('pedidosPermissao.csvPedido'),
+    t('pedidosPermissao.csvAmbito'),
+    t('pedidosPermissao.csvData'),
+  ]
   const rows = items.map((item) =>
     [item.user.name, item.user.email, item.tipo, item.ambito, item.submittedAt ?? ''].map(csvCell).join(';'),
   )

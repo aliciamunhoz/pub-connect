@@ -2,6 +2,7 @@ import { useState } from 'react'
 import Button from '../ui/Button'
 import Checkbox from '../ui/Checkbox'
 import Modal from '../ui/Modal'
+import { useLanguage } from '../../context/useLanguage'
 import type { User } from '../../types'
 import './AdminModals.css'
 
@@ -15,6 +16,7 @@ export type DeactivateUserModalProps = {
 
 /** Pede confirmação antes de desativar uma conta. */
 function DeactivateUserModal({ user, busy, onClose, onConfirm }: DeactivateUserModalProps) {
+  const { t } = useLanguage()
   const [notify, setNotify] = useState(true)
   const [shown, setShown] = useState<string | null>(null)
 
@@ -29,16 +31,16 @@ function DeactivateUserModal({ user, busy, onClose, onConfirm }: DeactivateUserM
       open={user !== null}
       onClose={onClose}
       icon="!"
-      title="Desativar conta?"
+      title={t('desativar.titulo')}
       className="admin-modal"
-      description="A conta deixa de poder iniciar sessão na UPB Connect. Os dados e o histórico são mantidos e a conta pode ser reativada a qualquer momento."
+      description={t('desativar.texto')}
       actions={
         <>
           <Button variant="secondary" onClick={onClose}>
-            Cancelar
+            {t('desativar.cancelar')}
           </Button>
           <Button variant="danger" disabled={busy} onClick={() => user && onConfirm(user)}>
-            Desativar conta
+            {t('desativar.botao')}
           </Button>
         </>
       }
@@ -49,7 +51,7 @@ function DeactivateUserModal({ user, busy, onClose, onConfirm }: DeactivateUserM
             {user.name} · {user.email}
           </p>
           <Checkbox
-            label="Avisar o utilizador por email"
+            label={t('desativar.avisar')}
             checked={notify}
             onChange={(change) => setNotify(change.target.checked)}
           />

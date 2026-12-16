@@ -169,7 +169,7 @@ export function interessadosPorConvidar(db: AppData, event: AcademicEvent, inter
 export function resolveAudience(db: AppData, sender: User, audience: Audiencia): { users: User[]; label: string } {
   // Um organizador só pode notificar quem está ligado aos seus eventos ou grupos.
   if (sender.role === 'organizador') {
-    const denied = 'Só podes enviar notificações aos inscritos dos teus eventos e aos membros dos teus grupos.'
+    const denied = t('erro.soOsTeus')
     if (audience.kind === 'inscritos') {
       const event = db.events.find((e) => e.id === audience.eventId)
       if (!event || event.createdBy !== sender.id) throw new Error(denied)
@@ -192,7 +192,7 @@ export function resolveAudience(db: AppData, sender: User, audience: Audiencia):
     case 'estudantes':
       return { users: db.users.filter((u) => u.role === 'estudante' && u.status === 'ativo'), label: 'Todos os estudantes' }
     case 'inscritos': {
-      if (!db.events.some((e) => e.id === audience.eventId)) throw new Error('Evento não encontrado.')
+      if (!db.events.some((e) => e.id === audience.eventId)) throw new Error(t('erro.eventoNaoEncontrado'))
       // Por defeito, notifica os confirmados e os pendentes.
       const statuses: RegistrationStatus[] = audience.statuses ?? ['confirmada', 'pendente']
       const ids = new Set(
@@ -204,14 +204,14 @@ export function resolveAudience(db: AppData, sender: User, audience: Audiencia):
     }
     case 'membros': {
       const group = db.groups.find((g) => g.id === audience.groupId)
-      if (!group) throw new Error('Grupo não encontrado.')
+      if (!group) throw new Error(t('erro.grupoNaoEncontrado'))
       const ids = new Set(group.memberIds)
       return { users: db.users.filter((u) => u.status === 'ativo' && ids.has(u.id)), label: `Membros de ${group.name}` }
     }
     case 'interesse': {
       if (audience.eventId) {
         const event = db.events.find((e) => e.id === audience.eventId)
-        if (!event) throw new Error('Evento não encontrado.')
+        if (!event) throw new Error(t('erro.eventoNaoEncontrado'))
         // Divulgação de um evento: só os interessados que ainda não se inscreveram.
         return { users: interessadosPorConvidar(db, event, audience.interest), label: `Interesse: ${audience.interest}` }
       }
@@ -239,11 +239,11 @@ export function resolveAudience(db: AppData, sender: User, audience: Audiencia):
 export async function enviarNotificacao(userId: string, input: NovaNotificacao): Promise<Broadcast> {
   const db = await loadDb()
   const sender = requireRole(db, userId, ['admin', 'organizador'])
-  const title = requireText(input.title, 'Título')
-  if (title.length > 60) throw new Error('O título não pode ter mais de 60 caracteres.')
+  const title = requireText(input.title, t('erro.campoTitulo'))
+  if (title.length > 60) throw new Error(t('erro.tituloLongo'))
   const message = input.message?.trim() || undefined
   const { users, label } = resolveAudience(db, sender, input.audience)
-  if (users.length === 0) throw new Error('Não há destinatários para esta notificação.')
+  if (users.length === 0) throw new Error(t('erro.semDestinatarios'))
 
   const sendAt = input.sendAt ?? now()
   // Com data futura fica agendado; as notificações só são criadas quando for enviado.
