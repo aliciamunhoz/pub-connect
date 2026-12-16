@@ -1,5 +1,6 @@
 import Button from '../ui/Button'
 import Modal from '../ui/Modal'
+import { useLanguage } from '../../context/useLanguage'
 import type { Opportunity } from '../../types'
 
 /** `opportunity` a `null` fecha o diálogo. */
@@ -12,24 +13,24 @@ export type ApplyDialogProps = {
 
 /** Confirmação antes de enviar uma candidatura. */
 function ApplyDialog({ opportunity, busy, onCancel, onConfirm }: ApplyDialogProps) {
+  const { t } = useLanguage()
   return (
     <Modal
       open={!!opportunity}
       onClose={onCancel}
       icon="✓"
-      title={opportunity ? `Candidatar-te a “${opportunity.title}”?` : ''}
+      title={opportunity ? t('oportunidades.candidatarTitulo', { title: opportunity.title }) : ''}
       description={
-        opportunity &&
-        `Vais seguir para o portal de candidatura (${opportunity.entity}) para anexar o CV e a carta de motivação. Nesta simulação, a candidatura fica registada logo ao confirmar.`
+        opportunity && t('oportunidades.candidatarTexto', { entity: opportunity.entity })
       }
       actions={
         <>
           <Button variant="secondary" onClick={onCancel}>
-            Cancelar
+            {t('oportunidades.cancelar')}
           </Button>
           {/* Desativado enquanto a candidatura é registada, para não a enviar duas vezes. */}
           <Button disabled={busy} onClick={onConfirm}>
-            Confirmar candidatura
+            {t('oportunidades.confirmarCandidatura')}
           </Button>
         </>
       }

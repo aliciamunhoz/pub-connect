@@ -10,6 +10,7 @@ import Input from '../ui/Input'
 import Modal from '../ui/Modal'
 import Select from '../ui/Select'
 import Textarea from '../ui/Textarea'
+import { useLanguage } from '../../context/useLanguage'
 import { useSavedSummary } from '../../context/useSavedSummary'
 import { useToast } from '../../context/useToast'
 import { resumoOportunidade } from '../../data/resumos'
@@ -27,11 +28,11 @@ import {
 } from '../../data/formularioOportunidade'
 import type { CampoOportunidade, OportunidadeForm } from '../../data/formularioOportunidade'
 import { interessesDisponiveis } from '../../data/formularioUtilizador'
-import { numero } from '../../data/notificacoesAdmin'
 import { OPPORTUNITY_TYPE_TONE } from '../../data/oportunidades'
 import { editarOportunidade } from '../../data/oportunidadesAdmin'
+import { audienceLabel, interestLabel, opportunityTypeLabel } from '../../i18n/labels'
 import type { AppData, Opportunity, OpportunityType, User } from '../../types'
-import { formatDate } from '../../utils/format'
+import { formatDate, formatNumber } from '../../utils/format'
 import { OPPORTUNITY_TYPE_LABELS } from '../../data/utils'
 import './UserForm.css'
 import '../../pages/estudante/OpportunitiesPage.css'
@@ -45,10 +46,13 @@ export type AdminOpportunityFormProps = { db: AppData; admin: User; opportunity?
 
 /** Pré-visualização do cartão da oportunidade. */
 function OpportunityPreview({ form }: { form: OportunidadeForm }) {
+  const { t } = useLanguage()
   // Textos de exemplo enquanto os campos estão vazios.
   const meta = [
-    form.entity.trim() || 'Entidade',
-    form.deadline ? `Candidaturas até ${formatDate(form.deadline)}` : 'Prazo por definir',
+    form.entity.trim() || t('formOportunidade.entidadeExemplo'),
+    form.deadline
+      ? t('formOportunidade.candidaturasAte', { date: formatDate(form.deadline) })
+      : t('formOportunidade.prazoPorDefinir'),
   ].join(' · ')
 
   return (
@@ -61,9 +65,11 @@ function OpportunityPreview({ form }: { form: OportunidadeForm }) {
           tone={form.type ? OPPORTUNITY_TYPE_TONE[form.type] : 'neutral'}
           className="opportunity-card__type"
         >
-          {form.type ? OPPORTUNITY_TYPE_LABELS[form.type] : 'Tipo'}
+          {form.type
+            ? opportunityTypeLabel({ type: form.type, typeLabel: OPPORTUNITY_TYPE_LABELS[form.type] })
+            : t('formOportunidade.tipo')}
         </Chip>
-        <h3 className="opportunity-card__title">{form.title.trim() || 'Título da oportunidade'}</h3>
+        <h3 className="opportunity-card__title">{form.title.trim() || t('formOportunidade.tituloExemplo')}</h3>
         <p className="opportunity-card__meta">{meta}</p>
       </div>
     </Card>
@@ -74,6 +80,7 @@ function OpportunityPreview({ form }: { form: OportunidadeForm }) {
 function AdminOpportunityForm({ db, admin, opportunity }: AdminOpportunityFormProps) {
   const navigate = useNavigate()
   const toast = useToast()
+  const { t, tc } = useLanguage()
   const saved = useSavedSummary()
   const editing = !!opportunity
   const [form, setForm] = useState<OportunidadeForm>(() =>
@@ -101,7 +108,7 @@ function AdminOpportunityForm({ db, admin, opportunity }: AdminOpportunityFormPr
     const first = CAMPOS_OPORTUNIDADE.find((field) => current[field])
     if (first) {
       document.getElementById(fieldId(first))?.focus()
-      toast.info(rascunho ? 'Preenche o tipo, a entidade, o título e o prazo para guardar o rascunho.' : 'Corrige os campos assinalados antes de publicar.')
+      toast.info(rascunho ? t('formOportunidade.preencheRascunho') : t('formOportunidade.corrigePublicar'))
       return
     }
     setBusy(true)
@@ -110,16 +117,16 @@ function AdminOpportunityForm({ db, admin, opportunity }: AdminOpportunityFormPr
       const { opportunity, notified } = await publicarOportunidade(admin.id, paraNovaOportunidade(form, rascunho))
       navigate(`/admin/oportunidades?q=${encodeURIComponent(opportunity.title)}`)
       saved.show({
-        title: rascunho ? 'Rascunho guardado' : 'Oportunidade publicada',
+        title: rascunho ? t('formOportunidade.rascunhoGuardado') : t('formOportunidade.publicada'),
         description: rascunho
-          ? 'Fica nos rascunhos até a publicares.'
+          ? t('formOportunidade.ficaRascunhos')
           : notified > 0
-            ? `Já está no Centro de Oportunidades. ${notified === 1 ? '1 estudante foi avisado.' : `${numero(notified)} estudantes foram avisados.`}`
-            : 'Já está no Centro de Oportunidades.',
+            ? `${t('formOportunidade.jaNoCentro')} ${tc(notified, 'formOportunidade.avisados.um', 'formOportunidade.avisados.varios', { count: formatNumber(notified) })}`
+            : t('formOportunidade.jaNoCentro'),
         summary: resumoOportunidade(opportunity),
       })
     } catch (err) {
-      toast.info(err instanceof Error ? err.message : 'Não foi possível guardar a oportunidade.')
+      toast.info(err instanceof Error ? err.message : t('formOportunidade.erroGuardar'))
       setBusy(false)
     }
   }
@@ -129,7 +136,7 @@ function AdminOpportunityForm({ db, admin, opportunity }: AdminOpportunityFormPr
     const first = CAMPOS_OPORTUNIDADE.find((field) => errors[field])
     if (first) {
       document.getElementById(fieldId(first))?.focus()
-      toast.info('Corrige os campos assinalados antes de guardar.')
+      toast.info(t('formOportunidade.corrigeGuardar'))
       return
     }
     // Na edição, pede confirmação antes de gravar (os interessados podem ser avisados).
@@ -144,17 +151,23 @@ function AdminOpportunityForm({ db, admin, opportunity }: AdminOpportunityFormPr
       const parts = [result.opportunity.title]
       // Total avisado: quem já a seguia mais os interessados novos.
       const avisados = result.alerted + result.notified
-      if (avisados > 0) parts.push(avisados === 1 ? '1 interessado avisado' : `${numero(avisados)} interessados avisados`)
+      if (avisados > 0) {
+        parts.push(
+          tc(avisados, 'formOportunidade.interessadosAvisados.um', 'formOportunidade.interessadosAvisados.varios', {
+            count: formatNumber(avisados),
+          }),
+        )
+      }
       navigate(`/admin/oportunidades?q=${encodeURIComponent(result.opportunity.title)}`)
       saved.show({
-        title: 'Alterações guardadas',
+        title: t('formOportunidade.alteracoesGuardadas'),
         description: parts.join(' · '),
         before: resumoOportunidade(opportunity),
         summary: resumoOportunidade(result.opportunity),
       })
     } catch (err) {
       setConfirming(false)
-      toast.info(err instanceof Error ? err.message : 'Não foi possível guardar as alterações.')
+      toast.info(err instanceof Error ? err.message : t('formOportunidade.erroAlteracoes'))
       setBusy(false)
     }
   }
@@ -167,24 +180,24 @@ function AdminOpportunityForm({ db, admin, opportunity }: AdminOpportunityFormPr
 
   return (
     <div className="user-form">
-      <nav className="user-form__breadcrumb" aria-label="Caminho">
+      <nav className="user-form__breadcrumb" aria-label={t('evento.caminho')}>
         <ol>
           <li>
-            <Link to="/admin/oportunidades">Oportunidades</Link>
+            <Link to="/admin/oportunidades">{t('menu.oportunidades')}</Link>
           </li>
           {opportunity && <li>{opportunity.title}</li>}
-          <li aria-current="page">{editing ? 'Editar' : 'Publicar'}</li>
+          <li aria-current="page">{editing ? t('adminOportunidades.editar') : t('formOportunidade.publicar')}</li>
         </ol>
       </nav>
 
       <header className="user-form__header">
-        <h1 className="user-form__title">{editing ? 'Editar oportunidade' : 'Publicar oportunidade'}</h1>
+        <h1 className="user-form__title">{editing ? t('formOportunidade.tituloEditar') : t('formOportunidade.tituloPublicar')}</h1>
         <p className="user-form__subtitle">
           {opportunity
             ? opportunity.status === 'ativa'
-              ? `As alterações ficam visíveis no Centro de Oportunidades e são comunicadas aos ${numero(opportunity.interested)} interessados`
-              : 'As alterações ficam guardadas na oportunidade'
-            : 'Será visível no Centro de Oportunidades'}
+              ? t('formOportunidade.subtituloAtiva', { count: formatNumber(opportunity.interested) })
+              : t('formOportunidade.subtituloGuardadas')
+            : t('formOportunidade.subtituloNova')}
         </p>
       </header>
 
@@ -192,14 +205,14 @@ function AdminOpportunityForm({ db, admin, opportunity }: AdminOpportunityFormPr
         <Card as="section" className="user-form__card" aria-labelledby="oportunidade-detalhes">
           <form className="user-form__card" noValidate onSubmit={submit}>
             <h2 id="oportunidade-detalhes" className="user-form__card-title">
-              Detalhes
+              {t('formOportunidade.detalhes')}
             </h2>
             <div className="user-form__row user-form__row--2">
               <Select
                 id={fieldId('type')}
-                label="Tipo"
+                label={t('formOportunidade.tipo')}
                 required
-                placeholder="Escolhe o tipo"
+                placeholder={t('formOportunidade.escolheTipo')}
                 options={TIPOS_OPORTUNIDADE}
                 value={form.type}
                 error={shown('type')}
@@ -208,9 +221,9 @@ function AdminOpportunityForm({ db, admin, opportunity }: AdminOpportunityFormPr
               />
               <Input
                 id={fieldId('entity')}
-                label="Entidade"
+                label={t('formOportunidade.entidade')}
                 required
-                placeholder="Ex.: Empresa X"
+                placeholder={t('formOportunidade.entidadePlaceholder')}
                 value={form.entity}
                 error={shown('entity')}
                 onChange={(event) => update('entity', event.target.value)}
@@ -219,9 +232,9 @@ function AdminOpportunityForm({ db, admin, opportunity }: AdminOpportunityFormPr
             </div>
             <Input
               id={fieldId('title')}
-              label="Título / área"
+              label={t('formOportunidade.tituloArea')}
               required
-              placeholder="Ex.: Desenvolvimento de Software"
+              placeholder={t('formOportunidade.tituloPlaceholder')}
               value={form.title}
               error={shown('title')}
               onChange={(event) => update('title', event.target.value)}
@@ -229,10 +242,10 @@ function AdminOpportunityForm({ db, admin, opportunity }: AdminOpportunityFormPr
             />
             <Textarea
               id={fieldId('summary')}
-              label="Descrição"
+              label={t('formOportunidade.descricao')}
               required
               rows={5}
-              placeholder="Descreve a oportunidade, a duração e o que a entidade oferece…"
+              placeholder={t('formOportunidade.descricaoPlaceholder')}
               value={form.summary}
               error={shown('summary')}
               onChange={(event) => update('summary', event.target.value)}
@@ -242,7 +255,7 @@ function AdminOpportunityForm({ db, admin, opportunity }: AdminOpportunityFormPr
               <Input
                 id={fieldId('deadline')}
                 type="date"
-                label="Prazo de candidatura"
+                label={t('formOportunidade.prazo')}
                 required
                 value={form.deadline}
                 error={shown('deadline')}
@@ -252,7 +265,7 @@ function AdminOpportunityForm({ db, admin, opportunity }: AdminOpportunityFormPr
               <Input
                 id={fieldId('applyUrl')}
                 type="url"
-                label="Link de candidatura"
+                label={t('formOportunidade.link')}
                 placeholder="https://"
                 value={form.applyUrl}
                 error={shown('applyUrl')}
@@ -261,7 +274,7 @@ function AdminOpportunityForm({ db, admin, opportunity }: AdminOpportunityFormPr
               />
             </div>
             <fieldset className="user-form__fieldset">
-              <legend className="user-form__legend">Público-alvo</legend>
+              <legend className="user-form__legend">{t('formOportunidade.publico')}</legend>
               <div className="user-form__chips">
                 {PUBLICO_ALVO.map((option) => (
                   <Chip
@@ -269,7 +282,7 @@ function AdminOpportunityForm({ db, admin, opportunity }: AdminOpportunityFormPr
                     active={form.audience.includes(option)}
                     onClick={() => update('audience', alternarPublico(form.audience, option))}
                   >
-                    {option}
+                    {audienceLabel(option)}
                   </Chip>
                 ))}
               </div>
@@ -277,16 +290,22 @@ function AdminOpportunityForm({ db, admin, opportunity }: AdminOpportunityFormPr
             {!editing && (
               <Select
                 id="oportunidade-interesse"
-                label="Área de interesse"
-                hint="Usada nas recomendações aos estudantes"
-                options={[{ value: '', label: 'Sem área' }, ...interestOptions.map((value) => ({ value, label: value }))]}
+                label={t('formOportunidade.area')}
+                hint={t('formOportunidade.areaDica')}
+                options={[
+                  { value: '', label: t('formOportunidade.semArea') },
+                  ...interestOptions.map((value) => ({ value, label: interestLabel(value) })),
+                ]}
                 value={form.interest}
                 onChange={(event) => update('interest', event.target.value)}
               />
             )}
             {form.interest && (
               <Checkbox
-                label={`Notificar utilizadores com interesse em “${form.interest}” (${numero(audienceCount)})`}
+                label={t('formOportunidade.notificar', {
+                  interest: interestLabel(form.interest),
+                  count: formatNumber(audienceCount),
+                })}
                 checked={form.notify}
                 onChange={(event) => update('notify', event.target.checked)}
               />
@@ -295,19 +314,19 @@ function AdminOpportunityForm({ db, admin, opportunity }: AdminOpportunityFormPr
               {editing ? (
                 <>
                   <Link to="/admin/oportunidades" className="btn btn--secondary btn--md">
-                    Cancelar
+                    {t('formOportunidade.cancelar')}
                   </Link>
                   <Button type="submit" disabled={busy}>
-                    Guardar alterações
+                    {t('formOportunidade.guardarAlteracoes')}
                   </Button>
                 </>
               ) : (
                 <>
                   <Button variant="secondary" disabled={busy} onClick={() => save(true)}>
-                    Guardar rascunho
+                    {t('formOportunidade.guardarRascunho')}
                   </Button>
                   <Button type="submit" disabled={busy}>
-                    Publicar
+                    {t('formOportunidade.publicar')}
                   </Button>
                 </>
               )}
@@ -317,10 +336,10 @@ function AdminOpportunityForm({ db, admin, opportunity }: AdminOpportunityFormPr
 
         <Card as="section" className="user-form__card opportunity-preview" aria-labelledby="oportunidade-previsualizacao">
           <h2 id="oportunidade-previsualizacao" className="user-form__card-title">
-            Pré-visualização
+            {t('formOportunidade.preVisualizacao')}
           </h2>
           <OpportunityPreview form={form} />
-          <p className="user-form__muted">Assim aparece aos estudantes no Centro de Oportunidades.</p>
+          <p className="user-form__muted">{t('formOportunidade.assimAparece')}</p>
         </Card>
       </div>
 
@@ -329,19 +348,19 @@ function AdminOpportunityForm({ db, admin, opportunity }: AdminOpportunityFormPr
           open={confirming}
           onClose={() => setConfirming(false)}
           icon="!"
-          title="Guardar alterações?"
-          description={`As alterações à oportunidade “${form.title.trim()}” (${form.entity.trim()}) vão ficar visíveis no Centro de Oportunidades.${
+          title={t('formOportunidade.confirmarTitulo')}
+          description={`${t('formOportunidade.confirmarTexto', { title: form.title.trim(), entity: form.entity.trim() })}${
             opportunity.status === 'ativa' && opportunity.interested > 0
-              ? ` Os ${numero(opportunity.interested)} interessados serão avisados.`
+              ? t('formOportunidade.confirmarAvisados', { count: formatNumber(opportunity.interested) })
               : ''
           }`}
           actions={
             <>
               <Button variant="secondary" onClick={() => setConfirming(false)}>
-                Continuar a editar
+                {t('formOportunidade.continuarEditar')}
               </Button>
               <Button disabled={busy} onClick={saveChanges}>
-                {busy ? 'A guardar…' : 'Guardar alterações'}
+                {busy ? t('formOportunidade.aGuardar') : t('formOportunidade.guardarAlteracoes')}
               </Button>
             </>
           }

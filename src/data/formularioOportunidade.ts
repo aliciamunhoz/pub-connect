@@ -1,5 +1,7 @@
 import type { AppData, Opportunity, OpportunityType } from '../types'
 import type { NovaOportunidade } from './admin'
+import { opportunityTypeLabel } from '../i18n/labels'
+import { t } from '../i18n/translate'
 import { OPPORTUNITY_TYPE_LABELS, now } from './utils'
 
 /** Formulário de oportunidade do administrador. */
@@ -24,10 +26,12 @@ export type ErrosOportunidade = Partial<Record<CampoOportunidade, string>>
 /** Campos obrigatórios para publicar. */
 export const CAMPOS_OPORTUNIDADE: CampoOportunidade[] = ['type', 'entity', 'title', 'summary', 'deadline', 'applyUrl']
 
-/** Opções do select de tipo. */
+/** Opções do select de tipo; o rótulo é um getter, para sair no idioma atual. */
 export const TIPOS_OPORTUNIDADE = (Object.keys(OPPORTUNITY_TYPE_LABELS) as OpportunityType[]).map((value) => ({
   value,
-  label: OPPORTUNITY_TYPE_LABELS[value],
+  get label() {
+    return opportunityTypeLabel({ type: value, typeLabel: OPPORTUNITY_TYPE_LABELS[value] })
+  },
 }))
 
 /** Opção do público-alvo que substitui os cursos individuais. */
@@ -91,22 +95,22 @@ export function formularioDaOportunidade(opportunity: Opportunity): Oportunidade
 /** Valida o formulário: campos obrigatórios, prazo no futuro e link válido. */
 export function validarOportunidade(form: OportunidadeForm, rascunho = false, prazoOriginal?: string): ErrosOportunidade {
   const errors: ErrosOportunidade = {}
-  if (!form.type) errors.type = 'Erro: escolhe o tipo de oportunidade'
-  if (!form.entity.trim()) errors.entity = 'Erro: indica a entidade'
-  if (!form.title.trim()) errors.title = 'Erro: indica o título ou a área'
+  if (!form.type) errors.type = t('formOportunidade.erroTipo')
+  if (!form.entity.trim()) errors.entity = t('formOportunidade.erroEntidade')
+  if (!form.title.trim()) errors.title = t('formOportunidade.erroTitulo')
   // Num rascunho a descrição pode ficar para depois.
-  if (!rascunho && !form.summary.trim()) errors.summary = 'Erro: descreve a oportunidade'
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(form.deadline)) errors.deadline = 'Erro: indica o prazo de candidatura'
+  if (!rascunho && !form.summary.trim()) errors.summary = t('formOportunidade.erroDescricao')
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(form.deadline)) errors.deadline = t('formOportunidade.erroPrazo')
   // Ao editar, um prazo antigo que não foi mudado continua a ser aceite.
-  else if (!rascunho && form.deadline !== prazoOriginal && form.deadline < now().slice(0, 10)) errors.deadline = 'Erro: o prazo não pode ser anterior a hoje'
+  else if (!rascunho && form.deadline !== prazoOriginal && form.deadline < now().slice(0, 10)) errors.deadline = t('formOportunidade.erroPrazoPassado')
   const url = form.applyUrl.trim()
-  if (url && !/^https?:\/\/\S+\.\S+$/.test(url)) errors.applyUrl = 'Erro: o link tem de começar por http:// ou https://'
+  if (url && !/^https?:\/\/\S+\.\S+$/.test(url)) errors.applyUrl = t('formOportunidade.erroLink')
   return errors
 }
 
 /** Converte o formulário nos dados esperados por `publicarOportunidade`. */
 export function paraNovaOportunidade(form: OportunidadeForm, rascunho: boolean): NovaOportunidade {
-  if (!form.type) throw new Error('Escolhe o tipo de oportunidade.')
+  if (!form.type) throw new Error(t('erro.escolheTipoOportunidade'))
   return {
     type: form.type,
     entity: form.entity,

@@ -1,12 +1,13 @@
 import { ChevronLeft, ChevronRight } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import {
-  DIAS_DA_SEMANA,
   contarEventosDoMes,
+  diasDaSemana,
   mesVizinho,
   nomeDoMes,
   semanasDoMes,
 } from '../../data/calendarioAgenda'
+import { useLanguage } from '../../context/useLanguage'
 import type { AcademicEvent } from '../../types'
 import { formatTime } from '../../utils/format'
 import './AgendaCalendar.css'
@@ -23,6 +24,7 @@ export type AgendaCalendarProps = {
 /** Vista de calendário mensal da agenda, com os eventos de cada dia. */
 function AgendaCalendar({ year, month, events, eventHref, onMonthChange }: AgendaCalendarProps) {
   // Grelha de semanas completas, com os eventos de cada dia.
+  const { t, tc } = useLanguage()
   const weeks = semanasDoMes(year, month, events)
   const title = nomeDoMes(year, month)
   const count = contarEventosDoMes(year, month, events)
@@ -33,7 +35,7 @@ function AgendaCalendar({ year, month, events, eventHref, onMonthChange }: Agend
         <button
           type="button"
           className="agenda-calendar__nav"
-          aria-label="Mês anterior"
+          aria-label={t('agenda.mesAnterior')}
           onClick={() => onMonthChange(mesVizinho(year, month, -1))}
         >
           <ChevronLeft size={14} strokeWidth={2.25} aria-hidden="true" />
@@ -44,21 +46,21 @@ function AgendaCalendar({ year, month, events, eventHref, onMonthChange }: Agend
         <button
           type="button"
           className="agenda-calendar__nav"
-          aria-label="Mês seguinte"
+          aria-label={t('agenda.mesSeguinte')}
           onClick={() => onMonthChange(mesVizinho(year, month, 1))}
         >
           <ChevronRight size={14} strokeWidth={2.25} aria-hidden="true" />
         </button>
         <p className="sr-only" role="status">
-          {count === 1 ? '1 evento neste mês' : `${count} eventos neste mês`}
+          {tc(count, 'agenda.eventosMes.um', 'agenda.eventosMes.varios')}
         </p>
       </header>
 
       <table className="agenda-calendar__grid">
-        <caption className="sr-only">Eventos de {title}</caption>
+        <caption className="sr-only">{t('agenda.eventosDe', { month: title })}</caption>
         <thead>
           <tr>
-            {DIAS_DA_SEMANA.map((day) => (
+            {diasDaSemana().map((day) => (
               <th key={day} scope="col" className="agenda-calendar__weekday">
                 {day}
               </th>

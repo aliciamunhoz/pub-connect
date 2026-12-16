@@ -7,6 +7,7 @@ import Card from '../../components/ui/Card'
 import Modal from '../../components/ui/Modal'
 import Tabs from '../../components/ui/Tabs'
 import { REGISTRATION_STATUS, registrationLabel } from '../../components/ui/status'
+import { useLanguage } from '../../context/useLanguage'
 import { useSession } from '../../context/useSession'
 import { useToast } from '../../context/useToast'
 import { cancelarInscricao, confirmarPresenca } from '../../data/estudante'
@@ -14,6 +15,7 @@ import { participacoesDe } from '../../data/participacoes'
 import type { Participacao } from '../../data/participacoes'
 import { useDb } from '../../data/useDb'
 import { useDocumentTitle } from '../../hooks/useDocumentTitle'
+import type { TranslateFn } from '../../i18n/translate'
 import { studentEventPath } from '../../routeTable'
 import { formatDate, formatTime, joinMeta } from '../../utils/format'
 import './ParticipationsPage.css'
@@ -34,20 +36,21 @@ function certificatePath(registrationId: string) {
   return `/estudante/participacoes/${encodeURIComponent(registrationId)}/certificado`
 }
 
-/** Linha secundária de uma participação passada. */
-function historyMeta({ registration, event }: Participacao) {
+/** Linha secundária de uma participação passada; recebe o `t` do idioma atual. */
+function historyMeta({ registration, event }: Participacao, t: TranslateFn) {
   const date = formatDate(event.date)
   // O motivo mais importante ganha: inscrição cancelada ou recusada, evento cancelado, presença.
-  if (registration.status === 'cancelada') return joinMeta(date, 'Inscrição cancelada')
-  if (registration.status === 'recusada') return joinMeta(date, 'Inscrição recusada')
-  if (event.status === 'cancelado') return joinMeta(date, 'Evento cancelado')
-  if (registration.attendance === 'presente') return joinMeta(date, 'Presença confirmada')
-  return joinMeta(date, 'Sem presença registada')
+  if (registration.status === 'cancelada') return joinMeta(date, t('participacoes.inscricaoCancelada'))
+  if (registration.status === 'recusada') return joinMeta(date, t('participacoes.inscricaoRecusada'))
+  if (event.status === 'cancelado') return joinMeta(date, t('participacoes.eventoCancelado'))
+  if (registration.attendance === 'presente') return joinMeta(date, t('participacoes.presencaConfirmada'))
+  return joinMeta(date, t('participacoes.semPresenca'))
 }
 
 /** Participações do estudante: próximas, histórico e certificados. */
 function ParticipationsPage() {
-  useDocumentTitle('As Minhas Participações')
+  const { t } = useLanguage()
+  useDocumentTitle(t('menu.participacoes'))
   const navigate = useNavigate()
   const toast = useToast()
   const { user } = useSession()
@@ -60,8 +63,8 @@ function ParticipationsPage() {
   const tab: TabValue = isTab(tabParam) ? tabParam : 'proximas'
 
   // Enquanto os dados não estão prontos, mostra o erro ou a mensagem de carregamento.
-  if (error) return <p className="participations__empty">Não foi possível carregar as participações: {error}</p>
-  if (!db || !user) return <p className="participations__empty">A carregar…</p>
+  if (error) return <p className="participations__empty">{t('participacoes.erroCarregar', { error })}</p>
+  if (!db || !user) return <p className="participations__empty">{t('comum.aCarregar')}</p>
 
   const { proximas, historico, certificados } = participacoesDe(db, user.id)
   // Próximo evento confirmado em que o estudante ainda não confirmou que vai.
@@ -81,9 +84,9 @@ function ParticipationsPage() {
     setBusy(eventId)
     try {
       await confirmarPresenca(user.id, eventId)
-      toast.success('Presença confirmada')
+      toast.success(t('participacoes.presencaConfirmada'))
     } catch (err) {
-      toast.info(err instanceof Error ? err.message : 'Não foi possível confirmar a presença.')
+      toast.info(err instanceof Error ? err.message : t('participacoes.erroPresenca'))
     } finally {
       setBusy(null)
     }
@@ -97,10 +100,10 @@ function ParticipationsPage() {
       // Cancelar liberta a vaga, ou o lugar na lista de espera.
       await cancelarInscricao(user.id, event.id)
       setToCancel(null)
-      toast.success('Inscrição cancelada — a vaga foi libertada')
+      toast.success(t('participacoes.canceladaVaga'))
     } catch (err) {
       setToCancel(null)
-      toast.info(err instanceof Error ? err.message : 'Não foi possível cancelar a inscrição.')
+      toast.info(err instanceof Error ? err.message : t('participacoes.erroCancelar'))
     } finally {
       setBusy(null)
     }
@@ -109,9 +112,9 @@ function ParticipationsPage() {
   const renderUpcoming = () =>
     proximas.length === 0 ? (
       <div className="participations__empty-state">
-        <p className="participations__empty">Ainda não tens inscrições em eventos futuros.</p>
+        <p className="participations__empty">{t('participacoes.semProximas')}</p>
         <Button variant="secondary" size="sm" onClick={() => navigate('/estudante/agenda')}>
-          Explorar agenda
+          {t('participacoes.explorarAgenda')}
         </Button>
       </div>
     ) : (
@@ -127,32 +130,32 @@ function ParticipationsPage() {
               meta={joinMeta(
                 formatDate(event.date),
                 formatTime(event.date),
-                event.location ?? 'Local a definir',
-                item === nextToConfirm && 'check-in disponível no dia',
+                event.location ?? t('comum.localADefinir'),
+                item === nextToConfirm && t('participacoes.checkIn'),
               )}
             >
               <Badge tone={REGISTRATION_STATUS[registration.status].tone}>{registrationLabel(registration.status)}</Badge>
               {registration.status === 'confirmada' &&
                 (confirmed ? (
-                  <Badge tone="accent">Presença confirmada</Badge>
+                  <Badge tone="accent">{t('participacoes.presencaConfirmada')}</Badge>
                 ) : (
                   <Button
                     size="sm"
                     variant={item === nextToConfirm ? 'primary' : 'secondary'}
                     disabled={busy === event.id}
-                    aria-label={`Confirmar presença em ${event.title}`}
+                    aria-label={t('participacoes.confirmarPresencaEm', { title: event.title })}
                     onClick={() => confirmPresence(event.id)}
                   >
-                    Confirmar presença
+                    {t('participacoes.confirmarPresenca')}
                   </Button>
                 ))}
               <button
                 type="button"
                 className="event-row__link-button"
-                aria-label={`Cancelar inscrição em ${event.title}`}
+                aria-label={t('participacoes.cancelarInscricaoEm', { title: event.title })}
                 onClick={() => setToCancel(item)}
               >
-                Cancelar inscrição
+                {t('participacoes.cancelarInscricao')}
               </button>
             </EventRow>
           )
@@ -162,27 +165,27 @@ function ParticipationsPage() {
 
   const renderHistory = () =>
     historico.length === 0 ? (
-      <p className="participations__empty">Ainda não participaste em nenhum evento.</p>
+      <p className="participations__empty">{t('participacoes.semHistorico')}</p>
     ) : (
       <ul className="participations__list">
         {historico.map((item) => {
           const { registration, event } = item
           const attended = registration.attendance === 'presente' && registration.status === 'confirmada'
           return (
-            <EventRow key={registration.id} title={event.title} href={studentEventPath(event.id)} meta={historyMeta(item)}>
+            <EventRow key={registration.id} title={event.title} href={studentEventPath(event.id)} meta={historyMeta(item, t)}>
               {attended && registration.certificate?.status === 'valido' ? (
                 <Button
                   variant="secondary"
                   size="sm"
-                  aria-label={`Ver certificado de ${event.title}`}
+                  aria-label={t('participacoes.verCertificadoDe', { title: event.title })}
                   onClick={() => navigate(certificatePath(registration.id))}
                 >
-                  Ver certificado
+                  {t('participacoes.verCertificado')}
                 </Button>
               ) : attended && event.certificate && !registration.certificate ? (
-                <Badge tone="warning">Certificado em emissão</Badge>
+                <Badge tone="warning">{t('participacoes.emEmissao')}</Badge>
               ) : registration.status === 'confirmada' && event.status !== 'cancelado' ? (
-                <Badge tone="danger">Sem certificado</Badge>
+                <Badge tone="danger">{t('participacoes.semCertificado')}</Badge>
               ) : null}
             </EventRow>
           )
@@ -192,9 +195,7 @@ function ParticipationsPage() {
 
   const renderCertificates = () =>
     certificados.length === 0 ? (
-      <p className="participations__empty">
-        Ainda não tens certificados. Recebes um certificado quando a tua presença é registada num evento que o inclua.
-      </p>
+      <p className="participations__empty">{t('participacoes.semCertificados')}</p>
     ) : (
       <ul className="participations__list">
         {certificados.map(({ registration, event }) => {
@@ -207,21 +208,21 @@ function ParticipationsPage() {
               href={studentEventPath(event.id)}
               meta={joinMeta(
                 formatDate(event.date),
-                certificate.durationHours ? `${certificate.durationHours} h` : null,
-                `Código ${certificate.code}`,
+                certificate.durationHours ? t('participacoes.horas', { count: certificate.durationHours }) : null,
+                t('participacoes.codigo', { code: certificate.code }),
               )}
             >
               {certificate.status === 'valido' ? (
                 <Button
                   variant="secondary"
                   size="sm"
-                  aria-label={`Ver certificado de ${event.title}`}
+                  aria-label={t('participacoes.verCertificadoDe', { title: event.title })}
                   onClick={() => navigate(certificatePath(registration.id))}
                 >
-                  Ver certificado
+                  {t('participacoes.verCertificado')}
                 </Button>
               ) : (
-                <Badge tone="danger">Revogado</Badge>
+                <Badge tone="danger">{t('participacoes.revogado')}</Badge>
               )}
             </EventRow>
           )
@@ -234,18 +235,18 @@ function ParticipationsPage() {
   return (
     <div className="participations">
       <header className="participations__header">
-        <h1 className="participations__title">As minhas participações</h1>
-        <p className="participations__subtitle">Inscrições, presenças e certificados</p>
+        <h1 className="participations__title">{t('participacoes.titulo')}</h1>
+        <p className="participations__subtitle">{t('participacoes.subtitulo')}</p>
       </header>
 
       <Tabs
-        label="Participações"
+        label={t('participacoes.separadores')}
         value={tab}
         onChange={changeTab}
         items={[
-          { value: 'proximas', label: 'Próximas', count: proximas.length },
-          { value: 'historico', label: 'Histórico', count: historico.length },
-          { value: 'certificados', label: 'Certificados', count: certificados.length },
+          { value: 'proximas', label: t('participacoes.proximas'), count: proximas.length },
+          { value: 'historico', label: t('participacoes.historico'), count: historico.length },
+          { value: 'certificados', label: t('participacoes.certificados'), count: certificados.length },
         ]}
       >
         <Card className="participations__card">
@@ -259,20 +260,20 @@ function ParticipationsPage() {
         open={!!toCancel}
         onClose={() => setToCancel(null)}
         icon="!"
-        title="Cancelar inscrição?"
+        title={t('participacoes.cancelarTitulo')}
         description={
           toCancel &&
           (waitlisted
-            ? `Vais sair da lista de espera de “${toCancel.event.title}” (${formatDate(toCancel.event.date)}).`
-            : `Vais perder a tua vaga em “${toCancel.event.title}” (${formatDate(toCancel.event.date)}). Para voltar a participar terás de te inscrever novamente, se ainda houver vagas.`)
+            ? t('participacoes.sairEspera', { title: toCancel.event.title, date: formatDate(toCancel.event.date) })
+            : t('participacoes.perderVaga', { title: toCancel.event.title, date: formatDate(toCancel.event.date) }))
         }
         actions={
           <>
             <Button variant="secondary" onClick={() => setToCancel(null)}>
-              Manter inscrição
+              {t('participacoes.manter')}
             </Button>
             <Button disabled={!!toCancel && busy === toCancel.event.id} onClick={cancel}>
-              Sim, cancelar inscrição
+              {t('participacoes.simCancelar')}
             </Button>
           </>
         }

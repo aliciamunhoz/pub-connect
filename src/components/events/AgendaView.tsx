@@ -8,6 +8,7 @@ import { EVENT_FILTERS, eventosDaAgenda, filtrarEventos, isEventFilter } from '.
 import type { EventFilter } from '../../data/agenda'
 import { VISTAS_AGENDA, isVistaAgenda, mesDoCalendario, subtituloDaAgenda } from '../../data/calendarioAgenda'
 import type { VistaAgenda } from '../../data/calendarioAgenda'
+import { useLanguage } from '../../context/useLanguage'
 import type { AcademicEvent, AppData } from '../../types'
 import AgendaCalendar from './AgendaCalendar'
 import EventCard from './EventCard'
@@ -37,6 +38,7 @@ function AgendaView({
   children,
 }: AgendaViewProps) {
   const [params, setParams] = useSearchParams()
+  const { t, tc } = useLanguage()
 
   // Filtros e vista vêm do URL, para o link e o botão "voltar" manterem o estado.
   const typeParam = params.get('tipo')
@@ -78,14 +80,14 @@ function AgendaView({
     <div className="agenda">
       <header className="agenda__header">
         <div className="agenda__heading">
-          <h1 className="agenda__title">Agenda Académica</h1>
+          <h1 className="agenda__title">{t('agenda.titulo')}</h1>
           <p className="agenda__subtitle">{shownSubtitle}</p>
         </div>
         {(calendar || headerActions) && (
           <div className="agenda__actions">
             {calendar && (
               <SegmentedControl
-                label="Vista da agenda"
+                label={t('agenda.vista')}
                 options={VISTAS_AGENDA}
                 value={view}
                 onChange={(value) => updateParams({ vista: value })}
@@ -99,12 +101,12 @@ function AgendaView({
       <div className="agenda__filters">
         <SearchField
           className="agenda__search"
-          label="Pesquisar eventos"
-          placeholder="Pesquisar eventos…"
+          label={t('agenda.pesquisar')}
+          placeholder={t('agenda.pesquisarPlaceholder')}
           value={query}
           onValueChange={(value) => updateParams({ q: value })}
         />
-        <div className="agenda__chips" role="group" aria-label="Filtrar por tipo de evento">
+        <div className="agenda__chips" role="group" aria-label={t('agenda.filtrarTipo')}>
           {EVENT_FILTERS.map((filter) => (
             <Chip key={filter.value} active={type === filter.value} onClick={() => updateParams({ tipo: filter.value })}>
               {filter.label}
@@ -114,7 +116,7 @@ function AgendaView({
       </div>
 
       <p className="sr-only" role="status">
-        {events.length === 1 ? '1 evento encontrado' : `${events.length} eventos encontrados`}
+        {tc(events.length, 'agenda.encontrados.um', 'agenda.encontrados.varios')}
       </p>
 
       {view === 'calendario' ? (
@@ -129,11 +131,13 @@ function AgendaView({
         <div className="agenda__empty-state">
           <p className="agenda__empty">
             {query
-              ? `Nenhum evento corresponde a “${query}”${type !== 'todos' ? ` em ${activeFilter?.label}` : ''}.`
-              : `Não há eventos do tipo “${activeFilter?.label}” agendados de momento.`}
+              ? type !== 'todos'
+                ? t('agenda.semResultadosEm', { query, type: activeFilter?.label ?? '' })
+                : t('agenda.semResultados', { query })
+              : t('agenda.semEventosTipo', { type: activeFilter?.label ?? '' })}
           </p>
           <Button variant="secondary" size="sm" onClick={() => setParams({}, { replace: true })}>
-            Limpar filtros
+            {t('agenda.limparFiltros')}
           </Button>
         </div>
       ) : (

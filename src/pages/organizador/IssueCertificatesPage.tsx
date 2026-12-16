@@ -7,6 +7,7 @@ import Checkbox from '../../components/ui/Checkbox'
 import Input from '../../components/ui/Input'
 import Table from '../../components/ui/Table'
 import type { TableColumn } from '../../components/ui/Table'
+import { useLanguage } from '../../context/useLanguage'
 import { useSession } from '../../context/useSession'
 import { useToast } from '../../context/useToast'
 import { eventLocationName } from '../../data/agenda'
@@ -23,6 +24,7 @@ import { useDb } from '../../data/useDb'
 import { useDocumentTitle } from '../../hooks/useDocumentTitle'
 import { organizerManagePath } from '../../routeTable'
 import type { AcademicEvent } from '../../types'
+import { getCurrentLanguage } from '../../i18n/translate'
 import { formatDate, formatLongDate, formatTime, joinMeta } from '../../utils/format'
 import NotFoundPage from '../NotFoundPage'
 import './IssueCertificatesPage.css'
@@ -36,16 +38,16 @@ type FormProps = {
   userId: string
 }
 
-/** Carga horária, ex.: "1 hora" ou "3 horas". */
+/** Carga horária curta, ex.: "1 h" ou "1,5 h" (vírgula decimal só em português). */
 function hoursLabel(hours: number) {
-  // Vírgula decimal, ex.: "1,5 h".
-  return hours === 1 ? '1 h' : `${String(hours).replace('.', ',')} h`
+  return getCurrentLanguage() === 'pt' ? `${String(hours).replace('.', ',')} h` : `${hours} h`
 }
 
 /** Escolha dos participantes presentes e da carga horária para emitir certificados. */
 function IssueForm({ event, locationName, elegiveis, comCertificado, userId }: FormProps) {
   const navigate = useNavigate()
   const toast = useToast()
+  const { t, tc } = useLanguage()
   const [excluded, setExcluded] = useState<string[]>([])
   const [hours, setHours] = useState(() => String(horasDoEvento(event) ?? ''))
   const [tried, setTried] = useState(false)
@@ -58,7 +60,7 @@ function IssueForm({ event, locationName, elegiveis, comCertificado, userId }: F
   const durationHours = Number(hours.replace(',', '.'))
   const hoursError =
     tried && (!hours.trim() || !Number.isFinite(durationHours) || durationHours <= 0)
-      ? 'Erro: indica a carga horária em horas'
+      ? t('emitir.erroHoras')
       : undefined
 
   const toggle = (id: string, checked: boolean) =>
@@ -71,15 +73,11 @@ function IssueForm({ event, locationName, elegiveis, comCertificado, userId }: F
     setBusy(true)
     try {
       const count = await emitirCertificados(userId, event.id, selectedIds, durationHours)
-      toast.success(
-        count === 1
-          ? '1 certificado emitido. O estudante foi notificado.'
-          : `${count} certificados emitidos. Os estudantes foram notificados.`,
-      )
+      toast.success(tc(count, 'emitir.emitidos.um', 'emitir.emitidos.varios'))
       // Volta às presenças, onde os certificados emitidos já aparecem.
       navigate(`${back}?separador=presencas`)
     } catch (err) {
-      toast.info(err instanceof Error ? err.message : 'Não foi possível emitir os certificados.')
+      toast.info(err instanceof Error ? err.message : t('emitir.erro'))
     } finally {
       setBusy(false)
     }
@@ -88,48 +86,48 @@ function IssueForm({ event, locationName, elegiveis, comCertificado, userId }: F
   const columns: TableColumn<Participante>[] = [
     {
       key: 'selecionar',
-      header: <span className="sr-only">Incluir</span>,
+      header: <span className="sr-only">{t('emitir.incluir')}</span>,
       width: 40,
       render: ({ registration, user }) => (
         <Checkbox
           checked={selectedIds.includes(registration.id)}
-          aria-label={`Incluir ${user.name}`}
+          aria-label={t('emitir.incluirNome', { name: user.name })}
           onChange={(change) => toggle(registration.id, change.target.checked)}
         />
       ),
     },
-    { key: 'nome', header: 'Nome', emphasis: true, render: ({ user }) => user.name },
-    { key: 'curso', header: 'Curso', render: ({ user }) => cursoLabel(user) },
-    { key: 'presenca', header: 'Presença', render: () => 'Presente' },
+    { key: 'nome', header: t('emitir.nome'), emphasis: true, render: ({ user }) => user.name },
+    { key: 'curso', header: t('emitir.curso'), render: ({ user }) => cursoLabel(user) },
+    { key: 'presenca', header: t('emitir.presenca'), render: () => t('emitir.presente') },
   ]
 
   return (
     <div className="certificates">
-      <nav className="certificates__breadcrumb" aria-label="Caminho">
+      <nav className="certificates__breadcrumb" aria-label={t('evento.caminho')}>
         <ol>
           <li>
-            <Link to="/organizador/eventos">Os meus eventos</Link>
+            <Link to="/organizador/eventos">{t('emitir.meusEventos')}</Link>
           </li>
           <li>
             <Link to={back}>{event.title}</Link>
           </li>
-          <li aria-current="page">Emitir certificados</li>
+          <li aria-current="page">{t('emitir.titulo')}</li>
         </ol>
       </nav>
 
       <header className="certificates__header">
         <div className="certificates__heading">
-          <h1 className="certificates__title">Emitir certificados</h1>
+          <h1 className="certificates__title">{t('emitir.titulo')}</h1>
           <p className="certificates__muted">
             {joinMeta(formatDate(event.date), formatTime(event.date), locationName)}
           </p>
         </div>
         <div className="certificates__actions">
           <Link to={back} className="btn btn--secondary btn--md">
-            Cancelar
+            {t('emitir.cancelar')}
           </Link>
           <Button disabled={busy || selectedIds.length === 0} onClick={issue}>
-            Emitir certificados ({selectedIds.length})
+            {t('emitir.botao', { count: selectedIds.length })}
           </Button>
         </div>
       </header>
@@ -137,26 +135,25 @@ function IssueForm({ event, locationName, elegiveis, comCertificado, userId }: F
       <div className="certificates__layout">
         <Card as="section" aria-labelledby="certificados-destinatarios">
           <h2 id="certificados-destinatarios" className="certificates__card-title">
-            Destinatários ({selectedIds.length})
+            {t('emitir.destinatarios', { count: selectedIds.length })}
           </h2>
           <p className="certificates__muted certificates__muted--sm">
-            Só recebem certificado os participantes com presença confirmada.
+            {t('emitir.soPresentes')}
           </p>
           <Table
-            caption="Destinatários do certificado"
+            caption={t('emitir.tabela')}
             columns={columns}
             rows={elegiveis}
             getRowKey={(row) => row.registration.id}
             emptyMessage={
               <>
-                Ainda não há presenças por certificar.{' '}
-                <Link to={`${back}?separador=presencas`}>Registar presenças</Link>
+                {t('emitir.semPresencas')} <Link to={`${back}?separador=presencas`}>{t('emitir.registarPresencas')}</Link>
               </>
             }
           />
           {comCertificado.length > 0 && (
             <p className="certificates__muted certificates__muted--sm">
-              Já emitidos: {comCertificado.map((row) => row.user.name).join(', ')}{' '}
+              {t('emitir.jaEmitidos', { names: comCertificado.map((row) => row.user.name).join(', ') })}{' '}
               <Badge tone="accent">{comCertificado.length}</Badge>
             </p>
           )}
@@ -164,32 +161,35 @@ function IssueForm({ event, locationName, elegiveis, comCertificado, userId }: F
 
         <Card as="section" aria-labelledby="certificados-preview">
           <h2 id="certificados-preview" className="certificates__card-title">
-            Pré-visualização do certificado
+            {t('emitir.preVisualizacao')}
           </h2>
           <div className="certificates__preview" aria-hidden="true">
             <span className="certificates__seal">UPB</span>
-            <span className="certificates__preview-heading">Certificado de participação</span>
-            <span className="certificates__preview-text">Certifica-se que</span>
-            <span className="certificates__preview-name">Nome do participante</span>
-            <span className="certificates__preview-text">participou em</span>
+            <span className="certificates__preview-heading">{t('certificado.participacao')}</span>
+            <span className="certificates__preview-text">{t('certificado.certificaSe')}</span>
+            <span className="certificates__preview-name">{t('emitir.nomeParticipante')}</span>
+            <span className="certificates__preview-text">{t('certificado.participouEm')}</span>
             <span className="certificates__preview-event">{event.title}</span>
             <span className="certificates__preview-text">
-              realizado a {formatLongDate(event.date)}
-              {durationHours > 0 ? `, com a duração de ${hoursLabel(durationHours)}` : ''}.
+              {t('certificado.realizado', {
+                date: formatLongDate(event.date),
+                where: '',
+                duration: durationHours > 0 ? t('certificado.comDuracao', { hours: hoursLabel(durationHours) }) : '',
+              })}
             </span>
           </div>
           <dl className="certificates__facts">
             <div>
-              <dt>Modelo</dt>
-              <dd>Certificado de participação</dd>
+              <dt>{t('emitir.modelo')}</dt>
+              <dd>{t('certificado.participacao')}</dd>
             </div>
             <div>
-              <dt>Emitido por</dt>
+              <dt>{t('emitir.emitidoPor')}</dt>
               <dd>{event.organizer}</dd>
             </div>
           </dl>
           <Input
-            label="Carga horária (horas)"
+            label={t('emitir.cargaHoraria')}
             required
             type="number"
             inputMode="decimal"
@@ -210,13 +210,14 @@ function IssueCertificatesPage() {
   const { eventId = '' } = useParams()
   const { user: sessionUser } = useSession()
   const { db, error } = useDb()
+  const { t } = useLanguage()
   const user = db && sessionUser ? (db.users.find((item) => item.id === sessionUser.id) ?? sessionUser) : null
   const event = db && user ? eventoGerido(db, user, eventId) : null
-  useDocumentTitle(event ? `Emitir certificados · ${event.title}` : 'Emitir certificados')
+  useDocumentTitle(event ? t('emitir.tituloDe', { title: event.title }) : t('emitir.titulo'))
 
   // Enquanto os dados não estão prontos, mostra o erro ou a mensagem de carregamento.
-  if (error) return <p className="certificates__muted">Não foi possível carregar os dados: {error}</p>
-  if (!db || !user) return <p className="certificates__muted">A carregar…</p>
+  if (error) return <p className="certificates__muted">{t('comum.erroCarregar', { error })}</p>
+  if (!db || !user) return <p className="certificates__muted">{t('comum.aCarregar')}</p>
   // Só eventos geridos pelo utilizador e com certificado têm esta página.
   if (!event || !event.certificate) return <NotFoundPage />
 

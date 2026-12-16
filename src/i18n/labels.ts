@@ -6,6 +6,7 @@ import type {
   Opportunity,
 } from '../types'
 import { getCurrentLanguage, t } from './translate'
+import type { MessageKey } from './translate'
 
 /**
  * Rótulos que vêm guardados nos dados (ex.: `event.typeLabel`), mostrados no idioma atual.
@@ -77,6 +78,24 @@ const INTERESTS_EN: Record<string, string> = {
   Tecnologia: 'Technology',
   Voluntariado: 'Volunteering',
   Workshops: 'Workshops',
+}
+
+/** Preço de um evento: o valor por defeito "Gratuito" é traduzido; outros preços ficam como foram escritos. */
+export function priceLabel(price: string | undefined): string | undefined {
+  return price === 'Gratuito' ? t('preco.gratuito') : price
+}
+
+/** Opções fixas do público-alvo de uma oportunidade; os cursos ficam como estão (são conteúdo). */
+const AUDIENCE_KEYS: Record<string, MessageKey> = {
+  'Todos os cursos': 'publicoAlvo.todos',
+  '2.º ano ou superior': 'publicoAlvo.segundoAno',
+  Internacionais: 'publicoAlvo.internacionais',
+}
+
+/** Público-alvo no idioma atual (o valor guardado continua em português). */
+export function audienceLabel(audience: string): string {
+  const key = AUDIENCE_KEYS[audience]
+  return key ? t(key) : audience
 }
 
 /** Interesse no idioma atual (o valor guardado continua em português). */

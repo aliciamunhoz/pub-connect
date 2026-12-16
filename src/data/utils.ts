@@ -1,3 +1,4 @@
+import { t } from '../i18n/translate'
 import type {
   AppData,
   AppNotification,
@@ -47,7 +48,7 @@ export function uniqueId(base: string, taken: { id: string }[]): string {
 /** Utilizador pelo id; erro se não existir. */
 export function findUser(db: AppData, userId: string): User {
   const user = db.users.find((u) => u.id === userId)
-  if (!user) throw new Error('Utilizador não encontrado.')
+  if (!user) throw new Error(t('erro.utilizadorNaoEncontrado'))
   return user
 }
 
@@ -55,14 +56,14 @@ export function findUser(db: AppData, userId: string): User {
 export function requireRole(db: AppData, userId: string, roles: Role[]): User {
   const user = findUser(db, userId)
   // É aqui que as ações recusam utilizadores sem o perfil necessário.
-  if (!roles.includes(user.role)) throw new Error('Não tens permissão para esta ação.')
+  if (!roles.includes(user.role)) throw new Error(t('erro.semPermissao'))
   return user
 }
 
 /** Texto obrigatório sem espaços à volta; erro com o nome do campo se estiver vazio. */
 export function requireText(value: string | undefined, field: string): string {
   const text = value?.trim()
-  if (!text) throw new Error(`O campo "${field}" é obrigatório.`)
+  if (!text) throw new Error(t('erro.campoObrigatorio', { field }))
   return text
 }
 

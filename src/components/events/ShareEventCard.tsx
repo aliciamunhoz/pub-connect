@@ -1,5 +1,6 @@
 import Card from '../ui/Card'
 import Chip from '../ui/Chip'
+import { useLanguage } from '../../context/useLanguage'
 import { useToast } from '../../context/useToast'
 import { studentEventPath } from '../../routeTable'
 import type { AcademicEvent } from '../../types'
@@ -14,33 +15,34 @@ export type ShareEventCardProps = {
 /** Cartão para partilhar o evento: copiar o link, enviar por email ou por WhatsApp. */
 function ShareEventCard({ event }: ShareEventCardProps) {
   const toast = useToast()
+  const { t } = useLanguage()
   // O link partilhado abre sempre a página de estudante do evento.
   const shareUrl = `${window.location.origin}${studentEventPath(event.id)}`
-  const shareText = `${event.title} · ${formatDate(event.date)} às ${formatTime(event.date)}`
+  const shareText = `${event.title} · ${t('evento.dataAs', { date: formatDate(event.date), time: formatTime(event.date) })}`
 
   const copyLink = async () => {
     try {
       await navigator.clipboard.writeText(shareUrl)
-      toast.success('Link copiado')
+      toast.success(t('evento.linkCopiado'))
     } catch {
       // Sem acesso à área de transferência, mostra o link para copiar à mão.
-      toast.info(`Copia este link: ${shareUrl}`)
+      toast.info(t('evento.copiaLink', { url: shareUrl }))
     }
   }
 
   return (
     <Card as="section" aria-labelledby="evento-partilhar">
       <h2 id="evento-partilhar" className="event-detail__card-title">
-        Partilhar
+        {t('evento.partilhar')}
       </h2>
       <div className="event-detail__share">
         {/* Email e WhatsApp usam links com o texto já preenchido. */}
-        <Chip onClick={copyLink}>Copiar link</Chip>
+        <Chip onClick={copyLink}>{t('evento.copiarLink')}</Chip>
         <a
           className="chip chip--neutral chip--interactive"
           href={`mailto:?subject=${encodeURIComponent(event.title)}&body=${encodeURIComponent(`${shareText}\n${shareUrl}`)}`}
         >
-          Email
+          {t('evento.email')}
         </a>
         <a
           className="chip chip--neutral chip--interactive"
@@ -48,7 +50,7 @@ function ShareEventCard({ event }: ShareEventCardProps) {
           target="_blank"
           rel="noreferrer"
         >
-          WhatsApp<span className="sr-only"> (abre numa nova janela)</span>
+          WhatsApp<span className="sr-only">{t('evento.novaJanela')}</span>
         </a>
       </div>
     </Card>

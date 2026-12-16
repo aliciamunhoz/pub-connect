@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { useLanguage } from '../../context/useLanguage'
 import { useToast } from '../../context/useToast'
 import { inscrever } from '../../data/estudante'
 import type { AcademicEvent, RegistrationStatus } from '../../types'
@@ -14,6 +15,7 @@ export type RegistrationResult = {
  */
 export function useEventRegistration(userId: string | undefined) {
   const toast = useToast()
+  const { t } = useLanguage()
   const [busyId, setBusyId] = useState<string | null>(null)
   const [result, setResult] = useState<RegistrationResult | null>(null)
 
@@ -26,7 +28,7 @@ export function useEventRegistration(userId: string | undefined) {
       // Guarda o resultado para abrir o modal de confirmação (inscrito ou em lista de espera).
       setResult({ event, status: registration.status })
     } catch (err) {
-      toast.info(err instanceof Error ? err.message : 'Não foi possível concluir a inscrição.')
+      toast.info(err instanceof Error ? err.message : t('inscricao.erro'))
     } finally {
       setBusyId(null)
     }
@@ -37,8 +39,8 @@ export function useEventRegistration(userId: string | undefined) {
     if (result) {
       toast.success(
         result.status === 'lista-espera'
-          ? `Ficaste em lista de espera para ${result.event.title}`
-          : `Inscrição confirmada em ${result.event.title}`,
+          ? t('inscricao.toastEspera', { title: result.event.title })
+          : t('inscricao.toastConfirmada', { title: result.event.title }),
       )
     }
     setResult(null)

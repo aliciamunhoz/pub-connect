@@ -2,6 +2,7 @@ import { Clock } from 'lucide-react'
 import { useLocation, useNavigate } from 'react-router-dom'
 import Button from '../ui/Button'
 import Modal from '../ui/Modal'
+import { useLanguage } from '../../context/useLanguage'
 import { formatDate, formatTime } from '../../utils/format'
 import type { RegistrationResult } from './useEventRegistration'
 
@@ -19,10 +20,15 @@ const PARTICIPATIONS_PATH = '/estudante/participacoes'
 function RegistrationDialog({ result, onClose }: RegistrationDialogProps) {
   const navigate = useNavigate()
   const { pathname } = useLocation()
+  const { t } = useLanguage()
   const event = result?.event
   const waitlisted = result?.status === 'lista-espera'
-  const when = event ? `${formatDate(event.date)} às ${formatTime(event.date)}` : ''
-  const where = event?.location ? `, ${event.location}` : ''
+  // Data, hora e, se houver, o local, ex.: "16/12/2026 às 17:00, Sala A1.03".
+  const when = event
+    ? [t('evento.dataAs', { date: formatDate(event.date), time: formatTime(event.date) }), event.location]
+        .filter(Boolean)
+        .join(', ')
+    : ''
 
   const goTo = (path: string) => {
     onClose()
@@ -35,19 +41,19 @@ function RegistrationDialog({ result, onClose }: RegistrationDialogProps) {
       open={!!result}
       onClose={onClose}
       icon={waitlisted ? <Clock size={26} strokeWidth={2} /> : 'OK'}
-      title={waitlisted ? 'Ficaste em lista de espera' : 'Inscrição confirmada!'}
+      title={waitlisted ? t('inscricao.tituloEspera') : t('inscricao.tituloConfirmada')}
       description={
         event &&
         (waitlisted
-          ? `O evento “${event.title}” (${when}${where}) está cheio. Avisamos-te assim que abrir uma vaga.`
-          : `A tua inscrição em “${event.title}” está confirmada — ${when}${where}. Vais receber um lembrete 24 h antes.`)
+          ? t('inscricao.textoEspera', { title: event.title, when })
+          : t('inscricao.textoConfirmada', { title: event.title, when }))
       }
       actions={
         <>
           <Button variant="secondary" onClick={() => goTo(AGENDA_PATH)}>
-            Voltar à agenda
+            {t('inscricao.voltarAgenda')}
           </Button>
-          <Button onClick={() => goTo(PARTICIPATIONS_PATH)}>Ver as minhas participações</Button>
+          <Button onClick={() => goTo(PARTICIPATIONS_PATH)}>{t('inscricao.verParticipacoes')}</Button>
         </>
       }
     />

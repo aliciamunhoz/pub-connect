@@ -1,28 +1,39 @@
 import type { ChipTone } from '../components/ui/Chip'
 import type { AppData, Opportunity, OpportunityType, User } from '../types'
+import { option, t } from '../i18n/translate'
 import { toTime } from '../utils/format'
 import { normalizeText } from './agenda'
 
 /** Filtro por tipo de oportunidade; `todas` mostra tudo. */
 export type OpportunityFilter = OpportunityType | 'todas'
 
-/** Chips de filtro do Centro de Oportunidades. */
+/** Chips de filtro do Centro de Oportunidades (rótulos no idioma atual). */
 export const OPPORTUNITY_FILTERS: { value: OpportunityFilter; label: string }[] = [
-  { value: 'todas', label: 'Todas' },
-  { value: 'estagio', label: 'Estágios' },
-  { value: 'voluntariado', label: 'Voluntariado' },
-  { value: 'bolsa', label: 'Bolsas' },
-  { value: 'investigacao', label: 'Investigação' },
-  { value: 'mobilidade', label: 'Mobilidade' },
+  option('todas', 'oportunidades.filtroTodas'),
+  option('estagio', 'oportunidades.filtroEstagio'),
+  option('voluntariado', 'oportunidades.filtroVoluntariado'),
+  option('bolsa', 'oportunidades.filtroBolsa'),
+  option('investigacao', 'oportunidades.filtroInvestigacao'),
+  option('mobilidade', 'oportunidades.filtroMobilidade'),
 ]
 
-/** Rótulo curto de cada tipo. */
+/** Rótulo curto de cada tipo, traduzido no momento em que é lido (getters). */
 export const OPPORTUNITY_SHORT_LABEL: Record<OpportunityType, string> = {
-  estagio: 'Estágio',
-  voluntariado: 'Voluntariado',
-  bolsa: 'Bolsa',
-  investigacao: 'Investigação',
-  mobilidade: 'Mobilidade',
+  get estagio() {
+    return t('tipoOportunidade.estagio')
+  },
+  get voluntariado() {
+    return t('tipoOportunidade.voluntariado')
+  },
+  get bolsa() {
+    return t('tipoOportunidade.bolsa')
+  },
+  get investigacao() {
+    return t('tipoOportunidade.investigacao')
+  },
+  get mobilidade() {
+    return t('tipoOportunidade.mobilidade')
+  },
 }
 
 /** Cor do chip de cada tipo. */
@@ -58,13 +69,13 @@ export function isOpen(opportunity: Opportunity, reference = Date.now()): boolea
   return opportunity.status === 'ativa' && daysLeft(opportunity, reference) >= 0
 }
 
-/** Texto do prazo, ex.: "Termina hoje"; `null` quando faltam mais de 14 dias. */
+/** Texto do prazo no idioma atual, ex.: "Termina hoje"; `null` quando faltam mais de 14 dias. */
 export function deadlineLabel(opportunity: Opportunity, reference = Date.now()): string | null {
   const days = daysLeft(opportunity, reference)
-  if (days < 0) return 'Candidaturas encerradas'
-  if (days === 0) return 'Termina hoje'
-  if (days === 1) return 'Termina amanhã'
-  if (days <= 14) return `Termina em ${days} dias`
+  if (days < 0) return t('oportunidades.encerradas')
+  if (days === 0) return t('oportunidades.terminaHoje')
+  if (days === 1) return t('oportunidades.terminaAmanha')
+  if (days <= 14) return t('oportunidades.terminaEm', { count: days })
   return null
 }
 

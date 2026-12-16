@@ -1,18 +1,19 @@
 import type { AcademicEvent, AppData, EventType } from '../types'
+import { option, t } from '../i18n/translate'
 import { toTime } from '../utils/format'
 
 /** Filtro por tipo de evento na agenda; `todos` mostra tudo. */
 export type EventFilter = EventType | 'todos'
 
-/** Chips de filtro da agenda académica. */
+/** Chips de filtro da agenda académica (rótulos traduzidos no idioma atual). */
 export const EVENT_FILTERS: { value: EventFilter; label: string }[] = [
-  { value: 'todos', label: 'Todos' },
-  { value: 'workshop', label: 'Workshops' },
-  { value: 'palestra', label: 'Palestras' },
-  { value: 'jornada', label: 'Jornadas científicas' },
-  { value: 'feira-emprego', label: 'Feiras de emprego' },
-  { value: 'cultural', label: 'Culturais' },
-  { value: 'desportiva', label: 'Desportivas' },
+  option('todos', 'agenda.filtroTodos'),
+  option('workshop', 'agenda.filtroWorkshop'),
+  option('palestra', 'agenda.filtroPalestra'),
+  option('jornada', 'agenda.filtroJornada'),
+  option('feira-emprego', 'agenda.filtroFeira'),
+  option('cultural', 'agenda.filtroCultural'),
+  option('desportiva', 'agenda.filtroDesportiva'),
 ]
 
 /** Valida o filtro lido do URL. */
@@ -53,12 +54,12 @@ export function filtrarEventos(events: AcademicEvent[], type: EventFilter, query
   })
 }
 
-/** Texto das vagas, ex.: "Vagas: 45/100" ou "Entrada livre". */
+/** Texto das vagas no idioma atual, ex.: "Vagas: 45/100" ou "Entrada livre". */
 export function capacityLabel(event: AcademicEvent): string {
   // Capacidade `null` significa evento sem limite de vagas.
-  if (event.capacity === null) return 'Entrada livre'
-  const unit = event.capacityUnit === 'equipas' ? ' equipas' : ''
-  return `Vagas: ${event.registered ?? 0}/${event.capacity}${unit}`
+  if (event.capacity === null) return t('evento.entradaLivre')
+  const vars = { registered: event.registered ?? 0, capacity: event.capacity }
+  return t(event.capacityUnit === 'equipas' ? 'evento.vagasEquipas' : 'evento.vagas', vars)
 }
 
 /** Indica se o evento já não tem vagas. */
@@ -86,5 +87,5 @@ export function occupancy(event: AcademicEvent): number {
 export function eventLocationName(db: AppData, event: AcademicEvent): string {
   const location = db.locations.find((item) => item.id === event.locationId)
   // Prefere o texto guardado no evento; se não houver, usa o nome do local do mapa.
-  return event.location ?? location?.name ?? 'Local a definir'
+  return event.location ?? location?.name ?? t('comum.localADefinir')
 }

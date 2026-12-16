@@ -7,6 +7,7 @@ import Button from '../../components/ui/Button'
 import Card from '../../components/ui/Card'
 import Chip from '../../components/ui/Chip'
 import SearchField from '../../components/ui/SearchField'
+import { useLanguage } from '../../context/useLanguage'
 import { useSession } from '../../context/useSession'
 import {
   deadlineLabel,
@@ -22,13 +23,15 @@ import {
 import type { OpportunityFilter } from '../../data/oportunidades'
 import { useDb } from '../../data/useDb'
 import { useDocumentTitle } from '../../hooks/useDocumentTitle'
+import { interestLabel, opportunityTypeLabel } from '../../i18n/labels'
 import { linkTargetPath } from '../../routeTable'
 import { formatDate } from '../../utils/format'
 import './OpportunitiesPage.css'
 
 /** Centro de Oportunidades: recomendadas, guardadas e todas, com pesquisa e filtros. */
 function OpportunitiesPage() {
-  useDocumentTitle('Oportunidades')
+  const { t, tc } = useLanguage()
+  useDocumentTitle(t('menu.oportunidades'))
   const { user } = useSession()
   const { db, error } = useDb()
   const [params, setParams] = useSearchParams()
@@ -52,8 +55,8 @@ function OpportunitiesPage() {
   }
 
   // Enquanto os dados não estão prontos, mostra o erro ou a mensagem de carregamento.
-  if (error) return <p className="opportunities__muted">Não foi possível carregar as oportunidades: {error}</p>
-  if (!db || !user) return <p className="opportunities__muted">A carregar…</p>
+  if (error) return <p className="opportunities__muted">{t('oportunidades.erroCarregar', { error })}</p>
+  if (!db || !user) return <p className="opportunities__muted">{t('comum.aCarregar')}</p>
 
   // O link depende do perfil (o organizador também usa esta página).
   const opportunityHref = (id: string) => linkTargetPath(user.role, { type: 'opportunity', id })
@@ -67,19 +70,19 @@ function OpportunitiesPage() {
   return (
     <div className="opportunities">
       <header className="opportunities__header">
-        <h1 className="opportunities__title">Centro de Oportunidades</h1>
-        <p className="opportunities__muted">Estágios, voluntariado, bolsas, projetos de investigação e mobilidade</p>
+        <h1 className="opportunities__title">{t('oportunidades.titulo')}</h1>
+        <p className="opportunities__muted">{t('oportunidades.subtitulo')}</p>
       </header>
 
       <div className="opportunities__filters">
         <SearchField
           className="opportunities__search"
-          label="Pesquisar oportunidades"
-          placeholder="Pesquisar oportunidades…"
+          label={t('oportunidades.pesquisar')}
+          placeholder={t('oportunidades.pesquisarPlaceholder')}
           value={query}
           onValueChange={(value) => updateParams({ q: value })}
         />
-        <div className="opportunities__chips" role="group" aria-label="Filtrar por tipo de oportunidade">
+        <div className="opportunities__chips" role="group" aria-label={t('oportunidades.filtrarTipo')}>
           {OPPORTUNITY_FILTERS.map((filter) => (
             <Chip key={filter.value} active={type === filter.value} onClick={() => updateParams({ tipo: filter.value })}>
               {filter.label}
@@ -89,7 +92,7 @@ function OpportunitiesPage() {
       </div>
 
       <p className="sr-only" role="status">
-        {items.length === 1 ? '1 oportunidade encontrada' : `${items.length} oportunidades encontradas`}
+        {tc(items.length, 'oportunidades.encontradas.um', 'oportunidades.encontradas.varios')}
       </p>
 
       <div className="opportunities__layout">
@@ -97,11 +100,13 @@ function OpportunitiesPage() {
           <div className="opportunities__empty-state">
             <p className="opportunities__muted">
               {query
-                ? `Nenhuma oportunidade corresponde a “${query}”${type !== 'todas' ? ` em ${activeFilter?.label}` : ''}.`
-                : `Não há oportunidades de ${activeFilter?.label.toLowerCase()} abertas de momento.`}
+                ? type !== 'todas'
+                  ? t('oportunidades.semResultadosEm', { query, type: activeFilter?.label ?? '' })
+                  : t('oportunidades.semResultados', { query })
+                : t('oportunidades.semAbertas', { type: activeFilter?.label.toLowerCase() ?? '' })}
             </p>
             <Button variant="secondary" size="sm" onClick={() => setParams({}, { replace: true })}>
-              Limpar filtros
+              {t('agenda.limparFiltros')}
             </Button>
           </div>
         ) : (
@@ -117,33 +122,33 @@ function OpportunitiesPage() {
                     </span>
                     <div className="opportunity-card__body">
                       <Chip tone={OPPORTUNITY_TYPE_TONE[item.type]} className="opportunity-card__type">
-                        {item.typeLabel}
+                        {opportunityTypeLabel(item)}
                       </Chip>
                       <h2 className="opportunity-card__title">
                         <Link to={opportunityHref(item.id)}>{item.title}</Link>
                       </h2>
                       <p className="opportunity-card__meta">
-                        {item.entity} · Candidaturas até {formatDate(item.deadline)}
+                        {t('oportunidades.candidaturasAte', { entity: item.entity, date: formatDate(item.deadline) })}
                       </p>
                     </div>
                     <div className="opportunity-card__actions">
-                      {applied && <Badge tone="success">Candidatura enviada</Badge>}
+                      {applied && <Badge tone="success">{t('oportunidades.candidaturaEnviada')}</Badge>}
                       <Button
                         variant="link"
                         size="sm"
                         aria-pressed={isSaved}
-                        aria-label={`${isSaved ? 'Remover das guardadas' : 'Guardar'}: ${item.title}`}
+                        aria-label={t(isSaved ? 'oportunidades.removerItem' : 'oportunidades.guardarItem', { title: item.title })}
                         disabled={actions.busyId === item.id}
                         onClick={() => actions.toggleSave(item)}
                       >
-                        {isSaved ? 'Guardada' : 'Guardar'}
+                        {isSaved ? t('oportunidades.guardada') : t('oportunidades.guardar')}
                       </Button>
                       <Link
                         to={opportunityHref(item.id)}
                         className="btn btn--secondary btn--sm"
-                        aria-label={`Ver detalhes de ${item.title}`}
+                        aria-label={t('comum.verDetalhesDe', { title: item.title })}
                       >
-                        Ver detalhes
+                        {t('comum.verDetalhes')}
                       </Link>
                     </div>
                   </Card>
@@ -156,16 +161,14 @@ function OpportunitiesPage() {
         <aside className="opportunities__aside">
           <Card as="section" aria-labelledby="oportunidades-recomendadas">
             <h2 id="oportunidades-recomendadas" className="opportunities__card-title">
-              Recomendadas para ti
+              {t('oportunidades.recomendadas')}
             </h2>
             {recommended.items.length === 0 ? (
-              <p className="opportunities__small">
-                Ainda não há recomendações. Adiciona interesses ao teu perfil para receberes sugestões.
-              </p>
+              <p className="opportunities__small">{t('oportunidades.semRecomendacoes')}</p>
             ) : (
               <>
                 <p className="opportunities__small">
-                  Com base nos teus interesses: {recommended.interests.join(', ')}
+                  {t('oportunidades.comBase', { list: recommended.interests.map(interestLabel).join(', ') })}
                 </p>
                 <ul className="opportunities__side-list">
                   {recommended.items.map((item) => (
@@ -183,10 +186,10 @@ function OpportunitiesPage() {
 
           <Card as="section" aria-labelledby="oportunidades-guardadas">
             <h2 id="oportunidades-guardadas" className="opportunities__card-title">
-              Guardadas ({saved.length})
+              {t('oportunidades.guardadas', { count: saved.length })}
             </h2>
             {saved.length === 0 ? (
-              <p className="opportunities__small">Usa “Guardar” para voltares a uma oportunidade mais tarde.</p>
+              <p className="opportunities__small">{t('oportunidades.semGuardadas')}</p>
             ) : (
               <ul className="opportunities__side-list">
                 {saved.map((item) => (

@@ -1,41 +1,31 @@
 import type { AcademicEvent } from '../types'
+import { option, t, tc } from '../i18n/translate'
+import type { MessageKey } from '../i18n/translate'
 import type { EventFilter } from './agenda'
 
 /** Como a agenda é mostrada: em lista ou em calendário mensal. */
 export type VistaAgenda = 'lista' | 'calendario'
 
-/** Opções do seletor lista/calendário. */
+/** Opções do seletor lista/calendário (rótulos no idioma atual). */
 export const VISTAS_AGENDA: { value: VistaAgenda; label: string }[] = [
-  { value: 'lista', label: 'Lista' },
-  { value: 'calendario', label: 'Calendário' },
+  option('lista', 'agenda.vistaLista'),
+  option('calendario', 'agenda.vistaCalendario'),
 ]
 
-/** Cabeçalho do calendário; a semana começa à segunda-feira. */
-export const DIAS_DA_SEMANA = ['Segunda', 'Terça', 'Quarta', 'Quinta', 'Sexta', 'Sábado', 'Domingo']
-
-const MESES = [
-  'Janeiro',
-  'Fevereiro',
-  'Março',
-  'Abril',
-  'Maio',
-  'Junho',
-  'Julho',
-  'Agosto',
-  'Setembro',
-  'Outubro',
-  'Novembro',
-  'Dezembro',
+/** Chaves dos dias no cabeçalho do calendário; a semana começa à segunda-feira. */
+const DIAS_DA_SEMANA: MessageKey[] = [
+  'semana.segunda',
+  'semana.terca',
+  'semana.quarta',
+  'semana.quinta',
+  'semana.sexta',
+  'semana.sabado',
+  'semana.domingo',
 ]
 
-/** Texto do subtítulo quando a agenda está filtrada por tipo. */
-const EXPLORAR: Record<Exclude<EventFilter, 'todos'>, string> = {
-  workshop: 'os workshops',
-  palestra: 'as palestras',
-  jornada: 'as jornadas científicas',
-  'feira-emprego': 'as feiras de emprego',
-  cultural: 'os eventos culturais',
-  desportiva: 'os eventos desportivos',
+/** Dias da semana do cabeçalho do calendário, no idioma atual. */
+export function diasDaSemana(): string[] {
+  return DIAS_DA_SEMANA.map((key) => t(key))
 }
 
 /** Uma célula do calendário: o dia, se pertence ao mês mostrado, se é hoje e os eventos desse dia. */
@@ -55,8 +45,8 @@ export function isVistaAgenda(value: string | null): value is VistaAgenda {
 /** Subtítulo da agenda: nº de resultados quando há pesquisa, o tipo quando há filtro, ou o texto por defeito. */
 export function subtituloDaAgenda(type: EventFilter, query: string, count: number, fallback: string): string {
   const text = query.trim()
-  if (text) return count === 1 ? `1 resultado para “${text}”` : `${count} resultados para “${text}”`
-  if (type !== 'todos') return `Explora ${EXPLORAR[type]} da UPB`
+  if (text) return tc(count, 'agenda.resultados.um', 'agenda.resultados.varios', { query: text })
+  if (type !== 'todos') return t(`agenda.explorar.${type}`)
   return fallback
 }
 
@@ -95,9 +85,10 @@ export function mesVizinho(year: number, month: number, delta: number): string {
   return chaveDoMes(date.getFullYear(), date.getMonth())
 }
 
-/** Nome do mês por extenso, ex.: "março de 2027". */
+/** Nome do mês por extenso no idioma atual, ex.: "Março de 2027" ou "March 2027". */
 export function nomeDoMes(year: number, month: number): string {
-  return `${MESES[month]} de ${year}`
+  // As chaves `mes.0` a `mes.11` seguem a numeração de `Date.getMonth()`.
+  return t('agenda.nomeMes', { month: t(`mes.${month}` as MessageKey), year })
 }
 
 /**

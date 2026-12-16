@@ -1,16 +1,32 @@
 import type { BadgeTone } from '../components/ui/Badge'
 import type { AppData, Opportunity, OpportunityStatus } from '../types'
+import { t } from '../i18n/translate'
 import { toTime } from '../utils/format'
 import { loadDb, saveDb } from './store'
 import { validarOportunidade } from './formularioOportunidade'
 import type { OportunidadeForm } from './formularioOportunidade'
 import { OPPORTUNITY_TYPE_LABELS, now, pushNotification, requireRole } from './utils'
 
-/** Rótulo e cor do badge de cada estado. */
+/** Rótulo (traduzido ao ser lido) e cor do badge de cada estado. */
 export const OPPORTUNITY_STATUS: Record<OpportunityStatus, { label: string; tone: BadgeTone }> = {
-  ativa: { label: 'Ativa', tone: 'success' },
-  rascunho: { label: 'Rascunho', tone: 'warning' },
-  arquivada: { label: 'Arquivada', tone: 'danger' },
+  ativa: {
+    get label() {
+      return t('estadoOportunidade.ativa')
+    },
+    tone: 'success',
+  },
+  rascunho: {
+    get label() {
+      return t('estadoOportunidade.rascunho')
+    },
+    tone: 'warning',
+  },
+  arquivada: {
+    get label() {
+      return t('estadoOportunidade.arquivada')
+    },
+    tone: 'danger',
+  },
 }
 
 /** Oportunidades para o administrador: as atuais primeiro, as arquivadas no fim. */
@@ -38,12 +54,12 @@ export async function alterarEstadoOportunidade(
   const db = await loadDb()
   requireRole(db, adminId, ['admin'])
   const opportunity = db.opportunities.find((item) => item.id === opportunityId)
-  if (!opportunity) throw new Error('Oportunidade não encontrada.')
-  if (status === 'arquivada' && opportunity.status === 'arquivada') throw new Error('Esta oportunidade já está arquivada.')
+  if (!opportunity) throw new Error(t('erro.oportunidadeNaoEncontrada'))
+  if (status === 'arquivada' && opportunity.status === 'arquivada') throw new Error(t('erro.jaArquivada'))
   // Só se reativa uma oportunidade arquivada e com o prazo ainda válido.
   if (status === 'ativa') {
-    if (opportunity.status !== 'arquivada') throw new Error('Esta oportunidade não está arquivada.')
-    if (opportunity.deadline < now().slice(0, 10)) throw new Error('O prazo já terminou. Edita a oportunidade para o atualizar.')
+    if (opportunity.status !== 'arquivada') throw new Error(t('erro.naoArquivada'))
+    if (opportunity.deadline < now().slice(0, 10)) throw new Error(t('erro.prazoTerminouEditar'))
   }
   opportunity.status = status
   saveDb(db)
@@ -62,10 +78,11 @@ export async function editarOportunidade(
   const db = await loadDb()
   requireRole(db, adminId, ['admin'])
   const opportunity = db.opportunities.find((item) => item.id === opportunityId)
-  if (!opportunity) throw new Error('Oportunidade não encontrada.')
-  if (!form.type) throw new Error('Escolhe o tipo de oportunidade.')
+  if (!opportunity) throw new Error(t('erro.oportunidadeNaoEncontrada'))
+  if (!form.type) throw new Error(t('erro.escolheTipoOportunidade'))
   const first = Object.values(validarOportunidade(form, opportunity.status === 'rascunho', opportunity.deadline))[0]
-  if (first) throw new Error(first.replace(/^Erro: /, ''))
+  // Tira o prefixo "Erro: " / "Error: " das mensagens do formulário.
+  if (first) throw new Error(first.replace(/^(Erro|Error): /, ''))
 
   const applyUrl = form.applyUrl.trim() || undefined
   opportunity.type = form.type

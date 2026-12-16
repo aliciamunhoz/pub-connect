@@ -74,6 +74,19 @@ export function tc(count: number, one: MessageKey, many: MessageKey, vars?: Mess
   return translatePlural(currentLanguage, count, one, many, vars)
 }
 
+/**
+ * Opção de uma lista (chips, separadores, selects) com o rótulo traduzido no momento em que é lido (getter).
+ * Assim as listas podem continuar a ser constantes e mudam de idioma sem alterar quem as usa.
+ */
+export function option<V extends string>(value: V, key: MessageKey): { value: V; label: string } {
+  return {
+    value,
+    get label() {
+      return t(key)
+    },
+  }
+}
+
 /** Lê o idioma guardado no `localStorage`; sem valor válido usa português. */
 export function readStoredLanguage(): Language {
   try {

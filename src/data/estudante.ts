@@ -9,6 +9,7 @@ import type {
   Registration,
   RegistrationStatus,
 } from '../types'
+import { t } from '../i18n/translate'
 import { loadDb, saveDb } from './store'
 import { findUser, now, pushNotification, requireText } from './utils'
 
@@ -34,10 +35,12 @@ export async function inscrever(userId: string, eventId: string): Promise<Regist
   const db = await loadDb()
   findUser(db, userId)
   const event = db.events.find((e) => e.id === eventId)
-  if (!event) throw new Error('Evento não encontrado.')
-  if (event.status !== 'publicado') throw new Error('Este evento não está aberto a inscrições.')
-  if (event.registrationDeadline && now() > event.registrationDeadline) throw new Error('As inscrições para este evento já terminaram.')
-  if (findActiveRegistration(db, userId, eventId)) throw new Error('Já estás inscrito neste evento.')
+  if (!event) throw new Error(t('erro.eventoNaoEncontrado'))
+  if (event.status !== 'publicado') throw new Error(t('erro.eventoFechado'))
+  if (event.registrationDeadline && now() > event.registrationDeadline) {
+    throw new Error(t('erro.inscricoesTerminaram'))
+  }
+  if (findActiveRegistration(db, userId, eventId)) throw new Error(t('erro.jaInscrito'))
 
   // Sem vagas, a inscrição vai para a lista de espera em vez de falhar.
   const isFull = event.capacity !== null && (event.registered ?? 0) >= event.capacity
@@ -76,7 +79,7 @@ export async function inscrever(userId: string, eventId: string): Promise<Regist
 export async function cancelarInscricao(userId: string, eventId: string): Promise<Registration> {
   const db = await loadDb()
   const registration = findActiveRegistration(db, userId, eventId)
-  if (!registration) throw new Error('Não tens uma inscrição ativa neste evento.')
+  if (!registration) throw new Error(t('erro.semInscricaoAtiva'))
   const event = db.events.find((e) => e.id === eventId)
 
   if (event) {
@@ -107,9 +110,9 @@ export async function aderirGrupo(userId: string, groupId: string): Promise<Ades
   const db = await loadDb()
   findUser(db, userId)
   const group = db.groups.find((g) => g.id === groupId)
-  if (!group) throw new Error('Grupo não encontrado.')
-  if (group.status !== 'ativo') throw new Error('Este grupo não está disponível.')
-  if (group.memberIds.includes(userId)) throw new Error('Já és membro deste grupo.')
+  if (!group) throw new Error(t('erro.grupoNaoEncontrado'))
+  if (group.status !== 'ativo') throw new Error(t('erro.grupoIndisponivel'))
+  if (group.memberIds.includes(userId)) throw new Error(t('erro.jaMembro'))
 
   // Acesso livre: entra logo como membro.
   if (group.access === 'livre') {
@@ -120,7 +123,7 @@ export async function aderirGrupo(userId: string, groupId: string): Promise<Ades
   }
 
   const pending = group.joinRequests.find((j) => j.userId === userId && j.status === 'pendente')
-  if (pending) throw new Error('Já tens um pedido de adesão pendente neste grupo.')
+  if (pending) throw new Error(t('erro.pedidoPendente'))
   // Acesso por pedido: substitui um pedido antigo (ex.: recusado) por um novo pendente.
   group.joinRequests = group.joinRequests.filter((j) => j.userId !== userId)
   group.joinRequests.push({ userId, requestedAt: now(), status: 'pendente' })
@@ -132,7 +135,7 @@ export async function aderirGrupo(userId: string, groupId: string): Promise<Ades
 export async function marcarNotificacaoLida(userId: string, notificationId: string): Promise<AppNotification> {
   const db = await loadDb()
   const notification = db.notifications.find((n) => n.id === notificationId)
-  if (!notification || notification.userId !== userId) throw new Error('Notificação não encontrada.')
+  if (!notification || notification.userId !== userId) throw new Error(t('erro.notificacaoNaoEncontrada'))
   if (!notification.read) {
     notification.read = true
     saveDb(db)
@@ -170,7 +173,7 @@ export async function atualizarPreferenciasNotificacoes(
 export async function atualizarInteresses(userId: string, interests: string[]): Promise<string[]> {
   const db = await loadDb()
   const user = findUser(db, userId)
-  if (user.role !== 'estudante') throw new Error('Só os estudantes têm interesses.')
+  if (user.role !== 'estudante') throw new Error(t('erro.soEstudantesInteresses'))
   const unique = [...new Set(interests.map((item) => item.trim()).filter(Boolean))]
   user.interests = unique
   saveDb(db)
@@ -181,10 +184,10 @@ export async function atualizarInteresses(userId: string, interests: string[]): 
 export async function confirmarPresenca(userId: string, eventId: string): Promise<Registration> {
   const db = await loadDb()
   const registration = findActiveRegistration(db, userId, eventId)
-  if (!registration) throw new Error('Não tens uma inscrição ativa neste evento.')
-  if (registration.status !== 'confirmada') throw new Error('Só podes confirmar presença depois de a inscrição estar confirmada.')
+  if (!registration) throw new Error(t('erro.semInscricaoAtiva'))
+  if (registration.status !== 'confirmada') throw new Error(t('erro.presencaSoConfirmada'))
   const event = db.events.find((e) => e.id === eventId)
-  if (!event || event.status !== 'publicado') throw new Error('Este evento já não aceita confirmações de presença.')
+  if (!event || event.status !== 'publicado') throw new Error(t('erro.presencaFechada'))
   if (!registration.presenceConfirmedAt) {
     registration.presenceConfirmedAt = now()
     saveDb(db)
@@ -197,13 +200,13 @@ export async function participarSessao(userId: string, groupId: string, sessionI
   const db = await loadDb()
   findUser(db, userId)
   const group = db.groups.find((g) => g.id === groupId)
-  if (!group || group.status !== 'ativo') throw new Error('Este grupo não está disponível.')
-  if (!group.memberIds.includes(userId)) throw new Error('Adere ao grupo para participares nas sessões.')
+  if (!group || group.status !== 'ativo') throw new Error(t('erro.grupoIndisponivel'))
+  if (!group.memberIds.includes(userId)) throw new Error(t('erro.adereGrupo'))
   const session = group.sessions.find((s) => s.id === sessionId)
-  if (!session) throw new Error('Sessão não encontrada.')
+  if (!session) throw new Error(t('erro.sessaoNaoEncontrada'))
   const attendees = session.attendeeIds ?? []
-  if (attendees.includes(userId)) throw new Error('Já confirmaste a participação nesta sessão.')
-  if (session.capacity !== null && (session.registered ?? 0) >= session.capacity) throw new Error('Esta sessão já está lotada.')
+  if (attendees.includes(userId)) throw new Error(t('erro.jaConfirmasteSessao'))
+  if (session.capacity !== null && (session.registered ?? 0) >= session.capacity) throw new Error(t('erro.sessaoLotada'))
   session.attendeeIds = [...attendees, userId]
   if (session.registered !== null) session.registered += 1
   saveDb(db)
@@ -213,7 +216,7 @@ export async function participarSessao(userId: string, groupId: string, sessionI
 /** Oportunidade ainda ativa; erro se já não estiver disponível. */
 function findOpenOpportunity(db: AppData, opportunityId: string): Opportunity {
   const opportunity = db.opportunities.find((o) => o.id === opportunityId)
-  if (!opportunity || opportunity.status !== 'ativa') throw new Error('Esta oportunidade já não está disponível.')
+  if (!opportunity || opportunity.status !== 'ativa') throw new Error(t('erro.oportunidadeIndisponivel'))
   return opportunity
 }
 
@@ -234,8 +237,8 @@ export async function candidatar(userId: string, opportunityId: string): Promise
   findUser(db, userId)
   const opportunity = findOpenOpportunity(db, opportunityId)
   const applied = opportunity.appliedBy ?? []
-  if (applied.includes(userId)) throw new Error('Já te candidataste a esta oportunidade.')
-  if (opportunity.deadline < now().slice(0, 10)) throw new Error('O prazo de candidatura já terminou.')
+  if (applied.includes(userId)) throw new Error(t('erro.jaCandidatado'))
+  if (opportunity.deadline < now().slice(0, 10)) throw new Error(t('erro.prazoTerminou'))
   opportunity.appliedBy = [...applied, userId]
   pushNotification(
     db,
@@ -270,10 +273,10 @@ function initialsOf(name: string): string {
 export async function atualizarPerfil(userId: string, perfil: PerfilEstudante): Promise<PerfilEstudante> {
   const db = await loadDb()
   const user = findUser(db, userId)
-  if (user.role !== 'estudante') throw new Error('Só os estudantes podem editar este perfil.')
+  if (user.role !== 'estudante') throw new Error(t('erro.soEstudantesPerfil'))
   const name = requireText(perfil.name, 'Nome')
   const course = requireText(perfil.course, 'Curso')
-  if (!Number.isInteger(perfil.year) || perfil.year < 1 || perfil.year > 5) throw new Error('Escolhe um ano entre o 1.º e o 5.º.')
+  if (!Number.isInteger(perfil.year) || perfil.year < 1 || perfil.year > 5) throw new Error(t('erro.anoInvalido'))
   user.name = name
   user.initials = initialsOf(name)
   user.course = course

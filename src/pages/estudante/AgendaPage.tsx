@@ -4,6 +4,7 @@ import { useEventRegistration } from '../../components/events/useEventRegistrati
 import Badge from '../../components/ui/Badge'
 import Button from '../../components/ui/Button'
 import { REGISTRATION_STATUS, registrationLabel } from '../../components/ui/status'
+import { useLanguage } from '../../context/useLanguage'
 import { useSession } from '../../context/useSession'
 import { isFull } from '../../data/agenda'
 import { useDb } from '../../data/useDb'
@@ -16,14 +17,15 @@ const ACTIVE_STATUSES: RegistrationStatus[] = ['pendente', 'confirmada', 'lista-
 
 /** Agenda académica do estudante, com inscrição direta a partir da lista. */
 function AgendaPage() {
-  useDocumentTitle('Agenda Académica')
+  const { t } = useLanguage()
+  useDocumentTitle(t('agenda.titulo'))
   const { user } = useSession()
   const { db, error } = useDb()
   const registration = useEventRegistration(user?.id)
 
   // Enquanto os dados não estão prontos, mostra o erro ou a mensagem de carregamento.
-  if (error) return <p className="agenda__empty">Não foi possível carregar a agenda: {error}</p>
-  if (!db || !user) return <p className="agenda__empty">A carregar…</p>
+  if (error) return <p className="agenda__empty">{t('agenda.erroCarregar', { error })}</p>
+  if (!db || !user) return <p className="agenda__empty">{t('comum.aCarregar')}</p>
 
   // Inscrições ativas do estudante por evento, para cada cartão mostrar o estado em vez do botão.
   const registrations = new Map(
@@ -35,7 +37,7 @@ function AgendaPage() {
   return (
     <AgendaView
       db={db}
-      subtitle="Workshops, palestras, jornadas, feiras de emprego, cultura e desporto"
+      subtitle={t('agenda.subtituloEstudante')}
       eventHref={studentEventPath}
       renderAction={(event) => {
         const current = registrations.get(event.id)
@@ -48,10 +50,10 @@ function AgendaPage() {
             variant={full ? 'secondary' : 'primary'}
             size="sm"
             disabled={registration.busyId === event.id}
-            aria-label={`${full ? 'Entrar na lista de espera de' : 'Inscrever-me em'} ${event.title}`}
+            aria-label={t(full ? 'agenda.entrarListaEspera' : 'comum.inscreverMeEm', { title: event.title })}
             onClick={() => registration.register(event)}
           >
-            {full ? 'Lista de espera' : 'Inscrever-me'}
+            {full ? t('agenda.listaEspera') : t('comum.inscreverMe')}
           </Button>
         )
       }}
